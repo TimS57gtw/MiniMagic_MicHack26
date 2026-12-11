@@ -1,0 +1,37 @@
+# Project instructions
+
+Work from the project root. Project memory lives in `knowledge_base/`.
+Keep implementation files outside that directory.
+
+At the start of a session, read:
+1. `knowledge_base/protocol.md`
+2. `knowledge_base/index.md`
+3. `knowledge_base/current-task.md`
+
+Then read only the topic pages relevant to the user's current task.
+Use the shared workflows in `knowledge_base/workflows/`:
+`kb-resume`, `kb-checkpoint`, `kb-query`, `kb-ingest`, and `kb-lint`.
+If skill discovery is unavailable, read the corresponding workflow file directly.
+
+Save significant decisions and discoveries as they arise. Before ending or
+clearing a session, checkpoint and verify the saved handoff. Checkpointing
+saves files; it does not stage, commit, push, or clear the conversation.
+
+The KB records project knowledge; check current code and evidence before
+acting on a claim. Follow the user's current request when it changes a saved
+plan, and update that plan's status accordingly.
+
+## Project specifics
+
+- Two users, two Windows workstations, one shared private repo
+  (`origin` = https://github.com/TimS57gtw/MicroHack_3.git). `knowledge_base/` and
+  `.claude/skills/` are the shared memory and tooling: they sync through git.
+  Per-machine Claude memory (`~/.claude/projects/...`) does not sync; put
+  anything the other machine needs into the KB.
+- `git pull` before starting work and before `/kb-resume`; checkpoint, then
+  commit and push the KB when the user asks.
+- Python: conda env `microhack` (Python 3.12), defined by `environment.yml`. Never bare `python`.
+  The interpreter path differs per PC: it is in the untracked `CLAUDE.local.md`. New dependency:
+  add it to `environment.yml`, then `conda env update -n microhack -f environment.yml --prune`
+  on both PCs.
+- The real Naio AFM/STM is optional; do not assume hardware access in plans or code.
