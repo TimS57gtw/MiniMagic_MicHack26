@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-14T08:53:03+01:00
+Updated: 2026-12-14T09:42:57+01:00
 
 ## Objective and status
 Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1 done; second machine open).
@@ -17,11 +17,11 @@ Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1
 ## Open questions and blockers
 - Naio hardware use and allowed scope: deferred by user until challenges are out.
 - Project topic: challenges released 2026-12-14.
-- Private repo vs open-submission rule; is prior work publishable?
+- Private repo vs open-submission rule. See [gotchas](gotchas.md).
 
 ## Next concrete action
 Challenges are released 2026-12-14: read them with the user, then define project goal, constraints and first
-milestone. In parallel onboard PC 2 per root `README.md`. Ingest prior work once its publishability is clear.
+milestone. In parallel onboard PC 2 per root `README.md`.
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.

@@ -1,6 +1,6 @@
 # Gotchas
 
-Updated: 2026-12-11
+Updated: 2026-12-14
 
 Each entry carries a status `ANTICIPATED`, `OPEN`, or `RESOLVED (YYYY-MM-DD)`
 plus symptoms, evidence, fix, and residual risk.
