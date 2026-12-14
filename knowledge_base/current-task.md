@@ -1,14 +1,16 @@
 # Current task
 
-Updated: 2026-12-14T10:06:16+01:00
+Updated: 2026-12-14T11:21:51+01:00
 
 ## Objective and status
-Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1 done; second machine open).
+Pre-hackathon project setup. Status: In progress (KB, git, research, env on both PCs done; project topic open).
 
 ## Completed and verified
 - KB scaffold, skills, root CLAUDE.md; link check passed 2026-12-11T16:07:22+01:00.
 - Git repo pushed to `origin` 2026-12-11.
 - Conda env `microhack` created on PC 1; imports of numpy, scipy, matplotlib checked.
+- PC 2 onboarded 2026-12-14: env created from `environment.yml`; numpy, scipy, matplotlib, numba, sidpy, Pyro5,
+  DTMicroscope import; BLAS and matplotlib draw pass under `conda run -n microhack`. DTMicroscope server not run there.
 - Research filed (unverified secondary summaries): [sources](sources/index.md).
 
 ## Active plan and relevant knowledge
@@ -21,11 +23,11 @@ Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1
 
 ## Next concrete action
 Challenges are released 2026-12-14: read them with the user, then define project goal, constraints and first
-milestone. In parallel onboard PC 2 per root `README.md`. Digital twins: [how-to](concepts/digital-twins-2026.md); DTMicroscope deps in `environment.yml`
+milestone. Digital twins: [how-to](concepts/digital-twins-2026.md); DTMicroscope deps in `environment.yml`
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
-- Uncommitted work: KB updates from 2026-12-14 (2024 paper, digital twins, judging); not yet committed.
+- Uncommitted work: none as of the PC 2 onboarding sync 2026-12-14; check `git status`.
 - Tests: none; no application code.
 - Running processes: none.
 
