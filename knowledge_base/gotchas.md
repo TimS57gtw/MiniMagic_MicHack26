@@ -31,4 +31,9 @@ plus symptoms, evidence, fix, and residual risk.
   `F:\Mamba\Library\bin` first, so the Mamba base's MKL/OpenMP DLLs load instead of the env's (inferred).
 - Fix: always run from an activated env (`conda activate microhack` or `conda run -n microhack ...`),
   including the DTMicroscope server and the Jupyter kernel.
-- Residual risk: PC-specific PATH; PC 2 Not verified.
+- PC 2, 2026-12-14: reproduced. `C:\Users\Niclas\anaconda3\envs\microhack\python.exe` run directly dies at the
+  first `a @ a` (imports pass, exit 127 from Git Bash); the same script passes under `conda run -n microhack`.
+  So this is not specific to PC 1's Mamba PATH.
+- Also PC 2: `conda run -n microhack python -c "<multi-line code>"` fails with a conda error report. Pass a
+  script file instead.
+- Residual risk: cause on PC 2 not diagnosed (which DLL is missing is Not verified).
