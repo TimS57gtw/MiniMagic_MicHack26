@@ -119,3 +119,43 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
 - **In-process mode avoids that cost:** tour notebook sections 1-8 took about 5 s in-process vs about 22 s via
   the server (PC 1). In-process setup takes about 11 s instead of 4 s, because the kernel loads the dataset itself.
 - After a DTMicroscope update, check whether upstream fixed `PI_trace`, then drop the patch.
+
+## Feedback resampling and variable scan speed (2026-12-14)
+- Upstream `resample_trace` uses `scipy.signal.resample` (Fourier, periodic), not linear interpolation as its
+  docstring says. At sharp edges it adds Gibbs ringing before the feedback loop: on a synthetic 50 nm step
+  the tip rises 3-6 nm before the step, the plateau overshoots to 57.6 nm, and flat areas dip below baseline.
+  It also treats each line as periodic, so lines with different end heights ring at the ends.
+- `scripts/dt_feedback.py` (`pid_line`, `pid_scan`): same controller, but linear upsampling, variable tip speed
+  along the line (`speed` per pixel, same line time) and each pixel averaged over its dwell time. Self-check
+  in `__main__`. Upstream has one constant `scan_rate` per call and no way to vary speed within a line.
+- On `dset_spm1.h5` the difference is small (I sweep, dz 5 nm: within 0.4 nm, best I = 20 for both at 0.5
+  and 2 lines/s): the recorded topography has no pixel-sharp steps. It matters for synthetic data with sharp
+  edges (steps, atomic terraces). The RMSE includes the 5 nm `dz` offset, which dominates near the optimum.
+- The twin's 2 kHz controller clock is 50-1000x slower than real digital AFM controllers (loop rates of
+  ~100 kHz to MHz; closed-loop Z bandwidth single to tens of kHz). Treat `I`, `buffer_length` and
+  `sample_rate` as effective parameters, not hardware values. Naio loop rate: not verified.
+- **Raising the clock alone is not more realistic.** Upstream gains count per sample: at I = 20, 40-sample
+  buffer, the tracking error (dz removed) drops from 1.12 nm at 2 kHz to 0.10 nm at 20 kHz and 0.06 nm at
+  100 kHz. Scaling `I` by (2 kHz / f)^2 and `buffer_length` by f / 2 kHz gives exactly 1.12 nm at every clock,
+  so only the loop's strength per second matters. The real limit is the Z piezo, which upstream doesn't model.
+- **Upstream's controller is a windowed double integrator,** not a PI: every sample it adds
+  `I/1e4 * sum(last 40 errors)` to the height. It is stable only because of the "tip never below surface"
+  clamp; without the clamp it diverges for I >~ 50 at any clock (tested).
+
+## Z-piezo model (`scripts/dt_feedback.py`, 2026-12-14)
+- `pid_line(..., f0=<Hz>, zeta=0.1, vmax=0, Ki=<1/s>, Kp=0, sample_rate=1e5)`: a real-time PI controller
+  (position form, `Ki` in 1/s) drives a damped second-order piezo (resonance `f0`, damping `zeta`, optional
+  slew limit `vmax` in m/s). Without `f0`, behaviour is upstream's (with linear resampling).
+- Recorded height = piezo position (what the Z sensor reports). Error = z - surface - dz, linear
+  (contact-like deflection), no surface clamp. In this mode `I`, `P` and `buffer_length` are ignored.
+- Use a realistic clock (`sample_rate` 1e5). Gains are per second, so results don't depend on the clock
+  (100 vs 400 kHz: 0.003 nm). A full 256 x 256 scan takes 2.9 s at 100 kHz and f0 = 10 kHz.
+- **Stability:** pure integral control on the piezo is stable only for Ki < 2 zeta w0 (Routh). Reproduced for
+  f0 = 1 kHz, zeta = 0.05 (limit 628/s): stable at 0.95x, diverges at 1.1x. Below the limit the piezo barely
+  changes the error (it matches an ideal actuator), so the resonance mainly caps the usable gain.
+- On `dset_spm1.h5` (100 kHz, f0 10 kHz, zeta 0.1, limit 12.6k/s): RMSE 1.17 nm at Ki 100/s, 0.14 nm at
+  1000/s, 0.06 nm at 5000/s. A real Naio scan should be much worse than that, because the twin has no noise,
+  so the twin is too optimistic until noise is added.
+- Self-checks in `__main__`: flat surface settles at surface + dz, more Ki tracks steps better, Routh limit,
+  clock independence, plus the earlier resampling and speed checks.
+- Not verified: real Naio values for f0, zeta, Z range and slew rate. Look them up before fitting real data.

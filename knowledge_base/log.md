@@ -29,3 +29,9 @@ Env `microhack` created on PC 2 from `environment.yml`; untracked `CLAUDE.local.
 
 ## [2026-12-14T12:36:45+01:00] update | DTMicroscope in-process mode
 Tour notebook `scratches/DTM_Test.ipynb` got a `USE_SERVER` flag (default in-process). Both modes tested, identical figures; in-process about 4x faster after setup. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T12:54:10+01:00] update | DTMicroscope feedback resampling
+Found Fourier-resampling ringing in upstream `real_PI`; added `scripts/dt_feedback.py` (linear upsampling, per-pixel averaging, variable tip speed). Small effect on the sample dataset. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T13:01:22+01:00] update | DTMicroscope Z-piezo model
+Added a second-order Z-piezo model with a real-time PI controller to `scripts/dt_feedback.py`. Raising the clock alone just strengthens upstream's per-sample gains, and upstream's loop is stable only because of its surface clamp. Routh limit Ki < 2 zeta w0 reproduced. See [digital twins 2026](concepts/digital-twins-2026.md).
