@@ -24,7 +24,9 @@ topic open).
 ## Open questions and blockers
 - Project topic: challenges are on the Miro board since 2026-12-14; not yet read into the KB.
 - Naio hardware use and allowed scope: deferred by user until the challenges are read.
-- Private repo vs open-submission rule. See [gotchas](gotchas.md).
+- Open-submission rule: decided 2026-12-14, separate public repo generated from an allowlist
+  ([ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), [git-publish](workflows/git-publish.md)).
+  Nothing is on the allowlist yet.
 
 ## Next concrete action
 Read the Miro challenges with the user and file them in the KB, then define project goal, constraints and first
