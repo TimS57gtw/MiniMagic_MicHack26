@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-14T09:42:57+01:00
+Updated: 2026-12-14T10:06:16+01:00
 
 ## Objective and status
 Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1 done; second machine open).
@@ -21,11 +21,11 @@ Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1
 
 ## Next concrete action
 Challenges are released 2026-12-14: read them with the user, then define project goal, constraints and first
-milestone. In parallel onboard PC 2 per root `README.md`.
+milestone. In parallel onboard PC 2 per root `README.md`. Digital twins: [how-to](concepts/digital-twins-2026.md); DTMicroscope deps in `environment.yml`
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
-- Uncommitted work: none expected after the setup commit.
+- Uncommitted work: KB updates from 2026-12-14 (2024 paper, digital twins, judging); not yet committed.
 - Tests: none; no application code.
 - Running processes: none.
 

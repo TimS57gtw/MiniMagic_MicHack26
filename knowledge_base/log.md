@@ -12,3 +12,11 @@ Env `microhack` created from `environment.yml`; user set Naio hardware use as op
 ## [2026-12-14T08:53:03+01:00] checkpoint | env, first push, handoff
 Snapshot: [session](sessions/2026-12-14-085303-env-push-handoff.md). Added root `README.md` (new-PC setup, daily loop).
 
+## [2026-12-14T09:57:58+01:00] ingest | Mic-hackathon 2024 paper (arXiv:2506.08423)
+[Summary](sources/2026-12-14-mic-hackathon-2024-paper.md): 2024 rubric (0-5 on innovation, technical execution, difficulty, teamwork, presentation), winners, deliverables. Setup plan row 8 marked done.
+
+## [2026-12-14T10:06:16+01:00] ingest | 2026 digital twins + DTMicroscope test run
+New [concept page](concepts/digital-twins-2026.md); AFM twin run locally (throwaway venv). Judging section and 2026 timeline added to [project overview](project-overview.md); Windows server gotcha in [gotchas](gotchas.md).
+
+## [2026-12-14T10:54:50+01:00] setup | git-sync skill, DTMicroscope tour notebook
+New [git-sync workflow](workflows/git-sync.md) + `.gitattributes` union merge for log and index files. Tour notebook `scratches/DTM_Test.ipynb`. Env-activation crash recorded in [gotchas](gotchas.md).

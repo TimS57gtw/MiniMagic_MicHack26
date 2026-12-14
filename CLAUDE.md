@@ -10,7 +10,8 @@ At the start of a session, read:
 
 Then read only the topic pages relevant to the user's current task.
 Use the shared workflows in `knowledge_base/workflows/`:
-`kb-resume`, `kb-checkpoint`, `kb-query`, `kb-ingest`, and `kb-lint`.
+`kb-resume`, `kb-checkpoint`, `kb-query`, `kb-ingest`, `kb-lint`, and
+`git-sync` (user-invoked: commit, merge, push, KB conflict rules).
 If skill discovery is unavailable, read the corresponding workflow file directly.
 
 Save significant decisions and discoveries as they arise. Before ending or
@@ -29,7 +30,7 @@ plan, and update that plan's status accordingly.
   Per-machine Claude memory (`~/.claude/projects/...`) does not sync; put
   anything the other machine needs into the KB.
 - `git pull` before starting work and before `/kb-resume`; checkpoint, then
-  commit and push the KB when the user asks.
+  `/git-sync` when the user asks to commit or push.
 - Python: conda env `microhack` (Python 3.12), defined by `environment.yml`. Never bare `python`.
   The interpreter path differs per PC: it is in the untracked `CLAUDE.local.md`. New dependency:
   add it to `environment.yml`, then `conda env update -n microhack -f environment.yml --prune`

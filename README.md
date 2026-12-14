@@ -20,9 +20,4 @@ root and run `/kb-resume`.
 1. `git pull`, then `/kb-resume`.
 2. Work. New dependency: add to `environment.yml`, then
    `conda env update -n microhack -f environment.yml --prune` on both PCs.
-3. `/kb-checkpoint`, commit, push.
-
-## Open
-
-Prior STM-simulation / ML-DFT work is not in the repo yet. Hackathon
-submissions must be open, so decide whether it is publishable before adding it.
+3. `/kb-checkpoint`, then `/git-sync` (commits, merges the other PC's work, resolves KB conflicts, pushes).

@@ -6,7 +6,7 @@
   [QA3] .../organizer-qa/, [FAQ3] .../faq/, [RES3] .../resources/, [DT3] .../digital_twins/, [SITES3] .../sites/,
   [BH3] .../beyond-hackathon/, [H2-AW] /mic_hackathon_2/awards/, [H2-SUB] /mic_hackathon_2/submissions/,
   [H2-SUM] /mic_hackathon_2/summary/, [H1] /mic-hackathon/, [H1-P] /mic-hackathon/projects/, [H1-S] /mic-hackathon/submission
-- Not read: arXiv:2506.08423 beyond abstract; Slack/Miro.
+- Not read: Slack/Miro. arXiv:2506.08423 read 2026-12-14: see [2024 paper summary](2026-12-14-mic-hackathon-2024-paper.md) (gives the 2024 rubric).
 
 ## 1. This edition (2026)
 - Hacking 15-17 Dec; 14 Dec is challenge release / Miro access. Registration listed open until 13 Dec [H3].

@@ -10,3 +10,11 @@ dependencies:
   - scipy
   - matplotlib
   - ipykernel
+  - pip:
+      # DTMicroscope AFM digital twin (knowledge_base/concepts/digital-twins-2026.md)
+      - pyro5
+      - sidpy
+      - pynsid
+      - scifireaders
+      - numba
+      - git+https://github.com/pycroscopy/DTMicroscope.git@17245ba

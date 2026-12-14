@@ -1,6 +1,6 @@
 # Project overview: HackathonNSF
 
-Updated: 2026-12-11. Source: [brainstorming notes](sources/2026-12-11-brainstorming.md).
+Updated: 2026-12-14. Sources: [brainstorming notes](sources/2026-12-11-brainstorming.md), [2024 paper](sources/2026-12-14-mic-hackathon-2024-paper.md).
 
 ## Goal
 Take part in Microscopy Hackathon 3 (https://kaliningroup.github.io/mic_hackathon_3/).
@@ -18,10 +18,19 @@ use an existing one.
 - Real-instrument use is optional (user, 2026-12-11): keep it in mind, decide during the hackathon.
 - Assets: two workstations (32 GB RAM, Nvidia GPU with CUDA); a real Nanosurf
   Naio AFM and Naio STM for measurements; prior work on STM image simulation,
-  fast data generation, ML DFT (to be added to this KB; not yet ingested).
+  fast data generation, ML DFT.
 - Submission (Not verified, from [research](sources/2026-12-11-research-prior-hackathons.md)): due Thu 2026-12-17
   23:59 EST; ~2-minute video, 1-2 page summary, code; everything submitted must be open.
 - Wanted: one shared Anaconda env, one shared private git repo, one shared KB.
+
+## Judging (what we optimise for)
+- 2026 stated focus: "domain understanding, physical significance, and solution robustness"; rubric not disclosed
+  ([research](sources/2026-12-11-research-prior-hackathons.md), Not verified).
+- 2024 general prize: organisers scored 0-5 on innovation, technical execution, difficulty, teamwork,
+  presentation ([2024 paper](sources/2026-12-14-mic-hackathon-2024-paper.md)). Assume similar unless 2026 says otherwise.
+- Sponsor awards (Nanosurf, Asylum AFM/SPM, Anthropic agent-instrument, ...) are picked separately.
+- 2026 timeline (site, read 2026-12-14): challenges on the Miro board from 14 Dec; final presentations and submissions 17 Dec;
+  jury judging 18 Dec to Jan 2027; awards announced Jan 2027.
 
 ## Success criteria
 Not defined yet.

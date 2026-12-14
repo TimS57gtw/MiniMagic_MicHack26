@@ -13,7 +13,7 @@
 | 2 | Git repo with `origin`, first push | Done | 2026-12-11 |
 | 3 | Research prior hackathons | Done | [summary](../sources/2026-12-11-research-prior-hackathons.md) |
 | 4 | Explore Nanosurf Python packages | Done (web); hardware check open | [summary](../sources/2026-12-11-research-nanosurf-python.md) |
-| 5 | AFM digital twin: build or reuse | Researched; decision pending | [summary](../sources/2026-12-11-research-digital-twins.md): reuse DTMicroscope for AFM, no STM twin exists |
+| 5 | AFM digital twin: build or reuse | Tested 2026-12-14; decision pending | [summary](../sources/2026-12-11-research-digital-twins.md): reuse DTMicroscope for AFM, no STM twin exists; [how-to](../concepts/digital-twins-2026.md) |
 | 9 | (optional, only if hardware is used) On instrument PC: scripting option active? `nanosurf` 2.0.7 vs 1.14.1 with Naio? simulation mode scriptable? | Planned | needs Naio control software |
 | 10 | Check what is allowed (own instrument, own project) | Deferred | user: decide when challenges are released 2026-12-14 |
 | 6 | Shared conda env | Done on PC 1 | `microhack`, Python 3.12.16, `environment.yml`; PC 2 pending |
