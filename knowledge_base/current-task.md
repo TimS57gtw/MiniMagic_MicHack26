@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-11T16:17:33+01:00
+Updated: 2026-12-14T08:53:03+01:00
 
 ## Objective and status
 Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1 done; second machine open).
@@ -20,8 +20,8 @@ Pre-hackathon project setup. Status: In progress (KB, git, research, env on PC 1
 - Private repo vs open-submission rule; is prior work publishable?
 
 ## Next concrete action
-Onboard PC 2: clone, `conda env create -f environment.yml`, write `CLAUDE.local.md`, `/kb-resume`.
-Then ingest prior work once its publishability is clear.
+Challenges are released 2026-12-14: read them with the user, then define project goal, constraints and first
+milestone. In parallel onboard PC 2 per root `README.md`. Ingest prior work once its publishability is clear.
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
@@ -30,4 +30,4 @@ Then ingest prior work once its publishability is clear.
 - Running processes: none.
 
 ## Latest checkpoint
-[sessions/2026-12-11-160722-bootstrap-and-research.md](sessions/2026-12-11-160722-bootstrap-and-research.md)
+[sessions/2026-12-14-085303-env-push-handoff.md](sessions/2026-12-14-085303-env-push-handoff.md)
