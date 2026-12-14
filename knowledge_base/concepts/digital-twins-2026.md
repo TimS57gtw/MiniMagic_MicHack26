@@ -24,6 +24,13 @@ The page states no registration, API keys or usage rules. The 2026 challenges ar
   arrays directly. Tour notebook flag `USE_SERVER` switches modes; tested 2026-12-14, both give identical figures.
   Only one process can open the `.h5` (the twin opens it read-write), so in-process fails while a server holds it.
 - Sample dataset: `DTMicroscope/test/datasets/dset_spm1.h5`, `Compound_Dataset_1`, 5 x 5 um, 256 x 256.
+  - It is a real recording (file metadata, read 2026-12-14): Asylum Research MFP-3D, PFM mode, 2024-08-20,
+    0.40 lines/s, integral gain 10. Sample material not named in the fields checked. So "clean" is not the true
+    surface: it already carries that measurement's tip and feedback effects.
+  - The twin emulates no specific instrument (`instrument_vendor = 'generic'`). Its flavour is Asylum: the
+    `data/AFM/` files are from a Cypher (PMN-PT 2014, PTO 2017) or carry no model (PZT 2010), and `I` is divided
+    by 1e4 "to make it comparable with real AR coeficient". Nothing in it is Nanosurf-specific.
+  - `data_source='generate'` is an empty placeholder: the twin cannot make synthetic surfaces.
   - Channels: HeightRetrace, Amplitude1/2Retrace, Phase1/2Retrace, FrequencyRetrace.
   - Plus a "Response" point cloud with 198-point spectra and 8 signals.
   - More AFM data (PTO, PZT, PMN-PT, BEPS) in `data/AFM/*.h5`; STM data in `data/STM/stm_datasets*.h5`
@@ -58,18 +65,57 @@ The page states no registration, API keys or usage rules. The 2026 challenges ar
   - The image goes through grey-scale dilation on the 0..1-normalised image, with the kernel height scaled to
     the image's z range, then is rescaled back to metres.
 - **`tip_doubling`** sums the Gaussians (`r_tip[i]`, `center[i]`), weighted by `length_coef[i]` and normalised.
-  The ghost is faint in the image, but it shifts features (RMSE 27-51 nm vs clean on the sample). The bottom
-  edge shows a padding artefact.
+  The ghost is faint in the image. The RMSE of 27-51 nm vs clean on the sample is **almost all a constant z
+  offset**, not shifted features (corrected 2026-12-14, see "Using the twin for training data"). Pixels within
+  about 12 px of the edges are affected by the `-1` padding.
 - **`real_PID`:**
   - Each line is resampled to `sample_rate/scan_rate` points (defaults 2000 Hz / 0.5 lines/s).
   - Integral memory is `buffer_length` (40), with an effective gain of `I/1e4`, scaled to match Asylum
     Research's I.
   - The tip never goes below the surface (`max(trace, ...)`). `dz` in metres adds a constant offset.
   - Sample RMSE vs clean: I=1 8.7 nm (lag), I=10 5.3 nm (best), I=50 7.4 nm (ringing). Raising `scan_rate` to
-    3 Hz pushes I=10 to 8.4 nm.
+    3 Hz pushes I=10 to 8.4 nm. These runs used `dz` = 5 nm, and 5.0 nm of each figure is that constant offset.
+    With the mean removed: I=1 6.2, I=3 3.4, I=10 1.6, I=30 2.1, I=50 4.9 nm.
+  - With `dz` = 0 there is no ringing: the `max()` clamp stops overshoot, and the error only falls as I rises
+    (6.0 nm at I=1, 0.4 nm at I=50). In the tested range (I up to 50) an optimum in I appears only for `dz` > 0.
 - **Stacking workaround:** import `scanning`, `tip_doubling`, `real_tip`, `real_PI` from
   `DTMicroscope.base.afm_artefacts` and chain them on the clean `get_scan()` array on the client side.
   Add noise yourself.
+
+## Using the twin for training data
+Measured on PC 2, 2026-12-14, with `scratches/dtm_probe.py` (arguments: data folder, output folder) on
+`dset_spm1.h5` HeightRetrace (256 x 256, 19.6 nm/px, z range 104.9 nm). DTMicroscope `17245ba`.
+
+- **The server is not needed.** The artefacts are plain functions on any 2D array:
+  `scanning(img, real_tip(...))`, `scanning(img, tip_doubling(...))`, `real_PI(img, ...)` from
+  `DTMicroscope.base.afm_artefacts`. `AFM_Microscope(data_path=...)` loads a file in-process in 0.16 s and
+  returns the same array as the server. A Pyro round trip costs about 260 ms per image (list serialisation).
+- **Speed per 256 x 256 image:**
+  - `scanning` (numba): 4.2 ms, about 240 images/s.
+  - `real_PI` (Python loop, 4000 samples per line): 7.8 s, about 460 images/h.
+  - A numba port of `PI_trace` takes 18 ms in-process and reproduces the original to 4e-23 m. Use the shared
+    one: `scripts/dt_server.py::patch_artefacts()` (see "Performance"; PC 1 built the same fix independently).
+    The probe script carries its own copy only for this measurement.
+- **Little real data.** The pip install ships no data. The repo has `dset_spm1.h5` plus 16 files in `data/AFM/`
+  with a `HeightRetrace` image (PMN-PT, PTO, PZT ferroelectric films, 256 x 256, one 256 x 128) and one BEPS
+  spectral image. That is 17 height maps of one sample class; variety has to come from synthetic surfaces,
+  crops and augmentation, or our own scans. `data/STM/*.h5` (74 MB each) not inspected.
+- **Label leaks and non-physical parameters to handle before training:**
+  - The tip is defined relative to each image, not in nm. The kernel is always 25 x 25 px, and its height is
+    the image's own z range. One spike pixel that doubled the z range cut the effect of `r_tip` 0.2 from
+    2.8 to 1.5 nm RMSE elsewhere in the image. The same `r_tip` is a different physical tip on every image.
+  - `tip_doubling` divides the kernel by `sum(length_coef)`, so its peak is below 1 and the whole image drops
+    by `(1 - peak) * z range`: -50.4 nm for two equal tips, -25.7 nm for `[1, 0.3]`. Mean removed, the
+    difference to clean is 4.6 and 9.1 nm (3.9 and 4.3 nm away from the edges). A close pair
+    (centres 0.45 and 0.55) leaves 0.13 nm: not detectable.
+  - `real_tip` is a pure dilation (output never below input). `r_tip` 0.05 changes this sample by 0.03 nm, so
+    it is effectively "no artefact"; 0.2 gives 2.5 nm, 0.6 gives 7.9 nm.
+  - An off-centre `center` is a rigid image shift (`[0.9, 0.5]` is 10 px along array axis 1) plus about
+    1.5 nm residual. Against an unshifted ground truth that reads as 16 nm RMSE.
+  - `real_PID` adds `dz` as a constant offset. The fast axis is array axis 0.
+  - So level or mean-subtract every image, input and target, before training. Otherwise a model can read the
+    artefact class from the z offset alone.
+- Missing from the twin: noise, drift, creep, hysteresis, line offsets, tilt. Add these in our own code.
 
 ## Starter tasks in the notebooks (`notebooks/AFM/`, Colab badges)
 - 0: basic functionality.
@@ -87,6 +133,8 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
   upstream problems: the `run_server_afm` entry point uses `nohup` and fails on Windows, and `real_PID` is slow
   (see "Performance" below).
 - Pass an absolute `data_path`. The notebooks' relative path only works from inside the repo.
+- Loading opens the `.h5` read-write and changes one byte (offset 21, HDF5 status flag, 1 to 0; seen on PC 2,
+  2026-12-14). The DTMicroscope clone then shows `dset_spm1.h5` as modified in `git status`. Harmless.
 - Tested 2026-12-14 in a throwaway venv (Python 3.12, numba 0.68.1, sidpy 0.12.9): load, all scan types,
   spectra and all three artefacts worked.
 

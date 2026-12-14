@@ -27,6 +27,9 @@ Pure-Python PI loop in upstream `PI_trace` (10-21 s per scan). `scripts/dt_serve
 ## [2026-12-14T11:21:51+01:00] setup | PC 2 onboarding
 Env `microhack` created on PC 2 from `environment.yml`; untracked `CLAUDE.local.md` written. Non-activated BLAS crash reproduced on PC 2: [gotchas](gotchas.md). [Setup plan](plans/2026-12-11-project-setup.md) rows 6 and 7 done; [current task](current-task.md) updated.
 
+## [2026-12-14T11:29:44+01:00] finding | DTMicroscope twin probed for training-data use
+New section "Using the twin for training data" in [digital twins 2026](concepts/digital-twins-2026.md): server not needed, speed figures, data inventory, z-offset label leaks. Two RMSE claims on that page corrected. Evidence: `scratches/dtm_probe.py`.
+
 ## [2026-12-14T12:36:45+01:00] update | DTMicroscope in-process mode
 Tour notebook `scratches/DTM_Test.ipynb` got a `USE_SERVER` flag (default in-process). Both modes tested, identical figures; in-process about 4x faster after setup. See [digital twins 2026](concepts/digital-twins-2026.md).
 
@@ -35,3 +38,9 @@ Found Fourier-resampling ringing in upstream `real_PI`; added `scripts/dt_feedba
 
 ## [2026-12-14T13:01:22+01:00] update | DTMicroscope Z-piezo model
 Added a second-order Z-piezo model with a real-time PI controller to `scripts/dt_feedback.py`. Raising the clock alone just strengthens upstream's per-sample gains, and upstream's loop is stable only because of its surface clamp. Routh limit Ki < 2 zeta w0 reproduced. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T13:13:42+01:00] setup | PC 2 sample data on D:, notebook path list
+DTMicroscope cloned outside the repo on PC 2; `scratches/DTM_Test.ipynb` now picks the clone from a per-PC `_candidates` list and its double-tip text is corrected. Convention in [patterns](patterns.md); `.h5` modified-on-open note in [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T14:25:14+01:00] checkpoint | PC 2 onboarding, twin probed
+Snapshot: [session](sessions/2026-12-14-142514-pc2-onboarding-twin-probe.md). Changed: [current task](current-task.md), [digital twins 2026](concepts/digital-twins-2026.md) (base-scan provenance), [project overview](project-overview.md) (site re-read), [plans](plans/index.md).
