@@ -28,7 +28,8 @@ as an Obsidian vault is optional.
 ## Workflows
 - [kb-checkpoint](workflows/kb-checkpoint.md), [kb-resume](workflows/kb-resume.md),
   [kb-query](workflows/kb-query.md), [kb-ingest](workflows/kb-ingest.md),
-  [kb-lint](workflows/kb-lint.md), [git-sync](workflows/git-sync.md)
+  [kb-lint](workflows/kb-lint.md), [git-sync](workflows/git-sync.md),
+  [git-publish](workflows/git-publish.md)
 
 | Operation | Command |
 |---|---|
@@ -38,3 +39,4 @@ as an Obsidian vault is optional.
 | Incorporate a source | `/kb-ingest source-path` |
 | Audit the knowledge base | `/kb-lint` |
 | Commit, merge with the other PC, push | `/git-sync` |
+| Publish cleared files to the public submission repo | `/git-publish` |

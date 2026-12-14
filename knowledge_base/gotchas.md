@@ -8,7 +8,8 @@ plus symptoms, evidence, fix, and residual risk.
 ## ANTICIPATED: private repo vs open-submission rule
 - Symptom: hackathon FAQ says all submitted data, code, results must be open; shared repo is private.
 - Evidence: [research summary](sources/2026-12-11-research-prior-hackathons.md) (Not verified by us).
-- Fix: keep unpublished prior work and secrets out of the repo, or plan a separate public submission repo.
+- Fix: separate public submission repo generated from an allowlist, never linked to this one:
+  [ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), [git-publish](workflows/git-publish.md).
 - Residual risk: prior STM-simulation / ML-DFT work; decide before ingesting it.
 
 ## ANTICIPATED: `nanosurf` 2.x may not support Naio

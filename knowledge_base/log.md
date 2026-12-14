@@ -35,3 +35,9 @@ Found Fourier-resampling ringing in upstream `real_PI`; added `scripts/dt_feedba
 
 ## [2026-12-14T13:01:22+01:00] update | DTMicroscope Z-piezo model
 Added a second-order Z-piezo model with a real-time PI controller to `scripts/dt_feedback.py`. Raising the clock alone just strengthens upstream's per-sample gains, and upstream's loop is stable only because of its surface clamp. Routh limit Ki < 2 zeta w0 reproduced. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T13:56:29+01:00] update | DTMicroscope noise options
+Added loop (detector) noise, Z-sensor noise, 1/f noise, x/y/z drift and line jumps to `scripts/dt_feedback.py`, all off by default and seedable. The twin itself has no noise. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T13:58:28+01:00] decision | Public submission repo via allowlist
+User decision: public repo generated from cleared paths, never revealing this repo. [ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), new workflow [git-publish](workflows/git-publish.md), `publish/` (allowlist, denylist, notebook stripper).
