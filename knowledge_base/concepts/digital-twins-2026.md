@@ -48,6 +48,11 @@ The page states no registration, API keys or usage rules. The 2026 challenges ar
   - Only the first effect in the list is applied (`_apply_modification` returns inside the loop), so they
     don't stack. Not verified as intended.
   - No noise, drift, creep or hysteresis models.
+    - Checked in code 2026-12-14: AFM has no random term at all. The replayed data carries the original
+      instrument's noise, but it is frozen: identical on every call, so averaging repeated scans removes nothing.
+      `_generate_synthetic_data(noise_level)` is a stub returning None. The only randomness: `tip_doubling` without
+      `center` draws random apex positions. STEM (`base/stem.py`) does add Poisson shot and detector noise scaled
+      by dwell time.
 
 ### What the parameters mean (from `afm_artefacts.py`, checked by test run 2026-12-14)
 - **Tip models are in kernel units, not metres.**
@@ -159,3 +164,29 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
 - Self-checks in `__main__`: flat surface settles at surface + dz, more Ki tracks steps better, Routh limit,
   clock independence, plus the earlier resampling and speed checks.
 - Not verified: real Naio values for f0, zeta, Z range and slew rate. Look them up before fitting real data.
+
+## Noise options (`scripts/dt_feedback.py`, 2026-12-14)
+- The DTMicroscope AFM twin has no noise: it replays the recorded scan, identical every call. Noise is
+  added in `dt_feedback.py`; all options default off (output then bit-identical to before, checked).
+- `pid_line(..., loop_noise=<m>, sensor_noise=<m>, rng=<seed or Generator>)`:
+  - `loop_noise`: white detector noise (std per controller sample) added to the error the controller sees,
+    in both modes (ideal path: `pi_trace_noisy`, a copy of `pi_trace_fast` with noise, clamp on the true
+    surface; `dt_server.pi_trace_fast` is unchanged). The loop low-passes it to its bandwidth and pixels
+    average it: 1 nm loop noise gives 0.033 nm recorded std (piezo, Ki 1000/s, 100 kHz) and 0.088 nm
+    (ideal path, defaults), on a flat surface.
+  - `sensor_noise`: white Z-sensor noise, std per recorded pixel, added after feedback (std = value, checked).
+- `pid_scan(..., drift=(vx, vy, vz), pink=<m>, line_jump=<m>, line_jump_p=1.0, rng=...)`:
+  - `drift`: vx along the line and vy across lines in pixels/s, vz in m/s; time = line index x line time +
+    time in line (constant-speed pixel times). x/y move where the tip samples the surface (bilinear);
+    vz is added to the surface, so the loop tracks it. Checked: ridge shifts 32 px for expected 31.5,
+    y and z drift as expected.
+  - `pink`: std of 1/f noise on the recorded height, one FFT-shaped series over the whole scan in scan
+    order (correlated across lines). Spectrum slope -1.00 checked.
+  - `line_jump`: random per-line z offset (std), applied to each line with probability `line_jump_p`.
+- Demo on `dset_spm1.h5` (256 x 256, piezo mode 100 kHz, f0 10 kHz, zeta 0.1, Ki 1000/s): RMSE vs the
+  twin's clean scan 0.138 nm clean (4.4 s); with loop noise 0.1 nm, sensor 0.05 nm, pink 0.05 nm, line
+  jumps 0.2 nm and no drift 0.257 nm; adding drift (0.02 px/s in x and y, 2 pm/s in z) gives 6.3 nm (5.0 s),
+  because the image shifts ~10 px over the 512 s scan. RMSE against the undrifted image is the wrong
+  metric once drift is on.
+- Not verified: realistic magnitudes for the Naio (detector noise, drift rates, line jumps). The demo
+  values are guesses.
