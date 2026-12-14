@@ -26,3 +26,6 @@ Pure-Python PI loop in upstream `PI_trace` (10-21 s per scan). `scripts/dt_serve
 
 ## [2026-12-14T11:21:51+01:00] setup | PC 2 onboarding
 Env `microhack` created on PC 2 from `environment.yml`; untracked `CLAUDE.local.md` written. Non-activated BLAS crash reproduced on PC 2: [gotchas](gotchas.md). [Setup plan](plans/2026-12-11-project-setup.md) rows 6 and 7 done; [current task](current-task.md) updated.
+
+## [2026-12-14T12:36:45+01:00] update | DTMicroscope in-process mode
+Tour notebook `scratches/DTM_Test.ipynb` got a `USE_SERVER` flag (default in-process). Both modes tested, identical figures; in-process about 4x faster after setup. See [digital twins 2026](concepts/digital-twins-2026.md).

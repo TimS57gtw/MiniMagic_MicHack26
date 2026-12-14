@@ -19,6 +19,10 @@ The page states no registration, API keys or usage rules. The 2026 challenges ar
 - Server: `DTMicroscope/server/server_afm.py`, a Pyro5 object `microscope.server` on port **9092**
   (STEM: 9091). The client is `Pyro5.api.Proxy("PYRO:microscope.server@localhost:9092")`.
 - Arrays come back as `(list, shape, dtype)`. Rebuild them with `np.array(a, dtype=dtype).reshape(shape)`.
+- **The server is optional.** `server_afm.py` is a thin wrapper around `DTMicroscope.base.afm.AFM_Microscope`;
+  the same calls work in-process (`AFM_Microscope(data_path=...)`, then `setup_microscope`) and return numpy
+  arrays directly. Tour notebook flag `USE_SERVER` switches modes; tested 2026-12-14, both give identical figures.
+  Only one process can open the `.h5` (the twin opens it read-write), so in-process fails while a server holds it.
 - Sample dataset: `DTMicroscope/test/datasets/dset_spm1.h5`, `Compound_Dataset_1`, 5 x 5 um, 256 x 256.
   - Channels: HeightRetrace, Amplitude1/2Retrace, Phase1/2Retrace, FrequencyRetrace.
   - Plus a "Response" point cloud with 198-point spectra and 8 signals.
@@ -112,4 +116,6 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
   PC's first run, while numba writes its cache.
 - **Remaining cost:** about 0.3 s per channel is Pyro5 serialising each array as a Python list
   (`serialize_array` uses `tolist()`). Request only the channels you need.
+- **In-process mode avoids that cost:** tour notebook sections 1-8 took about 5 s in-process vs about 22 s via
+  the server (PC 1). In-process setup takes about 11 s instead of 4 s, because the kernel loads the dataset itself.
 - After a DTMicroscope update, check whether upstream fixed `PI_trace`, then drop the patch.
