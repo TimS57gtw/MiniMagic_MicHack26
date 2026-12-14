@@ -8,7 +8,8 @@ plateaus overshoot ~15 % and flat areas dip. This version:
 - lets the tip speed vary along the line (per-pixel relative speed, same total line time),
 - records each pixel as the mean of the controller samples taken while the tip is inside that pixel.
 
-The controller itself is the same as upstream (`dt_server.pi_trace_fast` == `afm_artefacts.PI_trace`).
+The controller itself is the same as upstream (`pi_trace_fast` == `afm_artefacts.PI_trace`, checked by
+`dt_server.check_equivalence`).
 
 Optional Z-piezo model (`f0` given): a real-time PI controller (position form, `Kp` dimensionless,
 `Ki` in 1/s, so results do not depend on `sample_rate` beyond discretisation) drives a damped second-order
@@ -25,18 +26,38 @@ Noise (all off by default; the DTMicroscope twin itself has none): per line, `lo
 in the error signal, filtered by the loop) and `sensor_noise` (white, on the recorded pixels); per scan,
 `drift` (x/y in pixels/s, z in m/s), `pink` (1/f noise on the recorded height across the whole scan) and
 `line_jump` (random per-line offsets). Pass `rng` (Generator or seed) for reproducible noise.
+
+Tip (`tip_dilate`): sphere-capped cone in physical units (radius, half-angle, pixel size in m), applied to
+the true surface by grey dilation before `pid_scan`. Works on any height array, e.g. synthetic surfaces.
+Needs numpy, numba and scipy only; DTMicroscope is optional (used in the self-check if installed).
 """
 from __future__ import annotations
 
 import numba
 import numpy as np
 
-from dt_server import pi_trace_fast
+
+@numba.njit(cache=True)
+def pi_trace_fast(trace: np.ndarray, P: float = 0.0, I: float = 10.0, length: int = 40,
+                  dz: float = 0.0) -> np.ndarray:
+    """Same PI controller as DTMicroscope's ``afm_artefacts.PI_trace``, O(1) per sample."""
+    out = np.empty_like(trace)
+    out[0] = trace[0]
+    buf = np.zeros(length)
+    acc = 0.0
+    k = 0
+    for i in range(len(trace) - 1):
+        err = out[i] - trace[i] - dz
+        acc += err - buf[k]
+        buf[k] = err
+        k = (k + 1) % length
+        out[i + 1] = max(trace[i + 1], out[i] - P * err - I / 1e4 * acc)
+    return out
 
 
 @numba.njit(cache=True)
 def pi_trace_noisy(trace, P, I, length, dz, noise):
-    """`dt_server.pi_trace_fast` with `noise[i]` (m) added to the error the controller sees.
+    """`pi_trace_fast` with `noise[i]` (m) added to the error the controller sees.
 
     The surface clamp uses the true surface: the noise is in the detector, not in the sample.
     """
@@ -130,29 +151,50 @@ def pink_noise(n: int, rng: np.random.Generator) -> np.ndarray:
 
 def pid_scan(scan: np.ndarray, scan_rate: float = 0.5, speed: np.ndarray | None = None,
              drift: tuple[float, float, float] = (0.0, 0.0, 0.0), pink: float = 0.0, line_jump: float = 0.0,
-             line_jump_p: float = 1.0, rng: np.random.Generator | int | None = None, **kw) -> np.ndarray:
+             line_jump_p: float = 1.0, rng: np.random.Generator | int | None = None,
+             trace: str = "forward", **kw) -> np.ndarray:
     """`pid_line` on every line, same orientation as upstream `real_PI` (lines are `scan.T` rows).
+
+    speed: None (constant), 1D (relative speed per pixel along the line; every line takes 1/scan_rate), or
+    2D with the scan's shape (speed per pixel relative to nominal, where 1 = 1/(scan_rate * pixels per line)
+    per pixel; line times then differ between lines).
+    trace: "forward" scans each line from pixel 0, "backward" (retrace) from the last pixel.
 
     drift: (vx, vy, vz) thermal drift; vx along the line and vy across lines in pixels/s, vz in m/s.
     x/y shift where the tip samples the surface (bilinear, edge values beyond the image); vz adds
     vz * t to the surface, so the loop tracks it. Time t = line index * line_time + time in line
-    (pixel time assumes constant speed, also when `speed` is given).
+    (pixel times follow `speed` and `trace`).
     pink: std (m) of 1/f noise added to the recorded height, one series over the whole scan in scan order.
     line_jump: std (m) of a random z offset added to each recorded line with probability line_jump_p.
     rng: Generator or seed, shared by all noise sources (also `pid_line`'s).
     """
+    if trace not in ("forward", "backward"):
+        raise ValueError("trace must be 'forward' or 'backward'")
     rng = np.random.default_rng(rng)
     lines = scan.T.astype(float)
     nl, n = lines.shape
     T = 1.0 / scan_rate
+    if speed is None or np.ndim(speed) == 1:                  # dwell (s) per pixel, scan[x, y].T layout
+        d = 1.0 / (np.ones(n) if speed is None else np.asarray(speed, float))
+        dwell = np.tile(d * T / d.sum(), (nl, 1))
+    else:
+        dwell = (T / n) / np.asarray(speed, float).T
+        if dwell.shape != lines.shape:
+            raise ValueError("2D speed must have the scan's shape")
+    xs = np.arange(n)
+    if trace == "backward":                                   # scan every line from its far end
+        lines, dwell, xs = lines[:, ::-1], dwell[:, ::-1], xs[::-1]
     vx, vy, vz = drift
     if vx or vy or vz:
         from scipy.ndimage import map_coordinates
-        t = (np.arange(nl)[:, None] + (np.arange(n) + 0.5) / n) * T   # time at each pixel (s)
-        xi, yi = np.arange(n)[None, :] + vx * t, np.arange(nl)[:, None] + vy * t
+        start = np.concatenate([[0.0], np.cumsum(dwell.sum(1))[:-1]])[:, None]
+        t = start + np.cumsum(dwell, 1) - dwell / 2            # time at each pixel centre (s)
+        xi, yi = xs[None, :] + vx * t, np.arange(nl)[:, None] + vy * t
         lines = map_coordinates(scan, [xi, yi], order=1, mode="nearest") if vx or vy else lines
         lines = lines + vz * t
-    out = np.stack([pid_line(r, T, speed, rng=rng, **kw) for r in lines])
+    out = np.stack([pid_line(r, w.sum(), 1.0 / w, rng=rng, **kw) for r, w in zip(lines, dwell)])
+    if trace == "backward":
+        out = out[:, ::-1]
     if pink:
         out += pink * pink_noise(out.size, rng).reshape(out.shape)
     if line_jump:
@@ -160,8 +202,64 @@ def pid_scan(scan: np.ndarray, scan_rate: float = 0.5, speed: np.ndarray | None 
     return out.T
 
 
+def time_ramp_speeds(n: int, m: int, v_start: float, v_end: float) -> tuple[np.ndarray, np.ndarray]:
+    """Speed maps (forward, backward) for a joint trace/retrace scan whose tip speed rises linearly in time.
+
+    Time order: line 0 forward, line 0 backward, line 1 forward, ... (n pixels per line, m lines). Speeds are
+    relative to nominal (1 = one pixel per 1/(scan_rate * n) s), as `pid_scan`'s 2D `speed` expects; pass the
+    first map with trace="forward" and the second with trace="backward". Each pixel gets its mean speed:
+    v(t) = v_start + a t covers s(t) = v_start t + a t^2 / 2 pixels, so pixel k spans t(k)..t(k+1).
+    """
+    S = 2 * n * m                                             # pixels along the whole path
+    a = (v_end ** 2 - v_start ** 2) / (2 * S)                 # from v_end^2 = v_start^2 + 2 a S
+    s = np.arange(S + 1.0)
+    t = s / v_start if a == 0 else (np.sqrt(v_start ** 2 + 2 * a * s) - v_start) / a
+    v = 1.0 / np.diff(t)                                      # mean speed per pixel, in time order
+    per_line = v.reshape(m, 2 * n)                            # [line, fwd pixels 0..n-1, bwd pixels n-1..0]
+    return per_line[:, :n].T.copy(), per_line[:, n:][:, ::-1].T.copy()
+
+
+def tip_profile(r: np.ndarray, R: float, half_angle: float) -> np.ndarray:
+    """Height (m) of a sphere-capped cone above its apex at lateral distance r (m).
+
+    R: apex radius (m); half_angle: cone half-angle (degrees). The sphere meets the cone tangentially
+    at r_t = R cos(theta).
+    """
+    th = np.radians(half_angle)
+    r = np.abs(np.asarray(r, float))
+    rt = R * np.cos(th)
+    sphere = R - np.sqrt(np.maximum(R * R - np.minimum(r, rt) ** 2, 0.0))
+    return np.where(r <= rt, sphere, R * (1 - np.sin(th)) + (r - rt) / np.tan(th))
+
+
+def tip_dilate(surface: np.ndarray, dx: float, dy: float | None = None, R: float = 10e-9,
+               half_angle: float = 20.0) -> np.ndarray:
+    """Image of `surface` (heights in m, `scan[x, y]`) taken with a sphere-capped cone tip.
+
+    dx, dy: pixel size (m) along axis 0 and 1 (dy defaults to dx). R: apex radius (m);
+    half_angle: cone half-angle (degrees). The tip's apex height at each pixel is the lowest it can sit
+    without touching the surface (grey dilation with the inverted tip); it never lies below the surface.
+    Only the part of the tip within the surface's height range can touch, so the kernel is cut there.
+    """
+    from scipy.ndimage import grey_dilation
+    dy = dx if dy is None else dy
+    surface = np.asarray(surface, float)
+    reach = np.ptp(surface)                                   # deeper tip parts can't touch anything
+    r = np.linspace(0, max(surface.shape) * max(dx, dy), 4096)
+    r_max = r[min(np.searchsorted(tip_profile(r, R, half_angle), reach), len(r) - 1)] if reach > 0 else 0.0
+    kx = min(int(np.ceil(r_max / dx)), surface.shape[0] - 1)
+    ky = min(int(np.ceil(r_max / dy)), surface.shape[1] - 1)
+    u, v = np.meshgrid(np.arange(-kx, kx + 1) * dx, np.arange(-ky, ky + 1) * dy, indexing="ij")
+    rr = np.hypot(u, v)
+    return grey_dilation(surface, footprint=rr <= r_max + 1e-15,
+                         structure=-tip_profile(rr, R, half_angle), mode="nearest")
+
+
 if __name__ == "__main__":  # self-check
-    from DTMicroscope.base.afm_artefacts import real_PI
+    try:
+        from DTMicroscope.base.afm_artefacts import real_PI
+    except ImportError:                                       # optional: upstream comparison only
+        real_PI = None
 
     step = np.zeros(256); step[100:140] = 50e-9
     out = pid_line(step)
@@ -174,8 +272,8 @@ if __name__ == "__main__":  # self-check
     assert e_slow < e_uni, "slowing down over the step must reduce its error"
     x = np.linspace(0, 2 * np.pi, 256, endpoint=False)
     smooth = np.tile(20e-9 * np.sin(3 * x), (4, 1)).T       # smooth periodic lines: both methods agree
-    d = np.abs(pid_scan(smooth) - real_PI(smooth)).max()
-    assert d < 0.5e-9, d
+    d = np.abs(pid_scan(smooth) - real_PI(smooth)).max() if real_PI else float("nan")
+    assert not d >= 0.5e-9, d
     # piezo model
     fl = pid_line(np.full(256, 7e-9), f0=1e4, dz=5e-9, sample_rate=1e5)
     assert np.allclose(fl, 12e-9, atol=1e-15), "flat surface: piezo settles at surface + dz"
@@ -224,5 +322,39 @@ if __name__ == "__main__":  # self-check
     print(f"ok: noise off bit-identical; seeds; loop noise 1 nm -> recorded std piezo {lp*1e9:.3f} nm, "
           f"ideal {li.std()*1e9:.3f} nm; sensor {se/sn:.3f} x std; drift shift {sx} px (exp {ex:.1f}); "
           f"line jumps std {jumps.std()/sn:.2f} x; pink slope {slope:.2f}")
+    # tip
+    dx, dy, R, th = 2e-9, 3e-9, 5e-9, 20.0
+    flat_t = np.full((40, 30), 3e-9)
+    assert np.array_equal(tip_dilate(flat_t, dx, dy, R, th), flat_t), "flat surface unchanged"
+    spike = np.zeros((81, 61)); H = 40e-9; spike[40, 30] = H   # a needle images the (inverted) tip
+    img = tip_dilate(spike, dx, dy, R, th)
+    u, v = np.meshgrid((np.arange(81) - 40) * dx, (np.arange(61) - 30) * dy, indexing="ij")
+    assert np.allclose(img, np.maximum(H - tip_profile(np.hypot(u, v), R, th), 0), atol=1e-18), "needle = tip"
+    stepT = np.zeros((200, 4)); stepT[100:] = 100e-9          # tall step: cone broadens it by H tan(theta)
+    imgT = tip_dilate(stepT, 1e-9, 1e-9, 1e-9, th)
+    w = np.sum((imgT[:, 0] > 0) & (imgT[:, 0] < 100e-9)); ew = 100 * np.tan(np.radians(th))
+    assert abs(w - ew) <= 2, (w, ew)
+    assert np.all(imgT >= stepT), "image never below the surface"
+    xs = np.arange(256) * 5e-9; wave = np.tile(5e-9 * np.sin(2 * np.pi * xs / 1e-6), (4, 1)).T
+    dw = np.abs(tip_dilate(wave, 5e-9, 5e-9, 5e-9, th) - wave).max()   # curvature radius >> R
+    assert dw < 0.05e-9, dw
+    # 2D speed and retrace
+    s2 = np.cumsum(np.random.default_rng(2).normal(0, 1e-9, (64, 8)), 0)
+    assert np.allclose(pid_scan(s2, speed=np.ones((64, 8))), pid_scan(s2), atol=1e-18), "2D ones = constant"
+    sp = np.linspace(1, 3, 64)
+    assert np.allclose(pid_scan(s2, speed=np.tile(sp, (8, 1)).T, scan_rate=0.5 * (1 / sp).mean()),
+                       pid_scan(s2, speed=sp), atol=1e-18), "2D speed with equal rows = 1D speed, same line time"
+    flipped = pid_scan(s2[::-1], trace="backward")[::-1]
+    assert np.allclose(flipped, pid_scan(s2), atol=1e-18), "retrace of the mirrored surface = trace"
+    st = np.zeros((128, 4)); st[40:80] = 30e-9
+    fw, bw = pid_scan(st)[:, 0], pid_scan(st, trace="backward")[:, 0]
+    assert fw[81] > bw[81] and bw[38] > fw[38], "lag trails in the scan direction"
+    vf, vb = time_ramp_speeds(50, 6, 2.0, 10.0)
+    seq = np.concatenate([np.concatenate([vf[:, j], vb[::-1, j]]) for j in range(6)])   # time order
+    assert np.all(np.diff(seq) > 0) and abs(seq[0] - 2) < 0.1 and abs(seq[-1] - 10) < 0.1, "monotonic 2 -> 10"
+    assert np.isclose((1 / seq).sum(), 2 * 600 / (2 + 10), rtol=1e-9), "total time = distance / mean speed"
+    assert np.allclose(time_ramp_speeds(50, 6, 3.0, 3.0)[0], 3.0), "v_start = v_end: constant"
+    print(f"ok: tip: flat unchanged, needle reproduces tip, step broadened {w} px (exp {ew:.1f}), "
+          f"smooth wave max change {dw*1e12:.1f} pm")
     print(f"ok: step RMSE uniform {e_uni*1e9:.2f} nm, slowed {e_slow*1e9:.2f} nm; "
           f"smooth vs upstream max diff {d*1e9:.3f} nm")

@@ -19,24 +19,7 @@ import numba
 import numpy as np
 
 from DTMicroscope.base import afm, afm_artefacts
-
-
-@numba.njit(cache=True)
-def pi_trace_fast(trace: np.ndarray, P: float = 0.0, I: float = 10.0, length: int = 40,
-                  dz: float = 0.0) -> np.ndarray:
-    """Same PI controller as ``afm_artefacts.PI_trace``, O(1) per sample."""
-    out = np.empty_like(trace)
-    out[0] = trace[0]
-    buf = np.zeros(length)
-    acc = 0.0
-    k = 0
-    for i in range(len(trace) - 1):
-        err = out[i] - trace[i] - dz
-        acc += err - buf[k]
-        buf[k] = err
-        k = (k + 1) % length
-        out[i + 1] = max(trace[i + 1], out[i] - P * err - I / 1e4 * acc)
-    return out
+from dt_feedback import pi_trace_fast   # lives there so dt_feedback imports without DTMicroscope
 
 
 def check_equivalence(upstream_pi_trace) -> None:

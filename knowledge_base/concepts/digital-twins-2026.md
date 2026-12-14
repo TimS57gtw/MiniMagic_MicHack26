@@ -190,3 +190,33 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
   metric once drift is on.
 - Not verified: realistic magnitudes for the Naio (detector noise, drift rates, line jumps). The demo
   values are guesses.
+
+## Synthetic data and physical tip (`scripts/dt_feedback.py`, 2026-12-14)
+- `pid_scan` / `pid_line` take any height array (m, `scan[x, y]`, lines along axis 0); no DTMicroscope data
+  needed. `dt_feedback` now imports with numpy, numba and scipy only: `pi_trace_fast` moved there from
+  `dt_server.py` (which imports it back for the upstream patch; equivalence check unchanged). Checked: importing
+  `dt_feedback` loads no DTMicroscope module.
+- Units: the feedback works in pixels (drift px/s, relative speed). State nm/px and line time when generating
+  synthetic data that should match real scans.
+- `tip_dilate(surface, dx, dy=None, R=10e-9, half_angle=20)`: sphere-capped cone in metres (apex radius `R`,
+  cone half-angle in degrees, pixel sizes `dx`, `dy` in m), grey dilation of the true surface; apply it before
+  `pid_scan`. Replaces upstream's unit-free tip for synthetic data. Self-checks: flat surface unchanged; a
+  needle images exactly the inverted tip (anisotropic pixels); a 100 nm step broadens by H tan(theta)
+  (37 px vs 36.4 expected); a smooth wave with curvature radius >> R is unchanged.
+- Single tip only (no double tip). Not verified: real Naio tip parameters.
+- `pid_scan(speed=..., trace=...)`: `speed` may be 2D (scan's shape, 1 = nominal pixel dwell
+  1/(scan_rate * pixels per line)), so line times differ per line; 1D keeps every line at 1/scan_rate.
+  `trace="backward"` scans each line right to left (retrace); drift times follow speed and direction.
+  Self-checks: 2D ones = constant, 2D equal rows = 1D, retrace of the mirrored surface = trace, lag trails
+  in the scan direction. Bar pattern, speed 1x -> 20x diagonal, I = 30: error 2.06 nm top-left vs 6.93 nm
+  bottom-right.
+- `time_ramp_speeds(n, m, v_start, v_end)` -> (forward, backward) 2D speed maps for a joint trace/retrace
+  scan (line 0 fwd, line 0 bwd, line 1 fwd, ...) whose speed rises linearly in time. Path coordinate
+  s = 0..2nm px; v = v0 + a t gives t(s) = (sqrt(v0^2 + 2 a s) - v0) / a; each pixel gets 1 / (t(k+1) - t(k)).
+  Self-checks: monotonic in time order, ends at v_start / v_end, total time = distance / mean speed.
+- Limitation: forward and backward are separate `pid_scan` calls, each with its own clock and with the loop
+  restarting at every line. Drift and 1/f noise therefore don't run continuously across the interleaved
+  passes. To fix: pass per-line start times into `pid_scan` (not done).
+- Tour notebook section 5e: the time ramp 1x -> 20x on a synthetic sample made from the TU Braunschweig logo
+  (`scratches/data/tu_braunschweig_logo.png`, Wikimedia Commons, public domain, trademark: keep out of public
+  deliverables), trace and retrace, vs constant speed at the same total time (91 s), with error maps.

@@ -41,3 +41,12 @@ Added loop (detector) noise, Z-sensor noise, 1/f noise, x/y/z drift and line jum
 
 ## [2026-12-14T13:58:28+01:00] decision | Public submission repo via allowlist
 User decision: public repo generated from cleared paths, never revealing this repo. [ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), new workflow [git-publish](workflows/git-publish.md), `publish/` (allowlist, denylist, notebook stripper).
+
+## [2026-12-14T14:27:35+01:00] update | Physical tip model, synthetic-data use, speed demo
+`scripts/dt_feedback.py` imports without DTMicroscope and gains `tip_dilate` (sphere-capped cone in metres). Tour notebook 5e shows variable scan speed on the TU Braunschweig logo. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T14:31:38+01:00] update | Variable scan speed map and retrace
+`pid_scan` takes a 2D speed map and `trace="backward"`; tour notebook 5e shows a diagonal 1x -> 20x speed ramp on the logo, trace and retrace. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T14:49:32+01:00] update | Scan speed rising in time for trace + retrace
+`dt_feedback.time_ramp_speeds` builds forward/backward speed maps for a joint scan with linearly rising speed; tour notebook 5e uses it. See [digital twins 2026](concepts/digital-twins-2026.md).
