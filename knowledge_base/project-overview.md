@@ -29,6 +29,12 @@ use an existing one.
 - 2024 general prize: organisers scored 0-5 on innovation, technical execution, difficulty, teamwork,
   presentation ([2024 paper](sources/2026-12-14-mic-hackathon-2024-paper.md)). Assume similar unless 2026 says otherwise.
 - Sponsor awards (Nanosurf, Asylum AFM/SPM, Anthropic agent-instrument, ...) are picked separately.
+- Site re-read 2026-12-14 (home, about, awards, sponsors, organizer Q&A; by a web-fetch subagent): the judging
+  quote above is on the organizer Q&A page. There is no stated 2026 theme; recurring terms are AI for microscopy,
+  imaging/spectroscopy/automation, autonomous experimentation, digital twins, active learning, open and
+  reproducible workflows. The awards page lists more prizes than our
+  [research table](sources/2026-12-11-research-prior-hackathons.md) (JEOL, DECTRIS, Constructor, NanoMEGAS,
+  Thermo Fisher, regional awards). The challenge texts are only on Miro and are not in the KB yet.
 - 2026 timeline (site, read 2026-12-14): challenges on the Miro board from 14 Dec; final presentations and submissions 17 Dec;
   jury judging 18 Dec to Jan 2027; awards announced Jan 2027.
 
