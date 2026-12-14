@@ -44,3 +44,8 @@ DTMicroscope cloned outside the repo on PC 2; `scratches/DTM_Test.ipynb` now pic
 
 ## [2026-12-14T14:25:14+01:00] checkpoint | PC 2 onboarding, twin probed
 Snapshot: [session](sessions/2026-12-14-142514-pc2-onboarding-twin-probe.md). Changed: [current task](current-task.md), [digital twins 2026](concepts/digital-twins-2026.md) (base-scan provenance), [project overview](project-overview.md) (site re-read), [plans](plans/index.md).
+## [2026-12-14T13:56:29+01:00] update | DTMicroscope noise options
+Added loop (detector) noise, Z-sensor noise, 1/f noise, x/y/z drift and line jumps to `scripts/dt_feedback.py`, all off by default and seedable. The twin itself has no noise. See [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T13:58:28+01:00] decision | Public submission repo via allowlist
+User decision: public repo generated from cleared paths, never revealing this repo. [ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), new workflow [git-publish](workflows/git-publish.md), `publish/` (allowlist, denylist, notebook stripper).

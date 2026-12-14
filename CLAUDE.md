@@ -11,7 +11,8 @@ At the start of a session, read:
 Then read only the topic pages relevant to the user's current task.
 Use the shared workflows in `knowledge_base/workflows/`:
 `kb-resume`, `kb-checkpoint`, `kb-query`, `kb-ingest`, `kb-lint`, and
-`git-sync` (user-invoked: commit, merge, push, KB conflict rules).
+`git-sync` (user-invoked: commit, merge, push, KB conflict rules) and
+`git-publish` (user-invoked: export cleared files to the public submission repo).
 If skill discovery is unavailable, read the corresponding workflow file directly.
 
 Save significant decisions and discoveries as they arise. Before ending or
