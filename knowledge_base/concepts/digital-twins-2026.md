@@ -79,8 +79,9 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
 ## Running locally on Windows
 - Deps: `pyro5 sidpy pynsid scifireaders numba` plus the repo (`pip install <clone>` or
   `pip install git+https://github.com/pycroscopy/DTMicroscope.git`). In `environment.yml` since 2026-12-14 (pinned `17245ba`).
-- **Gotcha:** the `run_server_afm` entry point shells out to `nohup ... &`, which fails on Windows. Start
-  the server with `python -m DTMicroscope.server.server_afm` in its own terminal.
+- **Start the server with `python scripts/dt_server.py`** (repo root, env activated). Our launcher fixes two
+  upstream problems: the `run_server_afm` entry point uses `nohup` and fails on Windows, and `real_PID` is slow
+  (see "Performance" below).
 - Pass an absolute `data_path`. The notebooks' relative path only works from inside the repo.
 - Tested 2026-12-14 in a throwaway venv (Python 3.12, numba 0.68.1, sidpy 0.12.9): load, all scan types,
   spectra and all three artefacts worked.
@@ -90,3 +91,25 @@ These match 2024 starter challenges. Whether 2026 reuses them is Not verified (s
   same calls later.
 - No STM twin is provided. That gap matches our STM simulation background; see
   [digital twin research](../sources/2026-12-11-research-digital-twins.md).
+
+## Performance (measured 2026-12-14, PC 1, `scripts/dt_server.py` vs upstream server)
+| Call | Upstream | With launcher |
+|---|---|---|
+| `get_scan`, 1 channel, no modification | 0.3 s | 0.3 s |
+| `get_scan`, 6 channels | 1.7-1.9 s | same |
+| `real_tip` / `tip_doubling` | 0.4-0.5 s; first call per server 5-7 s (numba compile) | 0.3-0.4 s (compiled at startup) |
+| `real_PID` | **10-21 s** | **0.4-0.6 s** |
+- **Cause of the `real_PID` cost:** upstream `afm_artefacts.PI_trace` is a pure-Python loop that does `np.roll`
+  and `np.sum` on the 40-sample integral buffer for every sample. Each line is resampled to
+  `sample_rate/scan_rate` = 4000 samples, so 256 lines make about 1M iterations. Time scales with
+  `1/scan_rate`: 10.1 s at 0.5, 5.6 s at 1, 2.9 s at 2 lines/s.
+- **Fix:** `scripts/dt_server.py::patch_artefacts()` swaps in a numba ring buffer with a running sum, about
+  40x faster. Output matches upstream to within 1e-15 m; an equivalence check runs on every patch. It also
+  re-jits the tip kernel `scanning` with `cache=True`, because upstream recompiles it in every process (about 6 s).
+- **Client-side calls need the patch too:** code that calls `real_PI` / `scanning` directly, such as the notebook
+  stacking cell, runs in the notebook kernel, not the server. The tour notebook's setup cell calls
+  `patch_artefacts()`. Section 6 went from 18 s to 0.2 s; the patch costs about 3 s per kernel and about 9 s on a
+  PC's first run, while numba writes its cache.
+- **Remaining cost:** about 0.3 s per channel is Pyro5 serialising each array as a Python list
+  (`serialize_array` uses `tolist()`). Request only the channels you need.
+- After a DTMicroscope update, check whether upstream fixed `PI_trace`, then drop the patch.

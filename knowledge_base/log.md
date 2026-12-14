@@ -20,3 +20,6 @@ New [concept page](concepts/digital-twins-2026.md); AFM twin run locally (throwa
 
 ## [2026-12-14T10:54:50+01:00] setup | git-sync skill, DTMicroscope tour notebook
 New [git-sync workflow](workflows/git-sync.md) + `.gitattributes` union merge for log and index files. Tour notebook `scratches/DTM_Test.ipynb`. Env-activation crash recorded in [gotchas](gotchas.md).
+
+## [2026-12-14T11:18:29+01:00] fix | DTMicroscope real_PID slowness
+Pure-Python PI loop in upstream `PI_trace` (10-21 s per scan). `scripts/dt_server.py` patches in a numba version (0.5 s, identical output). See [digital twins 2026](concepts/digital-twins-2026.md).

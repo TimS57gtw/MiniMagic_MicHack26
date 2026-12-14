@@ -20,7 +20,7 @@ plus symptoms, evidence, fix, and residual risk.
 ## RESOLVED (2026-12-14): DTMicroscope server does not start on Windows via entry point
 - Symptom: `run_server_afm` / `run_server_stem` shell out to `nohup python ... &`, which doesn't exist on Windows.
 - Evidence: `DTMicroscope/commands.py` at `17245ba`.
-- Fix: run `python -m DTMicroscope.server.server_afm` in its own terminal; pass an absolute `data_path`.
+- Fix: run `python scripts/dt_server.py` (also speeds up `real_PID` about 40x); pass an absolute `data_path`.
   See [digital twins 2026](concepts/digital-twins-2026.md).
 - Residual risk: only one artefact per `modification` list takes effect (returns inside loop).
 
