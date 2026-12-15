@@ -35,12 +35,17 @@ DATA = Path(os.environ.get("COPILOT_DATA", datasets.REPO.parent / "HackathonNSF_
 CHUNK = 100
 
 
-def measure_entry(job: tuple[str, int]) -> tuple[np.ndarray, np.ndarray, dict]:
-    """Features (n_lines, n_features) float32, visibility (n_lines,) float32 and label of one list entry."""
+def measure_entry(job: tuple[str, int], label=datasets.label, record=None) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Features (n_lines, n_features) float32, visibility (n_lines,) float32 and label of one list entry.
+
+    `label(name, i)` makes the label; `record(lab, scan)` -> (trace, retrace) replaces the emulator's recording of the
+    contact image (`results/track_a/d2_mixed.py`). The truth comes from the contact image, so it does not change.
+    """
     name, i = job
-    lab = datasets.label(name, i)
+    lab = label(name, i)
     scan = datasets.generate(lab)
-    feats = measure_scan(scan["height_trace"], scan["height_retrace"], lab["pixel_size_nm"]).astype(np.float32)
+    trace, retrace = record(lab, scan) if record else (scan["height_trace"], scan["height_retrace"])
+    feats = measure_scan(trace, retrace, lab["pixel_size_nm"]).astype(np.float32)
     vis = np.zeros(feats.shape[0], np.float32)
     if lab["degradation_class"]:
         _, tips, twin = datasets._sim()

@@ -25,12 +25,14 @@ from copilot.official.scoring import _setup_path
 
 VISIBLE_NM = 0.3
 SMOOTH_CHOICES = (1, 2, 4, 8, 16, 32)
+DET_PARAMS = dict(max_iter=300, learning_rate=0.1, max_leaf_nodes=31, min_samples_leaf=200, l2_regularization=1.0)
+CLS_PARAMS = dict(max_iter=150, learning_rate=0.1, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1.0)
 
 
-def fit_trees(X: np.ndarray, y: np.ndarray, **params) -> tuple:
-    """Fit boosted trees and return them as node arrays (feat, thr, left, right, value, roots, base)."""
+def fit_trees(X: np.ndarray, y: np.ndarray, weight: np.ndarray | None = None, **params) -> tuple:
+    """Fit boosted trees (optional weight per row); node arrays (feat, thr, left, right, value, roots, base)."""
     from sklearn.ensemble import HistGradientBoostingClassifier
-    model = HistGradientBoostingClassifier(early_stopping=False, random_state=0, **params).fit(X, y)
+    model = HistGradientBoostingClassifier(early_stopping=False, random_state=0, **params).fit(X, y, sample_weight=weight)
     feat, thr, left, right, value, roots = [], [], [], [], [], []
     offset = 0
     for iteration in model._predictors:
@@ -92,16 +94,18 @@ def describe(report: dict, title: str) -> str:
             f"  confusion (true rows, predicted columns): {report['confusion_true_by_predicted']}")
 
 
-def _rows(F: np.ndarray, vis: np.ndarray, labels: list[dict], phase: int = 0) -> tuple[np.ndarray, ...]:
-    """Training rows: every sixth line from FIRST_LINE on for detection, the last lines for the class.
+def _rows(F: np.ndarray, vis: np.ndarray, labels: list[dict], phase: int = 0, step: int = 6,
+          temporal=te.temporal_scan) -> tuple[np.ndarray, ...]:
+    """Training rows: every `step`-th line from FIRST_LINE on for detection, the last lines for the class.
 
-    `phase` shifts the row phase of scan i to (i + phase) % 6 (detection) and (i + phase) % 16 (class); phases
+    `phase` shifts the row phase of scan i to (i + phase) % step (detection) and (i + phase) % 16 (class); phases
     0..5 give disjoint detection rows (refit noise, `results/track_a/n1_refit_ci.py`). 0 = the stored model.
+    `temporal(F_scan, px)` makes the feature rows (`results/track_a/d2_mixed.py`); the defaults are the stored model's.
     """
     Xd, yd, Xc, yc = [], [], [], []
     for i, lab in enumerate(labels):
-        X = te.temporal_scan(F[i], float(lab["pixel_size_nm"]))
-        lines = np.arange(te.FIRST_LINE + (i + phase) % 6, X.shape[0], 6)  # 6: memory, with 12750 fitting scans
+        X = temporal(F[i], float(lab["pixel_size_nm"]))
+        lines = np.arange(te.FIRST_LINE + (i + phase) % step, X.shape[0], step)  # 6: memory, with 12750 fitting scans
         seen = np.maximum.accumulate(vis[i]) > VISIBLE_NM
         cls, onset = lab["degradation_class"], lab["onset_line"]
         keep = lines[(lines < onset) | seen[lines]] if cls else lines
@@ -112,6 +116,9 @@ def _rows(F: np.ndarray, vis: np.ndarray, labels: list[dict], phase: int = 0) ->
             last = np.append(last[seen[last]], X.shape[0] - 1)
             Xc.append(X[last])
             yc.append(np.full(last.size, cls))
+        else:  # no class rows, but a clean-only batch must concatenate too
+            Xc.append(X[:0])
+            yc.append(np.full(0, cls))
     return np.concatenate(Xd), np.concatenate(yd), np.concatenate(Xc), np.concatenate(yc)
 
 
@@ -119,10 +126,8 @@ def fit(F: np.ndarray, vis: np.ndarray, labels: list[dict], phase: int = 0) -> d
     """Detection and class trees from measurement sets (`phase`: row phase, see `_rows`)."""
     Xd, yd, Xc, yc = _rows(F, vis, labels, phase)
     print(f"fit: {Xd.shape[0]} detection rows ({yd.mean():.2f} positive), {Xc.shape[0]} class rows", flush=True)
-    det = fit_trees(Xd, yd, max_iter=300, learning_rate=0.1, max_leaf_nodes=31, min_samples_leaf=200,
-                    l2_regularization=1.0)
-    cls = fit_trees(Xc, yc, max_iter=150, learning_rate=0.1, max_leaf_nodes=15, min_samples_leaf=40,
-                    l2_regularization=1.0)
+    det = fit_trees(Xd, yd, **DET_PARAMS)
+    cls = fit_trees(Xc, yc, **CLS_PARAMS)
     return {"det": det, "cls": cls, "smooth": 4}
 
 
