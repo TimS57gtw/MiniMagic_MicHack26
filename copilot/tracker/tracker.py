@@ -13,7 +13,8 @@
 Reads only `line`, `height_trace`, `height_retrace` of each LineRecord (pixel size from the header).
 
 Events. Segment 0 is watched by the official `TipEventDetector`. When the segment's detector reaches p >= tau,
-an event is raised at that line, the segment is closed, and a fresh `TipEventDetector` is fed from the event line
+an event is raised at that line, the segment is closed, and a fresh `_SegmentDetector` (the same trees, but the score
+is read relative to the segment's own early lines, see "Re-armed segments") is fed from the event line
 on with its line index restarted at 0. So each segment is a new "scan" for the detector: its references are
 built from the post-event tip, and its FIRST_LINE wait (103 lines) applies per segment. Accepted because the
 model only knows scans whose first 103 lines are clean (it never saw an onset earlier, and its references need
@@ -50,12 +51,21 @@ their rows are cut out of the Villarrubia input), and reach the detectors as a c
 flat: the segment detector's structure flag is off (relief not above 6 sigma and 30 % of the largest so far).
 informative: otherwise.
 
-Known failure (2026-12-15, 12 two-event scans, `results/track_a/a4_sweep.py`): at 5 nm/px a fresh detector on a
-segment with an unchanged blunt tip (12 nm) reaches p 0.81 25 lines after its wait and 0.96 after 50 (beads), so
-re-armed detectors raise false events about 130 lines after each re-arm (beads 4 false, bacteria 1 false, of 12
-scans). Inference: the model's absolute sharpness features read a tip that is blunt from the segment start as
-damage. Confirming a re-armed alarm by a blunter Villarrubia window after it was measured and rejected
-(`results/track_a/a4_confirm.py`: false alarms log ratio <= 0.08, but 6 of 10 true later events also <= 0).
+Re-armed segments (2026-12-15, `results/track_a/b1_rearm.py`). The official trees were fitted on scans that start
+with a sharp 2 nm tip, and their absolute sharpness features read a constant blunt tip as damage: on 72 scenes with a
+constant tip from line 0 a fresh detector alarms on 8 at 2 nm, 28 at 8 nm, 44 at 20 nm, 48 at 30 nm; with the absolute
+features taken from the sharp run of the same scene, 12 to 20. So a re-armed segment alarms when its smoothed tree
+score (logit) exceeds the median over its own lines BASELINE by REARM_LEVEL. `p` of a segment detector is that excess
+on a scale where REARM_LEVEL maps to TAU; it is the event's confidence, not a calibrated probability.
+Measured on 300 final-half scans (levels chosen on the other 300; abrupt radius steps, 6 analytic scene kinds, 1 and
+5 nm/px), before -> now: false events after the first 100 -> 10 on the 240 scans with a change; second change found,
+when the first was, 79 -> 59 of 86; scans with exactly the true events 66 -> 58 of 120 (two changes), 71 -> 104 of
+120 (one change). Where both find the second change its mean latency rises from 48 to 76 lines (n 59).
+Part of the 79 were chance hits of a detector that alarmed anyway. First events are the official detector's: in 34 of
+120 two-change scans it does not see the first change before the second. A second tree model fitted on segments that
+start at a changed tip was as good there (61 of 86, 10 false) but raised more false events after ramps, debris and on
+sparse scenes; a higher alarm level alone lost most second events (32 of 86). Skipping 8 or 32 lines after an alarm
+changed nothing. Confirming by a blunter Villarrubia window was rejected earlier (`results/track_a/a4_confirm.py`).
 
 Memory across images (free mode only). `reset(header)` starts from the last tip of the previous image when the
 tracker was built with free_mode=True and `header.meta.get("same_probe") is True`; otherwise from
@@ -70,7 +80,7 @@ import numpy as np
 
 from copilot import contracts as c
 from copilot.detect import segment_tip as st
-from copilot.detect.tip_event import TAU, TipEventDetector
+from copilot.detect.tip_event import FIRST_LINE, TAU, TipEventDetector, class_probs
 from copilot.tip import villarrubia
 
 REFRESH = 64            # lines between tip refreshes within a segment (32 left the chain blunt, 64 and 128 converge)
@@ -81,6 +91,34 @@ MISMATCH = 5.0          # trace-retrace mismatch, x the median of recent valid l
 MISMATCH_WINDOW = 256
 MISMATCH_WARMUP = 16
 FLAT_PTP_NM = 1e-9
+BASELINE = (20, FIRST_LINE)   # local lines whose median score is a re-armed segment's baseline (no event there anyway)
+REARM_LEVEL = 8.633     # alarm level above the baseline (logit); <= 5 % of 108 constant re-armed segments alarm
+
+
+class _SegmentDetector(TipEventDetector):
+    """The official detector on a re-armed segment, its score read relative to the segment's own early lines.
+
+    step returns (p, class_probs) with p = sigmoid(score - baseline - REARM_LEVEL + logit(TAU)) of the current line
+    (no running maximum), 0 before FIRST_LINE: p >= TAU exactly when the score is REARM_LEVEL above the baseline.
+    """
+
+    def __init__(self, scan_info: dict) -> None:
+        super().__init__(scan_info)
+        self._early: list[float] = []
+        self._baseline = math.nan
+
+    def step(self, y: int, row_trace: np.ndarray, row_retrace: np.ndarray) -> tuple[float, np.ndarray]:
+        super().step(y, row_trace, row_retrace)
+        score = self._total / min(y + 1, self._smooth)
+        if y < FIRST_LINE:
+            if y >= BASELINE[0]:
+                self._early.append(score)
+            if y == FIRST_LINE - 1:
+                self._baseline = float(np.median(self._early))
+            return 0.0, class_probs(0.0, self._raw_cls)
+        excess = score - self._baseline - REARM_LEVEL + math.log(TAU / (1.0 - TAU))
+        p = 1.0 / (1.0 + math.exp(-min(max(excess, -30.0), 30.0)))
+        return p, class_probs(p, self._raw_cls)
 
 
 class _Segment:
@@ -303,7 +341,7 @@ class TipTracker:
         self._seg = new
         self._segs.append(new)
         self.segment_tips.append(None)
-        self._det = TipEventDetector(self._info)
+        self._det = _SegmentDetector(self._info)
         self._det.step(0, *(self._last_good if self._last_good is not None else (new.trace[0], new.retrace[0])))
         self._tip, self._conf = None, None
         return ev
@@ -344,7 +382,7 @@ def _self_check() -> None:
     import time
 
     max_latency = 150
-    for entry in (2,):                                    # beads at 1 nm/px (see the module note on 5 nm/px)
+    for entry in (2,):                                    # beads at 1 nm/px
         scan = two_event_scan(entry)
         header, T, R = scan["header"], scan["trace"], scan["retrace"]
         trk = TipTracker()
