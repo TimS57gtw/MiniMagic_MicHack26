@@ -513,6 +513,15 @@ request).
   after the first event gives a tip grade in 12 of 12 demo scans (8 before). Invalid lines at 8 Hz come in blocks on
   rows that cross features (mismatch ratio up to 7.5, between them about 1; at 3 Hz at most 2.7), so the fixed
   `MISMATCH` = 5 discards informative rows. OPEN; scene `copilot.mcp.real.real_scene(seed=1, line_rate_hz=8.0)`.
+- **Track Q's tip grade on the new tracker** (`4107cb6`; numbers via `Hack_Supervisor` 2026-12-15 evening, not rerun
+  here). 12 two-change scans: second change within 31 lines in 7, 111-240 lines late in 3, not found separately in
+  2; 1 extra event left; abrupt blunting: grade within 0.05 in 11 of 12. **Gradual blunting got worse:** grade off by
+  0.12 median (before 0.04), too good by more than 0.1 in 6 of 12 shown grades (before 4 of 11). Track Q's untested
+  reading: the old false events cut a gradual change into pieces, now one segment averages over a changing tip; its
+  suggestion: estimate the tip from the latest lines during a gradual change. OPEN.
+- **Waiting for the user (evening of 2026-12-15):** robustness retraining tonight (varied noise, track B's loop; the
+  supervisor recommends a quick check of the two suspected causes first); tracker fixes (kind read later, validity
+  limit, gradual blunting). Nothing started.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
   lobe offset); done, see above; (b) then the two-event tracker false events: done, see above;
