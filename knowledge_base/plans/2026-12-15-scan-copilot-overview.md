@@ -1,12 +1,72 @@
 # Overview: the scan co-pilot (3.10 + 1.12)
 
-Status: Planned. Each decision below was accepted by the user question by question in the grilling session of
-2026-12-15 (PC 2). The assembled overview was handed to the user for a final read and is **not yet confirmed as a
-whole**. The detailed milestone plan is not written yet; no implementation has started.
+Status: Active (scope reference). Each decision below was accepted by the user question by question in the grilling session of
+2026-12-15 (PC 2); the user then adopted the amendments below and approved the
+[milestone plan](2026-12-15-milestone-plan.md) ([ADR-0003](../decisions/0003-scan-copilot-scope-and-working-mode.md)).
 Updated: 2026-12-15. Builds on [ADR-0002](../decisions/0002-topic-3-10-main-1-12-side.md). Replaces the checkpoints
 of the [decision guide](2026-12-14-decision-guide-3-10-1-12.md). Facts used:
 [Auburn tip emulator](../concepts/auburn-tip-emulator.md),
 [open SPM data and BTR code](../concepts/open-spm-data-and-btr-code.md), [gotchas](../gotchas.md).
+
+## Amendments after the critique (user, 2026-12-15 about 13:45)
+The user read the [critique](2026-12-15-overview-critique.md) and the
+[PC 1 handoff](../sessions/2026-12-15-131600-pc1-sim-research-critique-handoff.md) and decided the points below.
+Where they differ from the sections further down, the amendments apply.
+1. **Two signals instead of one alarm.** "Tip event": the tip changed, found by a change detector on per-line
+   measurements outside the model; this is what is handed in for 3.10. "Quality alarm" (replace the tip): the
+   expected image quality fell below the goal. A double tip that does not hurt the image raises a tip event, not a
+   quality alarm.
+2. **Quality has two parts.** (a) General image quality (noise, drift, vibration, electronics, feedback): a
+   reference-free metric. This is the core of 1.12 and is not settled: it has to be found by brainstorming, tests
+   and experiments (candidates and a validation protocol:
+   [quality score and noise research](../concepts/quality-score-noise-research.md)). (b) Tip part: once the tip is
+   estimated, the score on reference images as described under "Quality score".
+3. **Control goal** follows from 2(a). First version: tune on the feedback error signal plus a ringing penalty,
+   fixed gains, adapt the speed only. Gain tuning stays in the second tier.
+4. **Transformer:** no longer on the never-dropped list. It is built anyway, in parallel, by a separate unattended
+   Claude session; a third PC is available if compute runs short. Villarrubia (`scripts/villarrubia.py`, PC 1) plus
+   the change detector is the guaranteed system.
+5. **Working mode:** several implementation agent sessions run in parallel. Nothing is cut in advance; items are
+   dropped later if it gets too much. The core runs first.
+6. **Honest numbers:** training data keeps away from the official validation seeds and from afMLevel data; the
+   official runs use repeatable CPU inference and no memory across scans.
+7. **Results are shown twice:** once under the task's constraints (official scoring), once freely with our own
+   ideas (for example tracker memory across images).
+8. **Targets** are stated in the official measures for now (missed scans, median latency, macro-F1, each against
+   the baseline and a do-nothing detector; tip accuracy on val only). Revisit after the first results. "Every event
+   within 150 lines" is not reachable as worded: five val double tips are never observable.
+9. **Correction:** the debris extent of about 63 nm is along the fast axis. In the slow axis the debris lobe
+   centres stay within 30 nm and double tips within 5-40 nm (`code/simulator/tips.py`, `DEBRIS_CATALOG` and
+   `sample_tip_schedule`, read 2026-12-15). The critics derive about 130 lines of context at 1 nm/px and a
+   latency floor of up to 40 lines for lobes that point at rows not yet scanned (their derivation, not re-checked).
+10. **Rules for parallel agent sessions** (accepted): the shared interfaces are fixed first, as real code with a
+    small end-to-end test. Each work package owns its own files and ends with a self-check plus that test. Only a
+    person or one named coordinating session per PC merges and pushes. At most two heavy jobs per PC at a time.
+    A third PC with the same hardware is available; it becomes the transformer and data-generation machine once it
+    is set up (environment, repository, Auburn package, PyTorch check).
+11. **The 1.12 metric is its own early experiment** (accepted), started when the unified simulator loop exists:
+    rough-silicon surfaces; sweeps of noise, gains, speed, vibration, drift and tip; each candidate metric against
+    the true image error. A metric passes if it follows the true error and cannot be cheated by low gains or
+    smoothing. Candidates: those in the research page, a common physical unit for both parts (smallest resolved
+    detail in nm), and a learned estimate from the transformer (user's idea: the network could also help on 1.12).
+12. **Verified 2026-12-15 (PC 2):** the blind-test CSV has the columns `scan_id, file, sha256, degraded,
+    predicted_class, onset_line, p_deg_max, p_class_0..4`; `finalize()` is never called there
+    (`code/evaluation/blind_submit.py` in the main zip). So tip radius and surface reconstruction count on val
+    only. The challenge text gives no download link for the blind-test zip: ask the organiser.
+13. **Simulator:** the three prototype loops are replaced by one numba loop, `scripts/afm_sim.py` (written by a
+    subagent on PC 2, 2026-12-15). Its self-check was rerun by the coordinating session: "all checks passed" in 9 s,
+    and `scripts/auburn_fast.py` still reports bit-identical official output. What it does: deflection saturates,
+    so parachuting and contact loss emerge from gains, setpoint and speed; PI/PID in real units; state and one
+    global clock carried across pixels, turnaround and lines; sensor noise before the controller, vibration and
+    1/f drift as distance disturbance, readout noise after; per-pixel speed; height and error channels;
+    `SeedSequence` noise. 1024 x 1024 trace + retrace in about 1.4 s on one core. Measured 1.12 effect (flat
+    surface noise | rough-surface tracking error, pm): Ki 500: 10.7 | 86.4; Ki 2000: 19.2 | 33.3; Ki 8000: 27.6 | 9.1.
+    Limits: default noise levels are not calibrated to the Naio; the pixel size does not enter the dynamics; the
+    Kp stability limit depends on the controller clock (rings from about Kp 0.3 at 50 kHz); the kernel is serial;
+    no lateral drift, hysteresis, tilt or bow; at the defaults Auburn beads at 1 Hz never lose contact, so this
+    world differs from official Auburn's fixed parachute. The reviewer's defects in the prototypes were confirmed
+    by reading the code (file and line in the subagent's report), except the `afm_loop` speed (0.038 s per line
+    measured on PC 2, not 0.13 s). `scripts/villarrubia.py` and `scripts/auburn_pid.py` self-checks pass on PC 2.
 
 ## Objective
 An agent that watches an AFM scan line by line and helps to control it: the **scan co-pilot**.

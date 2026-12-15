@@ -103,3 +103,14 @@ and [9-critic overview critique](plans/2026-12-15-overview-critique.md). Overvie
 ## [2026-12-15T13:13:55+01:00] research | Prior work per topic (7 scouts, PC 1)
 Filed [prior work](concepts/prior-work.md) with seven topic pages; three gotchas added (blind-test imports, MCP 2.x,
 scikit-image). Plan unchanged.
+
+## [2026-12-15T14:25:00+01:00] decision | Scan co-pilot scope and milestone plan
+User adopted amendments after the critique and approved the milestone plan with changes (1.12 experiment at once,
+overnight mode, package folder). [ADR-0003](decisions/0003-scan-copilot-scope-and-working-mode.md),
+[milestone plan](plans/2026-12-15-milestone-plan.md), [overview](plans/2026-12-15-scan-copilot-overview.md).
+New: `scripts/afm_sim.py` (unified simulator loop, PC 2), [novelty re-check](concepts/novelty-claims-recheck.md).
+
+## [2026-12-15T14:27:40+01:00] checkpoint | PC 2: plan approved, unified simulator, re-checks, Nanosurf dataset
+Snapshot: [session](sessions/2026-12-15-142740-pc2-plan-approved-sim-dataset.md). New:
+[Nanosurf dataset](concepts/nanosurf-roughness-silicon-dataset.md),
+[novelty re-check](concepts/novelty-claims-recheck.md). Changed: [current task](current-task.md).

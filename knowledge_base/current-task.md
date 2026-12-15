@@ -1,11 +1,12 @@
 # Current task
 
-Updated: 2026-12-15T13:13:55+01:00
+Updated: 2026-12-15T14:27:40+01:00
 
 ## Objective and status
-Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: Planning (setup done on both PCs; project idea
-worked out in a grilling session 2026-12-15; overview written, awaiting the user's final confirmation; milestone plan
-and implementation not started).
+Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
+[milestone plan](plans/2026-12-15-milestone-plan.md). Scope accepted
+([ADR-0003](decisions/0003-scan-copilot-scope-and-working-mode.md)); milestone plan approved by the user 2026-12-15
+about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) not started.
 
 ## Completed and verified
 - KB scaffold, skills, root CLAUDE.md; link check passed 2026-12-11T16:07:22+01:00.
@@ -38,16 +39,29 @@ and implementation not started).
   [quality score and noise](concepts/quality-score-noise-research.md); 9-critic review of the overview filed:
   [critique](plans/2026-12-15-overview-critique.md). Prior work per topic: [prior work](concepts/prior-work.md).
 
+- PC 2, 2026-12-15 about 14:00-14:25: user decided on the critique (overview section "Amendments after the
+  critique"). `scripts/afm_sim.py` written by a subagent: one numba feedback loop with saturation, carried state,
+  global clock, noise at the right entry points, per-pixel speed, height and error channels for trace and retrace;
+  self-check rerun by the coordinating session ("all checks passed", 9 s); official Auburn output still
+  bit-identical. `scripts/villarrubia.py` and `scripts/auburn_pid.py` self-checks pass on PC 2. Novelty claims and
+  silicon numbers re-checked against primary sources: [re-check](concepts/novelty-claims-recheck.md). Blind-test CSV
+  columns confirmed from `code/evaluation/blind_submit.py` (no tip or surface columns).
+
 ## Active plan and relevant knowledge
-**[Scan co-pilot overview](plans/2026-12-15-scan-copilot-overview.md)** (active),
+**[Milestone plan](plans/2026-12-15-milestone-plan.md)** (working document),
+[scan co-pilot overview](plans/2026-12-15-scan-copilot-overview.md) (scope reference),
 [project setup plan](plans/2026-12-11-project-setup.md), [project overview](project-overview.md),
 [Auburn tip emulator](concepts/auburn-tip-emulator.md),
 [gotchas](gotchas.md), [patterns](patterns.md).
 
 ## Open questions and blockers
-- Topic decided 2026-12-15: 3.10 main, 1.12 side ([ADR-0002](decisions/0002-topic-3-10-main-1-12-side.md)). The
-  grilling session then fused 1.12 into the main project as its quality score; record this as a new ADR once the
-  user confirms the overview.
+- Not decided: who takes role A and role B, who looks after PC 3 (same hardware as PC 1 and PC 2).
+- Nanosurf 1.12 data arrived 2026-12-15: 40 `.nhf` files, 861 MB, on PC 2 outside the repo (path in PC 2's
+  `CLAUDE.local.md`). An Opus subagent on PC 2 is exploring it; a research subagent is checking why FRC was found
+  problematic on AFM, alternatives, and how the 2025 speed paper varies the speed. Both reported and are filed:
+  [dataset](concepts/nanosurf-roughness-silicon-dataset.md), [re-check, follow-up](concepts/novelty-claims-recheck.md).
+- Blind-test package: the challenge text has no download link; ask the organiser.
+- A shared network drive is available for models, overnight results and data copies (user, 2026-12-15).
 - **PyTorch on PC 2 is unverified:** the pip wheel collides with the env's OpenMP and was removed; the user then ran
   the conda-forge install themselves. Not tested with numpy, not in `environment.yml` ([gotchas](gotchas.md)).
 - Open in the overview: who takes which half of the work; real data (Nanosurf images first, then own silicon
@@ -62,15 +76,17 @@ and implementation not started).
   Runs on PC 2 since 2026-12-15 (emulator found through `AUBURN_ROOT`, see [patterns](patterns.md)).
 
 ## Next concrete action
-1. User confirms or corrects the [overview](plans/2026-12-15-scan-copilot-overview.md), deciding which [critique](plans/2026-12-15-overview-critique.md) findings to adopt.
-2. Write the detailed milestone plan from it: milestones of 2-4 h, two people in parallel, a merge session after
-   each; record the confirmed scope as an ADR.
-3. PC 2: verify PyTorch as described in [gotchas](gotchas.md), then add it to `environment.yml` and install on PC 1.
+1. P0.1 of the [milestone plan](plans/2026-12-15-milestone-plan.md): shared interfaces as code in `copilot/` with
+   the tiny end-to-end test; move `scripts/afm_sim.py` and `scripts/villarrubia.py` into the package.
+2. File the results of the two running subagents (Nanosurf data look, metric literature) and start the metric
+   bench (Q1c).
+3. PC 2: verify PyTorch as described in [gotchas](gotchas.md), then add it to `environment.yml`; set up PC 3.
+4. Person: questions to the organiser (P0.6); decide roles A/B.
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
-- Uncommitted work: none expected; PC 1 simulator v2, research and critique pushed 2026-12-15 about 13:10
-  (PC 1). Check `git status`.
+- Uncommitted work: none expected. PC 2 pushed 2026-12-15 about 14:30: `scripts/afm_sim.py`, the milestone plan, ADR-0003, the
+  re-check and dataset pages, overview amendments, index and handoff updates. Check `git status`.
 - `environment.yml` does not list PyTorch; PC 2's env may already contain it (see above), PC 1's does not.
 - Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
   first two pass on both PCs, last three on PC 1 only (2026-12-15).
@@ -78,4 +94,4 @@ and implementation not started).
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint
-[sessions/2026-12-15-131600-pc1-sim-research-critique-handoff.md](sessions/2026-12-15-131600-pc1-sim-research-critique-handoff.md)
+[sessions/2026-12-15-142740-pc2-plan-approved-sim-dataset.md](sessions/2026-12-15-142740-pc2-plan-approved-sim-dataset.md)
