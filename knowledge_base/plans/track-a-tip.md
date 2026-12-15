@@ -340,10 +340,91 @@ request).
     0.977/0.977 -> 0.984/0.962, so val-tau misses get worse (13 -> 15); clean medians per kind unchanged. Reason
     (subagent's inference): in those scenes sharp objects do not come back, so "no recovery" equals blunting. One
     fit per arm, refit noise unknown. Big cache `c2_rows.npz` (1.4 GB) can be deleted.
-- **Next (2026-12-15 18:36, awaiting the user's answer):** proposal in the [latest
-  snapshot](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md): remove the gate; add the next-line
-  "vanish*struct" catastrophic detector OR-ed after checking its gain beyond the no-gate version; alarm level from
-  our clean scans (about 0.88); candidate 2 only after a refit-noise check. Older text of this bullet follows.
+- **Next, agreed by the user 2026-12-15 about 18:45** (proposal in the [latest
+  snapshot](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md), all five steps as recommended): (1) remove
+  the gate; (2) add the next-line "vanish*struct" catastrophic detector OR-ed with the trees, after checking its gain
+  beyond the no-gate version on the full tune lists; (3) alarm level from our clean scans (about 0.88), accepting the
+  two clean bacteria val alarms; (4) candidate 2 left out unless a second refit per arm shows its gain beats refit
+  noise; (5) then Villarrubia in `finalize`, the contracts adapter, the A4 tracker. Older text of this bullet follows.
+- **Steps 1-3 done** (2026-12-15 evening, session `Tim-A-Tip`, PC Tim; model unchanged, `model_v1.npz` of the refit).
+  (1) Gate removed in `accumulate` (signature now `(score, smooth)`, `train.py` adjusted) and
+  `TipEventDetector.step`; self-check passes. Old probe scripts in `results/track_a/` that call `accumulate` with
+  `info` no longer run unchanged. (2) Catastrophic "vanish*struct" detector measured on the full lists
+  (`results/track_a/c3_full_measure.py`, module `results/track_a/c3_vanish.py`, log
+  `../HackathonNSF_ext/copilot_data/c3_full_measure.log`): threshold just above the highest of 2250 held-back
+  clean scans is 0.71 (the probe's 300 scans gave a lower one); beyond the no-gate trees it adds **0** detections on
+  `tune`, `tune_sparse` and val, only fires 1-8 lines earlier on 10 / 12 / 4 scans already found. **Not built**
+  (agreed rule). (3) `TAU = 0.886` in `copilot/detect/tip_event.py` (draw rule on held-back clean scans, no gate).
+  Official val through the harness, audit passed: **tau 0.886: FAR 0.20 (the two clean bacteria / SimuScan scans),
+  missed 7 of 40, premature 2, latency median 35 / mean 138, macro-F1 0.639**; tau from val 0.9771: FAR 0, missed
+  12, median 55, F1 0.658. Offline at 0.886: `tune` missed 57 of 480, 6 of 120 clean alarms, median 41;
+  `tune_sparse` missed 196, 7 of 120 clean alarms, median 184. Rerun: `python -m copilot.official.scoring
+  copilot.detect.tip_event:TipEventDetector val 0.886` (third argument = fixed tau, new).
+  Step 4 (candidate 2 refit noise: second refit per arm on rows at line phase +3) running in a subagent.
+- **Step 4 done: candidate 2 left out** (2026-12-15 evening; subagent, both report tables rerun by this session;
+  `results/track_a/c2_irrev_probe.py --phase 3`, log `c2_irrev_probe_p3.log`, 5 min). Fits are deterministic, so
+  the noise estimate is a refit on disjoint lines (row phase +3). No gate, phase 0 -> 3: base val missed 7 -> 6,
+  `tune` 57 -> 61, `tune_sparse` 196 -> 204 (refit noise about 4 / 8 scans). Irrev minus base: val -2 / 0, `tune`
+  -3 / -4, `tune_sparse` -7 / -16, `tune` premature +1 / +3; clean bacteria val scores move either way. Val gain
+  does not survive, `tune` gain is within the noise; only `tune_sparse` in phase 3 beats it. Possible later: irrev
+  is more stable across refits than base (not tested further).
+- **Step 5a done: Villarrubia per segment in `finalize`** (2026-12-15 evening; subagent, all checks and val rerun by
+  this session). `copilot/detect/segment_tip.py` (new): segments = before the alarm (first p_deg >= TAU), then
+  blocks of 128 lines; Villarrubia restarted per segment, kernel half-width 16 nm, threshold 2 sigma (4-6 sigma gave
+  flat estimates on our scans); radius = 2 nm + (block fit - fit on the 256 lines before the split), fallback 18 nm
+  when nothing is pinned, clipped 2-40 nm, non-decreasing after the split; surface = erosion per segment by its raw
+  tip. Constants chosen on `tune` 0-119, not on val. `tip_event.py`: step keeps float32 rows (outputs unchanged),
+  `finalize()`. `scoring.py`: radius and surface RMSE from regenerated truth (trace, retrace and `surface_sha256`
+  checked bit for bit; surface only for the 34 analytic degraded val scans, image-based sources not in the
+  package); baseline radius RMSE equals the organisers' published val number (12.069 / 9.581, n 20); env
+  `SCORE_WORKERS`. Val, tau 0.886, audit passed: **radius RMSE classes 1-2 10.58 / median 6.87 nm (baseline
+  12.07 / 9.58, do-nothing 17.57); surface RMSE 3.44 / 1.71 nm, n 34 (baseline 3.64 / 2.58)**; class 3 surface
+  worse than baseline (3.83 vs 3.38). Finalize about 1 s per scan. **Doubt:** the radius gain is mostly the split
+  plus the 18 nm fallback (on 48 tune scans: Villarrubia rule 9.92, constant 18 nm after the split 10.37, 2 nm
+  everywhere 19.32; log correlation block fit vs truth 0.12): the blind estimate only resolves tips blunter than
+  the scene's own features. The radius metric is scored only after the true onset, so a large constant would
+  also score well; we keep 2 nm before the alarm. Rerun: `SCORE_WORKERS=6 NUMBA_NUM_THREADS=1 python -m
+  copilot.official.scoring copilot.detect.tip_event:TipEventDetector val 0.886`.
+- **Step 5b done: contracts adapter** `copilot/detect/estimator.py` (`TipEventEstimator`, `Estimator` protocol):
+  one event at the first p_deg >= TAU, kind = most likely class at that line (often wrong that early: fracture
+  scan `tune_00002` gives double_tip at line 123; the official class is read on the last line), stripe state from
+  the detector's structure flag (informative / flat; invalid not yet), finalize passed through. Self-check passes.
+- **Step 5c: A4 tracker built, done-check met on one scan, false events at 5 nm/px OPEN** (2026-12-15 evening;
+  subagent; self-check and `copilot.e2e` rerun by this session). `copilot/tracker/tracker.py`, `TipTracker`
+  (`Estimator`): official answer (p_event, class_probs) bit-equal to `TipEventDetector`; after an alarm the segment
+  closes and a fresh detector is fed from the event line (its 103-line wait per segment: no second event sooner);
+  Villarrubia per segment refreshed every 64 lines, radius by the `segment_tip` rule; redo of the closed segment on
+  the event, sent as a `Message` (source `tracker:redo`, collect with `pop_messages()`) and written into
+  `trk.events`; invalid = non-finite, constant, clipped run >= max(8, n_px/128) px, trace-retrace mismatch > 5x
+  the running median (none of 100 clean generated scans flagged), never used for the tip; free-mode memory only
+  with `free_mode=True` and `header.meta["same_probe"]`. Done-check (beads 1 nm/px, tips 2 -> 12 nm at line 300
+  -> 30 nm at 700): events at 301 and 706, tips 2.0 / 11.6 / 26.8 nm; kinds wrong (double_tip, gradual_blunting
+  for two fractures). 2.3 s per scan. **Open:** sweep of 12 two-event scans (`results/track_a/a4_sweep.py`, 6
+  kinds x 1 / 5 nm/px): exactly two correct events on 5; at 5 nm/px a re-armed detector on a segment that is
+  blunt from its start fires falsely (beads 4 false events, bacteria 1); inference: absolute sharpness features
+  read an already blunt tip as damage. Confirming re-armed alarms by a blunter tip estimate does not separate
+  (`a4_confirm.py`). Radii on the done-check scan depend on the scene (fallback 18 nm elsewhere). Rerun:
+  `python -m copilot.tracker.tracker`.
+- **Two result cases** (user decision 2026-12-15 19:20, via `Hack_Supervisor`; every official number is reported
+  for both from now on). **Case 1, organisers' constraint (FAR <= 5 %): tau 0.900**, chosen without val: the
+  organisers' `metrics.calibrate_threshold` (FAR <= 5 %) on the final p_deg of our 2250 held-back clean scans
+  (`clean_calib` 1500..2999 gives 0.9018, `clean_sparse` 750..1499 gives 0.8933, pooled 0.8995, rounded up; tau
+  0.886 alarms on 6.4 % of them). **Case 2, our best setting: tau 0.886.** Official val, audit passed, model of
+  `bb6168f`:
+
+  | Case | tau | FAR (clean of 10) | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median (n 34) |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 0.900 | 0.20 (2) | 7 / 2 | 37 / 139.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | 2 | 0.886 | 0.20 (2) | 7 / 2 | 35 / 138.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | baseline | 0.8555 (val) | 0.00 | 38 / 0 | 357.5 / 408.8 | 0.102 | 12.07 / 9.58 | 3.64 / 2.58 |
+
+  Val's two clean bacteria / SimuScan scans (0.977) alarm in both cases: with 10 clean scans FAR is 0.20, above
+  the 5 % target, although tau meets it on our clean scans. Logs `../HackathonNSF_ext/copilot_data/val_tau0900_fin.log`,
+  `val_tau0886_fin.log`.
+- **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
+  "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
+  lobe offset); subagent running, scripts `results/track_a/a6_*`; (b) then the two-event tracker false events;
+  (c) an unattended job on PC Tim tonight.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
