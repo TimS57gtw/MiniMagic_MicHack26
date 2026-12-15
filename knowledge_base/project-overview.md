@@ -1,13 +1,15 @@
 # Project overview: HackathonNSF
 
-Updated: 2026-12-14. Sources: [brainstorming notes](sources/2026-12-11-brainstorming.md), [2024 paper](sources/2026-12-14-mic-hackathon-2024-paper.md).
+Updated: 2026-12-15. Sources: [brainstorming notes](sources/2026-12-11-brainstorming.md), [2024 paper](sources/2026-12-14-mic-hackathon-2024-paper.md).
 
 ## Goal
 Take part in Microscopy Hackathon 3 (https://kaliningroup.github.io/mic_hackathon_3/).
-Concrete project topic: Not defined yet (topics are presented Monday 2026-12-14).
+Concrete project topic (2026-12-15): challenge 3.10 (tip degradation) with 1.12 (AFM data quality) fused in, as a
+"scan co-pilot" ([ADR-0002](decisions/0002-topic-3-10-main-1-12-side.md),
+[overview](plans/2026-12-15-scan-copilot-overview.md); the overview awaits the user's final confirmation).
 
 ## Scope
-Not defined yet. Candidate direction (proposal from research, not decided): closed loop on the real Naio
+See the [overview](plans/2026-12-15-scan-copilot-overview.md). Earlier candidate direction (proposal from research, not decided): closed loop on the real Naio
 AFM/STM plus an open STM digital twin; see [sources](sources/index.md). Open question from the notes: build an AFM digital twin or
 use an existing one.
 
