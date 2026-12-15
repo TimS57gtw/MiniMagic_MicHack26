@@ -21,6 +21,9 @@ Features (FEATURES, fixed order):
                gradient correlation of the line with itself and earlier lines over a lag grid (5..40 nm);
                ghost = max over lags of (short-term minus long-term correlation), ghost_rho the short-term
                correlation there, du/dv that lag (px along the line, lines back) in nm. Zero until line m.
+  rise2_h      third largest two-sided rise min(z[i-h]-z[i], z[i+h]-z[i]) (sharpest valley). A blunt or doubled
+               tip rounds tops but leaves the kinks at the feet of objects sharp; a soft object is soft at both.
+               Appended last so the indices of the older measurements stay.
 
 Deterministic and causal: state is a few numpy arrays owned by the LineMeasurer; a fresh object per scan.
 Kernels are numba, single-threaded (detectors run in a process pool).
@@ -38,7 +41,8 @@ LAGS = (1, 2, 4, 8, 16, 32)  # px
 FEATURES: tuple[str, ...] = (
     "sigma", "para", "relief", "up", "down", "n_tops",
     *(f"drop2_{h}" for h in LAGS), *(f"drop1_{h}" for h in LAGS),
-    "ghost", "ghost_rho", "ghost_du_nm", "ghost_dv_nm")
+    "ghost", "ghost_rho", "ghost_du_nm", "ghost_dv_nm",
+    *(f"rise2_{h}" for h in LAGS))
 _LAGS = np.array(LAGS, np.int64)
 _SQRT2 = math.sqrt(2.0)
 TAU_SHORT, TAU_LONG = 16.0, 200.0  # lines, time constants of the two ghost accumulations
@@ -135,6 +139,30 @@ def _basic(t: np.ndarray, r: np.ndarray, z_prev: np.ndarray, first: bool, w: int
         out[6 + nl + k] = _third_largest(a, b, c, count)
 
 
+@numba.njit(cache=True)
+def _rise(z: np.ndarray, lags: np.ndarray, out: np.ndarray) -> None:
+    """out[k] = third largest two-sided rise of z at lag lags[k] (the mirror of drop2)."""
+    n = z.size
+    for k in range(lags.size):
+        h = lags[k]
+        a = b = c = -np.inf
+        count = 0
+        for i in range(h, n - h):
+            v = min(z[i - h] - z[i], z[i + h] - z[i])
+            count += 1
+            if v > c:
+                if v > a:
+                    c = b
+                    b = a
+                    a = v
+                elif v > b:
+                    c = b
+                    b = v
+                else:
+                    c = v
+        out[k] = _third_largest(a, b, c, count)
+
+
 @numba.njit(cache=True, fastmath=True)
 def _dots(ring: np.ndarray, y: int, du: np.ndarray, dv: np.ndarray, num: np.ndarray) -> None:
     """num[k] = sum_x g_y[x] * g_{y-dv[k]}[x - du[k]] over the valid overlap (the cost centre)."""
@@ -205,11 +233,12 @@ def _line(t: np.ndarray, r: np.ndarray, y: int, m: int, w: int, W: int, pixel: f
           dv: np.ndarray, acc: np.ndarray, num: np.ndarray, keep_s: float, keep_l: float) -> np.ndarray:
     """All features of line y; updates the state arrays in place."""
     n_basic = 6 + 2 * lags.size
-    out = np.zeros(n_basic + 4)
+    out = np.zeros(n_basic + 4 + lags.size)
     if t.size == 0:
         return out
     _basic(t, r, z_prev, y == 0, w, W, lags, z, out)
-    _ghost(z, y, m, pixel, ring, energy, du, dv, acc, num, keep_s, keep_l, out[n_basic:])
+    _ghost(z, y, m, pixel, ring, energy, du, dv, acc, num, keep_s, keep_l, out[n_basic:n_basic + 4])
+    _rise(z, lags, out[n_basic + 4:])
     z_prev[:] = z
     return out
 
