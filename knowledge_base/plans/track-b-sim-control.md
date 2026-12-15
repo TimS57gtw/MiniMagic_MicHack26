@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: P0.1, P0.2, B1 and B2 (first version) and B1w done; C1 running. Updated: 2026-12-15 (written by the planning session on PC Nick as
+Status: P0.1, P0.2, B1 and B2 (first version) and B1w done; M1 and C1 built, each with an open half. Updated: 2026-12-15 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -114,4 +114,19 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
 - PC Nick's env holds everything in `environment.yml` (2026-12-15 19:50): PyTorch 2.15.0 `cuda134_mkl` from conda-forge,
   `scratches/torch_check.py` passes (numpy, numba and the GPU in one process); `mcp` 1.30.0 and scikit-learn 1.10.0 from
   pip. No `conda env update` was needed or run.
-- Running: C1 speed planner with a resumable bench (subagent; candidate for tonight's job on PC Nick).
+- C1 speed planner built: `copilot/control/speed.py` (rule in its docstring), bench `copilot/control/bench.py`, figure
+  and table `results/track_b/c1_speed_vs_error.png/.csv`. Self-checks: `python -m copilot.control.speed`,
+  `python -m copilot.control.bench --selfcheck`; full run `python -m copilot.control.bench` (22 min).
+  - Result, time saved at the error of constant speed at 8 Hz, medians per class, simulation only. Subagent's run
+    (8 test seeds): planner 52-64 % on the six microstructure classes, Nguyen-type rule with our tuned threshold
+    37-54 %. Track session's rerun on 4 seeds nobody had used: planner 48-66 %, tuned Nguyen rule 25-54 %.
+    Both at default gains and at near-limit gains. At the 16 Hz error the planner saves 31-46 % in the rerun.
+  - No gain on rough silicon (-3 to -1 %). Single samples can gain nothing: in the rerun one of 4 lines and one of 4
+    trenches samples gave -1 %.
+  - Caveats: planner and simulator share similar loop physics; not tried on real data; the Nguyen rule is rebuilt
+    from our notes with stated assumptions (as published, 3.5 nm, it saves little on these samples). The planner was
+    redesigned after looking at earlier test seeds; the reported seeds were new.
+  - No 100-seed night run: 8 seeds and the rerun agree, more seeds would not change the answer.
+- Running (subagents): C1b, false alarms of track A's detector with and without speed control
+  (`copilot/control/false_alarms.py`), the open half of C1's done-check; M1b, real tracker, score and planner in the
+  MCP demo (`copilot/mcp/`).
