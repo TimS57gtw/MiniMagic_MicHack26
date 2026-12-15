@@ -52,6 +52,61 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
+Newest first. Updated: 2026-12-15, late evening (session `Nick-Q-Quality`, PC Nick).
+
+### Signal against noise on the real data (user direction 2026-12-15: this is the core of 1.12)
+The real files have no quality label. **An independent repeat scan is the label:** Nanosurf scanned each spot 2 to 3
+times; what is on the sample returns, noise does not. Code: `copilot/quality/repeat.py` (self-check passes),
+figure `results/track_q/repeat_figure.png`. Plan reviewed by a Fable subagent as advisor. 35 pairs, all 40 files.
+
+**The images are mostly structure, not noise, down to about 5 to 6 nm detail.** After lines are levelled, lag is undone
+and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_B_7) the matching failed.
+
+| Detail size | 20-28 nm | 11-13 nm | 7.5-9 nm | 6-7.5 nm | 5-6 nm | 4.2-5 nm |
+|---|---|---|---|---|---|---|
+| Albert | 0.97 | 0.92 | 0.81 | 0.61 | 0.29 | 0.11 |
+| Bob 1-8 | 0.98 | 0.97 | 0.92 | 0.83 | 0.67 | 0.44 |
+| Bob 19-26 | 0.99 | 0.97 | 0.93 | 0.84 | 0.73 | 0.52 |
+| Clara | 0.97 | 0.95 | 0.84 | 0.65 | 0.38 | 0.16 |
+| Diana | 0.99 | 0.97 | 0.93 | 0.87 | 0.73 | 0.51 |
+
+- Controls: different spots through the same pipeline (40 pairs) at most 0.08 below 11 nm, 0.20 in the coarsest band;
+  second scan rotated by 180 degrees at most 0.11 below 13 nm, 0.41 in the coarse bands. The drift is fitted on structure
+  coarser than 30 nm only, so the fine bands are not fitted.
+- Why they look noisy: in the raw image line wander (0.33 nm disagreement per scan) is larger than the structure (0.18 nm).
+- Forward against backward without correction understates the structure, because the lag moves them in opposite
+  directions. With the phase removed, one pass against the other gives the same curve as the same pass in two scans.
+- **One scan predicts the result of the repeat:** median deviation 0.00 to 0.02 above 7.5 nm, 0.03 to 0.08 below (reads high
+  there; part of it may be leftover misalignment of 0.2 px). No fitted constant.
+- **Cleaning brings a scan closer to the other scan** (rms difference, median of 66 comparisons): forward only 113 pm,
+  plain mean 70.5, lag undone 65.3, plus weighting by the predicted agreement 61.9. Gaussian 1 px 88 and median 3x3
+  83 are worse than the plain mean. The judge scan is noisy itself, so these numbers contain its noise.
+- Limit: what returns is not proven to be the true surface. Tip broadening, damping by the loop and scanner distortion
+  return too, and a blunt tip gives smoother, better repeating images. The tip part stays necessary.
+- This ranks the sessions differently from the within grade above all for Bob: low noise, but much lag. Noise and lag
+  should be shown separately.
+
+### Tip grade for other damage (100 simulated scans of track A's `tune` list, 20 per class)
+| Damage | True tip grade, median | Noticed | Delay, median lines | Grade off, median | Too good by more than 0.1 | Withheld |
+|---|---|---|---|---|---|---|
+| none | 1.00 | 0 of 20 | - | 0.00 | 0 | 5 |
+| gradual blunting | 0.59 | 17 | 87 | 0.04 | 4 | 9 |
+| fracture | 0.60 | 19 | 33 | 0.23 | 6 | 9 |
+| double tip | 0.74 | 13 | 52 | 0.16 | 10 | 6 |
+| debris | 0.51 | 19 | 4 | 0.19 | 10 | 9 |
+
+With the true tip the grade drops for every kind of damage. With the tracker's tip it is right only for blunting: the
+tracker reports a round radius, which cannot describe a second apex or debris. Until a tip shape is available (track T
+estimates lobes), an event of kind double tip or debris should lower confidence, not give a number. The delay is
+accepted by the user (2026-12-15).
+
+### Line wander (code from another project of the user, not in git yet)
+Received from session T_OrchNS on the user's request: levels lines from the dominant difference between neighbours
+and keeps steps that do not cross the full width. Test, rms error with 0.3 nm line jumps added, 3 seeds, simulation:
+mixed microstructure 0.08 nm against 1.6 (line mean) and 3.6 (line median); flat silicon 0.12 for all three. On the real
+silicon pairs it is slightly worse than the median (0.052 against 0.046 nm). So: median on flat samples, this code on
+structured ones.
+
 Updated: 2026-12-15 about 18:55 (session `Nick-Q-Quality`, PC Nick).
 
 Q1a and Q1b done and filed. **Q1c: done-check met.** The code is in `copilot/quality/`; the track session reran
@@ -132,7 +187,18 @@ as high as the structure. Combined = the worst grade.
 **Tip part (B3).** Reference surfaces of the operator's sample class are imaged with the estimated and with a fresh
 tip (10 nm). The tip is an input (`TipParams`), so the true tip, track A's or track T's estimate can be passed. With
 the true tip and a different surface of the same class, the result agreed with the real one (variance shares 0.779
-against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: the connection to `TipTracker`.
+against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). 
+**Connection to `TipTracker` (done 2026-12-15, `copilot/quality/segments.py`, self-check passes).** `score_segments`
+runs the tracker, cuts the scan at its tip events and scores each segment with that segment's tip. If the tracker
+fell back to its fixed radius, the tip grade is withheld. Test: 12 simulated scans of the Auburn emulator with two abrupt
+changes (2 nm, then 12 nm at line 300, then 30 nm at line 700), 10 bead and 2 fibre scans, heights only:
+- Last scored segment: grade 0.55 to 0.63 against 0.55 to 0.58 with the true tip, at most 0.05 apart.
+- Middle tip where it was found: 0.66 to 0.83 against 0.67 to 0.73, at most 0.12 apart.
+- **The weak point is the event, not the radius.** The first change was found within 11 lines in 6 of 12 scans, 48 to 185
+  lines late in 4, and more than 300 lines late in 2 (lines 648 and 762, the latter after the second change). Until
+  then the old grade is shown. On 5 nm/px beads (5 scans) extra events split segments; the grades stay about right.
+- Limits: blunting only, no double tip or contamination; mostly beads; reference surfaces from the same generator
+  as the sample, so the sample class is taken as known.
 
 Effect of a wrong radius on the tip grade (fresh tip 10 nm; microstructure "mixed", 6 reference surfaces; silicon is
 similar):
@@ -197,6 +263,16 @@ Same 4215 scans and identical candidate values, only the truth changed. Scans wi
 - `err_est_nm` stays unusable on microstructure; this supports keeping line wander out of the combined number.
 - Earlier percentages and rank correlations on this page (19:05 section, unseen seeds) use the old truth. The
   smoothing-flag counts do not depend on it.
+
+- **Reproduced on PC Tim** at efe9dff by `Hack_Supervisor` (4215 rows, same metrics version a8cdafee, 2026-12-15): the
+  "new" values are quotable.
+- **FAIL next to the main score in `ranking.md` is by design.** `err_est_nolines_nm` fails the checks "smooth" and
+  "common": smoothing is caught by the separate raw-data check, line offsets are the separate wander number.
+- The divide warning from `metrics.py` (line 237, lag fit) was checked: it occurs in 2 of 4215 rows (silicon, Ki 250,
+  2 and 8 Hz). The code then falls back to half the measured shift. The main score does not use this fit and is right
+  there (0.8 % off); the height-only tracking error is wrong in these two rows (0.5 and 6.5 times the error-channel
+  value). `lag_px` is NaN in 395 silicon rows, all with a true signal-to-noise ratio below 0.8, as intended. To do
+  after track B's C1 run: guard the fit, so that such a lag is NaN instead of a wrong number.
 
 Rerun: `conda run -n microhack python -m copilot.quality.bench --sweep full --workers 8 --out <new folder outside the
 repo>` (568 s on PC Nick).
@@ -267,4 +343,5 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the combination rule; connection to `TipTracker` (B3).
+Next: build the score from the predicted agreement (noise) and the lag as separate numbers; confirmation of the
+combination rule; tip shapes from track T for double tip and debris.

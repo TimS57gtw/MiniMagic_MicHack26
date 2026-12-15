@@ -766,7 +766,10 @@ def rank(rows: list[dict], candidates: dict) -> tuple[list[dict], str]:
             "(plane) and after per-line mean removal (lines), all rows without smoothing; si = silicon, "
             "st = structured. Checks: see the module docstring of `copilot.quality.bench`; smooth shows the "
             "candidate's largest gain where the truth got worse, common the lowest rho of "
-            f"{' / '.join(COMMON_AXES)}.", ""] + md + [""]
+            f"{' / '.join(COMMON_AXES)}.", "",
+            "The main score `err_est_nolines_nm` shows FAIL under smooth and common by design: smoothing after the scan "
+            "is caught by the separate raw-data check (`raw_ratio`), and line offsets are reported as a separate "
+            "number (line wander), so this candidate does not cover them.", ""] + md + [""]
 
     text.append("Estimate in nm against the truth, |estimate / true_err_ideal_plane_nm - 1|, median / 90th percentile:")
     text += [f"- {name}, {cls}: {m:.2f} / {p90:.2f} ({n} rows)" for (name, cls), (m, p90, n) in calib.items()] or ["- none"]
