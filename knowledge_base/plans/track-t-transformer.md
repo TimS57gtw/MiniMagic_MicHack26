@@ -1,6 +1,6 @@
 # Track T: transformer tip estimator
 
-Status: Not started; blocked on PyTorch verification and the PC 3 setup. Updated: 2026-12-15 (written by the
+Status: T1 running: data built, first overnight training run started 2026-12-15 17:37 on PC 3. Updated: 2026-12-15 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -40,5 +40,69 @@ drive or the shared network drive, not in git). Uses track A's seed lists and th
   with the replay audit before any number is reported.
 
 ## State
-Nothing started. PyTorch on PC Nick: the pip wheel collides with the env's OpenMP; the conda-forge CUDA build was
-installed by the user and is untested. Both people look after PC 3.
+Updated 2026-12-15 about 17:15 by the track T session on PC 3.
+
+**PC 3 set up (2026-12-15), P0.3 done on this PC:**
+- Repo cloned on `main`, in sync with `origin` at `5aa3404`. Untracked `CLAUDE.local.md` holds the local paths.
+- Env `microhack` created from `environment.yml` with conda 22.9 (classic solver, 19 min).
+- PyTorch 2.15.0 conda-forge build `cuda134_mkl` (plus `libtorch`, cuDNN, `cuda-*` 13.4; 36 packages, 2 GB, nothing
+  upgraded or removed; numpy 2.5.5 and scipy 1.18.1 unchanged) installed with a standalone micromamba (solve 10 s;
+  the classic conda solver took more than 10 min for the same solve on PC Nick). GPU RTX 3080 10 GB, driver 621.14
+  (CUDA up to 13.5).
+- `scratches/torch_check.py` passes in both import orders under `conda run -n microhack`: numpy BLAS, numba
+  `prange` (layer tbb), torch CPU matmul, CUDA available, GPU matmul and conv bit-identical on repeat. The OpenMP
+  clash of the pip wheel ([gotchas](../gotchas.md)) does not occur with this build.
+- Auburn zip downloaded from the challenge's Box link: 1,682,038,263 bytes, SHA-256 matches; extracted to the
+  default `../HackathonNSF_ext/auburn/src`, so `AUBURN_ROOT` is not needed.
+- Self-checks pass on PC 3 (all "ok" or "all checks passed"): `scripts/dt_feedback.py`, `scripts/auburn_fast.py`
+  (bit-identical), `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `copilot.sim.dilate`, `copilot.sim.afm_sim`,
+  `copilot.tip.villarrubia`, `copilot.features.lines`, `copilot.e2e`, `copilot.official.datasets`,
+  `copilot.features.build`, `copilot.official.scoring` (baseline: 38 of 40 missed, median latency 357.5 lines).
+  These run with PyTorch installed in the env.
+
+**Install gotchas seen here (proposed for the shared gotchas page at the next merge):**
+- micromamba's default package cache (`AppData\Roaming\mamba\pkgs\https\conda.anaconda.org\...`) pushes a file of
+  `scikit-build-core` (a PyTorch dependency) past the Windows 260-character path limit (`LongPathsEnabled` = 0):
+  the first install stopped halfway (10 small noarch packages linked, no rollback). Fix: a short cache via
+  `CONDA_PKGS_DIRS`, then rerun; it completed.
+- `copilot` modules must be run as `python -m copilot.<module>` from the repo root; `python copilot/x.py` fails
+  with `ModuleNotFoundError: copilot`.
+
+**`environment.yml`:** lists `pytorch=*=cuda*` (conda-forge) since 2026-12-15. PC Nick and PC Tim: run
+  `conda env update -n microhack -f environment.yml --prune` (or the micromamba command in the file's comment), then
+  `scratches/torch_check.py` in both import orders and the self-checks.
+
+**Open (setup):** PC Nick and PC Tim verify their env after the update.
+
+### T1: data pipeline and first training run (2026-12-15, PC 3)
+Code (all self-checks print "all checks passed" on PC 3; run as `python -m copilot.learned.<module>`):
+- `copilot/learned/tipnet.py`: tip packing (`pack_tip`/`unpack_tip`, cone apex + up to 6 lobes), a torch renderer
+  equal to `contracts.render_tip` (max diff 7e-13 nm, 1 and 5 nm/px), kernel loss clipped at the reachable depth,
+  `lobe_loss`, and `TipNet` (conv stem -> 6-layer transformer encoder, dim 192, 3.7 M parameters -> mean/max pooling
+  over all tokens and the newest stripe -> heads: apex, 6 lobe slots, class, own-error estimate). About 90 ms per
+  training step at batch 32 on the RTX 3080.
+- `copilot/learned/data.py`: windows of 128 lines x 512 columns (trace, retrace, row medians removed, float16) cut
+  from scans regenerated from track A's lists, 12 per scan, half of them within 200 lines after the onset. Truth
+  per window: tip of the newest line, reachable relief, class state, effective radius. Built for train (6000),
+  train_sparse (3000), tune (600), tune_sparse (600): 129,600 windows, 30 GB in
+  `<data>/learned/windows/`, about 10 min with 12 workers.
+- `copilot/learned/train.py`: resumable, time budget, picks up new shards, logs JSONL, keeps `best.pt` by eval kernel
+  error on every 3rd tune window (4800). Diagnostic: `scratches/t1_overfit.py` (overfit 64 windows).
+
+Findings while building (2026-12-15):
+- Design change: learned query tokens (one per head) learned nothing in 4000 steps (class accuracy stayed at the
+  majority share 0.365; eval kernel error equal to the nominal tip). Causes found with the overfit test: slots
+  that start absent sit below the clip depth and get no gradient from the kernel loss (fixed by `lobe_loss`), the
+  fixed input scale (fixed by per-window normalisation with the scale as a token input, GroupNorm in the stem), and
+  the query tokens themselves (replaced by pooling + MLP; then the 64-window kernel error fell 6.7 -> 3.7 nm in 300 steps).
+- Sanity run `sanity2` (6000 steps, about 11 min): eval kernel error 4.65 nm against 4.88 nm for the nominal tip
+  (after a tip change 7.30 against 7.69), class accuracy 0.43, macro-F1 0.25; radius error not yet below the
+  nominal (5.4 nm). Still improving at the end. Training diagnostics only, not a T2 result.
+
+Running: `t1_run1`, started 2026-12-15 17:37 as a detached process (not tied to a Claude session): 250,000 steps or
+9 h, eval every 5000 steps. Output in `<data>/learned/runs/t1_run1/` (`log.jsonl`, `best.pt`, `last.pt`) and
+`runs/t1_run1.out`. Restarting the same command resumes it.
+
+**Open (T1/T2):** read `t1_run1` in the morning; T2 repeatability on CPU (determinism for the official audit) and
+the first accuracy number; a "stripe valid" head needs invalid examples; the windows hold no DNA-like low-relief
+scenes (track A's lists have none). Both people look after PC 3.
