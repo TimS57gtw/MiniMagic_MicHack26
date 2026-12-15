@@ -87,7 +87,46 @@ Spearman rho against the true error, full sweep:
 - "Mostly noise" is right in 99 % (silicon) and 100 % (microstructure), but 1973 of 2070 silicon scans truly are
   below 1 there, so that number says little.
 
-### Decision for Q1d, for the user
+### The score (Q1d accepted by the user 2026-12-15 about 19:20, with one combined number and the tip added)
+Built in `copilot/quality/score.py` (`quality_score`, self-check passes, simulation with the true tip).
+
+**Proposed combination rule (not yet confirmed by the user).** Each combined part becomes r = rms error of the part /
+rms height of the structure (both after line levelling) and a grade 1 / (1 + r): 1 is perfect, 0.5 means the error is
+as high as the structure. Combined = the worst grade.
+- In the worst-of: the error within the lines, and the tip. If no tip estimate is given, the result says so.
+- Raw-data check: a gate. If it fails, there is no combined number.
+- Line wander is shown but not combined: line levelling removes it, on silicon it would always be the worst part, and
+  its estimate reads 6 nm on smooth lines along the scan direction where the true value is about 0.
+- `lambda_nm` is shown but not combined: it would mark down a sample that is smooth by nature.
+- Heights, not variances: on 20 nm structures a 5 times larger error moves a variance ratio only from 1.000 to 0.999.
+- Speed controller: use `within_error_nm`, not the combined number. The tip part does not react to speed, and the
+  grade also changes with the tip and the sample.
+
+**Smooth image: sample, settings or tip?** Simulation, 1 seed, 300 x 300 px (the self-check); grades within / tip:
+
+| Case | silicon | lag px | lambda nm | 20 nm lines | lag px | lambda nm |
+|---|---|---|---|---|---|---|
+| good | 0.71 / 1.00 | 0.15 | 8.9 | 0.99 / 1.00 | 0.07 | 4.0 |
+| a: smooth sample | 0.73 / 1.00 | 0.15 | 17.7 | 0.99 / 1.00 | 0.07 | 4.0 |
+| b: slow loop (Ki 1200 for 8000) | 0.65 / 1.00 | 1.01 | 14.1 | 0.96 / 1.00 | 0.49 | 5.8 |
+| c: blunt tip (80 nm for 10 nm) | 0.65 / 0.58 | 0.16 | 15.1 | 0.95 / 0.53 | 0.06 | 6.3 |
+
+- `lambda_nm` gets longer in b and c, on silicon also in a: it cannot tell them apart. The raw-data check passes in
+  a, b and c: it only sees filtering after the scan.
+- The within grade cannot tell b from c on silicon either (0.65 in both).
+- **b is recognised by the feedback lag** (`lag_px`), which tip and sample hardly change. So b can be told from a and
+  c without a tip estimate, as long as the poor setting is a slow loop.
+- **a and c can only be told apart by the tip estimate.**
+- Setpoint too low: 0.5 nm instead of 5 nm changed nothing in a 3-seed run, the tip never left the surface. This case
+  is not covered yet; it needs steeper structures or higher speed.
+
+**Tip part (B3).** Reference surfaces of the operator's sample class are imaged with the estimated and with a fresh
+tip (10 nm). The tip is an input (`TipParams`), so the true tip, track A's or track T's estimate can be passed. With
+the true tip and a different surface of the same class, the result agreed with the real one (variance shares 0.779
+against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: how wrong the grade gets with an estimated
+tip; the connection to `TipTracker`.
+
+### Evidence and recommendation given to the user for Q1d
 The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
 where smoothing made the image truly worse (plane removed), it called the image better in 38 % of the silicon and 10 %
 of the microstructure cases of the attack sweep and never worse.
