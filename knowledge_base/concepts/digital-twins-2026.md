@@ -13,6 +13,24 @@ DTMicroscope repo `pycroscopy/DTMicroscope` commit `17245ba` (2025-12-17), local
 The page states no registration, API keys or usage rules. The 2026 challenges are only on the Miro board
 (access from 2026-12-14). No public challenge text was found.
 
+## Other twins per challenge (subagent, public pages read 2026-12-14; not installed)
+| Twin | Challenge | Access | Verdict |
+|---|---|---|---|
+| Asylum smartafm.com | 3.1 | REST + Bearer key; public client `smartafm.com/static/afm_client.py`; MCP connector. Physics twin (cantilever, force law, z feedback, Contact/AC). `Twin.image(..., hold=True)` steps line by line, per-line `error_rms`; also `force_curve`, `tune`, `sweep`, `schema()` | Usable <1 h after credentials (forum invite, then PM). ~4 s/line, ~17 min/256-line image: learn from line-level feedback. No public scoring harness |
+| Auburn emulator | 3.10 | Only in the 1.68 GB Box zip; no public repo | Runs on Windows in `microhack`; see [Auburn tip emulator](auburn-tip-emulator.md) |
+| TEM-view kit | 3.8, 1.9, 1.10, 3.7, 3.9 | Public repo, Node 20+ + Python; `align(tem, task)`; `evaluate.py sub.py --seeds 1-10` local, secret seeds on leaderboard; unlimited training via `tem.challenge(id, seed)` + `reveal()`. PolyForm Noncommercial | Usable <1 h (inferred). Baseline ~94 TEM, 0 corrector |
+| EDMORE | 2.4, 3.11-3.13, 3.22-3.25 | Windows .exe v0.4.2, AutoScript-style API + MCP | TEM/SEM only |
+| INL Virtual SEM | 3.2, 3.3 | Web API + Gymnasium env, hidden ground truth | SEM only |
+| none | 2.10 | KalininGroup folder: README + `ThermalDrift.pdf` (suggested RC network C1-C2-C3 driving sensors and X/Y/Z drift, 16 refs). No code or inputs | Build ourselves |
+
+DTMicroscope fit for correction challenges (subagent, in-process checks 2026-12-14):
+- Verified: one modification per image, so no mid-scan tip change (splice rows for an onset). Backward trace
+  flips the image but keeps the kernel, mirroring an off-centre tip (3.6 nm RMS fake trace/retrace mismatch):
+  do not use DTM retrace as a tip-asymmetry signal.
+- Ranked head start (inferred): 1.12 quality score (corruption library nearly ready) > 2.10 (add thermal RC
+  model to `dt_feedback` drift hook) > 3.10 (synthetic pre-training only; official data decide) > 3.15, 2.7 >
+  3.1, 1.23 (little value).
+
 ## How DTMicroscope works
 - **It replays real data; it does not simulate physics.** The server loads a pre-acquired HDF5 (sidpy/NSID)
   dataset and returns crops, lines, paths or spectra from it, optionally corrupted by artefact models.

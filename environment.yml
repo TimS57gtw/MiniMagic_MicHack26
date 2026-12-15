@@ -10,6 +10,7 @@ dependencies:
   - scipy
   - matplotlib
   - ipykernel
+  - cryptography   # Auburn 3.10 emulator: decrypts gated .afmr line streams
   - pip:
       # DTMicroscope AFM digital twin (knowledge_base/concepts/digital-twins-2026.md)
       - pyro5

@@ -38,3 +38,5 @@ plus symptoms, evidence, fix, and residual risk.
 - Also PC 2: `conda run -n microhack python -c "<multi-line code>"` fails with a conda error report. Pass a
   script file instead.
 - Residual risk: cause on PC 2 not diagnosed (which DLL is missing is Not verified).
+- Also hits the Auburn 3.10 emulator (2026-12-14): `numpy.polyfit` in its baseline kills a direct `python.exe` run;
+  its tests pass under `conda run -n microhack`.

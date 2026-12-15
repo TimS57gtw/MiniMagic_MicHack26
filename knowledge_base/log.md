@@ -62,3 +62,19 @@ Snapshot: [session](sessions/2026-12-14-142514-pc2-onboarding-twin-probe.md). Ch
 
 ## [2026-12-14T14:59:05+01:00] sync | Merge with PC 2: tour notebook
 Resolved `scratches/DTM_Test.ipynb` by cells: PC 2 setup cell (per-PC clone path list) and double-tip text, plus PC 1 section 5e; outputs dropped; headless run ok (13 figures). Log re-sorted by timestamp; twin page cross-links the noise options.
+
+## [2026-12-14T15:30:00+01:00] ingest | Hackathon 3 challenges
+Miro CSV export filed in `raw/` (CSV + generated full-text Markdown); summary and user shortlist
+(1.12, 1.20, 1.23, 2.10, 3.1, 3.8, 3.10) in [challenges](sources/2026-12-14-hackathon-challenges.md).
+
+## [2026-12-14T16:30:00+01:00] explore | Auburn 3.10 emulator
+Zip downloaded (hash ok) to `../HackathonNSF_ext/auburn/`; runs in `microhack` (+`cryptography`); scans reproducible
+from labels; numba drop-ins `scripts/auburn_fast.py` (bit-identical, 3-30x); tour `scratches/Auburn_Tour.ipynb`.
+[Auburn tip emulator](concepts/auburn-tip-emulator.md). Also filed the twin survey in [digital twins 2026](concepts/digital-twins-2026.md).
+
+## [2026-12-14T17:00:00+01:00] decision-input | 3.10 + 1.12 decision guide
+Subagent experiment (192 emulator scans): generic quality metrics barely separate degraded from clean (AUROC 0.53-0.64
+pooled), double tips invisible, 1.12 SharePoint needs sign-in. [Guide](plans/2026-12-14-decision-guide-3-10-1-12.md).
+
+## [2026-12-15T08:37:08+01:00] checkpoint | Challenges, Auburn emulator, decision guide
+Snapshot: [session](sessions/2026-12-15-083708-challenges-auburn-decision-guide.md). Changed: [current task](current-task.md).
