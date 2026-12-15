@@ -78,3 +78,6 @@ pooled), double tips invisible, 1.12 SharePoint needs sign-in. [Guide](plans/202
 
 ## [2026-12-15T08:37:08+01:00] checkpoint | Challenges, Auburn emulator, decision guide
 Snapshot: [session](sessions/2026-12-15-083708-challenges-auburn-decision-guide.md). Changed: [current task](current-task.md).
+
+## [2026-12-15T08:52:49+01:00] decision | Topic 3.10 + 1.12
+User chose 3.10 main, 1.12 side; own Nanosurf AFM + STM silicon data exist. [ADR-0002](decisions/0002-topic-3-10-main-1-12-side.md).

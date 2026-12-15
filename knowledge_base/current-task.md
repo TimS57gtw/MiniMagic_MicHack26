@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T08:37:08+01:00
+Updated: 2026-12-15T08:52:49+01:00
 
 ## Objective and status
 Pre-hackathon project setup. Status: In progress (KB, git, research, env and AFM twin on both PCs done; project
@@ -24,8 +24,9 @@ topic open).
 [gotchas](gotchas.md), [patterns](patterns.md).
 
 ## Open questions and blockers
-- Project topic: 62 challenges filed 2026-12-14 ([challenges](sources/2026-12-14-hackathon-challenges.md)).
-  Shortlist under consideration: 1.12, 1.20, 1.23, 2.10, 3.1, 3.8, 3.10. No choice made.
+- Topic decided 2026-12-15: 3.10 main, 1.12 side ([ADR-0002](decisions/0002-topic-3-10-main-1-12-side.md)).
+  Own Nanosurf AFM + STM silicon data exist (AFM likely not atomic resolution); bring in only when needed.
+  Idea filed: PID feedback in the Auburn emulator ([plans, Ideas](plans/index.md)).
 - Naio hardware use and allowed scope: deferred by user until the challenges are read.
 - Open-submission rule: decided 2026-12-14, separate public repo generated from an allowlist
   ([ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), [git-publish](workflows/git-publish.md)).
@@ -36,9 +37,8 @@ topic open).
   extracted to `../HackathonNSF_ext/auburn/src` (or `AUBURN_ROOT`).
 
 ## Next concrete action
-Decide the topic with the [decision guide 3.10 + 1.12](plans/2026-12-14-decision-guide-3-10-1-12.md) (Tuesday checkpoints;
-recommends 3.10 main, 1.12 side if real silicon data). Then define project goal, constraints and first
-milestone. If the project trains a model on twin data: build a generator on the twin's filter functions
+Define project goal, constraints and first milestone for 3.10 + 1.12; run the guide's checkpoints 2-3
+([decision guide](plans/2026-12-14-decision-guide-3-10-1-12.md)). If the project trains a model on twin data: build a generator on the twin's filter functions
 (see "Using the twin for training data" in [digital twins 2026](concepts/digital-twins-2026.md)).
 
 ## Working state
