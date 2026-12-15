@@ -10,7 +10,8 @@ Living plans for multi-step work. Statuses: Planned, Active, Blocked, Done, Supe
 | [Milestone plan](2026-12-15-milestone-plan.md) | Active | Milestone 0; start one orchestrating session per track |
 | [Track A: tip and official scoring](track-a-tip.md) | Active | A2 detector through the harness (val 13 of 40 missed); next: graded information weight |
 | [Track B: simulator, control, viewer, agent](track-b-sim-control.md) | Active | P0.1 shared interfaces in `copilot/` (simulator loop done) |
-| [Track Q: quality score, 1.12](track-q-quality.md) | Active | Q1c metric bench (data look and literature done) |
+| [Track Q: quality score, 1.12](track-q-quality.md) | Active | Report card of the 40 real files done; next: night job's result, write-up text |
+| [Night plan 2026-12-15](2026-12-15-night-plan.md) | Active | Executed by `Hack_Supervisor` until Wednesday 08:00 |
 | [Track T: transformer](track-t-transformer.md) | Blocked | P0.3 PyTorch check and PC 3 setup |
 | [Overview critique](2026-12-15-overview-critique.md) | Done | User decided 2026-12-15 what to adopt: see the overview's amendments |
 

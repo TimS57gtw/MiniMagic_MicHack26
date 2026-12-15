@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T21:45:00+01:00
+Updated: 2026-12-15T22:47:24+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
@@ -102,8 +102,8 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
    P0.1 of the [milestone plan](plans/2026-12-15-milestone-plan.md): shared interfaces as code in `copilot/` with
    the tiny end-to-end test, reviewed by track A; move `scripts/afm_sim.py` and `scripts/villarrubia.py` into the package.
    Track A starts with P0.4 at once (no dependency on P0.1).
-2. Track Q: metric bench (Q1c), needs track B's rough-silicon generator; the bench can be written against a
-   placeholder surface first.
+2. Track Q: report card of the 40 real files done; next the night job's result and the write-up text, see the handoff on
+   [track Q](plans/track-q-quality.md). Night of 2026-12-15: [night plan](plans/2026-12-15-night-plan.md).
 3. Track T (PC 3): read `t1_run1` and `t2_dense1`, fair evaluation of both, official val score with the better
    one ([track T](plans/track-t-transformer.md), "Open"). PC Nick and PC Tim: update the env for PyTorch.
 4. Person: question to the organiser for the blind-test package (P0.6).
@@ -120,4 +120,5 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
 
 ## Latest checkpoint
 [sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md)
-(track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md)
+(track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
+track Q's latest: [sessions/2026-12-15-224724-pc-nick-track-q-handover.md](sessions/2026-12-15-224724-pc-nick-track-q-handover.md)

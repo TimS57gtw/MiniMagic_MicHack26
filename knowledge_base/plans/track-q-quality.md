@@ -1,7 +1,7 @@
 # Track Q: the quality score (challenge 1.12)
 
-Status: Data look and literature done; bench (Q1c) runs, small sweep ranked; full sweep next. Updated: 2026-12-15 (written by the planning session on
-PC Nick as the starting brief). This page is the handoff of track Q. The session that runs the track keeps the "State"
+Status: Q1c and Q1d done, report card of the 40 real files done, B3 works with the true tip. Updated: 2026-12-15.
+This page is the handoff of track Q. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
 ## Start here
@@ -52,7 +52,52 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-15, late evening (session `Nick-Q-Quality`, PC Nick).
+Newest first. Updated: 2026-12-15T22:47:24+01:00 (session `Nick-Q-Quality`, PC Nick; successor: `Nick-Q-Quality_Continue`).
+
+### Handoff: start here
+Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
+down to about 5-6 nm; one scan tells how fine it can be trusted; feedback lag costs more than noise in all 40 scans.
+
+**1. Read the night job and report it to `Hack_Supervisor` before 08:00 on Wednesday, also if it failed.**
+- What: `copilot.quality.repeat_bench`, 3840 simulated pairs of scans (20 seeds, limit 2 h, estimated 45 min). Question:
+  does the one-scan prediction still match a repeat scan when noise, speed, gain, vibration, wander or tip change?
+- It runs detached (PC Nick, process 44444 started 22:20, `night.ps1`) and starts by itself when track B's process 14688
+  has ended. Folder `q_repeat_bench` next to the other external data: `night.txt` (start, report, exit code), `log.txt`
+  (progress), `pairs.csv` (one row per pair), `detached_test.txt` (a start test, ignore).
+- Not started or stopped early: the same command resumes it:
+  `conda run -n microhack python -m copilot.quality.repeat_bench --out <that folder> --workers 8 --seeds 20 --budget-min 120`.
+  Agree with track B first if its job runs. The report alone: the same with `--report` (add `--out`).
+- How to read the report, one line per sample class and axis: "|dev|" is prediction minus measured agreement; on the
+  real files it was 0.00 to 0.02 above 7.5 nm detail and up to 0.08 below. "rho" near 1: worse settings are ranked worse.
+  "with the truth" lower than "measured" is expected: loop damping returns in a repeat but is not the surface.
+- Expected weak spot, not a surprise: "vibration locked" repeats in every line and in both scans, so prediction and
+  repeat can agree although it is not structure. Small sample so far: 10 pairs, no conclusion. It makes no figure yet.
+
+**2. Answers the users will ask for (Wednesday)**
+- What leads in the write-up: the repeat-scan check. It is evidence from the real data itself, without labels.
+- What makes the group order hold: only part of it does. Diana first and Clara second came out in all three variants
+  (error signal scaled, unscaled, heights only); Albert and Bob are tied. Noise and lag are now separate, the withdrawn
+  ranking mixed them. No labels confirm any order.
+
+**3. Graphite images from the users' Naio STM** (small extra, users and track Q on Wednesday): needs a `.nid` loader that
+returns the keys of `nhf.load_nhf` (heights forward and backward in nm, pixel size, error signal if stored). Estimate 10-15
+minutes of session time with one sample file; the format has not been opened yet. Noise needs forward and backward; two
+scans of one spot only to check. The lattice spacing (0.246 nm) is known, but a regular pattern says little about the
+curve over detail sizes, and two scans can be matched wrongly by one lattice spacing. No AFM scans with changed
+settings will come (users, 2026-12-15): on real data we cannot show that the grade drops with worse settings.
+
+**4. Then:** write-up text for 1.12; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
+2 of 35 pairs with failed alignment (both with Bob_B_7).
+
+**Decided:** line wander is shown and does not change the grade; combined grade = worst of within-line error and tip;
+tip grade is claimed with the true tip only, with the estimated tip as a demonstration for abrupt blunting;
+`line_level.py` stays out of the public repo until the users decide.
+
+**Figures fit for a report:** `results/track_q/report_card.png`, `results/track_q/repeat_figure.png`.
+
+**Scripts in `results/track_q/`** (usage in each docstring): `repeat_pairs.py` makes the JSON the others read (rerun
+2026-12-15: identical to the stored file), `report_card.py`, `repeat_figure.py`, `cleaning_test.py`, `levelling_test.py`,
+`smoothing_control.py`, `tip_damage.py`, `two_change_scans.py`. Anything that opens the Nanosurf files runs with `python -I`.
 
 ### Report card of the 40 real files (2026-12-15, about 22:30; the must-have for the Nanosurf award)
 `results/track_q/report_card.png` and `.csv`, made by `report_card.py` there (under a minute). Medians per run:
@@ -173,7 +218,7 @@ Spearman rho against the true error, full sweep:
 ### The score (Q1d accepted by the user 2026-12-15 about 19:20, with one combined number and the tip added)
 Built in `copilot/quality/score.py` (`quality_score`, self-check passes, simulation with the true tip).
 
-**Proposed combination rule (not yet confirmed by the user).** Each combined part becomes r = rms error of the part /
+**Combination rule (users, 2026-12-15: line wander does not change the grade).** Each combined part becomes r = rms error of the part /
 rms height of the structure (both after line levelling) and a grade 1 / (1 + r): 1 is perfect, 0.5 means the error is
 as high as the structure. Combined = the worst grade.
 - In the worst-of: the error within the lines, and the tip. If no tip estimate is given, the result says so.
@@ -375,5 +420,4 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the
-combination rule; tip shapes from track T for double tip and debris.
+Next steps: see the handoff at the top of this section.

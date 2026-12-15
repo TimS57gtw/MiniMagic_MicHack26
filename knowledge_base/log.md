@@ -182,3 +182,7 @@ network may be called on every line. Details: [track T](plans/track-t-transforme
 Snapshot: [session](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md). Changed:
 [track T](plans/track-t-transformer.md) (fair evaluation, dense model, lobe vs dense, `t2_dense1`, corrected times),
 [current task](current-task.md).
+
+## [2026-12-15T22:47:24+01:00] checkpoint | Track Q: report card of the 40 real files, structure against noise, handover (PC Nick)
+Snapshot: [session](sessions/2026-12-15-224724-pc-nick-track-q-handover.md). Changed: [track Q](plans/track-q-quality.md), [plans index](plans/index.md),
+[current task](current-task.md); [night plan](plans/2026-12-15-night-plan.md) added (written by the grilling session).
