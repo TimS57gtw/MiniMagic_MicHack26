@@ -20,7 +20,7 @@ Done (between 13:00 and 13:16):
 
 Finished after the checkpoint (see the addendum): an Opus agent wrote `scripts/villarrubia.py` (numba Villarrubia blind tip
 reconstruction: dilation and erosion, partial and full estimate, certainty map, `row_range`, `init_tip`,
-bit-identical results). Result not yet in the KB.
+bit-identical results). Result in the addendum.
 
 Nothing in the overview was changed. The user has not decided which findings to adopt.
 
