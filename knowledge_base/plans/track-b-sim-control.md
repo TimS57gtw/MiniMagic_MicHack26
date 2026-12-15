@@ -161,3 +161,18 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
   whether the planner with fixed line time really adds false alarms (interval about +-3.5 %). Read `table.txt` and
   `run.log` there; the same command continues after a stop. Until it has ended, do not change on PC Nick the files named
   in `signature()` of `false_alarms.py`, else a restart recomputes everything.
+- **Repeat of the false-alarm test with track A's retrained detector** (planned for the night to 2026-12-16, when track A
+  names a winner; no repeat if the stored model stays). On PC Nick, after `git pull`, when no `false_alarms` process
+  runs, with `AUBURN_ROOT` set (user environment variable):
+  `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <model.npz> --tau <its alarm level> --out <external data folder>/c1b_retrained --detach`
+  It starts its own process (survives the session), 1000 scans, 8 workers, limit 4 h; progress `run.log`, result
+  `table.txt`. The same command continues a stopped run. Tell Nick-Q-Quality before starting. Compare with
+  `c1b_night/table.txt`: same scans. Self-check: `... false_alarms_repeat --selfcheck` (passed 2026-12-15; a 2-scan
+  detached run worked too). Seeds 7,000,000-7,099,999 must stay out of training and tuning.
+- V1 done: `python -m copilot.viewer --session <folder> [--agent agent.jsonl] [--out x.mp4] [--stills <folder>] [--follow]`
+  plays a whole session (tip exchange, hold, decision, before/after). Videos and stills of the two Claude Code runs:
+  PC Nick, external data folder, `viewer_v1`. Stills looked at by the track session. Every screen says "simulated";
+  tip and quality are marked as estimates. The live window was tested offscreen only.
+- Demo fix after looking at the video: repeating the last speed profile after a tip event smeared edges that had moved
+  (height error 0.37-0.72 nm on those lines). The demo now holds a constant speed there (0.26-0.29 nm; 3 seeds).
+- Open for track B: B4 (biomolecule, many small molecules).

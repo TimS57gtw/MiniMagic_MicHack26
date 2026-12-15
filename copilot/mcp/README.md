@@ -24,7 +24,7 @@ The scan itself is always simulated. Who judges it is chosen with `--brain`; `ge
 | --- | --- | --- |
 | Tip and events | read from the simulated truth | track A's `TipTracker` |
 | Quality | placeholder on the true tip | track Q's `quality_score` with the tracker's tip |
-| Speed | constant | track B's `SpeedPlanner`, frozen from a tip event until the new tip is estimated |
+| Speed | constant | track B's `SpeedPlanner`, constant speed from a tip event until the new tip is estimated |
 
 ## The real parts
 

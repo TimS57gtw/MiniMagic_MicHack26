@@ -21,7 +21,7 @@ _CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")
 class ScanView:
     """Attributes (after the header arrived): `header`; images `height_trace`, `height_retrace`,
     `error_trace`, `error_retrace`; per-line `t_start_s`, `line_duration_s`, `p_event`, `class_probs`
-    (n_lines, 5), `stripe_state` (list), `tips` (list of TipParams or None), `quality_general`,
+    (n_lines, 5), `stripe_state` (list), `tips` (list of TipParams or None), `tip_confidence`, `quality_general`,
     `quality_tip`; lists `events`, `quality`, `actions`, `commands`, `messages`; `lines_done`; `end`."""
 
     def __init__(self):
@@ -46,7 +46,7 @@ class ScanView:
         ny, nx = header.n_lines, header.n_px
         for name in _CHANNELS:
             setattr(self, name, np.full((ny, nx), np.nan, dtype=np.float32))
-        for name in ("t_start_s", "line_duration_s", "p_event", "quality_general", "quality_tip"):
+        for name in ("t_start_s", "line_duration_s", "p_event", "tip_confidence", "quality_general", "quality_tip"):
             setattr(self, name, np.full(ny, np.nan))
         self.class_probs = np.full((ny, len(CLASSES)), np.nan)
         self.stripe_state: list = [None] * ny
@@ -74,6 +74,7 @@ class ScanView:
                 self.class_probs[r.line] = r.class_probs
                 self.stripe_state[r.line] = r.stripe_state
                 self.tips[r.line] = r.tip
+                self.tip_confidence[r.line] = np.nan if r.tip_confidence is None else r.tip_confidence
                 self.events.extend(r.events)
             elif isinstance(r, TipEvent):
                 if r not in self.events:

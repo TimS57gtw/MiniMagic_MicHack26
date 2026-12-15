@@ -2,8 +2,8 @@
 
     tip and events    track A's `TipTracker` (official mode; a new one for every scan)
     quality           track Q's `quality_score` on the lines since the last tip event, with the tracker's tip
-    speed             track B's `SpeedPlanner` at the scan's line rate (time moved from flat ground to edges), frozen
-                      from a tip event until the new tip is estimated
+    speed             track B's `SpeedPlanner` at the scan's line rate (time moved from flat ground to edges),
+                      constant speed from a tip event until the new tip is estimated
 
 Nothing here reads the simulated truth. The runner hands these parts `blind_header` and `blind_record` only.
 Two things are taken as known, as an operator knows them: the probe as delivered (header.nominal_tip) and the
@@ -211,10 +211,11 @@ class SegmentQuality:
 # speed
 # ----------------------------------------------------------------------------------------------------------
 class EventPlanner:
-    """`SpeedPlanner` that repeats one speed profile from a tip event until the tracker has the new tip. Fixed time
+    """`SpeedPlanner` with constant speed from a tip event until the tracker has the new tip: repeating the last
+    profile instead runs fast over every edge that has moved since, which smears them. Fixed time
     per line: with the line rate left to the planner (target error) the tracker marks many lines after a tip event
     as invalid, see README.md."""
-    name = ("real: track B SpeedPlanner, fixed time per line, frozen from a tip event until the new tip is estimated")
+    name = ("real: track B SpeedPlanner, fixed time per line, constant speed from a tip event until the new tip is estimated")
 
     def reset(self, header: c.ScanHeader) -> None:
         from copilot.control.speed import SpeedPlanner
@@ -229,8 +230,9 @@ class EventPlanner:
     def observe(self, tr: c.TrackerRecord) -> None:
         if tr.events and not self.frozen:
             self.frozen = True
+            self.planner.dwell = np.full_like(self.planner.dwell, self.planner.dwell.mean())
             self.planner.freeze()
-            self._out.append(c.Message("speed profile frozen until the new tip is estimated", line=tr.line, source="speed"))
+            self._out.append(c.Message("constant speed until the new tip is estimated", line=tr.line, source="speed"))
         elif self.frozen and not tr.events and tr.tip is not None:
             self.frozen = False
             self.planner.resume()

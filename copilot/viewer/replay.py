@@ -88,7 +88,8 @@ def view_at(view: ScanView, upto_line: int | None) -> ScanView:
     out = ScanView()
     out.update([view.header])
     for name in ("height_trace", "height_retrace", "error_trace", "error_retrace", "t_start_s",
-                 "line_duration_s", "p_event", "quality_general", "quality_tip", "class_probs"):
+                 "line_duration_s", "p_event", "tip_confidence", "quality_general", "quality_tip",
+                 "class_probs"):
         getattr(out, name)[:n] = getattr(view, name)[:n]
     out.stripe_state[:n] = view.stripe_state[:n]
     out.tips[:n] = view.tips[:n]
