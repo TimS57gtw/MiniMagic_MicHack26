@@ -361,6 +361,13 @@ request).
   `tune_sparse` missed 196, 7 of 120 clean alarms, median 184. Rerun: `python -m copilot.official.scoring
   copilot.detect.tip_event:TipEventDetector val 0.886` (third argument = fixed tau, new).
   Step 4 (candidate 2 refit noise: second refit per arm on rows at line phase +3) running in a subagent.
+- **Step 4 done: candidate 2 left out** (2026-12-15 evening; subagent, both report tables rerun by this session;
+  `results/track_a/c2_irrev_probe.py --phase 3`, log `c2_irrev_probe_p3.log`, 5 min). Fits are deterministic, so
+  the noise estimate is a refit on disjoint lines (row phase +3). No gate, phase 0 -> 3: base val missed 7 -> 6,
+  `tune` 57 -> 61, `tune_sparse` 196 -> 204 (refit noise about 4 / 8 scans). Irrev minus base: val -2 / 0, `tune`
+  -3 / -4, `tune_sparse` -7 / -16, `tune` premature +1 / +3; clean bacteria val scores move either way. Val gain
+  does not survive, `tune` gain is within the noise; only `tune_sparse` in phase 3 beats it. Possible later: irrev
+  is more stable across refits than base (not tested further).
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
