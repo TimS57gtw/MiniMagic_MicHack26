@@ -14,7 +14,8 @@ AFM/STM plus an open STM digital twin; see [sources](sources/index.md). Open que
 use an existing one.
 
 ## Constraints
-- Team: Tim Seifert, Niclas Tim Przibylla; two PCs, shared work.
+- Team: Tim Seifert, Niclas Tim Przibylla; three PCs with the same hardware, shared work. Machine names since
+  2026-12-15: PC Tim (was "PC 1"), PC Nick (was "PC 2"), PC 3.
 - Timeline: Mon 2026-12-14 topic presentation; Tue 15 to Thu 17 hackathon;
   Thu 2026-12-17 final presentation.
 - Real-instrument use is optional (user, 2026-12-11): keep it in mind, decide during the hackathon.

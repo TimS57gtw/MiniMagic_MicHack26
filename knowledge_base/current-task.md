@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T14:27:40+01:00
+Updated: 2026-12-15T14:50:00+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
@@ -55,7 +55,13 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
 [gotchas](gotchas.md), [patterns](patterns.md).
 
 ## Open questions and blockers
-- Not decided: who takes role A and role B, who looks after PC 3 (same hardware as PC 1 and PC 2).
+- Work is organised in tracks with one orchestrating session each, named after the track; people move between
+  tracks; both look after PC 3 (user, 2026-12-15). Track pages: [A](plans/track-a-tip.md),
+  [B](plans/track-b-sim-control.md), [Q](plans/track-q-quality.md), [T](plans/track-t-transformer.md).
+- Machine names since 2026-12-15: PC Tim (was "PC 1"), PC Nick (was "PC 2"), PC 3. Entries
+  above this date keep the old numbers. Suggested homes: track A on PC Tim, tracks B and Q on PC Nick, track T on
+  PC 3; session names like `Tim-A-Tip`, `Nick-B-Sim`, `Nick-Q-Quality`, `PC3-T-Transformer`.
+- Accepted by the user 2026-12-15: a small WaveMode-like feedback option in the simulator (track B, package B1w).
 - Nanosurf 1.12 data arrived 2026-12-15: 40 `.nhf` files, 861 MB, on PC 2 outside the repo (path in PC 2's
   `CLAUDE.local.md`). An Opus subagent on PC 2 is exploring it; a research subagent is checking why FRC was found
   problematic on AFM, alternatives, and how the 2025 speed paper varies the speed. Both reported and are filed:
@@ -76,12 +82,15 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   Runs on PC 2 since 2026-12-15 (emulator found through `AUBURN_ROOT`, see [patterns](patterns.md)).
 
 ## Next concrete action
-1. P0.1 of the [milestone plan](plans/2026-12-15-milestone-plan.md): shared interfaces as code in `copilot/` with
-   the tiny end-to-end test; move `scripts/afm_sim.py` and `scripts/villarrubia.py` into the package.
-2. File the results of the two running subagents (Nanosurf data look, metric literature) and start the metric
-   bench (Q1c).
-3. PC 2: verify PyTorch as described in [gotchas](gotchas.md), then add it to `environment.yml`; set up PC 3.
-4. Person: questions to the organiser (P0.6); decide roles A/B.
+1. Start one orchestrating session per track; each begins with its track page (links above). Track B first does
+   P0.1 of the [milestone plan](plans/2026-12-15-milestone-plan.md): shared interfaces as code in `copilot/` with
+   the tiny end-to-end test, reviewed by track A; move `scripts/afm_sim.py` and `scripts/villarrubia.py` into the package.
+   Track A starts with P0.4 at once (no dependency on P0.1).
+2. Track Q: metric bench (Q1c), needs track B's rough-silicon generator; the bench can be written against a
+   placeholder surface first.
+3. Track T: verify PyTorch on PC Nick with `scratches/torch_check.py` ([gotchas](gotchas.md)), then add it to
+   `environment.yml`; set up PC 3.
+4. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
@@ -94,4 +103,4 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint
-[sessions/2026-12-15-142740-pc2-plan-approved-sim-dataset.md](sessions/2026-12-15-142740-pc2-plan-approved-sim-dataset.md)
+[sessions/2026-12-15-144500-pc2-tracks-handoff.md](sessions/2026-12-15-144500-pc2-tracks-handoff.md)

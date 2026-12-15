@@ -114,3 +114,14 @@ New: `scripts/afm_sim.py` (unified simulator loop, PC 2), [novelty re-check](con
 Snapshot: [session](sessions/2026-12-15-142740-pc2-plan-approved-sim-dataset.md). New:
 [Nanosurf dataset](concepts/nanosurf-roughness-silicon-dataset.md),
 [novelty re-check](concepts/novelty-claims-recheck.md). Changed: [current task](current-task.md).
+
+## [2026-12-15T14:45:00+01:00] checkpoint | PC 2: track briefs, planning session ends
+Snapshot: [session](sessions/2026-12-15-144500-pc2-tracks-handoff.md). New track pages:
+[A](plans/track-a-tip.md), [B](plans/track-b-sim-control.md), [Q](plans/track-q-quality.md),
+[T](plans/track-t-transformer.md). Changed: [milestone plan](plans/2026-12-15-milestone-plan.md) (tracks, git rules),
+[overview](plans/2026-12-15-scan-copilot-overview.md) (amendment 14), [current task](current-task.md).
+
+## [2026-12-15T14:50:00+01:00] decision | Machine names; WaveMode-like option
+User: PC 1 is now "PC Tim", PC 2 "PC Nick", PC 3 "PC 3" (root `CLAUDE.md`,
+[milestone plan](plans/2026-12-15-milestone-plan.md), track pages). A small WaveMode-like feedback option in the
+simulator is accepted ([track B](plans/track-b-sim-control.md), package B1w).

@@ -67,6 +67,15 @@ Where they differ from the sections further down, the amendments apply.
     world differs from official Auburn's fixed parachute. The reviewer's defects in the prototypes were confirmed
     by reading the code (file and line in the subagent's report), except the `afm_loop` speed (0.038 s per line
     measured on PC 2, not 0.13 s). `scripts/villarrubia.py` and `scripts/auburn_pid.py` self-checks pass on PC 2.
+14. **Later decisions (user, 2026-12-15 about 14:35).** The variable-speed controller stays in the plan although a
+    rule-based per-pixel speed law is published (Nguyen 2025, no learning). The FRC objection (tip artefacts shared
+    by both passes are not seen) does not affect us: the tip has its own part of the score. Trace against retrace
+    is the core comparison for the general quality, and separating signal from noise in it is expected to need
+    careful treatment. The scan angle of the Nanosurf data is not relevant. Few questions to Nanosurf. Work runs in
+    tracks with one orchestrating session each, named after the track; people move between tracks; both look after
+    PC 3 ([milestone plan](2026-12-15-milestone-plan.md), rules). Accepted about 14:45: a small WaveMode-like
+    feedback option in the simulator (package B1w). Machine names from now on: PC Tim (was "PC 1"), PC Nick (was
+    "PC 2"), PC 3.
 
 ## Objective
 An agent that watches an AFM scan line by line and helps to control it: the **scan co-pilot**.

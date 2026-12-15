@@ -25,8 +25,9 @@ plan, and update that plan's status accordingly.
 
 ## Project specifics
 
-- Two users, two Windows workstations, one shared private repo
-  (`origin` = https://github.com/TimS57gtw/MicroHack_3.git). `knowledge_base/` and
+- Two users, three Windows workstations with the same hardware, one shared private repo. Machine names (use
+  these, not numbers): **PC Tim** (formerly "PC 1"), **PC Nick** (formerly "PC 2"), **PC 3** (added 2026-12-15, looked after by both users). Older KB pages still say PC 1 and PC 2. Repo:
+  `origin` = https://github.com/TimS57gtw/MicroHack_3.git. `knowledge_base/` and
   `.claude/skills/` are the shared memory and tooling: they sync through git.
   Per-machine Claude memory (`~/.claude/projects/...`) does not sync; put
   anything the other machine needs into the KB.
