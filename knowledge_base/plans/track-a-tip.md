@@ -405,6 +405,26 @@ request).
   read an already blunt tip as damage. Confirming re-armed alarms by a blunter tip estimate does not separate
   (`a4_confirm.py`). Radii on the done-check scan depend on the scene (fallback 18 nm elsewhere). Rerun:
   `python -m copilot.tracker.tracker`.
+- **Two result cases** (user decision 2026-12-15 19:20, via `Hack_Supervisor`; every official number is reported
+  for both from now on). **Case 1, organisers' constraint (FAR <= 5 %): tau 0.900**, chosen without val: the
+  organisers' `metrics.calibrate_threshold` (FAR <= 5 %) on the final p_deg of our 2250 held-back clean scans
+  (`clean_calib` 1500..2999 gives 0.9018, `clean_sparse` 750..1499 gives 0.8933, pooled 0.8995, rounded up; tau
+  0.886 alarms on 6.4 % of them). **Case 2, our best setting: tau 0.886.** Official val, audit passed, model of
+  `bb6168f`:
+
+  | Case | tau | FAR (clean of 10) | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median (n 34) |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 0.900 | 0.20 (2) | 7 / 2 | 37 / 139.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | 2 | 0.886 | 0.20 (2) | 7 / 2 | 35 / 138.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | baseline | 0.8555 (val) | 0.00 | 38 / 0 | 357.5 / 408.8 | 0.102 | 12.07 / 9.58 | 3.64 / 2.58 |
+
+  Val's two clean bacteria / SimuScan scans (0.977) alarm in both cases: with 10 clean scans FAR is 0.20, above
+  the 5 % target, although tau meets it on our clean scans. Logs `../HackathonNSF_ext/copilot_data/val_tau0900_fin.log`,
+  `val_tau0886_fin.log`.
+- **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
+  "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
+  lobe offset); subagent running, scripts `results/track_a/a6_*`; (b) then the two-event tracker false events;
+  (c) an unattended job on PC Tim tonight.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
