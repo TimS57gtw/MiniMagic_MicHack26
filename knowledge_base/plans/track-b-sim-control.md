@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: P0.1 and P0.2 done; B1 running. Updated: 2026-12-15 (written by the planning session on PC Nick as
+Status: P0.1, P0.2, B1 and B2 (first version) done; B1w and C1 next. Updated: 2026-12-15 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -78,12 +78,21 @@ Done checks and times are in the milestone plan.
 - `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
 
 ## State
-Updated 2026-12-15 about 16:10 (session Nick-B-Sim, PC Nick).
+Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
 - P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both
   print "all checks passed", `afm_sim` including the Auburn part), end-to-end test passes; `render_tip` as float32
   is bit-identical to Auburn `tip_kernel` on 74 sampled tip states. Not run on PC Tim yet.
-- B1 running: two subagents write `copilot/samples/silicon.py` (signature fixed and given to track Q:
-  `silicon_surface(shape, pixel_size_nm, seed, sq_nm=0.2, corr_nm=7.0)`) and `copilot/samples/microstructure.py`.
-  Their self-checks still have to be rerun by the track session.
-- Next: rerun and commit B1; B1w (WaveMode-like option, model above; track Q relies on height + error = contact
-  height in the default mode, tell Q before the error channel's meaning changes); B2 viewer on `ScanView`.
+- B1 done, self-checks rerun by the track session: `python -m copilot.samples.silicon` and
+  `python -m copilot.samples.microstructure` (through `conda run -n microhack`, as everywhere).
+  - `silicon_surface(shape, pixel_size_nm, seed, sq_nm=0.2, corr_nm=7.0)`, `silicon_scan(seed)` with presets
+    `SILICON_TIP/LOOP/NOISE`, `scan_statistics` (the dataset page's definitions). Three seeds land inside all 8 gated
+    ranges of the Nanosurf data (Sq 0.183 nm, trace/retrace correlation 0.876, difference 91 pm, adjacent lines
+    141-142 pm). The data's 6-8 nm correlation length is the fast-axis value after the loop's low-pass; the slow
+    axis shows about 4 nm, so `silicon_scan` uses a true surface of 0.24 nm and 3.7 nm. Not reproduced: single line
+    jumps (the simulator has none) and the error rms (0.147 nm against 0.17-0.23 nm; contact mode, not WaveMode).
+  - `microstructure_surface / _params / _scan`, `edge_mask`; kinds lines, trenches, vias, steps, pillars, mixed. At
+    10 Hz the mean error is 2 to 8 times larger on the edge mask than off it, which is what the speed planner uses.
+- B2 first version done: `python -m copilot.viewer <log> [--out x.png|x.gif] [--follow]`, `--demo`, `--selfcheck`.
+  The demo log uses an oracle estimator (it reads the truth), so its figure is a layout demo, not a result.
+- Next: B1w (model above; track Q relies on height + error = contact height in the default mode, tell Q before the
+  error channel's meaning changes), C1 speed planner, M1 MCP server.
