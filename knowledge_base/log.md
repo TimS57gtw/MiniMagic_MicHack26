@@ -186,3 +186,7 @@ Snapshot: [session](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md). 
 ## [2026-12-15T22:47:24+01:00] checkpoint | Track Q: report card of the 40 real files, structure against noise, handover (PC Nick)
 Snapshot: [session](sessions/2026-12-15-224724-pc-nick-track-q-handover.md). Changed: [track Q](plans/track-q-quality.md), [plans index](plans/index.md),
 [current task](current-task.md); [night plan](plans/2026-12-15-night-plan.md) added (written by the grilling session).
+
+## [2026-12-15T23:15:00+01:00] checkpoint | Track B: packages done, 1000-scan false-alarm result, handover (PC Nick)
+Snapshot: [session](sessions/2026-12-15-231500-pc-nick-track-b-handover.md). Changed: [track B](plans/track-b-sim-control.md),
+[current task](current-task.md).

@@ -1,12 +1,12 @@
 # Current task
 
-Updated: 2026-12-15T22:47:24+01:00
+Updated: 2026-12-15T23:15:00+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
 [milestone plan](plans/2026-12-15-milestone-plan.md). Scope accepted
 ([ADR-0003](decisions/0003-scan-copilot-scope-and-working-mode.md)); milestone plan approved by the user 2026-12-15
-about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) not started.
+about 14:15; shared interfaces, simulator, samples, viewer, speed planner and agent demo exist (track B).
 
 ## Completed and verified
 - KB scaffold, skills, root CLAUDE.md; link check passed 2026-12-11T16:07:22+01:00.
@@ -62,6 +62,10 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   damage, object following, next-line surprise). Only the next-line "vanish" signal pays, as a separate
   catastrophic-event detector; removing the gate is a plain gain. Proposal awaits the user:
   [session](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md).
+- PC Nick, 2026-12-15, track B: P0.1, B1, B1w, B2, C1, M1, V1 done. Speed planner: about half the scan time at equal error
+  on structured samples, none saved on rough silicon (simulation). Stored detector on our loop: 26 % false alarms (official
+  output 5.8 %), 34 % with the planner at fixed line time. Claude Code ran the demo.
+  [Track B](plans/track-b-sim-control.md); handoff: [session](sessions/2026-12-15-231500-pc-nick-track-b-handover.md).
 
 ## Active plan and relevant knowledge
 **[Milestone plan](plans/2026-12-15-milestone-plan.md)** (working document),
@@ -84,8 +88,8 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   [dataset](concepts/nanosurf-roughness-silicon-dataset.md), [re-check, follow-up](concepts/novelty-claims-recheck.md).
 - Blind-test package: the challenge text has no download link; ask the organiser.
 - A shared network drive is available for models, overnight results and data copies (user, 2026-12-15).
-- PyTorch: the conda-forge CUDA build is verified on PC 3 and listed in `environment.yml` (2026-12-15); PC Nick
-  and PC Tim still need `conda env update` and `scratches/torch_check.py` ([track T](plans/track-t-transformer.md)).
+- PyTorch: the conda-forge CUDA build is verified on PC 3 and listed in `environment.yml` (2026-12-15); on PC Nick
+  it is installed and `scratches/torch_check.py` passes; PC Tim: see [gotchas](gotchas.md).
 - Open in the overview: who takes which half of the work; real data (Nanosurf images first, then own silicon
   scans; flat silicon only shows the noise part); blind-test zip not downloaded.
 - Naio hardware and new measurements: optional, only for a clear benefit (user, 2026-12-15).
@@ -98,21 +102,19 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   Runs on PC 2 since 2026-12-15 (emulator found through `AUBURN_ROOT`, see [patterns](patterns.md)).
 
 ## Next concrete action
-1. Start one orchestrating session per track; each begins with its track page (links above). Track B first does
-   P0.1 of the [milestone plan](plans/2026-12-15-milestone-plan.md): shared interfaces as code in `copilot/` with
-   the tiny end-to-end test, reviewed by track A; move `scripts/afm_sim.py` and `scripts/villarrubia.py` into the package.
-   Track A starts with P0.4 at once (no dependency on P0.1).
+1. Track B (PC Nick): tonight the repeat of the false-alarm test with track A's retrained model, steps under "Handoff" on
+   [track B](plans/track-b-sim-control.md); Wednesday the mid-line tip break (lowest priority), B4 only if time is left.
 2. Track Q: report card of the 40 real files done; next the night job's result and the write-up text, see the handoff on
    [track Q](plans/track-q-quality.md). Night of 2026-12-15: [night plan](plans/2026-12-15-night-plan.md).
 3. Track T (PC 3): read `t1_run1` and `t2_dense1`, fair evaluation of both, official val score with the better
-   one ([track T](plans/track-t-transformer.md), "Open"). PC Nick and PC Tim: update the env for PyTorch.
+   one ([track T](plans/track-t-transformer.md), "Open").
 4. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
 - Uncommitted work: none expected. PC 2 pushed 2026-12-15 about 14:30: `scripts/afm_sim.py`, the milestone plan, ADR-0003, the
   re-check and dataset pages, overview amendments, index and handoff updates. Check `git status`.
-- `environment.yml` lists PyTorch since 2026-12-15 (PC 3 installed; PC Nick and PC Tim to update).
+- `environment.yml` lists PyTorch since 2026-12-15 (installed on PC 3 and PC Nick).
 - Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
   first two pass on both PCs, last three on PC 1 only (2026-12-15).
 - Running processes: PC 3, `t1_run1` (until about 02:40) and `t2_dense1` (until about 05:40), detached.
@@ -121,4 +123,5 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
 ## Latest checkpoint
 [sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md)
 (track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
-track Q's latest: [sessions/2026-12-15-224724-pc-nick-track-q-handover.md](sessions/2026-12-15-224724-pc-nick-track-q-handover.md)
+track Q's latest: [sessions/2026-12-15-224724-pc-nick-track-q-handover.md](sessions/2026-12-15-224724-pc-nick-track-q-handover.md);
+track B's latest: [sessions/2026-12-15-231500-pc-nick-track-b-handover.md](sessions/2026-12-15-231500-pc-nick-track-b-handover.md)
