@@ -7,7 +7,9 @@ A lab agent (for example Claude Code) supervises a running AFM scan through four
 | --- | --- |
 | `runner.py` | Scan process: steps the world, writes the logs, obeys the command file, holds after a tip event or quality alarm |
 | `server.py` | MCP server (stdio): reads the logs, appends to the command file |
+| `real.py` | The real parts (`--brain real`), their demo scene, and the table over seeds |
 | `demo.py` | Demo scan, rule baseline, self-check |
+| `check_real.py` | Self-check with the real parts |
 
 They share one session folder: `scan_000.jsonl`, `scan_001.jsonl`, ... (a tip exchange starts the next) and
 `commands.jsonl`. Commands, limits and log entries are described at the top of `runner.py`.
@@ -16,8 +18,47 @@ They share one session folder: `scan_000.jsonl`, `scan_001.jsonl`, ... (a tip ex
 `stop` end the hold; changing goal, speed or gains does not. Without a decision the default applies after `--hold`
 seconds (120): `continue`, or `stop` with `--default-action stop`. The tip is never exchanged by default.
 
-**Not real yet.** The scan is simulated. Tip, event and quality come from an oracle that reads the simulated truth;
-`run_session` takes the real tracker, score and speed planner as arguments. `get_status` names the sources.
+The scan itself is always simulated. Who judges it is chosen with `--brain`; `get_status` names the sources.
+
+| | `--brain oracle` (default) | `--brain real` |
+| --- | --- | --- |
+| Tip and events | read from the simulated truth | track A's `TipTracker` |
+| Quality | placeholder on the true tip | track Q's `quality_score` with the tracker's tip |
+| Speed | constant | track B's `SpeedPlanner`, frozen from a tip event until the new tip is estimated |
+
+## The real parts
+
+**No truth.** They receive the recorded lines and a reduced header (geometry, line rate, setpoint, probe as delivered):
+no world object, seed, sample name or simulator parameter. The self-check repeats all their records from the log alone.
+Taken as known: the fresh tip and the sample class (two reference surfaces from the same generator, other seeds).
+
+**Quality.** Scored are the lines since the last tip event, as track Q does it, from 64 lines on and then every 16 lines.
+The alarm compares `combined` (the worse of tip grade and grade within the lines) with the goal. So a tip event holds the
+scan first without a number; after `continue`, the alarm comes about 64 lines later if the goal is missed.
+
+**No tip grade** after an event that the tracker calls double tip or debris (its round tip cannot describe them), or with
+its fallback radius. `get_status` gives the reason in `tip_state`; `combined` then says nothing about the tip damage.
+
+**The tip grade is an estimate.** After fractures and gradual blunting it is often too good by more than 0.1 (track Q's
+test, 7 of 11 and 6 of 12 scans), so `get_status` adds a note. On the demo seed it is not: 0.39 shown, 0.42 with the true tip.
+
+**Demo scene.** Spikes and pillars at 1 nm/px, 512 x 512 px, tip radius 2 to 15 nm at line 200, 3 Hz. The tracker needs
+sharp features and is silent before line 103. Of six scene types tried (5 seeds each), this one gave a usable radius
+most often. Seed 0 is the demo because the whole chain works on it. How often that happens, at 3 Hz:
+
+- Seeds 300-323 (not used before): event found in 24 of 24, median delay 71 lines, no false event; alarm from the tip
+  grade in 19 of 24. 24 scans with a fresh tip: no event.
+- The kind named at the event is mostly wrong (0 of 24 right, 11 called double tip or debris). So the first event's kind
+  is read again from the tracker's class probabilities, averaged from 32 lines after the event on.
+- Other damage on the same surfaces (24 scans each, seeds 400-423). Fracture to a random radius of 10-30 nm: event in 22,
+  tip grade in 9. Debris: event in 24, grade withheld throughout in 22, given at some point in 2. Double tip: event in
+  only 1 of 24, so a double tip goes unnoticed here.
+**Why the planner keeps the line time fixed.** When it may choose the line rate (target error 0.3 to 0.6 nm, scans of 25
+to 45 s), two things break: the tracker marks 20 to 90 lines after the tip change as invalid (trace and retrace differ more
+than before) and raises false second events, and at a target of 0.35 nm or less track Q's raw-data check fails on raw scans,
+because the pixel speed varies. Constant 8 Hz also gives 11 to 45 such invalid lines; 3 Hz gives none.
+
+**Cost per line** (512 px, one thread): planner 10 ms, quality 2.5 ms on average (up to 0.26 s when the tip estimate changes), tracker 2 ms. A whole scan takes 176 s of instrument time, or about 52 s with `--speedup 4`, computing included.
 
 ## Run it
 
@@ -38,6 +79,13 @@ session folder outside the repository. Windows, PowerShell, from `<REPO>`.
    conda run --no-capture-output -n microhack python -m copilot.mcp.demo --serve-only --session "<SESSION>"
    ```
 
+   With the real parts (512 lines; tip changes at line 200, event at line 220, alarm at line 283: after about 22 s and
+   28 s at this speed-up, plus the hold):
+
+   ```
+   conda run --no-capture-output -n microhack python -m copilot.mcp.demo --serve-only --brain real --speedup 4 --session "<SESSION>"
+   ```
+
 4. Give the agent its task, for example:
 
    > You supervise an AFM scan through the scan-copilot tools. My goal: a high-quality image, I want to measure the
@@ -56,13 +104,22 @@ conda run --no-capture-output -n microhack python -m copilot.mcp.demo --rule --g
 conda run --no-capture-output -n microhack python -m copilot.mcp.demo --rule --goal overview
 ```
 
+With the real parts: add `--brain real --speedup 4`.
+
 ## What was checked about the start command (Windows, 2026-12-15)
 
 - `conda.exe run --no-capture-output ...` works over stdio, also from another folder and a shell without the env;
   only protocol messages reach stdout, and the server exits when the client closes stdin. First answer after 5 to 7 s.
 - `cmd /c conda run --no-capture-output ...` works too (where `conda` is on the PATH).
 - Without `--no-capture-output` it does not work: conda holds all output back until the server ends.
-- The `claude mcp add` line itself and a run with Claude Code as the agent have not been tested yet.
+- Claude Code (headless, `--mcp-config`) ran both scenarios on seed 0 on 2026-12-15: `exchange_tip` for the high-quality goal,
+  `continue` for the overview. The `claude mcp add` line itself has not been tested yet.
 
 Self-check (about 40 s; runner, server through `conda run`, scripted client, both scenarios):
 `conda run -n microhack python -m copilot.mcp.demo --selfcheck`
+
+Self-check with the real parts (about 60 s, both scenarios, seed 0):
+`conda run -n microhack python -m copilot.mcp.demo --selfcheck-real`
+
+Table over seeds (about 2.5 min, 3 processes):
+`conda run --no-capture-output -n microhack python -m copilot.mcp.real --seeds 0-23`

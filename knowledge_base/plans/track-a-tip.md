@@ -406,24 +406,132 @@ request).
   (`a4_confirm.py`). Radii on the done-check scan depend on the scene (fallback 18 nm elsewhere). Rerun:
   `python -m copilot.tracker.tracker`.
 - **Two result cases** (user decision 2026-12-15 19:20, via `Hack_Supervisor`; every official number is reported
-  for both from now on). **Case 1, organisers' constraint (FAR <= 5 %): tau 0.900**, chosen without val: the
-  organisers' `metrics.calibrate_threshold` (FAR <= 5 %) on the final p_deg of our 2250 held-back clean scans
-  (`clean_calib` 1500..2999 gives 0.9018, `clean_sparse` 750..1499 gives 0.8933, pooled 0.8995, rounded up; tau
-  0.886 alarms on 6.4 % of them). **Case 2, our best setting: tau 0.886.** Official val, audit passed, model of
-  `bb6168f`:
+  for both from now on; case 1 redefined at the supervisor's request the same evening, because a level from our
+  own clean scans (0.900) gave the same val result as case 2). **Case 1, organisers' constraint (FAR <= 5 % on the
+  official mix): tau 0.971**, chosen without val (`results/track_a/a2_case1_tau.py`, finals in
+  `../HackathonNSF_ext/copilot_data/case1_clean_finals.npz`): FAR estimated as 0.82 x FAR on analytic clean scans
+  (our `clean_calib` 1500..2999 plus the 27 analytic clean scans of the official train split, n 1527) + 0.18 x FAR on
+  the official train split's non-analytic clean scans (n 3: SimuScan mixed 0.970, afMLevel 0.690 and 0.665); 0.18 =
+  official non-analytic share (val 9 of 50). Any tau below 0.9702 gives 1 of 3 non-analytic alarms, weighted 6-10 %,
+  so the smallest level meeting 5 % lies just above the SimuScan scan: 0.971 (weighted estimate 0.8 %). The
+  non-analytic part rests on 3 scans: weak. Not chosen: organisers' rule on the 30 train clean scans alone (0.913)
+  or pooled with ours (0.900), both alarm on the SimuScan train scan; our sparse scans as non-analytic stand-in
+  (0.900), they score lower than the official SimuScan scans. **Case 2, our best setting: tau 0.886.** Official val,
+  audit passed, model of `bb6168f`:
 
-  | Case | tau | FAR (clean of 10) | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median (n 34) |
+  | Case | tau | clean alarms of 10 (FAR) | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median (n 34) |
   |---|---|---|---|---|---|---|---|
-  | 1 | 0.900 | 0.20 (2) | 7 / 2 | 37 / 139.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
-  | 2 | 0.886 | 0.20 (2) | 7 / 2 | 35 / 138.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
-  | baseline | 0.8555 (val) | 0.00 | 38 / 0 | 357.5 / 408.8 | 0.102 | 12.07 / 9.58 | 3.64 / 2.58 |
+  | 1, FAR <= 5 % on the official mix | 0.971 | 2 (0.20) | 11 / 1 | 53 / 152.2 | 0.626 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | 2, our best | 0.886 | 2 (0.20) | 7 / 2 | 35 / 138.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | practice convention (tau from val's clean scans) | 0.9771 | 0 (0.00) | 12 / 0 | 55 / 153.7 | 0.658 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | organisers' baseline, tau from val | 0.8555 | 0 (0.00) | 38 / 0 | 357.5 / 408.8 | 0.102 | 12.07 / 9.58 | 3.64 / 2.58 |
 
-  Val's two clean bacteria / SimuScan scans (0.977) alarm in both cases: with 10 clean scans FAR is 0.20, above
-  the 5 % target, although tau meets it on our clean scans. Logs `../HackathonNSF_ext/copilot_data/val_tau0900_fin.log`,
-  `val_tau0886_fin.log`.
+  With 10 clean val scans one alarm is 10 %: 5 % cannot be shown on val, only 0 of 10. Val's two clean SimuScan
+  bacteria scans (both 0.977) score above every clean scan of the official train split (max 0.970), so no level
+  chosen without val reaches 0 of 10. Reconstruction numbers do not depend on the scoring tau: `finalize` splits at
+  the detector's own `TAU` (0.886). Logs `../HackathonNSF_ext/copilot_data/val_tau0971_fin.log`,
+  `val_tau0886_fin.log`, `val_tauval.log` (radius / surface of the val-tau row taken from the 0.886 run, same
+  finalize). The 0.900 level (FAR <= 5 % on our 2250 clean scans alone) gave the case 2 result (latency 37).
+- **(a) Tip benchmark done: the tip estimate does not earn its place, the written doubt holds** (2026-12-15 about
+  20:15; subagent, report regenerated from cache and figure checked by this session; `results/track_a/a6_*.py`,
+  report `../HackathonNSF_ext/copilot_data/a6_report.md`, figure `results/track_a/a6_cases.png`; all 600 `tune`
+  and 600 `tune_sparse`, 540 held-back clean, 2 clean SimuScan val scans; 24 min with 6 workers).
+  - Radius RMSE classes 1-2 (mean): finalize split at the alarm 10.13 (`tune`) / 12.17 (`tune_sparse`); same split
+    with a constant 18 nm after it 9.93 / 11.54; 2 nm everywhere 18.73 / 18.06; finalize rule split at the TRUE
+    onset 8.52 / 8.49. So Villarrubia adds nothing over a constant; the split is the gain; better detection timing
+    is worth 1.6-3.7 nm. Block fit vs true radius: log r 0.09-0.27; 34-59 % of blocks fall back; good only on
+    scenes with many sharp tops (beads 5 nm/px r 0.86, pores 5 nm/px 0.71). Classes 3-4 (not scored, true radius
+    2 nm): the estimator turns ghosts and debris into 11-16 nm of blunting. Class 3: strongest lobe at the true
+    offset in 9 % of scans.
+  - Separation "scene softer" vs "tip blunter" (128-line windows after the true onset vs clean windows, hard
+    negatives = clean windows whose own sharpness falls below 0.6 of the 256 lines before, 575): tree logit AUC 0.83
+    on hard negatives; window tip minus old tip (dR) 0.38 (soft clean windows read about 18 nm blunter than real
+    damage; an empty window gives a flat 100 nm "tip"); features narrower than the old tip allows 0.68 (0.58 vs all
+    negatives); spread of top curvature 0.65; pinned fraction 0.58; ghost at the estimated lobe 0.58. Tree plus any
+    one of them, out-of-fold logistic: 0.826 -> at most 0.838, sparse part <= +0.004: noise level. The two clean
+    SimuScan val scans look like ordinary or "blunter" windows.
+  - Consequences: no tip statistic goes into the detector; the connection to track Q's tip grade is not worth making
+    this week beyond the split (track Q: radius per segment good enough, event timing is the limit); the double-tip
+    lobe could at most corroborate class 3 after an alarm (untested).
+- **Intervals for the official numbers** (2026-12-15 20:44, PC Tim; `results/track_a/n1_refit_ci.py`, commit
+  `ab0ddf9`; full tables `../HackathonNSF_ext/copilot_data/n1/summary.md`). Six refits on disjoint training rows
+  (phase 0 equals the stored model bit for bit; 85 s and 5.2 GB each, 10 min in all), levels chosen anew per refit;
+  bootstrap over the val scans (2000 draws, stored model). Refit spread covers the choice of rows only, not new
+  training scans. Val, offline path:
+
+  | Case | number | stored model | refits mean (min to max) | bootstrap 95 % |
+  |---|---|---|---|---|
+  | 1 | tau | 0.971 | 0.951 (0.922 to 0.971) | - |
+  | 1 | FAR | 0.20 | 0.15 (0.00 to 0.20) | 0.00 to 0.50 |
+  | 1 | missed of 40 | 11 | 8.8 (7 to 11) | 6 to 16 |
+  | 1 | latency median | 53 | 42.8 (34.5 to 53) | 27 to 170.5 |
+  | 1 | macro-F1 | 0.626 | 0.654 (0.617 to 0.683) | 0.479 to 0.741 |
+  | 2 | tau | 0.886 | 0.888 (0.882 to 0.894) | - |
+  | 2 | FAR | 0.20 | 0.20 (0.20 to 0.20) | 0.00 to 0.50 |
+  | 2 | missed of 40 | 7 | 6.3 (6 to 7) | 3 to 12 |
+  | 2 | latency median | 35 | 33.1 (30.5 to 35.5) | 12.5 to 141.5 |
+  | 2 | macro-F1 | 0.639 | 0.661 (0.614 to 0.702) | 0.492 to 0.759 |
+  | practice | missed of 40 | 12 | 11.7 (9 to 13) | 2 to 17 |
+  | practice | macro-F1 | 0.658 | 0.663 (0.641 to 0.699) | 0.517 to 0.786 |
+
+  Reading: case 2 is stable under refits; the case 1 level is not (it hangs on one SimuScan train scan). The val
+  intervals of the cases overlap widely. No refit is to be picked by its val numbers. Idea, not tested: average
+  the tree scores of the six refits.
+- **Env update on PC Tim done** (2026-12-15 about 20:35): scikit-learn 1.10.0, mcp 1.30.0, torch 2.15.0 (CUDA).
+  `scratches/torch_check.py` passes under `conda run -n microhack`; the bare interpreter fails ("Cannot load symbol
+  cudnnGetVersion"). Track A self-checks and `copilot.e2e` pass after it.
+- **(b) Tracker false second events: much reduced, at the cost of some true ones** (2026-12-15 about 21:15; subagent;
+  final half, tracker stage and self-checks rerun by this session). `copilot/tracker/tracker.py`, `_SegmentDetector`:
+  after an event the tree score is read relative to the median over the segment's own lines 20-102; alarm 8.633
+  (logit) above it. Level chosen on 300 generated scans (at most 5 % of 108 constant segments alarm), numbers on 300
+  others (`results/track_a/b1_rearm.py`; `tune` seeds, 6 analytic kinds, 1 and 5 nm/px, abrupt radius steps),
+  before -> now: false later events 100 -> 10 on the 240 scans with a change; second change found when the first was
+  79 -> 59 of 86; exactly the true events: two changes 66 -> 58 of 120, one change 71 -> 104 of 120. No-change scans:
+  7 of 60 raise a false first event (official detector, unchanged). Official answer still bit-equal (300/300).
+  - Cause: with a constant tip from line 0, a fresh detector alarms on 8 of 72 scenes at 2 nm, 44 at 20 nm; absolute
+    sharpness features carry most of it. It is not mainly a 5 nm/px problem, as step 5c says.
+  - Alternative, not built: a second tree model fitted on segments with a changed tip. 61 of 86 found, 10 false; more
+    false events after other damage kinds and on sparse scenes (42 against 15 of 480 scans), but finds more second
+    changes on sparse scenes (41 against 26 of 57). A higher level alone finds 32 of 86; skipping lines: no effect.
+  - Limits: the first change is missed until after the second in 34 of 120 (official detector); no second event
+    sooner than 103 lines after an alarm; second changes other than abrupt steps not tested. Done-check scan: second
+    event now at line 811 (change at 700, before 706).
+- **From track B** (message 2026-12-15 evening, their simulator and scene, 24 seeds; not rerun here): event found in
+  22 of 24, kind right in 4 of 22; at 8 Hz 45 good lines after the change were marked invalid on one seed, suspected
+  cause `MISMATCH` against the recent median. Both OPEN.
+  - Kind, measured on our lists (`results/track_a/b2_kind_delay.py`, valid alarms with 256 lines left): right at the
+    alarm line 142 of 305 (`tune`) / 78 of 214 (`tune_sparse`); 64 lines later 226 / 123; 128 lines later 249 / 133.
+    So reading the kind later is worth building. Not built yet.
+- **Clean scans outside the official simulator alarm far more often** (track B's numbers, message 2026-12-15 evening;
+  not rerun here; tool `copilot/control/false_alarms.py`, arrives with the next sync). 96 clean scans each, same
+  surfaces and tips, tau 0.886: official output 2 alarms, track B's loop 28, track B's loop plus the official
+  simulator's confounders 13. At 0.971: track B's loop 9, with confounders 1. By surface (tau 0.886): bacteria 12 of
+  16, beads 7 of 16, gratings 0. Suspected by track B: lower noise (about 31 against 79 pm); most of the rest at
+  5 nm/px. Consequence: the official numbers stand, but no claim that the detector works on other simulators or real
+  scans at these levels. OPEN.
+- **Kind and validity, follow-up from track B** (same message, not rerun here): kind read from `class_probs` 64 lines
+  after the first event gives a tip grade in 12 of 12 demo scans (8 before). Invalid lines at 8 Hz come in blocks on
+  rows that cross features (mismatch ratio up to 7.5, between them about 1; at 3 Hz at most 2.7), so the fixed
+  `MISMATCH` = 5 discards informative rows. OPEN; scene `copilot.mcp.real.real_scene(seed=1, line_rate_hz=8.0)`.
+- **Track Q's tip grade on the new tracker** (`4107cb6`; numbers via `Hack_Supervisor` 2026-12-15 evening, not rerun
+  here). 12 two-change scans: second change within 31 lines in 7, 111-240 lines late in 3, not found separately in
+  2; 1 extra event left; abrupt blunting: grade within 0.05 in 11 of 12. **Gradual blunting got worse:** grade off by
+  0.12 median (before 0.04), too good by more than 0.1 in 6 of 12 shown grades (before 4 of 11). Track Q's untested
+  reading: the old false events cut a gradual change into pieces, now one segment averages over a changing tip; its
+  suggestion: estimate the tip from the latest lines during a gradual change. OPEN.
+- **Track B, correction and double tips** (message 2026-12-15 evening, code on origin/main `65aa1b0`; not rerun here).
+  The most likely class jumps from line to line after the event, so the "12 of 12" above was too good; track B now
+  averages `class_probs` from 32 lines after the event and first decides blunting + fracture against double tip +
+  debris (seeds 300-323, fracture to 15 nm: event 24 of 24, tip alarm 19 of 24, no false event). For our own kind
+  fix: average, do not read single lines. Seeds 400-423, 24 scans per damage, 512 lines, change at 200: fracture event
+  22, debris 24, **double tip 1**. Cause not checked by track B. Ours for comparison (tau 0.886, valid alarms): val 5 of
+  10, `tune` 80 of 120, `tune_sparse` 16 of 120, so double tips on sparse scenes are weak in the official simulator too.
+- **Waiting for the user (evening of 2026-12-15):** robustness retraining tonight (varied noise, track B's loop; the
+  supervisor recommends a quick check of the two suspected causes first); tracker fixes (kind read later, validity
+  limit, gradual blunting). Nothing started.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
-  lobe offset); subagent running, scripts `results/track_a/a6_*`; (b) then the two-event tracker false events;
+  lobe offset); done, see above; (b) then the two-event tracker false events: done, see above;
   (c) an unattended job on PC Tim tonight.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter

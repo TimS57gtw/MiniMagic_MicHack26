@@ -5,6 +5,10 @@ model in here, and the scan never depends on one: every hold ends by itself.
 
     run_session(folder, make_world, make_estimator, quality, planner=None, hold_s=60)             (as a library)
 
+The parts that judge the scan come in two sets (`--brain`): "oracle" (here, reads the simulated truth) and "real"
+(`copilot.mcp.real`: tracker, score, speed planner). The real set runs blind: `blind_header` and `blind_record` are
+all it ever receives, no world object, no seed, no simulator diagnostics.
+
 Session folder
 - `scan_000.jsonl`, `scan_001.jsonl`, ...: one log per scan (`copilot.log`); a tip exchange starts the next one.
 - `commands.jsonl`: one `contracts.Command` per line, appended by others, read once before every line and
@@ -40,11 +44,13 @@ import time
 from pathlib import Path
 from typing import Callable
 
+import numpy as np
+
 from copilot import contracts as c
 from copilot.log import LogWriter
 
 __all__ = ["run_session", "check_command", "CommandFile", "OracleEstimator", "oracle_quality", "demo_scene",
-           "COMMAND_FILE", "RUNNER", "DEFAULT_MIN_QUALITY"]
+           "blind_header", "blind_record", "COMMAND_FILE", "RUNNER", "DEFAULT_MIN_QUALITY"]
 
 COMMAND_FILE = "commands.jsonl"
 RUNNER = "runner"                       # source of the runner's own command records
@@ -130,7 +136,29 @@ class CommandFile:
 
 
 # ----------------------------------------------------------------------------------------------------------
-# stand-ins that read the truth, until the tracker (track A) and the score (track Q) are plugged in
+# what the real parts may see
+# ----------------------------------------------------------------------------------------------------------
+def blind_header(h: c.ScanHeader) -> c.ScanHeader:
+    """What an operator knows before the scan: geometry, line rate, setpoint, the probe as delivered. Seeds, sample
+    name, gains and noise parameters of the simulator are left out."""
+    setpoint = h.meta.get("loop", {}).get("setpoint_nm")
+    return c.ScanHeader(scan_id="scan", n_lines=h.n_lines, n_px=h.n_px, pixel_size_nm=h.pixel_size_nm,
+                        line_rate_hz=h.line_rate_hz, source="blind", nominal_tip=h.nominal_tip,
+                        meta={} if setpoint is None else {"loop": {"setpoint_nm": setpoint}})
+
+
+def blind_record(rec: c.LineRecord) -> c.LineRecord:
+    """The recorded channels in the precision of the log, the clock and the setpoint. So the log alone is enough to
+    repeat everything the real parts did (`copilot.mcp.check_real` does that)."""
+    rows = {name: None if getattr(rec, name) is None else getattr(rec, name).astype(np.float32).astype(np.float64)
+            for name in ("height_trace", "height_retrace", "error_trace", "error_retrace")}
+    return c.LineRecord(line=rec.line, pixel_size_nm=rec.pixel_size_nm, **rows, t_start_s=rec.t_start_s,
+                        line_duration_s=rec.line_duration_s,
+                        diag={k: rec.diag[k] for k in ("setpoint_nm",) if k in rec.diag})
+
+
+# ----------------------------------------------------------------------------------------------------------
+# stand-ins that read the truth ("--brain oracle")
 # ----------------------------------------------------------------------------------------------------------
 class OracleEstimator:
     """NOT an estimate: reads the true tip of every line and reports a change `delay` lines late."""
@@ -176,10 +204,10 @@ oracle_quality.name = "placeholder tip score on the oracle's tip"
 # ----------------------------------------------------------------------------------------------------------
 class _Session:
     def __init__(self, folder: Path, make_world, make_estimator, quality, planner, hold_s, default_action,
-                 speedup, say):
+                 speedup, say, blind):
         self.folder, self.make_world, self.make_estimator = folder, make_world, make_estimator
         self.quality, self.planner, self.hold_s, self.default = quality, planner, hold_s, default_action
-        self.speedup, self.say = speedup, say
+        self.speedup, self.say, self.blind = speedup, say, blind
         self.file = CommandFile(folder / COMMAND_FILE)
         self.goal = {"text": "", "min_quality": DEFAULT_MIN_QUALITY}
         self.rate = None                                  # operator's line rate; None: world or planner decides
@@ -260,15 +288,20 @@ class _Session:
     def run_scan(self) -> str:
         """One scan, one log. Returns the end reason."""
         world = self.make_world(self.scan)
-        est = self.make_estimator(world)
         h = world.header
+        est = self.make_estimator(blind_header(h) if self.blind else world)
+        speed = getattr(self.planner, "name", type(self.planner).__name__) if self.planner else "constant line rate"
         header = dataclasses.replace(h, meta={
             **h.meta, "estimator": getattr(est, "name", type(est).__name__),
             "quality": getattr(self.quality, "name", getattr(self.quality, "__name__", "?")),
+            "speed": speed if self.rate is None else "constant line rate set by command",
+            "truth_access": not self.blind,
             "session": {"scan": self.scan, "hold_s": self.hold_s, "default": self.default}})
-        est.reset(header)
-        if self.planner is not None and hasattr(self.planner, "reset"):
-            self.planner.reset(header)
+        seen = blind_header(h) if self.blind else header
+        parts = [p for p in (est, self.quality, self.planner) if p is not None]
+        for part in parts:
+            if hasattr(part, "reset"):
+                part.reset(seen)
         self.changed = self.rate is not None or bool(self.gains)
         line, last, alarm = 0, None, False
         reason = "complete"
@@ -285,15 +318,19 @@ class _Session:
                             break
                         if self.speedup and rec.line_duration_s:
                             time.sleep(rec.line_duration_s / self.speedup)
-                        tr = est.step(rec)
-                        q = self.quality(rec, tr, self.goal["min_quality"], header.nominal_tip)
-                        for r in (action, rec, tr, *tr.events, q):
+                        seen = blind_record(rec) if self.blind else rec
+                        tr = est.step(seen)
+                        q = self.quality(seen, tr, self.goal["min_quality"], header.nominal_tip)
+                        if self.rate is None and hasattr(self.planner, "observe"):
+                            self.planner.observe(tr)
+                        said = [m for p in parts if hasattr(p, "pop_messages") for m in p.pop_messages()]
+                        for r in (action, rec, tr, *tr.events, q, *said):
                             if r is not None:
                                 log.write(r)
                         reasons = [f"tip event: {e.kind}" for e in tr.events]
                         if q.alarm and not alarm:
                             reasons.append("quality alarm")
-                        last, alarm, line = rec, q.alarm, line + 1
+                        last, alarm, line = seen, q.alarm, line + 1
                         if reasons and line < header.n_lines:
                             decision = self.hold(log, header, line, reasons)
                     if decision in ("stop", "exchange_tip"):
@@ -310,16 +347,19 @@ class _Session:
         return reason
 
 
-def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Callable[[c.World], c.Estimator],
+def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Callable[..., c.Estimator],
                 quality: Callable = oracle_quality, planner=None, *, hold_s: float = 60.0,
                 default_action: str = "continue", speedup: float | None = 1.0, goal: dict | None = None,
-                say: Callable[[str], None] = lambda text: None) -> list[str]:
+                say: Callable[[str], None] = lambda text: None, blind: bool = False) -> list[str]:
     """Run scans until one ends with anything but a tip exchange. Returns the end reasons.
 
     make_world(i): the i-th scan of the same sample (0 = the tip as it is, 1, 2, ... = a fresh tip).
     make_estimator(world): a tip tracker. quality(rec, tracker, min_quality, nominal_tip) -> QualityRecord.
     planner: optional, `plan(line, last_record) -> Action` as in `copilot.control.speed`; `reset(header)` is
-        called before each scan where it exists.
+        called before each scan where it exists, also on `quality`; `observe(tracker_record)` after each line and
+        `pop_messages()` (logged) where they exist.
+    blind: estimator, quality and planner get `blind_header` and `blind_record` only; make_estimator is then called
+        with the blind header instead of the world.
     speedup: a line takes its instrument time divided by this; None: as fast as possible.
     goal: {"text", "min_quality"} in force from the start. say: progress lines for a person.
     """
@@ -331,7 +371,8 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
         raise ValueError('default_action must be "continue" or "stop"')
     if not (hold_s >= 0 and math.isfinite(hold_s)) or (speedup is not None and not speedup > 0):
         raise ValueError("hold_s must be finite and >= 0, speedup positive or None")
-    s = _Session(folder, make_world, make_estimator, quality, planner, float(hold_s), default_action, speedup, say)
+    s = _Session(folder, make_world, make_estimator, quality, planner, float(hold_s), default_action, speedup, say,
+                 blind)
     if goal is not None:
         s.goal = check_command("set_goal", goal)
     reasons = []
@@ -364,23 +405,44 @@ def demo_scene(*, n_lines: int = 192, n_px: int = 192, pixel_size_nm: float = 2.
     return make_world, lambda world: OracleEstimator(world.truth["tips"])
 
 
+SCAN_DEFAULTS = {"oracle": {"lines": 192, "pixels": 192, "line_rate": 2.0, "seed": 0, "change_line": None},
+                 "real": {"lines": 512, "pixels": 512, "line_rate": 3.0, "seed": 0, "change_line": 200}}
+
+
 def add_scan_options(ap: argparse.ArgumentParser) -> None:
-    ap.add_argument("--lines", type=int, default=192, help="lines per scan (default 192)")
-    ap.add_argument("--pixels", type=int, default=192, help="pixels per line (default 192)")
-    ap.add_argument("--line-rate", type=float, default=2.0, help="line rate in Hz (default 2)")
-    ap.add_argument("--change-line", type=int, help="line at which the tip changes (default 45 %% of the scan)")
+    ap.add_argument("--brain", choices=("oracle", "real"), default="oracle",
+                    help="oracle: tip, event and quality read the simulated truth; real: tracker, score, speed planner")
+    ap.add_argument("--lines", type=int, help="lines per scan (default 192, real 512)")
+    ap.add_argument("--pixels", type=int, help="pixels per line (default 192, real 512)")
+    ap.add_argument("--line-rate", type=float, help="line rate in Hz (default 2; real 3)")
+    ap.add_argument("--change-line", type=int, help="line at which the tip changes (default 45 %% of the scan, real 200)")
     ap.add_argument("--speedup", type=float, default=1.0, help="times faster than the instrument (default 1)")
     ap.add_argument("--hold", type=float, default=120.0, help="longest wait for a decision in s (default 120)")
     ap.add_argument("--default-action", choices=("continue", "stop"), default="continue",
                     help="what happens when the hold time runs out (default continue)")
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, help="sample and noise (default 0)")
+
+
+def fill_scan_options(args) -> None:
+    """Defaults that depend on `--brain`."""
+    for name, value in SCAN_DEFAULTS[args.brain].items():
+        if getattr(args, name) is None:
+            setattr(args, name, value)
 
 
 def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
-    make_world, make_estimator = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
-                                            change_line=args.change_line, seed=args.seed)
-    return run_session(session, make_world, make_estimator, hold_s=args.hold, default_action=args.default_action,
-                       speedup=args.speedup, goal=goal, say=lambda text: print(text, flush=True))
+    fill_scan_options(args)
+    options = dict(hold_s=args.hold, default_action=args.default_action, speedup=args.speedup, goal=goal,
+                   say=lambda text: print(text, flush=True))
+    if args.brain == "real":
+        from copilot.mcp.real import real_parts, real_scene
+
+        make_world = real_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
+                                change_line=args.change_line, seed=args.seed)
+        return run_session(session, make_world, *real_parts(), blind=True, **options)
+    scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
+                       change_line=args.change_line, seed=args.seed)
+    return run_session(session, *scene, **options)
 
 
 def main(argv=None) -> int:

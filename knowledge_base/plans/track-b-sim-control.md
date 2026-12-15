@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: P0.1, P0.2, B1 and B2 (first version) and B1w done; C1 running. Updated: 2026-12-15 (written by the planning session on PC Nick as
+Status: P0.1, P0.2, B1 and B2 (first version) and B1w done; M1 and C1 done. Updated: 2026-12-15 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -109,9 +109,55 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
 - M1 built, self-check rerun by the track session: `python -m copilot.mcp.demo --selfcheck` (scan runner, MCP server
   with four tools, scripted client, both goal scenarios). Start and registration: `copilot/mcp/README.md`.
   `mcp==1.30.0` is in `environment.yml`. Not real yet: tip, event and tip score come from an oracle, the client is
-  scripted, and no run with Claude Code as the agent has been done (the plan's done-check for M1 is still open).
+  scripted, and no run with Claude Code as the agent has been done (done later, see below).
 - `LogFollower` now skips a broken log line and keeps it in `bad_lines`.
 - PC Nick's env holds everything in `environment.yml` (2026-12-15 19:50): PyTorch 2.15.0 `cuda134_mkl` from conda-forge,
   `scratches/torch_check.py` passes (numpy, numba and the GPU in one process); `mcp` 1.30.0 and scikit-learn 1.10.0 from
   pip. No `conda env update` was needed or run.
-- Running: C1 speed planner with a resumable bench (subagent; candidate for tonight's job on PC Nick).
+- C1 speed planner built: `copilot/control/speed.py` (rule in its docstring), bench `copilot/control/bench.py`, figure
+  and table `results/track_b/c1_speed_vs_error.png/.csv`. Self-checks: `python -m copilot.control.speed`,
+  `python -m copilot.control.bench --selfcheck`; full run `python -m copilot.control.bench` (22 min).
+  - Result, time saved at the error of constant speed at 8 Hz, medians per class, simulation only. Subagent's run
+    (8 test seeds): planner 52-64 % on the six microstructure classes, Nguyen-type rule with our tuned threshold
+    37-54 %. Track session's rerun on 4 seeds nobody had used: planner 48-66 %, tuned Nguyen rule 25-54 %.
+    Both at default gains and at near-limit gains. At the 16 Hz error the planner saves 31-46 % in the rerun.
+  - No gain on rough silicon (-3 to -1 %). Single samples can gain nothing: in the rerun one of 4 lines and one of 4
+    trenches samples gave -1 %.
+  - Caveats: planner and simulator share similar loop physics; not tried on real data; the Nguyen rule is rebuilt
+    from our notes with stated assumptions (as published, 3.5 nm, it saves little on these samples). The planner was
+    redesigned after looking at earlier test seeds; the reported seeds were new.
+  - No 100-seed night run: 8 seeds and the rerun agree, more seeds would not change the answer.
+- M1b done: `--brain real` runs the MCP demo with track A's `TipTracker`, track Q's `quality_score` and `SpeedPlanner`
+  (`copilot/mcp/real.py`; self-check `python -m copilot.mcp.demo --selfcheck-real`, rerun by the track session). The
+  parts get only recorded lines and a reduced header; replaying the log alone reproduces their records.
+  - Demo seed 0: break at line 200, event at 220, grade 0.39 at 283; goal "high quality": exchange, second scan 0.95;
+    goal "overview": continue. The scene and seed were chosen because the chain works there; say so when shown.
+  - Over seeds (tip 2 to 15 nm, abrupt fracture): event found in 22 of 24 (subagent) and 12 of 12 (track session, new
+    seeds 100-111), median delay 59 and 63.5 lines, one false event in each set, none with a fresh tip (36 scans). Alarm
+    from the tip grade: 8 of 24 and 8 of 12, together 16 of 36. Main reason: the kind is often called double tip or
+    debris, and then track Q's tip grade is withheld. Kind right in 4 of 22 and 2 of 12. Track A informed.
+  - Fixed line time in the demo, not target mode: in target mode track Q's raw-data check refused a score, and at 8 Hz
+    the tracker marked good lines invalid (subagent's findings).
+- `ScanView.tip` no longer returns the tip from before the last event.
+- M1's done-check is met on the demo scene: Claude Code (Sonnet 5.5, headless) ran both scenarios with the real parts on
+  seed 0, 2026-12-15. "High quality": exchanged the tip at the event's hold (line 221), second scan 0.95. "Overview":
+  continued, final quality 0.40. It decided at the tip event, before a tip grade existed. The tool descriptions suggest
+  the goal levels it chose, and a simple rule would decide the same. Records: PC Nick, outside the repo, folder
+  `mcp_agent_runs` next to the other external data.
+- Demo after track A's tracker change (4107cb6) and a later, averaged reading of the damage kind: seeds 300-323, event in
+  24 of 24, alarm from the tip grade in 19 of 24, no false event. This replaces the numbers of the bullet above.
+  Random damage on the same surfaces (24 scans each): fracture 10-30 nm, grade in 9; debris, grade wrongly given at some
+  point in 2; **double tip: event in only 1 of 24**, so double tips go unnoticed in this scene.
+- C1b done, C1's done-check complete: `copilot/control/false_alarms.py` (self-check rerun by the track session; table
+  from a subagent's run, 96 clean and 96 damaged scans, alarm level 0.886). False alarms on clean scans: official output
+  2, our loop at constant speed 28, planner with fixed line time 36, planner in target mode (about 5x faster) 28; with the
+  official confounders added 13, 11, 15.
+  - Speed control: no clear increase (36 against 28: p 0.08). In target mode fewer events were found (+1 / -9, p 0.02, one
+    of many comparisons). Do not freeze the plan from early on: it raised the false alarms (49 of 96).
+  - The larger finding: track A's detector does not transfer to our loop as it is. Lower noise is part of it, 5 nm/px
+    most of the rest. Official numbers are unaffected. Track A informed.
+- Night run on PC Nick, started 2026-12-15 evening as a detached process: `python -m copilot.control.false_alarms --out
+  <external data folder>/c1b_night --scans 1000 --workers 8 --budget-hours 4` (`AUBURN_ROOT` set), about 2 h. It settles
+  whether the planner with fixed line time really adds false alarms (interval about +-3.5 %). Read `table.txt` and
+  `run.log` there; the same command continues after a stop. Until it has ended, do not change on PC Nick the files named
+  in `signature()` of `false_alarms.py`, else a restart recomputes everything.

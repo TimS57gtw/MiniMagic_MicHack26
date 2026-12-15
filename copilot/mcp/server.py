@@ -58,6 +58,7 @@ class Session:
         self.last_hold: dict | None = None
         self.goal: dict | None = None
         self.by_id: dict[str, c.Command] = {}             # commands that took effect, by their id
+        self.tracker: c.TrackerRecord | None = None       # the latest one of the current scan
         self._alarm = False
         self.t_record = time.monotonic()
 
@@ -75,7 +76,7 @@ class Session:
                 return
             self.followers.append(follower)
             self.views.append(ScanView())
-            self._alarm = False
+            self._alarm, self.tracker = False, None
             self._apply(len(self.views) - 1, records)
 
     def _apply(self, i: int, records: list) -> None:
@@ -87,10 +88,13 @@ class Session:
             if isinstance(r, c.TipEvent):
                 self.news.append({"type": "tip_event", "scan": i, "line": r.line, "first_changed_line": r.onset_line,
                                   "kind": r.kind, "confidence": _num(r.confidence)})
+            elif isinstance(r, c.TrackerRecord):
+                self.tracker = r
             elif isinstance(r, c.QualityRecord):
                 if r.alarm and not self._alarm:
                     self.news.append({"type": "quality_alarm", "scan": i, "line": r.line, "tip_quality": _num(r.tip),
-                                      "general_quality": _num(r.general), "min_quality": _num(r.goal)})
+                                      "general_quality": _num(r.general), "min_quality": _num(r.goal),
+                                      **({"limited_by": r.parts["limited_by"]} if "limited_by" in r.parts else {})})
                 self._alarm = r.alarm
             elif isinstance(r, c.ScanEnd):
                 self.news.append({"type": "scan_end", "scan": i, "lines_done": r.lines_done, "reason": r.reason})
@@ -156,12 +160,23 @@ class Session:
         if v.end is not None:
             out["scan_info"]["end_reason"] = v.end.reason
         out["goal"] = self.goal
-        out["tip"] = self._tip(v)
+        out["tip"] = self._tip(v, self.tracker)
         q = v.quality[-1] if v.quality else None
         out["quality"] = None if q is None else {
             "line": q.line, "tip": _num(q.tip), "general": _num(q.general), "min_quality": _num(q.goal),
             "alarm": q.alarm}
-        out["sources"] = {"tip": hd.meta.get("estimator"), "quality": hd.meta.get("quality")}
+        if q is not None and "combined" in q.parts:
+            p = q.parts
+            out["quality"].update(combined=_num(p["combined"]), limited_by=p["limited_by"], state=p["state"],
+                                  tip_state=p["tip_state"], error_within_lines_nm=p.get("within_error_nm"),
+                                  noise_grade=p.get("noise_grade"), lag_grade=p.get("lag_grade"),
+                                  from_line=p["first_line"], scored_at_line=p.get("scored_at"))
+            if v.events and q.tip is not None and hd.meta.get("truth_access") is False:
+                out["quality"]["tip_note"] = ("estimate from the tracked tip; after real damage it is often too good, so "
+                                              "treat it as an upper limit")
+        out["sources"] = {"tip": hd.meta.get("estimator"), "quality": hd.meta.get("quality"),
+                          "speed": "constant line rate set by command" if any(r.kind == "set_speed" for r in v.commands)
+                          else hd.meta.get("speed"), "can_read_simulated_truth": hd.meta.get("truth_access")}
         out["events"] = list(self.news)
         out["last_hold_ended_by"] = None if self.last_hold is None else self.last_hold["ended_by"]
         out["commands_in_this_scan"] = [
@@ -172,12 +187,13 @@ class Session:
         return out
 
     @staticmethod
-    def _tip(v: ScanView) -> dict | None:
-        tip, nom = v.tip, v.header.nominal_tip
-        if tip is None:
+    def _tip(v: ScanView, tracker: c.TrackerRecord | None) -> dict | None:
+        if tracker is None:
             return None
-        last = max(v.lines_done - 1, 0)
-        return {"line": last, "radius_nm": _num(tip.effective_radius_nm),
+        tip, nom, last = tracker.tip, v.header.nominal_tip, tracker.line
+        if tip is None:                                   # ScanView.tip would give the tip before the event
+            return {"line": last, "radius_nm": None, "note": "the tip has changed and its new shape is not estimated yet"}
+        return {"line": last, "radius_nm": _num(tip.effective_radius_nm), "confidence": _num(tracker.tip_confidence),
                 "half_angle_deg": _num(tip.half_angle_deg),
                 "extra_contacts": [{"offset_x_nm": _num(b.du_nm), "offset_y_nm": _num(b.dv_nm),
                                     "below_apex_nm": _num(b.recess_nm), "radius_nm": _num(b.radius_a_nm)}
@@ -260,9 +276,16 @@ def build_server(session: Session) -> FastMCP:
         - goal: the operator's text and min_quality (0 to 1).
         - tip: latest estimate of the tip: radius in nm, extra_contacts (a second apex or debris; each draws a ghost
           image of every feature at its offset in nm), and against_nominal, the change against the tip as delivered.
+          radius_nm null = the tip has just changed and needs about 64 more lines before its shape is known. A
+          confidence of 0.1 or less means the radius is a guess.
         - quality: scores from 0 (useless) to 1 (as good as a fresh tip); alarm = below min_quality; null = not
-          measured.
-        - sources: where the tip and the quality come from. "oracle" means simulated truth, not a measurement.
+          measured or withheld, never "good". tip = what the tip costs, general = the error within the lines. If
+          there is a field combined (the worse of the two), that is the number compared with min_quality; limited_by
+          names the worse one ("tip": a fresh tip helps; "within": it does not, slower lines do), and state and
+          tip_state say why a number is missing. If tip_state is "withheld" (always after a double tip or debris
+          event), combined does not show tip damage: judge by the event and the picture. lag_grade low: scan slower
+          or raise Ki; noise_grade low: average, or find the noise source.
+        - sources: where tip, quality and speed come from. "oracle" means simulated truth, not a measurement.
         - events: all tip events, quality alarms and scan ends so far.
         - scan_info.seconds_since_last_record: if this grows far beyond one line time while the state is "scanning",
           the scan process has died; tell the operator.
@@ -290,7 +313,9 @@ def build_server(session: Session) -> FastMCP:
         call or between two calls is lost; each entry has type "tip_event", "quality_alarm" or "scan_end", the scan
         number and the line), timed_out (true = nothing happened within timeout_s seconds, simply call again), and
         the current state. If the state is "holding", the scan waits for act: exchange_tip, continue or stop. Events
-        may be older than the current state: check state and hold before acting. A scan_end with reason
+        may be older than the current state: check state and hold before acting. Right after a tip event its effect
+        on the quality may still be unknown (quality null in get_status); with continue the scan goes on, and a
+        quality alarm follows if the goal is missed. A scan_end with reason
         "tip_exchange" is followed by a new scan; after any other reason the session is over.
         """
         if not math.isfinite(timeout_s) or not 0 <= timeout_s <= MAX_WAIT_S:

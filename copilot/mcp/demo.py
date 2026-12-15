@@ -4,12 +4,14 @@
     python -m copilot.mcp.demo --rule --goal high-quality        a fixed rule decides: exchange, fresh scan
     python -m copilot.mcp.demo --rule --goal overview            the same event, the same rule: continue
     python -m copilot.mcp.demo --selfcheck                       runner, server and a scripted MCP client
+    python -m copilot.mcp.demo --selfcheck-real                  the same loop with the real parts (`check_real`)
 
 (each through `conda run --no-capture-output -n microhack`, from the repo root)
 
-The rule is the baseline beside the agent: during a hold, exchange the tip if the quality alarm is on, else
-continue. It needs the goal as a number; turning the operator's words into that number is the agent's part.
-Tip, event and quality come from an oracle that reads the simulated truth (`runner.OracleEstimator`).
+The rule is the baseline beside the agent: during a hold, exchange the tip if the quality alarm is on (and not due
+to the error within the lines, which a fresh tip does not cure), else continue. It needs the goal as a number; turning the operator's words into that number is the agent's part.
+Tip, event and quality come from an oracle that reads the simulated truth (`runner.OracleEstimator`), or with
+`--brain real` from the tracker, the quality score and the speed planner (`copilot.mcp.real`).
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ import time
 from pathlib import Path
 
 from copilot import contracts as c
-from copilot.mcp.runner import COMMAND_FILE, RUNNER, add_scan_options, run_demo_scan
+from copilot.mcp.runner import COMMAND_FILE, RUNNER, add_scan_options, fill_scan_options, run_demo_scan
 
 REPO = Path(__file__).resolve().parents[2]
 GOALS = {"high-quality": {"text": "high quality: an image good enough to measure feature sizes", "min_quality": 0.75},
@@ -37,8 +39,8 @@ def scan_command(session, *options) -> list[str]:
 # ----------------------------------------------------------------------------------------------------------
 # rule baseline
 # ----------------------------------------------------------------------------------------------------------
-def rule(quality_alarm: bool) -> str:
-    return "exchange_tip" if quality_alarm else "continue"
+def rule(quality_alarm: bool, limited_by: str | None = None) -> str:
+    return "exchange_tip" if quality_alarm and limited_by != "within" else "continue"
 
 
 def run_rule(args, session: Path) -> int:
@@ -46,7 +48,8 @@ def run_rule(args, session: Path) -> int:
     from copilot.mcp.server import Session
 
     s = Session(session)
-    options = ["--lines", args.lines, "--pixels", args.pixels, "--line-rate", args.line_rate, "--speedup",
+    fill_scan_options(args)
+    options = ["--brain", args.brain, "--lines", args.lines, "--pixels", args.pixels, "--line-rate", args.line_rate, "--speedup",
                args.speedup, "--hold", args.hold, "--default-action", args.default_action, "--seed", args.seed]
     if args.change_line is not None:
         options += ["--change-line", args.change_line]
@@ -57,8 +60,8 @@ def run_rule(args, session: Path) -> int:
             s.refresh()
             if s.state == "holding":
                 q = s.views[-1].quality[-1]
-                decision = rule(q.alarm)
-                print(f"rule: quality {q.tip}, minimum {q.goal}: {decision}", flush=True)
+                decision = rule(q.alarm, q.parts.get("limited_by"))
+                print(f"rule: quality {q.parts.get('combined', q.tip)}, minimum {q.goal}: {decision}", flush=True)
                 ident = s.send(decision, None, source="rule")
                 while s.outcome(ident) is None and proc.poll() is None:
                     time.sleep(0.05)
@@ -332,13 +335,18 @@ def main(argv=None) -> int:
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--serve-only", action="store_true", help="only run the scan; decisions come from outside")
     mode.add_argument("--rule", action="store_true", help="run the scan and let the rule baseline decide")
-    mode.add_argument("--selfcheck", action="store_true")
+    mode.add_argument("--selfcheck", action="store_true", help="with the oracle")
+    mode.add_argument("--selfcheck-real", action="store_true", help="with the tracker, the score and the planner")
     ap.add_argument("--session", help="session folder, new or without scan logs (default: a new temporary folder)")
     ap.add_argument("--goal", choices=tuple(GOALS), default="high-quality", help="goal for --rule")
     add_scan_options(ap)
     args = ap.parse_args(argv)
     if args.selfcheck:
         return selfcheck()
+    if args.selfcheck_real:
+        from copilot.mcp.check_real import selfcheck_real
+
+        return selfcheck_real()
     session = Path(args.session).resolve() if args.session else Path(tempfile.mkdtemp(prefix="copilot_session_"))
     if any(session.glob("scan_*.jsonl")):
         ap.error(f"{session} already holds scan logs: use a new folder or move them away")
