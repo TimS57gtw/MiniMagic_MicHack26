@@ -22,4 +22,5 @@ dependencies:
       - pynsid
       - scifireaders
       - numba
+      - mcp==1.30.0   # copilot/mcp server; 2.x moved FastMCP (KB gotchas)
       - git+https://github.com/pycroscopy/DTMicroscope.git@17245ba
