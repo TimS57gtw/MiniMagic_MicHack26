@@ -32,7 +32,8 @@ In the WaveMode-like simulation (1 seed) the fit reads 5-9 % low.
 
 What the within error leaves out: a pixel records the mean height over its width. The difference to the height at the
 pixel centre is a resolution loss that no scan setting changes and that both passes share, so it is not seen. It
-matters only for structure near the pixel size (silicon preset, 3.7 nm at 2 nm/px: 0.023 nm rms).
+matters for structure near the pixel size (silicon preset, 3.7 nm at 2 nm/px: 0.023 nm rms) and at steep edges
+(microstructure: 0.03-0.13 nm rms, measured by track B).
 
 Self-check (simulation, true tip), from the repo root: `conda run -n microhack python -m copilot.quality.score`.
 """

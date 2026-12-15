@@ -175,7 +175,10 @@ true scale. It is neither the once-per-cycle hold nor sensor noise (track B's te
 the simulator averages the height over each pixel, our truth took the surface at the pixel centre. Against the pixel
 mean the ratio is 1.003 and 0.998 (2 seeds); in contact mode 1.02 to 1.06 over Ki 500 to 8000 and three surface
 grain sizes, against 0.92 to 1.05 before. The difference is 0.023 nm rms on the silicon preset, a resolution loss that
-no setting changes. The bench still uses the pixel centre as truth, so its silicon numbers contain this constant part.
+no setting changes. On microstructure it is 0.03 to 0.13 nm rms because of the edges, which raises the true error by
+about 3 % on high relief and about 25 % on 7-8 nm relief (track B's measurement, 2 seeds, not rerun here).
+The bench still uses the pixel centre as truth for both classes, so its numbers contain this part. To do: switch it to
+`pixel_mean` and repeat the full sweep, after telling the supervisor, whose rerun compares with the old truth.
 
 ### Evidence and recommendation given to the user for Q1d
 The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
@@ -243,4 +246,4 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the combination rule; connection to `TipTracker` (B3).
+Next: bench truth to `pixel_mean`; confirmation of the combination rule; connection to `TipTracker` (B3).
