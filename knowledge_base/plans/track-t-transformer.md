@@ -116,6 +116,11 @@ Not yet run through the official harness with `--audit-cuts`.
 Gotcha seen again: `conda run -n microhack python -c "<multi-line code>"` hangs here too (known from PC Nick); use a
 script file.
 
+**Stale data:** the `train_sparse` and `tune_sparse` windows (3,600 scans) were built from sparse scenes version 1.
+Track A's `2355566` (merged 2026-12-15 about 17:57) added a pixel-scale texture (version 2), so `t1_run1` trains and
+evaluates its sparse part on the old surfaces. Before the next run: delete `<data>/learned/windows/*_sparse_*` and
+rebuild (about 5 min); not while `t1_run1` reads them.
+
 **Open (T1/T2):** read `t1_run1` in the morning; run the estimator through the official harness with the replay
 audit; the first accuracy number on the tune scans; a "stripe valid" head needs invalid examples; the windows hold no DNA-like low-relief
 scenes (track A's lists have none). Both people look after PC 3.
