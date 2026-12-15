@@ -406,21 +406,32 @@ request).
   (`a4_confirm.py`). Radii on the done-check scan depend on the scene (fallback 18 nm elsewhere). Rerun:
   `python -m copilot.tracker.tracker`.
 - **Two result cases** (user decision 2026-12-15 19:20, via `Hack_Supervisor`; every official number is reported
-  for both from now on). **Case 1, organisers' constraint (FAR <= 5 %): tau 0.900**, chosen without val: the
-  organisers' `metrics.calibrate_threshold` (FAR <= 5 %) on the final p_deg of our 2250 held-back clean scans
-  (`clean_calib` 1500..2999 gives 0.9018, `clean_sparse` 750..1499 gives 0.8933, pooled 0.8995, rounded up; tau
-  0.886 alarms on 6.4 % of them). **Case 2, our best setting: tau 0.886.** Official val, audit passed, model of
-  `bb6168f`:
+  for both from now on; case 1 redefined at the supervisor's request the same evening, because a level from our
+  own clean scans (0.900) gave the same val result as case 2). **Case 1, organisers' constraint (FAR <= 5 % on the
+  official mix): tau 0.971**, chosen without val (`results/track_a/a2_case1_tau.py`, finals in
+  `../HackathonNSF_ext/copilot_data/case1_clean_finals.npz`): FAR estimated as 0.82 x FAR on analytic clean scans
+  (our `clean_calib` 1500..2999 plus the 27 analytic clean scans of the official train split, n 1527) + 0.18 x FAR on
+  the official train split's non-analytic clean scans (n 3: SimuScan mixed 0.970, afMLevel 0.690 and 0.665); 0.18 =
+  official non-analytic share (val 9 of 50). Any tau below 0.9702 gives 1 of 3 non-analytic alarms, weighted 6-10 %,
+  so the smallest level meeting 5 % lies just above the SimuScan scan: 0.971 (weighted estimate 0.8 %). The
+  non-analytic part rests on 3 scans: weak. Not chosen: organisers' rule on the 30 train clean scans alone (0.913)
+  or pooled with ours (0.900), both alarm on the SimuScan train scan; our sparse scans as non-analytic stand-in
+  (0.900), they score lower than the official SimuScan scans. **Case 2, our best setting: tau 0.886.** Official val,
+  audit passed, model of `bb6168f`:
 
-  | Case | tau | FAR (clean of 10) | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median (n 34) |
+  | Case | tau | clean alarms of 10 (FAR) | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median (n 34) |
   |---|---|---|---|---|---|---|---|
-  | 1 | 0.900 | 0.20 (2) | 7 / 2 | 37 / 139.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
-  | 2 | 0.886 | 0.20 (2) | 7 / 2 | 35 / 138.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
-  | baseline | 0.8555 (val) | 0.00 | 38 / 0 | 357.5 / 408.8 | 0.102 | 12.07 / 9.58 | 3.64 / 2.58 |
+  | 1, FAR <= 5 % on the official mix | 0.971 | 2 (0.20) | 11 / 1 | 53 / 152.2 | 0.626 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | 2, our best | 0.886 | 2 (0.20) | 7 / 2 | 35 / 138.1 | 0.639 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | practice convention (tau from val's clean scans) | 0.9771 | 0 (0.00) | 12 / 0 | 55 / 153.7 | 0.658 | 10.58 / 6.87 | 3.44 / 1.71 |
+  | organisers' baseline, tau from val | 0.8555 | 0 (0.00) | 38 / 0 | 357.5 / 408.8 | 0.102 | 12.07 / 9.58 | 3.64 / 2.58 |
 
-  Val's two clean bacteria / SimuScan scans (0.977) alarm in both cases: with 10 clean scans FAR is 0.20, above
-  the 5 % target, although tau meets it on our clean scans. Logs `../HackathonNSF_ext/copilot_data/val_tau0900_fin.log`,
-  `val_tau0886_fin.log`.
+  With 10 clean val scans one alarm is 10 %: 5 % cannot be shown on val, only 0 of 10. Val's two clean SimuScan
+  bacteria scans (both 0.977) score above every clean scan of the official train split (max 0.970), so no level
+  chosen without val reaches 0 of 10. Reconstruction numbers do not depend on the scoring tau: `finalize` splits at
+  the detector's own `TAU` (0.886). Logs `../HackathonNSF_ext/copilot_data/val_tau0971_fin.log`,
+  `val_tau0886_fin.log`, `val_tauval.log` (radius / surface of the val-tau row taken from the 0.886 run, same
+  finalize). The 0.900 level (FAR <= 5 % on our 2250 clean scans alone) gave the case 2 result (latency 37).
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
   lobe offset); subagent running, scripts `results/track_a/a6_*`; (b) then the two-event tracker false events;
