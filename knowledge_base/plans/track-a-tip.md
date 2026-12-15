@@ -537,6 +537,18 @@ request).
   `../HackathonNSF_ext/copilot_data/d2/`). Selection rule fixed before any result: among candidates whose mean latency
   cost on `tune` and `tune_sparse` is at most 5 % worse than model_v1's, the lowest mean cost on the mixed choosing
   list; otherwise keep model_v1. Val once, as a check.
+- **Rules for the night from the users' grilling** (via `Hack_Supervisor`, 2026-12-15 late evening): a second retraining with
+  extra inputs (sudden jump, scene numbers, double image if its test passes) is approved, but only after the verdict
+  of the first is on this page; the chain runs detached, with time limit and restart; tag `official-v1` on 9acf10e,
+  `model_v1.npz` never overwritten; first verdict wanted about 05:00, then track B repeats its false-alarm test only if
+  there is a winner. Trace against retrace: no further work unless told. Code freeze Thu 2026-12-17 12:00, submission Fri
+  2026-12-18 05:59 German time; the official tip-alarm table is must-have number one.
+- **Verdict of the first retraining** (inserted below by the night job; empty = not finished)
+  <!-- d2-verdict-1 -->
+- **Real SimuScan scenes cannot be generated with what we have:** the organisers' package holds neither the images nor
+  the loader. SimuScan.exe is on Zenodo (doi 10.5281/zenodo.17957102, 139 MB, non-commercial academic use), not downloaded,
+  users' decision; the authors' image set (10.5281/zenodo.17037229) is deleted. Substitute: `results/track_a/f1_clean_blobs.py`,
+  fresh clean scans of our `sparse_blobs` through the official simulator, seeds 8,000,000+ (reserved).
 - **Why clean scans of track B's loop alarm: both suspected causes hold** (2026-12-15 about 22:20, PC Tim;
   `python -m copilot.control.false_alarms --why --scans 192`, log `../HackathonNSF_ext/copilot_data/d1_why.log`; 96
   clean scans, tau 0.886, alarms at 1 / 5 nm/px of 48 each): official 2 / 0; official motion with the loop's low noise
