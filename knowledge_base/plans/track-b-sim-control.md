@@ -1,7 +1,7 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: Simulator loop done; the rest not started. Updated: 2026-12-15 (written by the planning session on PC Nick as
-the starting brief). This page is the handoff of track B. The session that runs the track keeps the "State"
+Status: P0.1 and P0.2 done; B1 running. Updated: 2026-12-15 (written by the planning session on PC Nick as
+the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
 ## Start here
@@ -52,5 +52,38 @@ Done checks and times are in the milestone plan.
   documentation first: the description of the mode here comes from general knowledge and is Not verified. What it
   cannot give: proof of the response to changed gains or speed (the data has no such series).
 
+- WaveMode, from a research subagent's web reading (2026-12-15; its quotes were not re-read by the track session):
+  Nanosurf describes the feedback as "amplitude reduction" / "amplitude truncation" of a sinusoidal off-resonance
+  oscillation held at a setpoint, with no background subtraction (nanosurf.com/en/wave; Nanosurf poster BPS 2023;
+  Gunstheimer et al., arXiv 2506.16226: 1 kHz-1 MHz, 10-100 nm amplitude). Not a baseline-subtracted peak force.
+  Generic off-resonance tapping loops sample the maximum once per cycle, then integrator, zero-order hold and half a
+  period of delay (Kangül et al., Beilstein J. Nanotechnol. 15, 134, 2024); whether WaveMode does exactly this is
+  Not found. Not found either: the meaning of the mV values (amplitude 30-94 mV, setpoint 4-7.6 mV; guess: free
+  wave amplitude and truncation, about 10 %), the unit of I = 21000, a datasheet for WM0.3PTD (guess from sibling
+  probes: about 0.3 N/m). Suggested model for B1w: per 10 kHz cycle, truncation = clip(h - (z - A), 0, 2A) at the
+  wave's lowest point; error = truncation - setpoint; integrator only; hold; half-cycle delay.
+
+## Interfaces (contract version 1, 2026-12-15)
+- `copilot/contracts.py`: `TipParams` / `Lobe` (main apex plus lobes; `from_auburn` is exact), `render_tip`,
+  `tip_half_width_px`, `ScanHeader` (+ `.official(scan_info)`), `Action`, `LineRecord` (+ `.official(...)`),
+  `TipEvent`, `TrackerRecord`, `QualityRecord`, `Command`, `Message`, `ScanEnd`, protocols `World` and `Estimator`,
+  log format (strict JSON Lines, base64 arrays, `dumps` / `loads`). Reviewed by track A 2026-12-15 ("ok to build
+  on"); its two requests are in (probability validation as in the official harness; official header; optional
+  `finalize()` documented). Later changes: note the version in the file and go through a merge session.
+- `copilot/sim/dilate.py` (`dilate_tips`: surface and one tip per line to the contact image), `copilot/sim/world.py`
+  (`SimWorld`, the `World` on `afm_sim`), `copilot/samples/scan.py` (`scan_sample`, `sample_world`: every sample
+  class returns the same dict with truth), `copilot/log/` (`LogWriter`, `LogFollower`, `read_log`),
+  `copilot/viewer/scan_view.py` (`ScanView`: display-free state of a scan rebuilt from its log).
+- Shared end-to-end test: `conda run -n microhack python -m copilot.e2e` from the repo root.
+- `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
+
 ## State
-P0.2 done (`scripts/afm_sim.py`, self-check passes on PC Nick). Next: P0.1.
+Updated 2026-12-15 about 16:10 (session Nick-B-Sim, PC Nick).
+- P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both
+  print "all checks passed", `afm_sim` including the Auburn part), end-to-end test passes; `render_tip` as float32
+  is bit-identical to Auburn `tip_kernel` on 74 sampled tip states. Not run on PC Tim yet.
+- B1 running: two subagents write `copilot/samples/silicon.py` (signature fixed and given to track Q:
+  `silicon_surface(shape, pixel_size_nm, seed, sq_nm=0.2, corr_nm=7.0)`) and `copilot/samples/microstructure.py`.
+  Their self-checks still have to be rerun by the track session.
+- Next: rerun and commit B1; B1w (WaveMode-like option, model above; track Q relies on height + error = contact
+  height in the default mode, tell Q before the error channel's meaning changes); B2 viewer on `ScanView`.
