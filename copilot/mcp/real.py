@@ -17,7 +17,9 @@ Quality (rules of the track Q page and of `copilot.quality.segments`)
   The alarm compares `combined` with the goal. `parts["limited_by"]` names the worse one.
 - The tip grade is withheld (None, with the reason in `parts["tip_state"]`) without a tip estimate, when the tracker's
   confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
-  the tracker's round tip cannot describe. `combined` then rests on the error within the lines alone and does NOT
+  the tracker's round tip cannot describe. The kind of the first event is read again from the tracker's class
+  probabilities on every line from MIN_LINES lines after it (track A: much more often right than at the alarm line);
+  later events keep the kind they were raised with. `combined` then rests on the error within the lines alone and does NOT
   show the tip damage; a warning in the log says so.
 
 The scene (`real_scene`): spikes and pillars 8 to 14 nm high at 1 nm/px, one per 64 nm cell, so that every stretch of
@@ -115,6 +117,7 @@ class SegmentQuality:
         self._grades: dict = {}                           # tip -> tip grade: the dilations are the slow part
         self._out: list[c.Message] = []
         self._said = None
+        self._n_events = 0
         self._start(0, None)
 
     def _start(self, line: int, kind: str | None) -> None:
@@ -160,7 +163,11 @@ class SegmentQuality:
     def __call__(self, rec: c.LineRecord, tr: c.TrackerRecord, min_quality: float,
                  nominal: c.TipParams) -> c.QualityRecord:
         if tr.events:
+            self._n_events += len(tr.events)
             self._start(rec.line, tr.events[-1].kind)
+        elif self._n_events == 1 and rec.line - self.first >= MIN_LINES:
+            # the class probabilities go on learning after the event; the kind at the alarm line is often wrong
+            self.kind = c.CLASSES[1 + int(np.argmax(tr.class_probs[1:]))]
         valid = tr.stripe_state != "invalid" and rec.error_trace is not None and rec.error_retrace is not None
         if valid:
             self.rows.append(tuple(getattr(rec, name) for name in _CHANNELS))
