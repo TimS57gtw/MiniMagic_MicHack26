@@ -432,6 +432,27 @@ request).
   the detector's own `TAU` (0.886). Logs `../HackathonNSF_ext/copilot_data/val_tau0971_fin.log`,
   `val_tau0886_fin.log`, `val_tauval.log` (radius / surface of the val-tau row taken from the 0.886 run, same
   finalize). The 0.900 level (FAR <= 5 % on our 2250 clean scans alone) gave the case 2 result (latency 37).
+- **(a) Tip benchmark done: the tip estimate does not earn its place, the written doubt holds** (2026-12-15 about
+  20:15; subagent, report regenerated from cache and figure checked by this session; `results/track_a/a6_*.py`,
+  report `../HackathonNSF_ext/copilot_data/a6_report.md`, figure `results/track_a/a6_cases.png`; all 600 `tune`
+  and 600 `tune_sparse`, 540 held-back clean, 2 clean SimuScan val scans; 24 min with 6 workers).
+  - Radius RMSE classes 1-2 (mean): finalize split at the alarm 10.13 (`tune`) / 12.17 (`tune_sparse`); same split
+    with a constant 18 nm after it 9.93 / 11.54; 2 nm everywhere 18.73 / 18.06; finalize rule split at the TRUE
+    onset 8.52 / 8.49. So Villarrubia adds nothing over a constant; the split is the gain; better detection timing
+    is worth 1.6-3.7 nm. Block fit vs true radius: log r 0.09-0.27; 34-59 % of blocks fall back; good only on
+    scenes with many sharp tops (beads 5 nm/px r 0.86, pores 5 nm/px 0.71). Classes 3-4 (not scored, true radius
+    2 nm): the estimator turns ghosts and debris into 11-16 nm of blunting. Class 3: strongest lobe at the true
+    offset in 9 % of scans.
+  - Separation "scene softer" vs "tip blunter" (128-line windows after the true onset vs clean windows, hard
+    negatives = clean windows whose own sharpness falls below 0.6 of the 256 lines before, 575): tree logit AUC 0.83
+    on hard negatives; window tip minus old tip (dR) 0.38 (soft clean windows read about 18 nm blunter than real
+    damage; an empty window gives a flat 100 nm "tip"); features narrower than the old tip allows 0.68 (0.58 vs all
+    negatives); spread of top curvature 0.65; pinned fraction 0.58; ghost at the estimated lobe 0.58. Tree plus any
+    one of them, out-of-fold logistic: 0.826 -> at most 0.838, sparse part <= +0.004: noise level. The two clean
+    SimuScan val scans look like ordinary or "blunter" windows.
+  - Consequences: no tip statistic goes into the detector; the connection to track Q's tip grade is not worth making
+    this week beyond the split (track Q: radius per segment good enough, event timing is the limit); the double-tip
+    lobe could at most corroborate class 3 after an alarm (untested).
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
   lobe offset); subagent running, scripts `results/track_a/a6_*`; (b) then the two-event tracker false events;
