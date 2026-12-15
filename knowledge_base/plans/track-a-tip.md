@@ -542,6 +542,30 @@ request).
   clean scans, tau 0.886, alarms at 1 / 5 nm/px of 48 each): official 2 / 0; official motion with the loop's low noise
   12 / 4; loop with its own noise 11 / 17; loop with the official noise and background 2 / 10. So low noise explains
   the 1 nm/px alarms, and at 5 nm/px the loop itself (not only its noise) adds most.
+- **Line number as a prior: real, but removing it does not help** (2026-12-15, PC Tim; `results/track_a/e1_flat_prior.py`,
+  log `../HackathonNSF_ext/copilot_data/e1.log`). Idea from the advisor round: the label "damaged so far" gets more frequent
+  with the line number, so the trees score late lines higher (clean scans: median final p about 0.5, about 0.04 with y
+  held at 110). Refits on row phases 0 / 3, level at 5 % false alarms over 2250 held-back clean scans, missed of 480:
+
+  | variant | `tune` | `tune_sparse` | mean cost `tune` | mean cost `tune_sparse` |
+  |---|---|---|---|---|
+  | as stored | 60 / 63 | 203 / 208 | 133 / 137 | 285 / 287 |
+  | labels balanced per 64 lines | 78 / 71 | 217 / 210 | 136 / 132 | 281 / 277 |
+  | y and n_info hidden | 71 / 69 | 208 / 208 | 138 / 137 | 278 / 279 |
+  | both | 73 / 73 | 221 / 213 | 131 / 132 | 284 / 287 |
+
+  Pass mark set beforehand (missed <= 53 and <= 188 in both phases) not reached: not built. Val not looked at.
+- **Scene type first, with its own alarm level: no gain, not built** (2026-12-15, PC Tim;
+  `results/track_a/e2_scene_level.py`, stored scores, val not looked at). Scenes described by 11 numbers from lines
+  1-102, grouped into 2, 4 or 8 groups by a shallow tree on held-back clean scans, one level per group at 5 % false
+  alarms in total. One level: missed 60 (`tune`) / 204 (`tune_sparse`); 2 to 8 levels: 66-67 / 203-213. Even when the
+  share of false alarms per group is chosen on the tune lists themselves: 62-70 / 202-205. Pass mark (more than 8
+  fewer misses on `tune`) not reached. The three clean image-based scans of official train land in the strict group
+  (level 0.91-0.93), but the one at 0.970 still alarms. Reading (inference): clean and missed damaged scans overlap
+  within the same kind of scene, so the level is not what limits us; the evidence is. Tested: a different level per
+  scene type. Not tested: separate trees per scene type.
+- **Running:** double tip as a second top at the same lag on repeated object crossings
+  (subagent, `results/track_a/e3_twin_tops.py`; pass mark 40 of the double tips missed on `tune_sparse`).
 - **Trace against retrace and abruptness** (`results/track_a/d3_trace_retrace.py`, 600 `tune` + 600 `tune_sparse`, from the
   true onset against clean scans, AUC, 0.5 = chance). In the official simulator both passes of a line share one tip
   and a change starts at a line boundary (`twin.py`, `tips.py`), so they never straddle a change. Trace-retrace
