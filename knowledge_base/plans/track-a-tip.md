@@ -533,10 +533,17 @@ request).
   (track T's task; delayed kind not built), separating two close changes, rescans, rebuilding the fresh tip from the
   first 100 lines. Seeds reserved by track B, never for training or tuning: 7,000,000-7,099,999 and 400-423 of
   `results/track_b/damage_kinds.py`.
-- **Night job being prepared** (subagent; `results/track_a/d2_mixed.py`, outputs
-  `../HackathonNSF_ext/copilot_data/d2/`). Selection rule fixed before any result: among candidates whose mean latency
-  cost on `tune` and `tune_sparse` is at most 5 % worse than model_v1's, the lowest mean cost on the mixed choosing
-  list; otherwise keep model_v1. Val once, as a check.
+- **Night job running since 2026-12-15 22:30 on PC Tim** (detached process 79120, commit 0084f37; log and results in
+  `../HackathonNSF_ext/copilot_data/d2/`: `d2.log`, `verdict1.json`, `verdict1.md`, `summary.md`). Restart or resume:
+  `F:/Anaconda/envs/microhack/python.exe results/track_a/d2_mixed.py --detach --hours 6 --second-hours 2.5 --workers 8`.
+  24,800 new scans (16,000 fitting, 3,200 choosing, 2,400 clean for the level, 3,200 final) from four recorders: official, official
+  with wider noise, track B's loop, loop with official confounders. Candidates: A mixed, B double tips weighted x2, C 600
+  trees. Rule fixed before any result: mean latency cost on `tune` and on `tune_sparse` at most 5 % worse than
+  model_v1's, at the pooled level and at the level from official clean scans only; among those the lowest mean cost on
+  the mixed choosing list; otherwise keep model_v1. Val once, as a check. A winner is copied to
+  `copilot/detect/model_v2.npz`; the session commits it. Track B uses the pooled level. Expected verdict about 01:00-01:30 (estimate).
+  Second stage `results/track_a/d4_second.py` (being written) follows by itself. Until the chain ends, do not change or
+  pull changes to `copilot/detect`, `features`, `official`, `sim`, `control` or the `d2`/`n1`/`e1` scripts.
 - **Rules for the night from the users' grilling** (via `Hack_Supervisor`, 2026-12-15 late evening): a second retraining with
   extra inputs (sudden jump, scene numbers, double image if its test passes) is approved, but only after the verdict
   of the first is on this page; the chain runs detached, with time limit and restart; tag `official-v1` on 9acf10e,
