@@ -155,3 +155,14 @@ ourselves. Snapshot: [session](sessions/2026-12-15-180221-pc-tim-track-a-handoff
 New `copilot/learned/detector.py`: replay audit passed; official val with `t1_run1` at step 20,000: missed 26 of 40,
 median latency 223.5, macro-F1 0.339 (baseline 38 / 357.5 / 0.102). `train.py --data a,b`. Version 2 sparse windows
 built. Details: [track T](plans/track-t-transformer.md).
+
+## [2026-12-15T18:40:16+01:00] checkpoint | Track T: setup, T1 overnight run, T2 part 1 (PC 3)
+Snapshot: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md). Changed:
+[track T](plans/track-t-transformer.md) (macro-F1 analysis, ideas, correction of the track A comparison),
+[current task](current-task.md).
+
+## [2026-12-15T19:25:00+01:00] build | Track T: figures of accuracy, own-error estimate and training data (PC 3)
+`results/track_t/t1_figures.py`, `t1_training_data.py` and five PNGs. Finding: shapes are blurred and the radius
+output unused; own-error estimate ranks well (0.71). Next agreed with the user: fair evaluation on windows where the
+change is visible, with Villarrubia on the same windows; then a dense kernel decoder. Relay from track A: the
+network may be called on every line. Details: [track T](plans/track-t-transformer.md).

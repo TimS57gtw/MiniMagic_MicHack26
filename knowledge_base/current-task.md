@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T18:02:21+01:00
+Updated: 2026-12-15T18:40:16+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
@@ -51,6 +51,11 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   macro-F1 0.642 (baseline 38, 358, 0.10), committed and pushed. Next for track A, agreed by the user: a graded
   information weight in place of the structure gate, then the alarm level. State and numbers:
   [track A](plans/track-a-tip.md); handoff: [session](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md).
+- PC 3, 2026-12-15 afternoon, track T: PC set up, PyTorch 2.15.0 (conda-forge CUDA build) verified and in
+  `environment.yml` (P0.3). T1: `copilot/learned/` built, 129,600 training windows, overnight run `t1_run1` started
+  17:37 (ends about 01:00). T2 part 1: repeatable CPU inference; network as official detector passed the replay
+  audit; val with an early snapshot: 26 of 40 missed, macro-F1 0.339. State: [track T](plans/track-t-transformer.md);
+  handoff: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md).
 
 ## Active plan and relevant knowledge
 **[Milestone plan](plans/2026-12-15-milestone-plan.md)** (working document),
@@ -73,8 +78,8 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   [dataset](concepts/nanosurf-roughness-silicon-dataset.md), [re-check, follow-up](concepts/novelty-claims-recheck.md).
 - Blind-test package: the challenge text has no download link; ask the organiser.
 - A shared network drive is available for models, overnight results and data copies (user, 2026-12-15).
-- **PyTorch on PC 2 is unverified:** the pip wheel collides with the env's OpenMP and was removed; the user then ran
-  the conda-forge install themselves. Not tested with numpy, not in `environment.yml` ([gotchas](gotchas.md)).
+- PyTorch: the conda-forge CUDA build is verified on PC 3 and listed in `environment.yml` (2026-12-15); PC Nick
+  and PC Tim still need `conda env update` and `scratches/torch_check.py` ([track T](plans/track-t-transformer.md)).
 - Open in the overview: who takes which half of the work; real data (Nanosurf images first, then own silicon
   scans; flat silicon only shows the noise part); blind-test zip not downloaded.
 - Naio hardware and new measurements: optional, only for a clear benefit (user, 2026-12-15).
@@ -93,19 +98,20 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
    Track A starts with P0.4 at once (no dependency on P0.1).
 2. Track Q: metric bench (Q1c), needs track B's rough-silicon generator; the bench can be written against a
    placeholder surface first.
-3. Track T: verify PyTorch on PC Nick with `scratches/torch_check.py` ([gotchas](gotchas.md)), then add it to
-   `environment.yml`; set up PC 3.
+3. Track T (PC 3): read `t1_run1` results, rerun the official val score with its final model, then the T2 tip
+   accuracy number ([track T](plans/track-t-transformer.md), "Open"). PC Nick and PC Tim: update the env for PyTorch.
 4. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
 - Uncommitted work: none expected. PC 2 pushed 2026-12-15 about 14:30: `scripts/afm_sim.py`, the milestone plan, ADR-0003, the
   re-check and dataset pages, overview amendments, index and handoff updates. Check `git status`.
-- `environment.yml` does not list PyTorch; PC 2's env may already contain it (see above), PC 1's does not.
+- `environment.yml` lists PyTorch since 2026-12-15 (PC 3 installed; PC Nick and PC Tim to update).
 - Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
   first two pass on both PCs, last three on PC 1 only (2026-12-15).
-- Running processes: none.
+- Running processes: PC 3, `t1_run1` training (detached, until about 01:00).
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint
-[sessions/2026-12-15-144500-pc2-tracks-handoff.md](sessions/2026-12-15-144500-pc2-tracks-handoff.md)
+[sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md)
+(track T, PC 3); track A's latest: [sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md)
