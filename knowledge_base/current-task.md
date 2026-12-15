@@ -51,6 +51,10 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   macro-F1 0.642 (baseline 38, 358, 0.10), committed and pushed. Next for track A, agreed by the user: a graded
   information weight in place of the structure gate, then the alarm level. State and numbers:
   [track A](plans/track-a-tip.md); handoff: [session](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md).
+- PC Tim, 2026-12-15 evening, track A: graded information weight probed, not built; three more probes (irreversible
+  damage, object following, next-line surprise). Only the next-line "vanish" signal pays, as a separate
+  catastrophic-event detector; removing the gate is a plain gain. Proposal awaits the user:
+  [session](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md).
 
 ## Active plan and relevant knowledge
 **[Milestone plan](plans/2026-12-15-milestone-plan.md)** (working document),

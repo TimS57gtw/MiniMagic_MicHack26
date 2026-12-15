@@ -150,3 +150,9 @@ Details: [track T](plans/track-t-transformer.md).
 Val 13 of 40 missed at tau 0.977; user agreed to the graded information weight and to fixing the alarm level
 ourselves. Snapshot: [session](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md). Changed: [track A](plans/track-a-tip.md),
 [current task](current-task.md).
+
+## [2026-12-15T18:36:45+01:00] checkpoint | Track A: information weight not built, three probes, proposal (PC Tim)
+Graded weight and per-scan clean reference do not separate the clean SimuScan bacteria scans; candidates 1 and 2
+not worth building; next-line "vanish" worth building as a catastrophic-event detector; removing the gate pays.
+Snapshot: [session](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md). Changed:
+[track A](plans/track-a-tip.md), [current task](current-task.md), [sessions](sessions/index.md).
