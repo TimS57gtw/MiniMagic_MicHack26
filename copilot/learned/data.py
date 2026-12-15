@@ -137,11 +137,12 @@ def build(name: str, start: int = 0, stop: int | None = None, *, workers: int = 
     return out
 
 
-def shards(names, folder=None) -> list[Path]:
+def shards(names, folder=None, union=False) -> list[Path]:
     """Finished shards (.npz paths) of the given lists, in list and entry order.
 
     folder: one folder, or several (a list, or a string with commas); for each list the shards come from the
-    LAST given folder that has any of that list, so "windows,windows_v2" takes rebuilt lists from windows_v2."""
+    LAST given folder that has any of that list, so "windows,windows_v2" takes rebuilt lists from windows_v2.
+    union=True takes every folder's shards of each list instead (e.g. both versions of the sparse scenes)."""
     if folder is None:
         folders = [OUT]
     elif isinstance(folder, (str, Path)):
@@ -150,11 +151,12 @@ def shards(names, folder=None) -> list[Path]:
         folders = [Path(f) for f in folder]
     found = []
     for name in names:
-        for f in reversed(folders):
+        for f in (folders if union else reversed(folders)):
             hits = sorted(f.glob(f"{name}_[0-9]*.npz"))      # digits: "train_*" would take train_sparse too
             if hits:
                 found += hits
-                break
+                if not union:
+                    break
     return found
 
 

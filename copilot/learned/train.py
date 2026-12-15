@@ -4,7 +4,8 @@
     conda run -n microhack python -m copilot.learned.train                     # self-check (tiny run)
 
 Run folder: <data>/learned/runs/<name>/ with `last.pt` (model, optimiser, step; written at every evaluation),
-`best.pt` (lowest evaluation kernel error), `log.jsonl` (one record per evaluation) and `config.json`. Starting
+`best.pt` (lowest evaluation kernel error: `kernel_nm` for the lobe model, the bounded `union_nm` for the dense
+model), `log.jsonl` (one record per evaluation) and `config.json`. Starting
 a run whose folder has `last.pt` resumes it. Shards that the data builder finishes while training runs are
 picked up at the next evaluation, so training can start before generation ends. `--data a,b` reads windows from
 several folders; for each list the last folder that has it wins (config.json records which folder each list used).
@@ -37,8 +38,8 @@ from torch.utils.data import DataLoader, Dataset, RandomSampler
 
 from copilot.contracts import NOMINAL_TIP
 from copilot.learned import data
-from copilot.learned.tipnet import (TipNet, effective_radius, kernel_l1, lobe_loss, pack_tip, packed_to_render,
-                                    render)
+from copilot.learned.tipnet import (build_model, effective_radius, kernel_l1, lobe_loss, pack_tip, packed_to_render,
+                                    predicted_kernel, render, union_l1)
 
 RUNS = data.DATA / "learned" / "runs"
 TRAIN_LISTS = ("train", "train_sparse")
@@ -76,8 +77,16 @@ class Windows(Dataset):
 
 
 def losses(out, tip, relief, pixel, cls, radius, tau):
-    pred = render(out["main"], out["lobes"], pixel, tau=tau)
     true = render(*packed_to_render(tip), pixel)
+    if "kernel" in out:                 # dense model: bounded error of the drawn kernel, no lobe parameters
+        k = union_l1(out["kernel"], true, relief)
+        r = (torch.log(effective_radius(out["main"])) - torch.log(radius)).abs()
+        c = F.cross_entropy(out["cls"], cls, reduction="none")
+        e = (out["log_err"] - torch.log(k.detach() + 0.05)).abs()
+        total = k + 0.5 * r + 0.2 * c + 0.1 * e
+        return total.mean(), {"kernel": k.mean().item(), "radius": r.mean().item(), "cls": c.mean().item(),
+                              "conf": e.mean().item()}
+    pred = render(out["main"], out["lobes"], pixel, tau=tau)
     k = kernel_l1(pred, true, relief)
     r = (torch.log(effective_radius(out["main"])) - torch.log(radius)).abs()
     c = F.cross_entropy(out["cls"], cls, reduction="none")
@@ -91,7 +100,7 @@ def losses(out, tip, relief, pixel, cls, radius, tau):
 @torch.no_grad()
 def evaluate(net, loader, dev) -> dict:
     net.eval()
-    ks, k0s, rad, cls_p, cls_t, post = [], [], [], [], [], []
+    ks, k0s, us, u0s, rad, cls_p, cls_t, post = [], [], [], [], [], [], [], []
     nominal = None
     for x, tip, relief, pixel, cls, radius in loader:
         x, tip, relief, pixel = x.to(dev), tip.to(dev), relief.to(dev), pixel.to(dev)
@@ -100,14 +109,17 @@ def evaluate(net, loader, dev) -> dict:
         true = render(*packed_to_render(tip), pixel)
         if nominal is None or len(nominal) != len(x):
             nominal = torch.tensor(pack_tip(NOMINAL_TIP), dtype=torch.float32, device=dev).repeat(len(x), 1)
-        ks.append(kernel_l1(render(out["main"], out["lobes"], pixel), true, relief).cpu())
-        k0s.append(kernel_l1(render(*packed_to_render(nominal), pixel), true, relief).cpu())
+        pred, nom = predicted_kernel(out, pixel).float(), render(*packed_to_render(nominal), pixel)
+        ks.append(kernel_l1(pred, true, relief).cpu())
+        k0s.append(kernel_l1(nom, true, relief).cpu())
+        us.append(union_l1(pred, true, relief).cpu())
+        u0s.append(union_l1(nom, true, relief).cpu())
         rad.append((effective_radius(out["main"]).cpu() - radius).abs())
         cls_p.append(out["cls"].argmax(1).cpu())
         cls_t.append(cls)
         post.append(cls > 0)
     net.train()
-    k, k0, rad = torch.cat(ks), torch.cat(k0s), torch.cat(rad)
+    k, k0, rad, u, u0 = torch.cat(ks), torch.cat(k0s), torch.cat(rad), torch.cat(us), torch.cat(u0s)
     p, t, post = torch.cat(cls_p), torch.cat(cls_t), torch.cat(post)
     f1 = []
     for c in range(5):
@@ -115,6 +127,8 @@ def evaluate(net, loader, dev) -> dict:
         denom = (p == c).sum().item() + (t == c).sum().item()
         f1.append(2 * tp / denom if denom else float("nan"))
     return {"n": len(k), "kernel_nm": k.mean().item(), "kernel_nominal_nm": k0.mean().item(),
+            "union_nm": u.mean().item(), "union_nominal_nm": u0.mean().item(),
+            "union_post_nm": u[post].mean().item() if post.any() else None,
             "kernel_post_nm": k[post].mean().item() if post.any() else None,
             "kernel_post_nominal_nm": k0[post].mean().item() if post.any() else None,
             "radius_mae_nm": rad.mean().item(), "radius_post_mae_nm": rad[post].mean().item() if post.any() else None,
@@ -123,22 +137,25 @@ def evaluate(net, loader, dev) -> dict:
 
 def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 32, lr: float = 3e-4,
           eval_interval: int = 2000, workers: int = 6, folder=None, runs: Path | None = None,
-          seed: int = 0, quiet: bool = False) -> dict:
+          seed: int = 0, quiet: bool = False, model: str = "lobes", union_train: bool = False) -> dict:
     """Train or resume run `name`; return the last evaluation record."""
     run = Path(runs or RUNS) / name
     run.mkdir(parents=True, exist_ok=True)
-    cfg = {"steps": steps, "batch": batch, "lr": lr, "eval_interval": eval_interval, "seed": seed,
+    cfg = {"steps": steps, "batch": batch, "lr": lr, "eval_interval": eval_interval, "seed": seed, "model": model,
+           "union_train": union_train,
            "train_lists": TRAIN_LISTS, "eval_lists": EVAL_LISTS, "data": str(folder or data.OUT)}
-    cfg["shards"] = {n: sorted({str(p.parent) for p in data.shards([n], folder)}) for n in (*TRAIN_LISTS, *EVAL_LISTS)}
+    cfg["shards"] = {n: sorted({str(p.parent) for p in data.shards([n], folder, union=union_train and n in TRAIN_LISTS)})
+                     for n in (*TRAIN_LISTS, *EVAL_LISTS)}
     (run / "config.json").write_text(json.dumps(cfg, indent=1))
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(seed)
-    net = TipNet().to(dev)
+    net = build_model(model).to(dev)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=0.05)
     warm = min(1000, steps // 10)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(s, steps) / steps)))
     step, best = 0, math.inf
+    key = "union_nm" if model == "dense" else "kernel_nm"           # what "best" means
     if (run / "last.pt").is_file():
         ck = torch.load(run / "last.pt", map_location=dev, weights_only=False)
         net.load_state_dict(ck["model"])
@@ -157,7 +174,7 @@ def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 3
     record = {}
     gen = torch.Generator().manual_seed(seed + step)
     while step < steps and time.time() < deadline:
-        train_paths = data.shards(TRAIN_LISTS, folder)        # picks up shards finished since the last round
+        train_paths = data.shards(TRAIN_LISTS, folder, union=union_train)   # also picks up newly finished shards
         if not train_paths:
             raise FileNotFoundError("no train shards; build them first: python -m copilot.learned.data train")
         train_set = Windows(train_paths)
@@ -191,15 +208,16 @@ def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 3
         with open(run / "log.jsonl", "a") as f:
             f.write(json.dumps(record) + "\n")
         state = {"model": net.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "step": step,
-                 "best": min(best, ev["kernel_nm"]), "config": cfg}
+                 "best": min(best, ev[key]), "config": cfg}
         torch.save(state, run / "last.pt.partial")
         os.replace(run / "last.pt.partial", run / "last.pt")
-        if ev["kernel_nm"] < best:
-            best = ev["kernel_nm"]
+        if ev[key] < best:
+            best = ev[key]
             torch.save({"model": net.state_dict(), "step": step, "eval": ev, "config": cfg}, run / "best.pt")
         if not quiet:
             print(f"step {step}: train kernel {record['train'].get('kernel', float('nan')):.3f} nm | eval kernel "
-                  f"{ev['kernel_nm']:.3f} (nominal {ev['kernel_nominal_nm']:.3f}) nm, radius MAE "
+                  f"{ev['kernel_nm']:.3f} (nominal {ev['kernel_nominal_nm']:.3f}) nm, bounded {ev['union_nm']:.3f} "
+                  f"(nominal {ev['union_nominal_nm']:.3f}) nm, radius MAE "
                   f"{ev['radius_mae_nm']:.2f} nm, class acc {ev['class_acc']:.3f}, {record['steps_per_s']:.1f} "
                   f"steps/s, {len(train_set)} windows", flush=True)
     return record
@@ -229,10 +247,19 @@ def _self_check() -> None:
                    runs=tmp / "runs", quiet=True)
         assert r2["step"] == 180, "resume did not continue from the checkpoint"
         print("ok   resume continues at step 120; checkpoint, best model and log written")
+        # dense model: trains, its bounded kernel error falls, best.pt is chosen by union_nm
+        r3 = train("d", steps=120, batch=8, lr=1e-3, eval_interval=60, workers=0, folder=tmp / "w",
+                   runs=tmp / "runs", quiet=True, model="dense")
+        logd = [json.loads(line) for line in (tmp / "runs" / "d" / "log.jsonl").read_text().splitlines()]
+        assert logd[-1]["train"]["kernel"] < logd[0]["train"]["kernel"], "dense model does not learn"
+        assert json.loads((tmp / "runs" / "d" / "config.json").read_text())["model"] == "dense"
+        print(f"ok   dense model: train kernel error {logd[0]['train']['kernel']:.2f} -> {logd[-1]['train']['kernel']:.2f} nm "
+              f"(bounded), eval {r3['eval']['union_nm']:.2f} nm (nominal tip {r3['eval']['union_nominal_nm']:.2f} nm)")
         # several folders: per list the last folder that has it wins
         data.build("tune", 0, 5, workers=1, out=tmp / "w2")
         both = data.shards(["train", "tune"], f"{tmp / 'w'},{tmp / 'w2'}")
         assert [p.parent.name for p in both] == ["w", "w", "w2"], [str(p) for p in both]
+        assert [p.parent.name for p in data.shards(["tune"], f"{tmp / 'w'},{tmp / 'w2'}", union=True)] == ["w", "w2"]
         assert data.shards(["tune"], [tmp / "w2", tmp / "w"])[0].parent.name == "w"
         print("ok   several data folders: each list comes from the last folder that has it")
     print("all checks passed")
@@ -248,10 +275,13 @@ if __name__ == "__main__":
         ap.add_argument("--lr", type=float, default=3e-4)
         ap.add_argument("--workers", type=int, default=6)
         ap.add_argument("--eval-interval", type=int, default=2000)
+        ap.add_argument("--model", default="lobes", choices=("lobes", "dense"))
+        ap.add_argument("--union-train", action="store_true", help="train lists from every --data folder that has "
+                        "them (e.g. both versions of the sparse scenes); evaluation lists still from the last one")
         ap.add_argument("--data", default=None, help="window folders, comma-separated; per list the last folder "
                         "that has it wins (default <data>/learned/windows)")
         a = ap.parse_args()
         train(a.name, hours=a.hours, steps=a.steps, batch=a.batch, lr=a.lr, workers=a.workers,
-              eval_interval=a.eval_interval, folder=a.data)
+              eval_interval=a.eval_interval, folder=a.data, model=a.model, union_train=a.union_train)
     else:
         _self_check()

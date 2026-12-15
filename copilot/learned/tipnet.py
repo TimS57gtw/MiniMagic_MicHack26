@@ -141,6 +141,16 @@ def kernel_l1(pred: torch.Tensor, target: torch.Tensor, relief: torch.Tensor) ->
     return (a - b).abs().flatten(1).sum(1) / count
 
 
+def union_l1(pred: torch.Tensor, target: torch.Tensor, relief: torch.Tensor) -> torch.Tensor:
+    """Per-sample mean |pred - target| (nm), both clipped at -relief, averaged over the pixels where EITHER kernel
+    reaches above -relief. Bounded by the relief, so a too-broad estimate costs at most what a too-narrow one does
+    (`kernel_l1` divides by the true tip's pixels only and explodes for broad estimates)."""
+    floor = -relief.view(-1, 1, 1).to(pred.dtype)
+    a, b = torch.maximum(pred, floor), torch.maximum(target, floor)
+    count = ((a > floor) | (b > floor)).flatten(1).sum(1).clamp(min=1)
+    return (a - b).abs().flatten(1).sum(1) / count
+
+
 def lobe_loss(out: dict, tip: torch.Tensor, relief: torch.Tensor) -> torch.Tensor:
     """Per-sample loss on the lobe slots directly (the kernel loss gives no gradient to a slot that sits below
     the reachable depth). Each true lobe that can touch the surface (recess < relief) pulls its nearest slot
@@ -217,7 +227,52 @@ class TipNet(nn.Module):
                              F.softplus(lo[..., 3]),
                              1 + 80 * torch.sigmoid(lo[..., 4]), 1 + 80 * torch.sigmoid(lo[..., 5]),
                              c2s2[..., 0], c2s2[..., 1], torch.sigmoid(lo[..., 8])], -1)
-        return {"main": main, "lobes": lobes, "cls": cls, "log_err": m[:, 3], "presence_logit": lo[..., 0]}
+        return {"main": main, "lobes": lobes, "cls": cls, "log_err": m[:, 3], "presence_logit": lo[..., 0],
+                "_trunk": h}
+
+
+class TipNetDense(TipNet):
+    """TipNet with a dense tip head: the kernel (2hy+1, 2hx+1) is drawn directly as a height map instead of being
+    built from apex and lobe parameters (those heads stay: the apex radius and the class are still used).
+
+    Head: trunk vector -> 64 x 11 x 19 -> three upsampling conv blocks (x2 each) -> 88 x 152 -> crop to 81 x 145.
+    The map d >= 0 is a depth below the apex (softplus), with the centre pixel forced to 0, so the kernel -d is <= 0
+    with its apex at the centre, as the contract requires."""
+
+    def __init__(self, dim: int = 192, depth: int = 6, heads: int = 6, slots: int = SLOTS):
+        super().__init__(dim, depth, heads, slots)
+        self.dense_in = nn.Linear(2 * dim, 64 * 11 * 19)
+        blocks = []
+        for cin, cout in ((64, 64), (64, 48), (48, 32)):
+            blocks += [nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
+                       nn.Conv2d(cin, cout, 3, padding=1), nn.GroupNorm(8, cout), nn.GELU()]
+        self.dense = nn.Sequential(*blocks, nn.Conv2d(32, 1, 3, padding=1))
+
+    def forward(self, x: torch.Tensor, pixel_nm: torch.Tensor) -> dict:
+        out = super().forward(x, pixel_nm)
+        h = out.pop("_trunk")
+        g = self.dense(self.dense_in(h).view(-1, 64, 11, 19)).float()[:, 0]       # (B, 88, 152)
+        hy, hx = KERNEL_HALF
+        g = g[:, 4:4 + 2 * hy + 1, 3:3 + 2 * hx + 1]
+        d = F.softplus(g) * 10.0                                                  # nm below the apex
+        d = F.relu(d - d[:, hy:hy + 1, hx:hx + 1])                                # centre = apex = 0
+        out["kernel"] = -d
+        return out
+
+
+MODELS = {"lobes": TipNet, "dense": TipNetDense}
+
+
+def build_model(name: str = "lobes") -> TipNet:
+    """"lobes": apex + lobe parameters rendered to a kernel (t1_run1); "dense": the kernel drawn directly."""
+    return MODELS[name]()
+
+
+def predicted_kernel(out: dict, pixel_nm: torch.Tensor, tau: float = 0.0) -> torch.Tensor:
+    """The model's tip kernel: the dense map if the model has one, else the rendered apex and lobes."""
+    if "kernel" in out:
+        return out["kernel"]
+    return render(out["main"], out["lobes"], pixel_nm, tau=tau)
 
 
 def effective_radius(main: torch.Tensor) -> torch.Tensor:
@@ -296,6 +351,20 @@ def _self_check() -> None:
     torch.cuda.synchronize() if dev == "cuda" else None
     print(f"ok   TipNet {n / 1e6:.2f} M parameters, forward/backward finite on {dev}; "
           f"training step batch 32: {(time.perf_counter() - t0) / 5 * 1000:.0f} ms")
+    # 6. dense model: kernel shape, apex 0 at the centre, <= 0 everywhere, gradients reach the stem
+    dn = TipNetDense().to(dev)
+    o = dn(x, pix)
+    hy, hx = KERNEL_HALF
+    assert o["kernel"].shape == (4, 2 * hy + 1, 2 * hx + 1) and "_trunk" not in o
+    assert (o["kernel"] <= 0).all() and (o["kernel"][:, hy, hx] == 0).all()
+    union_l1(o["kernel"], tgt, torch.full((4,), 30.0, device=dev)).mean().backward()
+    assert dn.stem[0].weight.grad.abs().sum() > 0
+    a = render(*packed_to_render(packed.float()), torch.ones(len(tips)))
+    broad = torch.zeros_like(a)                     # a flat-topped, maximally blunt estimate
+    rel = torch.full((len(tips),), 10.0)
+    assert (union_l1(broad, a, rel) <= 10.0 + 1e-5).all() and (kernel_l1(broad, a, rel) > union_l1(broad, a, rel)).any()
+    print(f"ok   TipNetDense {sum(p.numel() for p in dn.parameters()) / 1e6:.2f} M parameters: kernel <= 0, apex 0 at the "
+          f"centre, gradients reach the stem; union_l1 bounded by the relief")
     print("all checks passed")
 
 

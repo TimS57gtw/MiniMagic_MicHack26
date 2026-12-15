@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T18:40:16+01:00
+Updated: 2026-12-15T21:45:00+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
@@ -55,7 +55,9 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   `environment.yml` (P0.3). T1: `copilot/learned/` built, 129,600 training windows, overnight run `t1_run1` started
   17:37 (ends about 01:00). T2 part 1: repeatable CPU inference; network as official detector passed the replay
   audit; val with an early snapshot: 26 of 40 missed, macro-F1 0.339. State: [track T](plans/track-t-transformer.md);
-  handoff: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md).
+  handoff: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md). Evening: fair evaluation on
+  visible changes (network 6.9 nm vs nominal 10.2), dense tip model better at equal training, second overnight run
+  `t2_dense1`; [session](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md).
 - PC Tim, 2026-12-15 evening, track A: graded information weight probed, not built; three more probes (irreversible
   damage, object following, next-line surprise). Only the next-line "vanish" signal pays, as a separate
   catastrophic-event detector; removing the gate is a plain gain. Proposal awaits the user:
@@ -102,8 +104,8 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
    Track A starts with P0.4 at once (no dependency on P0.1).
 2. Track Q: metric bench (Q1c), needs track B's rough-silicon generator; the bench can be written against a
    placeholder surface first.
-3. Track T (PC 3): read `t1_run1` results, rerun the official val score with its final model, then the T2 tip
-   accuracy number ([track T](plans/track-t-transformer.md), "Open"). PC Nick and PC Tim: update the env for PyTorch.
+3. Track T (PC 3): read `t1_run1` and `t2_dense1`, fair evaluation of both, official val score with the better
+   one ([track T](plans/track-t-transformer.md), "Open"). PC Nick and PC Tim: update the env for PyTorch.
 4. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state
@@ -113,9 +115,9 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
 - `environment.yml` lists PyTorch since 2026-12-15 (PC 3 installed; PC Nick and PC Tim to update).
 - Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
   first two pass on both PCs, last three on PC 1 only (2026-12-15).
-- Running processes: PC 3, `t1_run1` training (detached, until about 01:00).
+- Running processes: PC 3, `t1_run1` (until about 02:40) and `t2_dense1` (until about 05:40), detached.
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint
-[sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md)
+[sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md)
 (track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md)
