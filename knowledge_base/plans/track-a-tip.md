@@ -453,9 +453,37 @@ request).
   - Consequences: no tip statistic goes into the detector; the connection to track Q's tip grade is not worth making
     this week beyond the split (track Q: radius per segment good enough, event timing is the limit); the double-tip
     lobe could at most corroborate class 3 after an alarm (untested).
+- **Intervals for the official numbers** (2026-12-15 20:44, PC Tim; `results/track_a/n1_refit_ci.py`, commit
+  `ab0ddf9`; full tables `../HackathonNSF_ext/copilot_data/n1/summary.md`). Six refits on disjoint training rows
+  (phase 0 equals the stored model bit for bit; 85 s and 5.2 GB each, 10 min in all), levels chosen anew per refit;
+  bootstrap over the val scans (2000 draws, stored model). Refit spread covers the choice of rows only, not new
+  training scans. Val, offline path:
+
+  | Case | number | stored model | refits mean (min to max) | bootstrap 95 % |
+  |---|---|---|---|---|
+  | 1 | tau | 0.971 | 0.951 (0.922 to 0.971) | - |
+  | 1 | FAR | 0.20 | 0.15 (0.00 to 0.20) | 0.00 to 0.50 |
+  | 1 | missed of 40 | 11 | 8.8 (7 to 11) | 6 to 16 |
+  | 1 | latency median | 53 | 42.8 (34.5 to 53) | 27 to 170.5 |
+  | 1 | macro-F1 | 0.626 | 0.654 (0.617 to 0.683) | 0.479 to 0.741 |
+  | 2 | tau | 0.886 | 0.888 (0.882 to 0.894) | - |
+  | 2 | FAR | 0.20 | 0.20 (0.20 to 0.20) | 0.00 to 0.50 |
+  | 2 | missed of 40 | 7 | 6.3 (6 to 7) | 3 to 12 |
+  | 2 | latency median | 35 | 33.1 (30.5 to 35.5) | 12.5 to 141.5 |
+  | 2 | macro-F1 | 0.639 | 0.661 (0.614 to 0.702) | 0.492 to 0.759 |
+  | practice | missed of 40 | 12 | 11.7 (9 to 13) | 2 to 17 |
+  | practice | macro-F1 | 0.658 | 0.663 (0.641 to 0.699) | 0.517 to 0.786 |
+
+  Reading: case 2 is stable under refits; the case 1 level is not (it hangs on one SimuScan train scan). The val
+  intervals of the cases overlap widely. No refit is to be picked by its val numbers. Idea, not tested: average
+  the tree scores of the six refits.
+- **Env update on PC Tim done** (2026-12-15 about 20:35): scikit-learn 1.10.0, mcp 1.30.0, torch 2.15.0 (CUDA).
+  `scratches/torch_check.py` passes under `conda run -n microhack`; the bare interpreter fails ("Cannot load symbol
+  cudnnGetVersion"). Track A self-checks and `copilot.e2e` pass after it.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
-  lobe offset); subagent running, scripts `results/track_a/a6_*`; (b) then the two-event tracker false events;
+  lobe offset); done, see above; (b) then the two-event tracker false events (subagent
+  running since 20:40, files `results/track_a/b1_*`);
   (c) an unattended job on PC Tim tonight.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
