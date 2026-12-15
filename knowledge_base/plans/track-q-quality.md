@@ -1,6 +1,6 @@
 # Track Q: the quality score (challenge 1.12)
 
-Status: Data look and literature done; bench not started. Updated: 2026-12-15 (written by the planning session on
+Status: Data look and literature done; bench (Q1c) in work. Updated: 2026-12-15 (written by the planning session on
 PC Nick as the starting brief). This page is the handoff of track Q. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -52,6 +52,37 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Q1a (data look) and Q1b (literature) done and filed. Next: Q1c, as soon as track B's silicon generator exists; the
-bench itself can be written against a placeholder surface before that. Track B also adds a WaveMode-like feedback
-option (B1w) tuned to the Nanosurf data; use it for the silicon sweeps once it exists.
+Updated: 2026-12-15 (session `Nick-Q-Quality`, PC Nick).
+
+Q1a (data look) and Q1b (literature) done and filed. **Q1c in work, nothing verified yet:** three subagents write
+`copilot/quality/metrics.py` (candidates and truth), `bench.py` with `placeholder.py` (sweeps, resumable CSV, time
+budget, ranking with pass/fail checks) and `nhf.py` (Nanosurf loader). The files are untracked until the
+orchestrating session has rerun each self-check. Bench results go outside the repo (`--out`, on PC Nick the folder
+`q_bench` next to the other external data).
+
+Design of the main candidate (proposal of this session, to be decided by the bench):
+- `err_est_nm`: reference-free estimate of the RMS error of one pass against the true contact surface, as the sum of
+  three variances: pass-independent noise, tracking error, common line offsets.
+- Noise per fast-axis frequency from the trace/retrace cross-spectrum, N(k) = (P_T + P_R)/2 - |C_TR|. The magnitude
+  of the line-averaged cross-spectrum is used, so no sub-pixel registration is needed.
+- Tracking error from the cross-spectrum of the two error channels, |C_E(k)|: the tracking error is direction-odd
+  and sensor noise averages out. Low gains raise this term, so they cannot win. In `afm_sim`, height + error =
+  contact height, so the cross-spectrum of the corrected images gives the true signal power.
+- Common line offsets: covariance of the trace and retrace line means, minus what an isotropic surface contributes.
+- Common unit `lambda_nm`: the smallest wavelength at which the error power stays below half the signal power. It
+  is a ratio per frequency, so smoothing does not improve it.
+- Height-only variants (lag from the phase of the cross-spectrum, first-order loop assumed) for data without a
+  usable error channel. Comparison baselines: Pearson trace/retrace, Liu-style mismatch, ACF nugget, PSD floor,
+  Immerkaer.
+
+Open question that may change the candidate list (Q1d): in the Nanosurf files the error channels of trace and
+retrace correlate positively (about +0.48 in the exploration's per-file table), while a lagging contact-mode loop
+predicts a negative correlation. The WaveMode error channel may not carry the tracking error the way `afm_sim`
+does; then only the height-only variants apply to the real data. Not verified; the loader package checks the
+calibration.
+
+From track B (commit d9df558): `copilot.sim.dilate.dilate_tips` and `copilot.samples.scan.scan_sample` exist; the
+silicon and microstructure generators are in work there. Next: rerun the three self-checks, run the small sweep,
+commit, switch the bench from the placeholders to track B's dilation and generators, prepare the overnight sweep.
+Track B also adds a WaveMode-like feedback option (B1w) tuned to the Nanosurf data; use it for the silicon sweeps
+once it exists.
