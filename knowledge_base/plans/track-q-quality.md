@@ -109,12 +109,12 @@ Rerun with track A's changed tracker (4107cb6). "Shown": a grade was given; in t
   because the withheld scans were counted as fine.
 - The delay is accepted by the user (2026-12-15).
 
-### Line wander (code from another project of the user, not in git yet)
+### Line wander: `copilot/quality/line_level.py` (code from another project of the user)
 Received from session T_OrchNS on the user's request: levels lines from the dominant difference between neighbours
 and keeps steps that do not cross the full width. Test, rms error with 0.3 nm line jumps added, 3 seeds, simulation:
 mixed microstructure 0.08 nm against 1.6 (line mean) and 3.6 (line median); flat silicon 0.12 for all three. On the real
 silicon pairs it is slightly worse than the median (0.052 against 0.046 nm). So: median on flat samples, this code on
-structured ones.
+structured ones. 
 
 Updated: 2026-12-15 about 18:55 (session `Nick-Q-Quality`, PC Nick).
 
