@@ -92,28 +92,32 @@ def describe(report: dict, title: str) -> str:
             f"  confusion (true rows, predicted columns): {report['confusion_true_by_predicted']}")
 
 
-def _rows(F: np.ndarray, vis: np.ndarray, labels: list[dict]) -> tuple[np.ndarray, ...]:
-    """Training rows: every sixth line from FIRST_LINE on for detection, the last lines for the class."""
+def _rows(F: np.ndarray, vis: np.ndarray, labels: list[dict], phase: int = 0) -> tuple[np.ndarray, ...]:
+    """Training rows: every sixth line from FIRST_LINE on for detection, the last lines for the class.
+
+    `phase` shifts the row phase of scan i to (i + phase) % 6 (detection) and (i + phase) % 16 (class); phases
+    0..5 give disjoint detection rows (refit noise, `results/track_a/n1_refit_ci.py`). 0 = the stored model.
+    """
     Xd, yd, Xc, yc = [], [], [], []
     for i, lab in enumerate(labels):
         X = te.temporal_scan(F[i], float(lab["pixel_size_nm"]))
-        lines = np.arange(te.FIRST_LINE + i % 6, X.shape[0], 6)  # 6: memory, with 12750 fitting scans
+        lines = np.arange(te.FIRST_LINE + (i + phase) % 6, X.shape[0], 6)  # 6: memory, with 12750 fitting scans
         seen = np.maximum.accumulate(vis[i]) > VISIBLE_NM
         cls, onset = lab["degradation_class"], lab["onset_line"]
         keep = lines[(lines < onset) | seen[lines]] if cls else lines
         Xd.append(X[keep])
         yd.append(seen[keep])
         if cls:
-            last = np.arange(X.shape[0] - 128 + i % 16, X.shape[0], 16)
+            last = np.arange(X.shape[0] - 128 + (i + phase) % 16, X.shape[0], 16)
             last = np.append(last[seen[last]], X.shape[0] - 1)
             Xc.append(X[last])
             yc.append(np.full(last.size, cls))
     return np.concatenate(Xd), np.concatenate(yd), np.concatenate(Xc), np.concatenate(yc)
 
 
-def fit(F: np.ndarray, vis: np.ndarray, labels: list[dict]) -> dict:
-    """Detection and class trees from measurement sets."""
-    Xd, yd, Xc, yc = _rows(F, vis, labels)
+def fit(F: np.ndarray, vis: np.ndarray, labels: list[dict], phase: int = 0) -> dict:
+    """Detection and class trees from measurement sets (`phase`: row phase, see `_rows`)."""
+    Xd, yd, Xc, yc = _rows(F, vis, labels, phase)
     print(f"fit: {Xd.shape[0]} detection rows ({yd.mean():.2f} positive), {Xc.shape[0]} class rows", flush=True)
     det = fit_trees(Xd, yd, max_iter=300, learning_rate=0.1, max_leaf_nodes=31, min_samples_leaf=200,
                     l2_regularization=1.0)
