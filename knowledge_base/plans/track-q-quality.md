@@ -54,6 +54,25 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
 ## State
 Newest first. Updated: 2026-12-15, late evening (session `Nick-Q-Quality`, PC Nick).
 
+### Report card of the 40 real files (2026-12-15, about 22:30; the must-have for the Nanosurf award)
+`results/track_q/report_card.png` and `.csv`, made by `report_card.py` there (under a minute). Medians per run:
+
+| Run (8 files each) | Noise grade | Lag grade | Both | Smallest trusted detail, predicted / measured nm | Line wander nm (shown only) |
+|---|---|---|---|---|---|
+| Diana | 0.81 | 0.70 | 0.67 | 4.6 / 4.6 | 0.24 |
+| Clara | 0.75 | 0.69 | 0.64 | 5.7 / 6.0 | 0.30 |
+| Albert | 0.74 | 0.64 | 0.60 | 6.0 / 6.2 | 0.37 |
+| Bob 1-8 | 0.83 | 0.60 | 0.59 | 4.6 / 4.7 | 0.19 |
+| Bob 19-26 | 0.76 | 0.61 | 0.58 | 4.6 / 4.6 | 0.48 |
+
+- Lag limits every one of the 40 scans more than noise does. All pass the raw-data check. The tip is not assessed.
+- The trusted detail predicted from one scan is 0.91 to 1.03 times the measured one (39 files; Bob_B_7 has no usable repeat).
+  4.6 nm is the finest value the method can report at 2 nm per pixel, so Diana and Bob may be better than that.
+- Stated limits: the lag grade rests on the fitted scale of the error signal; no labels confirm the order; all files
+  were taken with nearly the same settings.
+- Night job on PC Nick: `copilot.quality.repeat_bench` (simulated repeat scans over many settings), detached, waits for
+  track B's run; log `night.txt` in the folder `q_repeat_bench` next to the other external data.
+
 ### Signal against noise on the real data (user direction 2026-12-15: this is the core of 1.12)
 The real files have no quality label. **An independent repeat scan is the label:** Nanosurf scanned each spot 2 to 3
 times; what is on the sample returns, noise does not. Code: `copilot/quality/repeat.py` (self-check passes),
