@@ -42,4 +42,20 @@ Done checks and times are in the milestone plan.
 - The transformer (track T) is built in parallel and may later become one more measurement for the detector.
 
 ## State
-Nothing started. Next: P0.4.
+Updated 2026-12-15 (session `Tim-A-tip`, PC Tim). Status: In progress. Files uncommitted (commit needs a person's
+request).
+- **P0.4 done.** `copilot/official/scoring.py`: `score("pkg.module:Class", split="val")` runs a detector through
+  the organisers' `harness.run_scan` + `audit_causality` (replay audit, 1 cut per scan as in the official CLI) on
+  the decrypted gated streams, in a process pool, and returns `metrics.score_scans` output. Self-check
+  (`python -m copilot.official.scoring`, PC Tim, 37 s): the audit catches the organisers' `PeekingDetector`; the
+  baseline equals `baseline_t009_scores.json` exactly (tau 0.8555, FAR 0, 38 of 40 missed, median 357.5, mean
+  408.8, macro-F1 0.102, same confusion matrix). No radius/surface RMSE yet (package ships no truth archives;
+  comes with regenerated truth). `tau_splits=("train", "val")` gives the spec's pooled calibration.
+- **P0.5 done.** `copilot/official/datasets.py`: lists `train` (seeds 1,000,000+, 6000), `tune` (2,000,000+, 600),
+  `clean_calib` (3,000,000+, 3000, clean only) as a rule in git; `label(name, i)` gives a full manifest-style
+  label, `generate(label)` the scan with truth. Self-check (PC Tim): official `scan_val_020` regenerated bit for
+  bit through the same path; no collision with any official seed; fast path bit-identical. Analytic surfaces
+  only, so no DNA-like low-relief scenes (20 % of the official mix): open gap for clean-scan calibration.
+- `copilot/__init__.py` and `copilot/official/__init__.py` are empty files created here (P0.1 on PC Nick may
+  create the same `copilot/__init__.py`: keep it empty or merge by hand).
+- Next: A1.
