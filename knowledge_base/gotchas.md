@@ -43,6 +43,10 @@ plus symptoms, evidence, fix, and residual risk.
   `os.add_dll_directory` on it; workers inherit it. Rerun by the supervisor session with the bare interpreter
   path: "all checks passed". Covers only modules that import `copilot.official.scoring`; everything else still
   needs `conda run`. Proposed, not decided: move the two lines into `copilot/__init__.py` after the `m0` merge.
+- PC Tim, 2026-12-15 evening (track A, after the env update to PyTorch 2.15.0 CUDA): `scratches/torch_check.py`
+  passes under `conda run -n microhack` and exits 127 with the bare interpreter ("Cannot load symbol
+  cudnnGetVersion"). PyTorch jobs need the activated env; the DLL fix in `copilot/official/scoring.py` does not
+  cover them (Not verified whether it would if imported first).
 - Residual risk: cause on PC 2 not diagnosed (which DLL is missing is Not verified).
 - Also hits the Auburn 3.10 emulator (2026-12-14): `numpy.polyfit` in its baseline kills a direct `python.exe` run;
   its tests pass under `conda run -n microhack`.
