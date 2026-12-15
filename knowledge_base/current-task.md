@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T12:57:11+01:00
+Updated: 2026-12-15T13:06:44+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: Planning (setup done on both PCs; project idea
@@ -29,6 +29,14 @@ and implementation not started).
 - PC 2, 2026-12-15, grilling session: every scope decision accepted by the user question by question
   ([overview](plans/2026-12-15-scan-copilot-overview.md)); Auburn spec read in full; open data and BTR code
   surveyed ([page](concepts/open-spm-data-and-btr-code.md), second-hand).
+- PC 1, 2026-12-15 about 13:05: simulator v2 started, `scripts/dt_feedback.py` kept unchanged as v1 test bench and
+  backup. `scripts/afm_loop.py`: noise environment (white sensor, 1/f, vibration) added before the controller, PI
+  or PID with derivative filter and anti-windup; matches v1 piezo PI to 1 pm with noise off. `scripts/auburn_pid.py`:
+  PI hook on Auburn `twin._parachute` behind a flag; flag off is bit-identical. Both self-checks pass (PC 1). Known
+  issues per the [critique](plans/2026-12-15-overview-critique.md) (Simulator): pure-Python speed, no saturation or
+  contact loss, auburn_pid update is incremental (type-2), per-line noise timing. Research filed:
+  [quality score and noise](concepts/quality-score-noise-research.md); 9-critic review of the overview filed:
+  [critique](plans/2026-12-15-overview-critique.md).
 
 ## Active plan and relevant knowledge
 **[Scan co-pilot overview](plans/2026-12-15-scan-copilot-overview.md)** (active),
@@ -54,18 +62,18 @@ and implementation not started).
   Runs on PC 2 since 2026-12-15 (emulator found through `AUBURN_ROOT`, see [patterns](patterns.md)).
 
 ## Next concrete action
-1. User confirms or corrects the [overview](plans/2026-12-15-scan-copilot-overview.md).
+1. User confirms or corrects the [overview](plans/2026-12-15-scan-copilot-overview.md), deciding which [critique](plans/2026-12-15-overview-critique.md) findings to adopt.
 2. Write the detailed milestone plan from it: milestones of 2-4 h, two people in parallel, a merge session after
    each; record the confirmed scope as an ADR.
 3. PC 2: verify PyTorch as described in [gotchas](gotchas.md), then add it to `environment.yml` and install on PC 1.
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
-- Uncommitted work: none expected; this checkpoint goes out with the `/git-sync` of 2026-12-15 about 13:00
-  (PC 2). Check `git status`.
+- Uncommitted work: none expected; PC 1 simulator v2, research and critique pushed 2026-12-15 about 13:10
+  (PC 1). Check `git status`.
 - `environment.yml` does not list PyTorch; PC 2's env may already contain it (see above), PC 1's does not.
-- Tests: none; no application code. Self-checks in `scripts/dt_feedback.py` and `scripts/auburn_fast.py` (`__main__`);
-  both pass on PC 1 (2026-12-14) and PC 2 (2026-12-15).
+- Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`;
+  first two pass on both PCs, last two on PC 1 only (2026-12-15).
 - Running processes: none.
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 

@@ -94,3 +94,8 @@ confirmed), [open SPM data and BTR code](concepts/open-spm-data-and-btr-code.md)
 [university cluster](concepts/university-cluster.md). Changed: [current task](current-task.md),
 [Auburn tip emulator](concepts/auburn-tip-emulator.md) (spec facts), [gotchas](gotchas.md) (PyTorch OpenMP conflict),
 [decision guide](plans/2026-12-14-decision-guide-3-10-1-12.md) (superseded), [project overview](project-overview.md).
+
+## [2026-12-15T13:06:44+01:00] build+review | Simulator v2, 1.12 noise research, overview critique (PC 1)
+New `scripts/afm_loop.py` (noise before controller, PID) and `scripts/auburn_pid.py` (flagged PI hook in Auburn);
+v1 `scripts/dt_feedback.py` unchanged. Filed [quality score and noise research](concepts/quality-score-noise-research.md)
+and [9-critic overview critique](plans/2026-12-15-overview-critique.md). Overview itself unchanged.

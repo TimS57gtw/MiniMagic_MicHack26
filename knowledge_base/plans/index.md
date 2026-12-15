@@ -7,6 +7,7 @@ Living plans for multi-step work. Statuses: Planned, Active, Blocked, Done, Supe
 | [Project setup](2026-12-11-project-setup.md) | Active | Both PCs verified (PC 2 full check 2026-12-15). Open: rows 5 (twin: build or reuse), 9 and 10 (hardware, what is allowed) |
 | [Decision guide 3.10 + 1.12](2026-12-14-decision-guide-3-10-1-12.md) | Superseded | Topic decided ([ADR-0002](../decisions/0002-topic-3-10-main-1-12-side.md)); checkpoints replaced by the overview's targets |
 | [Scan co-pilot overview](2026-12-15-scan-copilot-overview.md) | Planned | User's final confirmation of the overview; then the detailed milestone plan for two people |
+| [Overview critique](2026-12-15-overview-critique.md) | Planned | Review findings from 9 critics (2026-12-15); user picks what to adopt into the overview |
 
 ## Ideas
 Not planned yet. Pick up when useful.
