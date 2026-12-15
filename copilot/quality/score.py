@@ -28,8 +28,11 @@ Error scale: the recorded error may not be in nm of height (WaveMode: nm of defl
 factor g that makes height + g * error the same surface in both passes, together with a constant lateral offset
 between the passes (scanner). It uses cross-spectra between the passes only, so sensor noise does not bias it
 (the regression `error_gain_fit` in `metrics` is biased low by noise). It needs a visible feedback lag.
-Known bias in the WaveMode-like simulation (1 seed): the fit reads 5-9 % low, and `within_error_nm` 12-17 % low with
-the fitted scale (8 % low at the true scale 1). Cause not found; the self-check allows 20 % there for that reason.
+In the WaveMode-like simulation (1 seed) the fit reads 5-9 % low.
+
+What the within error leaves out: a pixel records the mean height over its width. The difference to the height at the
+pixel centre is a resolution loss that no scan setting changes and that both passes share, so it is not seen. It
+matters only for structure near the pixel size (silicon preset, 3.7 nm at 2 nm/px: 0.023 nm rms).
 
 Self-check (simulation, true tip), from the repo root: `conda run -n microhack python -m copilot.quality.score`.
 """
@@ -58,14 +61,16 @@ def grade(error_nm: float, signal_nm: float) -> float:
 
 def tip_part(tip: TipParams, references, pixel_size_nm: float, fresh_tip: TipParams = FRESH_TIP) -> dict:
     """Images of the reference surfaces (nm, same pixel size as the scan) with `tip` against `fresh_tip`:
-    tip_error_nm, tip_signal_nm (rms over all references, line means removed) and the tip grade."""
+    tip_error_nm, tip_signal_nm (rms over all references, line means removed) and the tip grade. A tip that
+    images a reference at least as well as the fresh one (a sharper tip) costs nothing there."""
     from copilot.sim.dilate import dilate_tips
 
     err2, sig2 = [], []
     for surface in references:
         worn, fresh = (dilate_tips(surface, t, pixel_size_nm) for t in (tip, fresh_tip))
-        worn, fresh = (a - a.mean(axis=1, keepdims=True) for a in (worn, fresh))
-        err2.append(float(np.mean((worn - fresh) ** 2)))
+        worn, fresh, true = (a - a.mean(axis=1, keepdims=True) for a in (worn, fresh, np.asarray(surface, float)))
+        closer = np.mean((worn - true) ** 2) <= np.mean((fresh - true) ** 2)      # sharper than fresh: no loss
+        err2.append(0.0 if closer else float(np.mean((worn - fresh) ** 2)))
         sig2.append(float(np.mean(fresh ** 2)))
     if not err2:
         raise ValueError("tip_part needs at least one reference surface")
@@ -142,7 +147,7 @@ def _self_check() -> int:
 
     from copilot.samples.microstructure import microstructure_surface
     from copilot.samples.silicon import SILICON_NOISE, silicon_surface
-    from copilot.sim.afm_sim import LoopParams, NoiseParams, scan_image
+    from copilot.sim.afm_sim import LoopParams, NoiseParams, pixel_mean, scan_image
     from copilot.sim.dilate import dilate_tips
 
     px, shape, fails = 2.0, (300, 300), []
@@ -191,12 +196,16 @@ def _self_check() -> int:
         off = [ch[0], np.roll(ch[1], -1, 1), ch[2], np.roll(ch[3], -1, 1)]        # plus a 1 px scanner offset
         f, fo, true = fit_error_scale(*ch), fit_error_scale(*off), 1.0 / loop.wave_scale
         q0, q1 = (quality_score(*ch, pixel_size_nm=px, error_scale=g) for g in (1.0, f["error_scale"]))
-        err = metrics.truth(*ch[:2], d["ideal"], pixel_size_nm=px)["true_err_ideal_lines_nm"]
+        seen = np.array([pixel_mean(row) for row in d["ideal"]])           # what a pixel can record at best
+        err = metrics.truth(*ch[:2], seen, pixel_size_nm=px)["true_err_ideal_lines_nm"]
         report(f"error scale, wave_scale {tag}", abs(f["error_scale"] / true - 1) < 0.1
-               and abs(fo["error_scale"] / true - 1) < 0.1 and abs(q1["within_error_nm"] / err - 1) < 0.2,
+               and abs(fo["error_scale"] / true - 1) < 0.1 and abs(q1["within_error_nm"] / err - 1) < 0.1,
                f"true {true:.3f}, fit {f['error_scale']:.3f}, with 1 px offset {fo['error_scale']:.3f} (offset "
                f"{f['offset_px']:+.2f} -> {fo['offset_px']:+.2f} px); within error unscaled {q0['within_error_nm']:.3f}, "
                f"scaled {q1['within_error_nm']:.3f}, true {err:.3f} nm")
+    g = [tip_part(TipParams(radius_nm=r), [surface("silicon", False, 5)], px)["tip"] for r in (5.0, 9.0, 10.0, 11.0, 20.0)]
+    report("tip grade", g[:3] == [1.0] * 3 and 1 > g[3] > g[4], "radius 5, 9, 10, 11, 20 nm against fresh 10 nm: "
+           + ", ".join(f"{v:.3f}" for v in g))
     rng = np.random.default_rng(0)
     a, b = rng.normal(0, 0.1, (2, *shape))
     q = quality_score(a, b, pixel_size_nm=px)

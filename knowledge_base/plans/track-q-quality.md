@@ -138,7 +138,8 @@ similar):
 - A clearly blunt tip (40 nm or more) is graded as poor even with a factor 2 error. Near the fresh radius the grade
   is not usable with such an error: a 20 nm tip can look fresh, and a fresh tip worn.
 - At 40 nm the grade varies from 0.60 to 0.70 between single reference surfaces: use several.
-- Defect: a tip estimated sharper than the fresh one also loses points, because any difference counts. Not fixed yet.
+- A tip estimated sharper than the fresh one costs nothing (fixed 2026-12-15; the half-radius entry of the 10 nm row
+  above was computed before and is now 1.00).
 
 ### The 40 Nanosurf files ranked (2026-12-15, about 19:55)
 `quality_score` without a tip part (no tip estimate for these files). Error channel scaled by the median fitted scale
@@ -158,8 +159,14 @@ of its run (`fit_error_scale`; Albert 0.55, Bob 0.81 and 0.74, Clara 0.61, Diana
 - The error within the lines is about half as high as the structure in all files. The larger part is feedback lag
   (0.09-0.15 nm), not noise (0.04-0.08 nm), according to this estimate.
 - Plausibility: Albert_B_3 (streaks) comes last in its session and Bob_C_22 (stripes) is 39th of 40.
-- No labels exist, so the order cannot be verified. In WaveMode simulation the error estimate reads 12-17 % low with
-  a fitted scale (1 seed, cause not found); differences within a session are smaller than that.
+- No labels exist, so the order cannot be verified. Differences within a session are small (below 0.015).
+
+**Cause of the low estimate in WaveMode simulation (found 2026-12-15).** The estimate read 8-9 % below the truth at the
+true scale. It is neither the once-per-cycle hold nor sensor noise (track B's test), but the definition of the truth:
+the simulator averages the height over each pixel, our truth took the surface at the pixel centre. Against the pixel
+mean the ratio is 1.003 and 0.998 (2 seeds); in contact mode 1.02 to 1.06 over Ki 500 to 8000 and three surface
+grain sizes, against 0.92 to 1.05 before. The difference is 0.023 nm rms on the silicon preset, a resolution loss that
+no setting changes. The bench still uses the pixel centre as truth, so its silicon numbers contain this constant part.
 
 ### Evidence and recommendation given to the user for Q1d
 The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
@@ -227,5 +234,4 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the combination rule; no penalty for a tip sharper than the fresh one; connection to
-`TipTracker` (B3); a test in which a low setpoint does harm; the cause of the WaveMode bias.
+Next: confirmation of the combination rule; connection to `TipTracker` (B3); a test in which a low setpoint does harm.
