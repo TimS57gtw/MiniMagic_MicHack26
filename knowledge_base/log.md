@@ -136,3 +136,8 @@ New `copilot/learned/` (`tipnet`, `data`, `train`; self-checks pass) and `scratc
 built from track A's lists; query-token heads replaced by pooling after they learned nothing; run `t1_run1` started
 17:37 (9 h budget). Details: [track T](plans/track-t-transformer.md). Correction: the previous entry's time
 17:20 should read about 16:58.
+
+## [2026-12-15T17:55:00+01:00] build | Track T: repeatable CPU inference (T2 part 1, PC 3)
+New `copilot/learned/infer.py` (stateless CPU estimator, fixed threads and batch shape); bit-identical across calls,
+fresh estimators and fresh processes, causal. `data.prepare` shared by training and inference.
+Details: [track T](plans/track-t-transformer.md).

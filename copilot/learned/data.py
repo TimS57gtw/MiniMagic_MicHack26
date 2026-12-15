@@ -65,6 +65,20 @@ def choose_windows(lab: dict, n: int = WINDOWS) -> list[tuple[int, int]]:
     return out
 
 
+def prepare(trace: np.ndarray, retrace: np.ndarray, line: int, c0: int) -> np.ndarray:
+    """The network input for newest line `line` and first column `c0` from raw height images (rows = lines,
+    nm): (2, CONTEXT, WIDTH) float16, each row minus its median. Training windows and inference both use this."""
+    if line < CONTEXT - 1:
+        raise ValueError(f"needs {CONTEXT} lines of context: line >= {CONTEXT - 1}")
+    out = np.empty((2, CONTEXT, WIDTH), np.float16)
+    for ch, img in enumerate((trace, retrace)):
+        win = np.asarray(img)[line - CONTEXT + 1: line + 1, c0: c0 + WIDTH].astype(np.float64)
+        if win.shape != (CONTEXT, WIDTH):
+            raise ValueError(f"window out of range: line {line}, columns {c0}..{c0 + WIDTH - 1}")
+        out[ch] = win - np.median(win, axis=1, keepdims=True)
+    return out
+
+
 def cut_entry(job: tuple[str, int]) -> tuple[np.ndarray, dict]:
     """Windows (WINDOWS, 2, CONTEXT, WIDTH) float16 and their truth for one list entry."""
     name, i = job
@@ -79,9 +93,7 @@ def cut_entry(job: tuple[str, int]) -> tuple[np.ndarray, dict]:
     x = np.empty((WINDOWS, 2, CONTEXT, WIDTH), np.float16)
     meta = {k: [] for k in META_KEYS}
     for w, (line, c0) in enumerate(choose_windows(lab)):
-        for ch, key in enumerate(("height_trace", "height_retrace")):
-            win = scan[key][line - CONTEXT + 1: line + 1, c0: c0 + WIDTH].astype(np.float64)
-            x[w, ch] = win - np.median(win, axis=1, keepdims=True)
+        x[w] = prepare(scan["height_trace"], scan["height_retrace"], line, c0)
         rows = slice(max(0, line - STRIPE + 1 - hy), min(datasets.N, line + hy + 1))
         cols = slice(max(0, c0 - hx), min(datasets.N, c0 + WIDTH + hx))
         tip = TipParams.from_auburn(schedule[line])
