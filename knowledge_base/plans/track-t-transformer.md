@@ -1,6 +1,6 @@
 # Track T: transformer tip estimator
 
-Status: T1 running: data built, first overnight training run started 2026-12-15 17:37 on PC 3. Updated: 2026-12-15 (first written by the
+Status: T1 running (`t1_run1`, overnight); T2 part 1 done (repeatable CPU inference, official harness and audit passed). Updated: 2026-12-15 18:40 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -111,7 +111,9 @@ function that cut the training windows. Self-check passes with a random-init mod
 repeated calls, a fresh estimator and two fresh (spawned) processes are bit-identical; rows after the newest line
 do not change the answer. Also identical with 1 and 8 threads; not identical as batch 1 against batch 2 (hence the
 fixed shape). CPU time 135-180 ms per line with training running on the same PC: a call on every line of the 40 val
-scans would take about 1.7 h, so the official detector should call it every k lines (track A's decision).
+scans would take about 1.7 h, so the official detector should call it every k lines. Answer relayed by the orchestrator (track A, 2026-12-15
+evening): every line is allowed; the challenge package states no runtime limit, and at 2 Hz a real instrument has
+about 500 ms per line. Call it as often as it measurably improves detection (tune the interval on tune, not val).
 
 **Official harness (2026-12-15 about 18:30, PC 3):** `copilot/learned/detector.py`, `LearnedTipDetector`:
 the network as a 3.10 detector (call every 16 lines; score = 1 - p(clean) of the half with the lower own-error
@@ -123,22 +125,52 @@ calibrated on val's clean scans like track A's number), model `t1_run1` at step 
 | detector on official val | tau | FAR | missed of 40 | valid | latency median / mean | macro-F1 |
 |---|---|---|---|---|---|---|
 | organisers' baseline (track A's P0.4) | 0.8555 | 0.00 | 38 | 2 | 357.5 / 408.8 | 0.102 |
-| track A, A2 (track A page, before its refit) | 0.9977 | 0.00 | 28 | – | 268.5 / 302 | 0.411 |
+| track A, A2 before its refit (track A page) | 0.9977 | 0.00 | 28 | – | 268.5 / 302 | 0.411 |
+| track A, A2 after its refit (current task, 2026-12-15 18:02) | – | – | 13 | – | median 63 | 0.642 |
 | network, step 20,000 of `t1_run1` | 0.9990 | 0.00 | 26 | 14 | 223.5 / 303.2 | 0.339 |
 
 A first comparison only: one snapshot of a run that is 8 % through, one value each for the call interval and
 smoothing, no tuning; val tau is probably set by the clean SimuScan bacteria scans as for track A (not checked).
-Rerun with the final model.
+Rerun with the final model. Correction (18:40): the network is well behind track A's refitted A2 (13 missed, F1
+0.642); the first report to the user compared only with the older A2 row.
+
+Why macro-F1 is low (official `evaluation/metrics.py`, read 2026-12-15): a scan without a trigger counts as
+predicted clean, so the 26 missed damaged scans all enter macro-F1 as "clean" (low recall for classes 1-4, low
+precision for class 0); only the 14 triggered scans can earn a damage class; 5 val double tips are never observable
+(overview amendment 8). Misses dominate, and they follow from tau 0.999, which (as for track A) is probably set by
+the clean SimuScan bacteria scans our lists lack. Ideas for T2/T3, by expected gain (proposals, not tried):
+1. train on non-analytic scenes (track A has the afMLevel source images in `../HackathonNSF_ext/afmlevel-data/`;
+   SimuScan availability Not verified), so official clean scans stop scoring near 1;
+2. use the final `t1_run1` model instead of the step-20,000 snapshot;
+3. take the class from the end of the scan (the metric uses the final class probabilities) instead of from the
+   call with the highest score, as `detector.py` does now;
+4. tune the call interval (16) and smoothing (3) on tune, not on val.
 Gotcha seen again: `conda run -n microhack python -c "<multi-line code>"` hangs here too (known from PC Nick); use a
 script file.
+
+**Figures (2026-12-15 about 19:10, model `t1_run1` step 40,000, snapshot `runs/t1_run1_snapshot2.pt`; 4800 tune
+windows):** `results/track_t/t1_figures.py` writes `t1_error_estimate.png`, `t1_accuracy.png`, `t1_tip_gallery.png`;
+`results/track_t/t1_training_data.py` writes `t1_training_examples.png`, `t1_training_mix.png`. Findings:
+- The own-error estimate works as a confidence: rank correlation 0.71 with the actual kernel error; the 20 % of
+  windows it trusts most have a median error near 0, the 20 % it trusts least about 8 nm.
+- After a tip change: 61 % of windows within 5 nm kernel error (nominal tip 53 %), 40 % within 1 nm (nominal 35 %);
+  mean 5.50 nm against 7.69 nm. With the tip unchanged both are near 0 (most windows).
+- **The radius head is not used:** for fractured and debris tips the network draws the broad shape with a
+  paraboloid lobe at the apex and keeps the apex radius near 2 nm (gallery rows 3 and 5; scatter: predicted radius
+  rarely above 20 nm). So the kernel can be close while the official radius number is wrong. Fix for the next run
+  (proposal): read the radius from the rendered kernel (curvature at the top) rather than from the apex parameter,
+  or keep lobes away from the apex position.
+- Typical (median) blunting and double-tip windows are still predicted as the nominal tip.
+- Training mix: 108,000 windows, 40 % with the tip unchanged, 17 k per damage class; 17.7 % flat (< 1 nm relief).
 
 **Stale data:** the `train_sparse` and `tune_sparse` windows (3,600 scans) were built from sparse scenes version 1.
 Track A's `2355566` (merged 2026-12-15 about 17:57) added a pixel-scale texture (version 2), so `t1_run1` trains and
 evaluates its sparse part on the old surfaces. Version 2 sparse windows are built (2026-12-15 about 18:05, 72 shards,
 11 GB, no errors; differ from version 1 as expected) in `<data>/learned/windows_v2/`, the old ones stay in place
 for `t1_run1`. The next run needs the non-sparse shards of `windows/` and the sparse ones of `windows_v2/`: either
-copy or link the train/tune shards over, or let `train.py` take several folders (not done yet).
+use `train.py --data <data>/learned/windows,<data>/learned/windows_v2` (done 18:25).
 
 **Open (T1/T2):** read `t1_run1` in the morning and rerun the official val score with its final model; the next run
-uses `--data <data>/learned/windows,<data>/learned/windows_v2` (multi-folder support added, self-check passes); the first accuracy number on the tune scans; a "stripe valid" head needs invalid examples; the windows hold no DNA-like low-relief
-scenes (track A's lists have none). Both people look after PC 3.
+uses `--data <data>/learned/windows,<data>/learned/windows_v2`; the macro-F1 ideas above; the first accuracy
+number on the tune scans (tip, T2) and the comparison with Villarrubia and ColabBTR (T3); a "stripe valid" head
+needs invalid examples; the windows hold no DNA-like low-relief scenes (track A's lists have none). Both people look after PC 3.
