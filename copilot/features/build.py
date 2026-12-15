@@ -81,7 +81,7 @@ def build(name: str, start: int = 0, stop: int | None = None, *, workers: int = 
 
 def load(name: str, *, folder: Path | None = None) -> tuple[np.ndarray, np.ndarray, list[dict]]:
     """All finished chunks of a list, in entry order: features, vis, labels."""
-    files = sorted(Path(folder or DATA / "features").glob(f"{name}_*.npz"))
+    files = sorted(Path(folder or DATA / "features").glob(f"{name}_[0-9]*.npz"))  # digits: "train_*" would take train_sparse too
     if not files:
         raise FileNotFoundError(f"no chunks of list {name}; run python -m copilot.features.build {name}")
     feats, vis, labels = [], [], []
