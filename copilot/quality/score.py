@@ -24,6 +24,13 @@ Smooth images: a smooth sample keeps both grades. A slow loop lowers `within` an
 So `within` alone does not tell settings from tip, and no image statistic here separates a blunt tip from a smooth
 sample. A speed or gain controller should use `within_error_nm`, not the grade.
 
+Error scale: the recorded error may not be in nm of height (WaveMode: nm of deflection). `fit_error_scale` finds the
+factor g that makes height + g * error the same surface in both passes, together with a constant lateral offset
+between the passes (scanner). It uses cross-spectra between the passes only, so sensor noise does not bias it
+(the regression `error_gain_fit` in `metrics` is biased low by noise). It needs a visible feedback lag.
+Known bias in the WaveMode-like simulation (1 seed): the fit reads 5-9 % low, and `within_error_nm` 12-17 % low with
+the fitted scale (8 % low at the true scale 1). Cause not found; the self-check allows 20 % there for that reason.
+
 Self-check (simulation, true tip), from the repo root: `conda run -n microhack python -m copilot.quality.score`.
 """
 from __future__ import annotations
@@ -36,7 +43,7 @@ import numpy as np
 from copilot.contracts import TipParams
 from copilot.quality import metrics
 
-__all__ = ["RAW_RATIO_MIN", "FRESH_TIP", "grade", "tip_part", "quality_score"]
+__all__ = ["RAW_RATIO_MIN", "FRESH_TIP", "grade", "tip_part", "fit_error_scale", "quality_score"]
 
 RAW_RATIO_MIN = 0.15                       # frozen 2026-12-15, same value as in `bench`
 FRESH_TIP = TipParams(radius_nm=10.0)
@@ -66,11 +73,42 @@ def tip_part(tip: TipParams, references, pixel_size_nm: float, fresh_tip: TipPar
     return {"tip_error_nm": err, "tip_signal_nm": sig, "tip": grade(err, sig)}
 
 
+def fit_error_scale(height_trace, height_retrace, error_trace, error_retrace, *, edge_px: int = 8) -> dict:
+    """error_scale g, offset_px s (trace against retrace), residual (cost over the cost at g = 0, same s).
+
+    Over wavelengths above about 5 px: least squares on Im(exp(i k s) <(T + g E_T) conj(R + g E_R)>) = 0, s on a
+    grid of 0.02 px within +- 3 px."""
+    chans = metrics._images((height_trace, height_retrace, error_trace, error_retrace), edge_px, 1.0)
+    n = chans[0].shape[1]
+    win = metrics._hann(n)
+    ft, fr, fet, fer = (metrics._line_fft(a, win) for a in chans)
+    k = 2 * np.pi * np.arange(1, n // 2 + 1) / n
+    sel = k < 1.2
+    k = k[sel]
+    c0, c1, c2 = (c[sel] for c in (metrics._cross(ft, fr), metrics._cross(ft, fer) + metrics._cross(fet, fr),
+                                   metrics._cross(fet, fer)))
+    best = (math.inf, math.nan, math.nan, math.nan)
+    for s in np.arange(-3.0, 3.001, 0.02):
+        turn = np.exp(1j * k * s)
+        a, b, c = (np.imag(x * turn) for x in (c0, c1, c2))
+        g = -float(a @ b) / float(b @ b)
+        for _ in range(10):
+            r, j = a + g * b + g * g * c, b + 2 * g * c
+            g -= float(r @ j) / float(j @ j)
+        cost = float(np.sum((a + g * b + g * g * c) ** 2))
+        if cost < best[0]:
+            best = (cost, g, float(s), cost / float(a @ a))
+    return {"error_scale": best[1], "offset_px": best[2], "residual": best[3]}
+
+
 def quality_score(height_trace, height_retrace, error_trace=None, error_retrace=None, *, pixel_size_nm: float,
                   tip: TipParams | None = None, references=(), fresh_tip: TipParams = FRESH_TIP,
-                  edge_px: int = 8) -> dict:
+                  edge_px: int = 8, error_scale: float = 1.0) -> dict:
     """Score of one scan (images in nm, by position). Returns grades `within`, `tip`, `combined`; `limited_by`
-    ("within", "tip" or "invalid"); the numbers behind them; `raw_ok`; `tip_assessed`."""
+    ("within", "tip" or "invalid"); the numbers behind them; `raw_ok`; `tip_assessed`.
+    error_scale: nm of height per unit of the error channels (see `fit_error_scale`)."""
+    if error_trace is not None and error_retrace is not None:
+        error_trace, error_retrace = (error_scale * np.asarray(e, dtype=np.float64) for e in (error_trace, error_retrace))
     m = metrics.analyse(height_trace, height_retrace, error_trace, error_retrace, pixel_size_nm=pixel_size_nm,
                         edge_px=edge_px)
     have_error = error_trace is not None and error_retrace is not None
@@ -146,6 +184,19 @@ def _self_check() -> int:
                + show(blunt))
         report(f"{cls} filtered", filtered["raw_ok"] is False and math.isnan(filtered["combined"]),
                f"smoothed after the scan: raw_ratio {filtered['raw_ratio']:.2g}, {filtered['limited_by']}")
+    from copilot.samples.silicon_wave import SILICON_WAVE_LOOP, SILICON_WAVE_LOOP_SCALED, silicon_wave_scan
+    for tag, loop in (("1", SILICON_WAVE_LOOP), ("scaled", SILICON_WAVE_LOOP_SCALED)):
+        d = silicon_wave_scan(1, loop=loop)
+        ch = [d[k] for k in ("height_trace", "height_retrace", "error_trace", "error_retrace")]
+        off = [ch[0], np.roll(ch[1], -1, 1), ch[2], np.roll(ch[3], -1, 1)]        # plus a 1 px scanner offset
+        f, fo, true = fit_error_scale(*ch), fit_error_scale(*off), 1.0 / loop.wave_scale
+        q0, q1 = (quality_score(*ch, pixel_size_nm=px, error_scale=g) for g in (1.0, f["error_scale"]))
+        err = metrics.truth(*ch[:2], d["ideal"], pixel_size_nm=px)["true_err_ideal_lines_nm"]
+        report(f"error scale, wave_scale {tag}", abs(f["error_scale"] / true - 1) < 0.1
+               and abs(fo["error_scale"] / true - 1) < 0.1 and abs(q1["within_error_nm"] / err - 1) < 0.2,
+               f"true {true:.3f}, fit {f['error_scale']:.3f}, with 1 px offset {fo['error_scale']:.3f} (offset "
+               f"{f['offset_px']:+.2f} -> {fo['offset_px']:+.2f} px); within error unscaled {q0['within_error_nm']:.3f}, "
+               f"scaled {q1['within_error_nm']:.3f}, true {err:.3f} nm")
     rng = np.random.default_rng(0)
     a, b = rng.normal(0, 0.1, (2, *shape))
     q = quality_score(a, b, pixel_size_nm=px)

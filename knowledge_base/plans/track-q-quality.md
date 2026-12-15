@@ -126,6 +126,27 @@ the true tip and a different surface of the same class, the result agreed with t
 against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: how wrong the grade gets with an estimated
 tip; the connection to `TipTracker`.
 
+### The 40 Nanosurf files ranked (2026-12-15, about 19:55)
+`quality_score` without a tip part (no tip estimate for these files). Error channel scaled by the median fitted scale
+of its run (`fit_error_scale`; Albert 0.55, Bob 0.81 and 0.74, Clara 0.61, Diana 0.54). Table per file on PC Nick:
+`nanosurf_scores.csv` in the bench results folder.
+
+| Session | Within grade | Mean error within lines nm | Height-only grade |
+|---|---|---|---|
+| Diana | 0.668-0.674 | 0.116 | 0.67-0.69 |
+| Clara | 0.629-0.638 | 0.117 | 0.64-0.65 |
+| Albert | 0.594-0.606 | 0.135 | 0.58-0.59 |
+| Bob 1-8 | 0.590-0.592 | 0.156 | 0.60 |
+| Bob 19-26 | 0.577-0.589 | 0.156 | 0.58-0.59 |
+
+- Diana first and Clara second holds in all three variants (scaled, unscaled, height only). The order of Albert and
+  Bob does not: it flips without the scale and with heights only.
+- The error within the lines is about half as high as the structure in all files. The larger part is feedback lag
+  (0.09-0.15 nm), not noise (0.04-0.08 nm), according to this estimate.
+- Plausibility: Albert_B_3 (streaks) comes last in its session and Bob_C_22 (stripes) is 39th of 40.
+- No labels exist, so the order cannot be verified. In WaveMode simulation the error estimate reads 12-17 % low with
+  a fitted scale (1 seed, cause not found); differences within a session are smaller than that.
+
 ### Evidence and recommendation given to the user for Q1d
 The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
 where smoothing made the image truly worse (plane removed), it called the image better in 38 % of the silicon and 10 %
@@ -154,7 +175,14 @@ image was smoothed, but a score from the heights alone (`err_est_h_nm`, `pair_di
 **Independent check of the threshold (frozen 2026-12-15 before the run):** `RAW_RATIO_MIN` = 0.15 in
 `copilot/quality/bench.py`, as committed in f08a9e0. It was chosen on seeds 1 to 5. The check runs the sweeps `full`
 and `attack` on seeds 6 to 25 only; its numbers are reported here whatever they are, and the threshold stays.
-Result: pending.
+Result (2026-12-15 19:51, seeds 6 to 25 only, sweeps `attack` 3240 and `full` 16860 scans, no failures; the raw and
+smoothed scans the two sweeps share are counted once):
+- Raw scans flagged: **0 of 16540** (lowest value 0.195).
+- Smoothed by 1, 2 or 4 px, caught: **2160 of 2160** (highest value 0.0081).
+- Smoothed by 0.5 px, caught: 11 of 720. The check misses light smoothing.
+Limit: new seeds, but the same simulator and the same settings as before. Gaussian smoothing only.
+The candidate ranking on these seeds agrees with the earlier one: `err_est_nolines_nm` 0.99 / 1.00 (silicon /
+microstructure, lines levelled); `err_est_nm` again fails on microstructure (26 % median, factor 5.8 at 90 %).
 
 Design of the main candidate (proposal of this session, to be decided by the bench):
 - `err_est_nm`: reference-free estimate of the RMS error of one pass against the true contact surface, as the sum of
@@ -179,11 +207,11 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   the truth is 1). A fit on cross-spectra between the passes, with a free scanner offset, gives 0.95-1.01 on
   simulation (contact and WaveMode-like, also with an added 1 px offset) and on the files: Albert 0.53-0.57, Bob
   0.73-0.82, Clara 0.59-0.63, Diana 0.50-0.56. Cause unknown. `tracking_rms_nm` (median 0.19 nm) is too large by
-  that factor. The fit is a scratch script so far; it has to move into `metrics.py`.
+  that factor. The fit is `fit_error_scale` in `copilot/quality/score.py`.
 - Pass-independent noise: median 65 pm.
 - `line_common_rms_nm` (median 0.35 nm, up to 1.1) dominates `err_est_nm` on real data and is largest in the first
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: cross-spectral error scale into `metrics.py`; split the score as recommended; apply it to the 40 files and
-rank them; then B3 (tip part). Silicon sweeps with track B's `silicon_wave_scan` (B1w, a7277b6).
+Next: confirmation of the combination rule; effect of a wrong tip estimate on the tip grade and the connection to
+`TipTracker` (B3); a test in which a low setpoint does harm; the cause of the WaveMode bias.
