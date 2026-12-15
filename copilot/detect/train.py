@@ -93,11 +93,11 @@ def describe(report: dict, title: str) -> str:
 
 
 def _rows(F: np.ndarray, vis: np.ndarray, labels: list[dict]) -> tuple[np.ndarray, ...]:
-    """Training rows: every third line from FIRST_LINE on for detection, the last lines for the class."""
+    """Training rows: every sixth line from FIRST_LINE on for detection, the last lines for the class."""
     Xd, yd, Xc, yc = [], [], [], []
     for i, lab in enumerate(labels):
         X = te.temporal_scan(F[i], float(lab["pixel_size_nm"]))
-        lines = np.arange(te.FIRST_LINE + i % 3, X.shape[0], 3)
+        lines = np.arange(te.FIRST_LINE + i % 6, X.shape[0], 6)  # 6: memory, with 12750 fitting scans
         seen = np.maximum.accumulate(vis[i]) > VISIBLE_NM
         cls, onset = lab["degradation_class"], lab["onset_line"]
         keep = lines[(lines < onset) | seen[lines]] if cls else lines

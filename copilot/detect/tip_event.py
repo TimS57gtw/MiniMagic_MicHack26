@@ -4,7 +4,7 @@
     det = TipEventDetector(scan_info)                       # fresh per scan
     p_deg, class_probs = det.step(y, row_trace, row_retrace)
 
-    conda run -n microhack --no-capture-output python -m copilot.detect.tip_event   # self-check, official val
+    conda run -n microhack --no-capture-output python -m copilot.detect.tip_event   # self-check, one scan
 
 Per line: the measurements of `copilot.features.lines.LineMeasurer` -> temporal features (`_temporal`:
 levels of the log drops over 2/8/32/128 informative lines against references from earlier in the same scan,
@@ -286,3 +286,43 @@ def class_probs(p_deg: float, raw: np.ndarray) -> np.ndarray:
     out[0] = 1.0 - p_deg
     out[1:] = p_deg * e / e.sum()
     return out / out.sum()
+
+
+def _self_check() -> None:
+    """Contract of the scored interface on one generated scan; numbers on val come from `score(...)`."""
+    from copilot.features.lines import measure_scan
+    from copilot.official import datasets
+
+    lab = datasets.label("tune", 2)  # abrupt fracture, beads, 1 nm/px
+    scan = datasets.generate(lab)
+    trace, retrace = scan["height_trace"], scan["height_retrace"]
+    info = {"pixel_size_nm": lab["pixel_size_nm"], "n_columns": trace.shape[1]}
+
+    def run(n_lines: int) -> tuple[np.ndarray, np.ndarray]:
+        det = TipEventDetector(info)
+        out = [det.step(y, trace[y], retrace[y]) for y in range(n_lines)]
+        return np.array([p for p, _ in out]), np.stack([c for _, c in out])
+
+    p, probs = run(trace.shape[0])
+    assert p.shape == (trace.shape[0],) and probs.shape == (trace.shape[0], 5)
+    assert np.all(p[:FIRST_LINE] == 0.0), "p_deg must be 0 before the earliest possible onset"
+    assert np.all((p >= 0.0) & (p <= 1.0)) and np.all(np.diff(p) >= 0.0), "p_deg is a running maximum in [0, 1]"
+    assert np.allclose(probs.sum(axis=1), 1.0) and np.all(probs >= 0.0)
+    assert np.allclose(probs[:, 0], 1.0 - p), "clean probability is 1 - p_deg"
+    p2, probs2 = run(trace.shape[0])
+    assert np.array_equal(p, p2) and np.array_equal(probs, probs2), "two runs differ"
+    cut = 500
+    p3, probs3 = run(cut)
+    assert np.array_equal(p[:cut], p3) and np.array_equal(probs[:cut], probs3), "output depends on later lines"
+    model = load_model()
+    X = temporal_scan(measure_scan(trace, retrace, lab["pixel_size_nm"]).astype(np.float32), lab["pixel_size_nm"])
+    offline = accumulate(predict(X, model["det"])[:, 0], X[:, 3] > 0, model["smooth"])
+    assert np.array_equal(p, offline), "the detector class and the training path differ"
+    print(f"{lab['scan_id']} (class {lab['degradation_class']}, onset {lab['onset_line']}): p_deg at the onset "
+          f"{p[lab['onset_line'] - 1]:.3f}, 20 lines later {p[min(lab['onset_line'] + 20, p.size - 1)]:.3f}, "
+          f"final {p[-1]:.3f}, class {int(np.argmax(probs[-1]))}")
+    print("all checks passed")
+
+
+if __name__ == "__main__":
+    _self_check()

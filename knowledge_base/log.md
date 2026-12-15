@@ -136,3 +136,8 @@ New `copilot/learned/` (`tipnet`, `data`, `train`; self-checks pass) and `scratc
 built from track A's lists; query-token heads replaced by pooling after they learned nothing; run `t1_run1` started
 17:37 (9 h budget). Details: [track T](plans/track-t-transformer.md). Correction: the previous entry's time
 17:20 should read about 16:58.
+
+## [2026-12-15T17:50:00+01:00] checkpoint | Track A: A2 detector through the harness, val 28 to 15 missed (PC Tim)
+Sparse-scene lists, valley-sharpness measurement, textured sparse scenes, A2 self-check, per-class table; refit on
+12750 scans running. Snapshot: [session](sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Changed:
+[track A](plans/track-a-tip.md), [plans index](plans/index.md), [current task](current-task.md).

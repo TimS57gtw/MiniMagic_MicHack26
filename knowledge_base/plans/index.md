@@ -8,7 +8,7 @@ Living plans for multi-step work. Statuses: Planned, Active, Blocked, Done, Supe
 | [Decision guide 3.10 + 1.12](2026-12-14-decision-guide-3-10-1-12.md) | Superseded | Topic decided ([ADR-0002](../decisions/0002-topic-3-10-main-1-12-side.md)); checkpoints replaced by the overview's targets |
 | [Scan co-pilot overview](2026-12-15-scan-copilot-overview.md) | Active | Scope reference with amendments (ADR-0003); work follows the milestone plan |
 | [Milestone plan](2026-12-15-milestone-plan.md) | Active | Milestone 0; start one orchestrating session per track |
-| [Track A: tip and official scoring](track-a-tip.md) | Planned | P0.4 scoring wrapper with replay audit |
+| [Track A: tip and official scoring](track-a-tip.md) | Active | A2 detector through the harness (val 15 of 40 missed); refit on more scans running |
 | [Track B: simulator, control, viewer, agent](track-b-sim-control.md) | Active | P0.1 shared interfaces in `copilot/` (simulator loop done) |
 | [Track Q: quality score, 1.12](track-q-quality.md) | Active | Q1c metric bench (data look and literature done) |
 | [Track T: transformer](track-t-transformer.md) | Blocked | P0.3 PyTorch check and PC 3 setup |

@@ -1,6 +1,6 @@
 # Track A: tip estimation and official 3.10 scoring
 
-Status: Not started. Updated: 2026-12-15 (written by the planning session on PC Nick as the starting brief).
+Status: In progress (see "State"). Updated: 2026-12-15 (starting brief written by the planning session on PC Nick).
 This page is the handoff of track A. The session that runs the track keeps the "State" section current; other
 sessions do not edit this page.
 
@@ -42,7 +42,8 @@ Done checks and times are in the milestone plan.
 - The transformer (track T) is built in parallel and may later become one more measurement for the detector.
 
 ## State
-Updated 2026-12-15 (session `Tim-A-tip`, PC Tim). Status: In progress. Files uncommitted (commit needs a person's
+Updated 2026-12-15T17:50+01:00 (sessions `Tim-A-tip` and `Tim-A-API`, PC Tim). Status: In progress. Handoff:
+[session 2026-12-15-175000](../sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Older note: files uncommitted (commit needs a person's
 request).
 - **P0.4 done.** `copilot/official/scoring.py`: `score("pkg.module:Class", split="val")` runs a detector through
   the organisers' `harness.run_scan` + `audit_causality` (replay audit, 1 cut per scan as in the official CLI) on
@@ -247,8 +248,48 @@ request).
     official way on our own data (highest of 10 held-back clean scans, 7 analytic + 3 sparse, 300 draws):
     median tau 0.90, damaged scans lost 19 % analytic, 40 % sparse, 23 % in the official mix. Val loses 37 %:
     the difference is one clean scan (`scan_val_005`).
-- Next: decide with the user (more training scans for a larger margin of the damaged scans, or the remaining
-  measurement ideas); commit. Sparse scenes stay open: what is missing is a comparison that follows
+- **Per-class table (A5)**, model of commit `2355566` (analytic + textured sparse, 28 measurements). Own lists
+  offline at tau 0.915, 120 damaged scans per class and list; val through the harness, tau from val 0.982, 10 per
+  class. "Called clean" = final class is clean.
+
+  | Class | `tune` latency median / mean | `tune` called clean | `tune` class right | `tune_sparse` latency median / mean | `tune_sparse` called clean | `tune_sparse` class right | val called clean | val class right |
+  |---|---|---|---|---|---|---|---|---|
+  | 1 gradual blunting | 134 / 188 | 14 | 73 | 173 / 262 | 47 | 42 | 3 | 5 |
+  | 2 abrupt fracture | 44 / 115 | 10 | 78 | 64 / 153 | 14 | 76 | 3 | 5 |
+  | 3 double tip | 202 / 302 | 51 | 52 | 499 / 491 | 105 | 11 | 6 | 4 |
+  | 4 debris pickup | 20 / 82 | 9 | 89 | 133 / 228 | 38 | 61 | 3 | 7 |
+
+  Double tip is the weak class everywhere (the ghost measurement does not lock, see A1); on sparse scenes it is
+  almost never found. Blunting is slow by nature. Fracture and debris are found fast on analytic scenes.
+- **A2 self-check added** (2026-12-15): `python -m copilot.detect.tip_event` checks the scored interface on one
+  generated scan (p_deg 0 before line 103, running maximum, class probabilities, two runs equal, first 500 lines
+  independent of later lines, detector class equal to the training path) and prints "all checks passed". Run on
+  PC Tim with the bare interpreter: passed.
+- **More training scans** (user decision 2026-12-15): `train` 2000..5999 and `clean_calib` 1000..2999 being built,
+  then a refit on 12750 scans (every sixth line per scan instead of every third, for memory), official val and
+  the per-scan list. Started 2026-12-15 about 17:35 on PC Tim; the model of commit `2355566` is kept as
+  `../HackathonNSF_ext/copilot_data/model_v1_2355566.npz`. Result not in yet: check the folder and
+  `copilot/detect/model_v1.npz` before relying on either.
+- **Refit on 11250 + clean scans done** (2026-12-15 about 18:10, PC Tim; all 147 chunks; `model_v1.npz`, smooth 1;
+  uncommitted; self-check passes). Official val, audit passed: tau from val 0.9771, missed 13 of 40, latency
+  median 63 / mean 176, macro-F1 0.642 (before 15, 110.5, 0.627); tau from train + val 0.9702, FAR 0.20, missed
+  12, premature 1, F1 0.609. Offline at tau 0.899 (2250 held-back clean scans): `tune` missed 66 of 480, median
+  47 / mean 139, F1 0.730 (before 84, 74.5, 0.669); `tune_sparse` missed 206, F1 0.450 (unchanged). Both clean
+  bacteria / SimuScan val scans now reach 0.977. The per-class table above is still the model of `2355566`.
+- **Alarm level is ours to set** (correction, 2026-12-15): `code/evaluation/blind_submit.py` takes `--tau` from
+  the submitter (default 0.5) and writes `onset_line` with it; "tau from val" is only the practice scoring's
+  convention. Val with the refit model (`results/track_a/a2_gate_check.py`): tau 0.977 (above the highest clean
+  val scan): missed 13, no clean alarm; tau 0.915 (our clean scans): missed 9, premature 2, latency median 43,
+  clean alarms 2 of 10. The target is FAR <= 5 %; with about ten clean test scans one alarm is 10 %.
+- **The structure gate hides events** (seen in `results/track_a/state_overview.png`, 2026-12-15): `accumulate`
+  moves p_deg only on lines with relief (above 6 sigma and 30 % of the largest so far). A debris pickup on a
+  grating wipes out the relief, every later line is skipped, p_deg stays 0. Without the gate: one more val scan
+  found at either tau, clean scans unchanged. User's idea (2026-12-15): confidence should follow how much the
+  line can tell; proposal: a graded weight from sharp structure, for example the Villarrubia certainty map
+  (`copilot/tip/villarrubia.py`, self-check passes on PC Tim 2026-12-15, used nowhere yet). Not built.
+- Next: commit by path; decide the alarm level with the user; graded information weight in place of the gate;
+  report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
+  to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
   one object (the tip change at fixed scene), not found yet. Then afMLevel images as surfaces (conversion to be
   checked
   against `surface_sha256`);

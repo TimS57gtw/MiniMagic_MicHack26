@@ -10,3 +10,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-15-131600 PC 1 handoff: simulator v2, 1.12 research, critique, prior work](2026-12-15-131600-pc1-sim-research-critique-handoff.md)
 - [2026-12-15-142740 PC 2: plan approved, unified simulator, re-checks, Nanosurf dataset](2026-12-15-142740-pc2-plan-approved-sim-dataset.md)
 - [2026-12-15-144500 PC 2: track briefs, planning session ready to be cleared](2026-12-15-144500-pc2-tracks-handoff.md)
+- [2026-12-15-175000 PC Tim, track A: A2 detector trained, diagnosed on official val, improved](2026-12-15-175000-pc-tim-track-a-a2-detector.md)
