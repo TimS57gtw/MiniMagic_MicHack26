@@ -23,7 +23,7 @@ Sweeps (`--sweep`): one factor at a time around the baseline of each class, each
     attack  smoothing after the scan: sigma x direction x sensor noise x Ki, 5 seeds (label "attack")
     full    5 seeds; the axes vib_amp .. tip again at sensor noise 0.25x and 4x (labels "<axis>@n0.25");
             the grid sensor noise x Ki x line rate (label "grid")
-`--seeds N` replaces the number of seeds.
+`--seeds N` replaces the number of seeds, `--first-seed K` the first one (for seeds a threshold has not seen).
 The surface seed and the scan seed are the same number. Line jumps are a bench-level disturbance common to
 both passes: a per-line offset (random walk with a jump about every 20 lines, jump std `jump_nm`) added to
 the image the simulator sees; the truth stays the image without the offsets.
@@ -148,7 +148,7 @@ def run_key(params: dict) -> str:
     return hashlib.sha1(json.dumps(_params(params), sort_keys=True).encode("ascii")).hexdigest()[:16]
 
 
-def plan(sweep: str, n_seeds: int | None = None) -> list[dict]:
+def plan(sweep: str, n_seeds: int | None = None, first_seed: int = 1) -> list[dict]:
     """Runs of a sweep in execution order: dicts with `key`, `params`, `labels` (axes the run belongs to;
     the centre of a block belongs to all of its axes). A run that appears on several axes is listed once."""
     if sweep not in ("tiny", "small", "attack", "full"):
@@ -169,7 +169,7 @@ def plan(sweep: str, n_seeds: int | None = None) -> list[dict]:
             for over in levels:
                 add(_params(base, **over), name + suffix)
 
-    for seed in range(1, 1 + (n_seeds or {"tiny": 1, "small": 2}.get(sweep, 5))):
+    for seed in range(first_seed, first_seed + (n_seeds or {"tiny": 1, "small": 2}.get(sweep, 5))):
         for cls in CLASSES:
             base = _params(BASELINES[cls], seed=seed)
             s = base["sensor_pm_rthz"]
@@ -441,7 +441,7 @@ def _run_sweep(args, out_dir: Path, log: Log) -> int:
         backup = out_dir / f"rows.{time.strftime('%Y%m%d-%H%M%S')}.bak.csv"
         os.replace(rows_path, backup)
         log(f"--no-resume: previous rows moved to {backup.name}")
-    runs = plan(args.sweep, args.seeds)
+    runs = plan(args.sweep, args.seeds, args.first_seed)
     rowfile = RowFile(rows_path)
     todo = [r for r in runs if r["key"] not in rowfile.keys]
     skipped = len(runs) - len(todo)
@@ -828,6 +828,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m copilot.quality.bench", description=__doc__.split("\n\n")[0])
     ap.add_argument("--sweep", choices=("tiny", "small", "attack", "full"), default="small")
     ap.add_argument("--seeds", type=int, default=None, help="number of seeds (default 1 / 2 / 5 / 5)")
+    ap.add_argument("--first-seed", type=int, default=1, help="first seed (default 1)")
     ap.add_argument("--out", help="results folder (default: $COPILOT_DATA_ROOT/q_bench); never inside the repo")
     ap.add_argument("--workers", type=int, default=4, help="worker processes (0 or 1: run in this process)")
     ap.add_argument("--budget-min", type=float, default=0.0, help="stop submitting runs after this many minutes")
@@ -842,7 +843,7 @@ def main(argv=None) -> int:
     args.log_every = max(1, args.log_every)
 
     if args.dry_run:
-        runs = plan(args.sweep, args.seeds)
+        runs = plan(args.sweep, args.seeds, args.first_seed)
         count: dict[str, int] = {}
         for run in runs:
             for label in run["labels"]:

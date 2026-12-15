@@ -74,8 +74,8 @@ Scalars (all in `analyse`; `CANDIDATES` gives the direction of each quality cand
     controller moves z with Ki * error, so k^2 P_height / P_error is the same at every k, whatever the
     sample, the gain, the speed and the sensor noise. raw_ratio = that quantity in the top quarter of k
     over its value at 0.02..0.1 cycles/px (geometric means, both passes): about 1 for raw data, larger
-    with readout noise on the height, far below 1 after smoothing the heights. Needs raw error channels
-    and Kp = 0 (a proportional gain adds height power at high k).
+    with readout noise on the height, far below 1 after smoothing the heights. Needs the recorded
+    error channels. Derived for Kp = 0; with Kp up to 0.2 raw data still gave 0.9 to 2.1 in the simulator.
     Baselines: pair (pair_noise_rms_nm, snr_pair, pair_diff_rms_nm, pair_corr, pair_corr_shifted,
     liu_mismatch), error channel (error_rms_nm), single image on T only (acf_nugget_rms_nm,
     immerkaer_slow_nm, psd_floor_rms_nm), sq_nm.

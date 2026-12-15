@@ -102,7 +102,20 @@ Recommendation:
    sweeps. Nanosurf files: 0.89 to 0.94 in all 40; smoothed by us with 1 px along the fast axis or both, below
    0.001 in all 40. Smoothing across the lines only gives 0.38 to 0.47 and is missed at 0.15.
 
-Cost: the guard needs the recorded error channel and Kp = 0. Without the error channel there is no guard.
+**Which scans the guard works on.** The guard compares the height image with the feedback error signal recorded in
+the same scan, so it works only if the instrument saved that error signal; without it we cannot tell whether an
+image was smoothed, but a score from the heights alone (`err_est_h_nm`, `pair_diff_rms_nm`) can still be computed.
+- The 40 Nanosurf files meet it: error signal saved in both directions, P = 0.
+- The official 3.10 scans do not: they contain trace and retrace heights only. The height-only score has not been
+  tested on them, and their simulator has no feedback loop as `afm_sim` has.
+- Correction: Kp = 0 is not required, as first stated here. With Kp 0.05 to 0.2 raw scans gave 0.93 to 2.1 and
+  scans smoothed by 1 px or more below 0.001 (simulation, 2 seeds, both classes). Higher gains and a derivative
+  gain were not tested.
+
+**Independent check of the threshold (frozen 2026-12-15 before the run):** `RAW_RATIO_MIN` = 0.15 in
+`copilot/quality/bench.py`, as committed in f08a9e0. It was chosen on seeds 1 to 5. The check runs the sweeps `full`
+and `attack` on seeds 6 to 25 only; its numbers are reported here whatever they are, and the threshold stays.
+Result: pending.
 
 Design of the main candidate (proposal of this session, to be decided by the bench):
 - `err_est_nm`: reference-free estimate of the RMS error of one pass against the true contact surface, as the sum of
