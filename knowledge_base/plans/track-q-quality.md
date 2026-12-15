@@ -87,7 +87,121 @@ Spearman rho against the true error, full sweep:
 - "Mostly noise" is right in 99 % (silicon) and 100 % (microstructure), but 1973 of 2070 silicon scans truly are
   below 1 there, so that number says little.
 
-### Decision for Q1d, for the user
+### The score (Q1d accepted by the user 2026-12-15 about 19:20, with one combined number and the tip added)
+Built in `copilot/quality/score.py` (`quality_score`, self-check passes, simulation with the true tip).
+
+**Proposed combination rule (not yet confirmed by the user).** Each combined part becomes r = rms error of the part /
+rms height of the structure (both after line levelling) and a grade 1 / (1 + r): 1 is perfect, 0.5 means the error is
+as high as the structure. Combined = the worst grade.
+- In the worst-of: the error within the lines, and the tip. If no tip estimate is given, the result says so.
+- Raw-data check: a gate. If it fails, there is no combined number.
+- Line wander is shown but not combined: line levelling removes it, on silicon it would always be the worst part, and
+  its estimate reads 6 nm on smooth lines along the scan direction where the true value is about 0.
+- `lambda_nm` is shown but not combined: it would mark down a sample that is smooth by nature.
+- Heights, not variances: on 20 nm structures a 5 times larger error moves a variance ratio only from 1.000 to 0.999.
+- Speed controller: use `within_error_nm`, not the combined number. The tip part does not react to speed, and the
+  grade also changes with the tip and the sample.
+
+**Smooth image: sample, settings or tip?** Simulation, 1 seed, 300 x 300 px (the self-check); grades within / tip:
+
+| Case | silicon | lag px | lambda nm | 20 nm lines | lag px | lambda nm |
+|---|---|---|---|---|---|---|
+| good | 0.71 / 1.00 | 0.15 | 8.9 | 0.99 / 1.00 | 0.07 | 4.0 |
+| a: smooth sample | 0.73 / 1.00 | 0.15 | 17.7 | 0.99 / 1.00 | 0.07 | 4.0 |
+| b: slow loop (Ki 1200 for 8000) | 0.65 / 1.00 | 1.01 | 14.1 | 0.96 / 1.00 | 0.49 | 5.8 |
+| c: blunt tip (80 nm for 10 nm) | 0.65 / 0.58 | 0.16 | 15.1 | 0.95 / 0.53 | 0.06 | 6.3 |
+
+- `lambda_nm` gets longer in b and c, on silicon also in a: it cannot tell them apart. The raw-data check passes in
+  a, b and c: it only sees filtering after the scan.
+- The within grade cannot tell b from c on silicon either (0.65 in both).
+- **b is recognised by the feedback lag** (`lag_px`), which tip and sample hardly change. So b can be told from a and
+  c without a tip estimate, as long as the poor setting is a slow loop.
+- **a and c can only be told apart by the tip estimate.**
+- **Setpoint too low** is seen once the tip loses contact. 60 nm lines with 80 degree walls, 4 Hz, 3 seeds, simulation:
+
+| Ki | Setpoint nm | Out of contact | Estimated / true error nm | Within grade | Lag px |
+|---|---|---|---|---|---|
+| 8000 | 2 to 20 | 0 % | 0.18 / 0.16 | 0.99 | 0.23 |
+| 8000 | 0.2 | 14 % | 4.1 / 4.8 | 0.78 | 5.4 |
+| 2000 | 2 | 0.9 % | 0.71 / 0.62 | 0.96 | 0.93 |
+| 2000 | 0.5 | 21 % | 7.8 / 8.0 | 0.61 | 11.7 |
+
+  While the tip keeps contact the setpoint changes nothing, as expected. Contact loss raises the lag far more than a
+  slow loop does. At 42 % loss (Ki 2000, 0.2 nm) no lag can be fitted any more; the grade is 0.39.
+
+**Tip part (B3).** Reference surfaces of the operator's sample class are imaged with the estimated and with a fresh
+tip (10 nm). The tip is an input (`TipParams`), so the true tip, track A's or track T's estimate can be passed. With
+the true tip and a different surface of the same class, the result agreed with the real one (variance shares 0.779
+against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: the connection to `TipTracker`.
+
+Effect of a wrong radius on the tip grade (fresh tip 10 nm; microstructure "mixed", 6 reference surfaces; silicon is
+similar):
+
+| True radius | estimate half the true one | correct | estimate twice the true one |
+|---|---|---|---|
+| 10 nm | 0.75 | 1.00 | 0.71 |
+| 20 nm | 1.00 | 0.71 | 0.62 |
+| 40 nm | 0.71 | 0.62 | 0.57 |
+| 80 nm | 0.62 | 0.57 | 0.54 |
+
+- A clearly blunt tip (40 nm or more) is graded as poor even with a factor 2 error. Near the fresh radius the grade
+  is not usable with such an error: a 20 nm tip can look fresh, and a fresh tip worn.
+- At 40 nm the grade varies from 0.60 to 0.70 between single reference surfaces: use several.
+- A tip estimated sharper than the fresh one costs nothing (fixed 2026-12-15; the half-radius entry of the 10 nm row
+  above was computed before and is now 1.00).
+
+### The 40 Nanosurf files ranked (2026-12-15, about 19:55)
+`quality_score` without a tip part (no tip estimate for these files). Error channel scaled by the median fitted scale
+of its run (`fit_error_scale`; Albert 0.55, Bob 0.81 and 0.74, Clara 0.61, Diana 0.54). Table per file on PC Nick:
+`nanosurf_scores.csv` in the bench results folder.
+
+| Session | Within grade | Mean error within lines nm | Height-only grade |
+|---|---|---|---|
+| Diana | 0.668-0.674 | 0.116 | 0.67-0.69 |
+| Clara | 0.629-0.638 | 0.117 | 0.64-0.65 |
+| Albert | 0.594-0.606 | 0.135 | 0.58-0.59 |
+| Bob 1-8 | 0.590-0.592 | 0.156 | 0.60 |
+| Bob 19-26 | 0.577-0.589 | 0.156 | 0.58-0.59 |
+
+- Diana first and Clara second holds in all three variants (scaled, unscaled, height only). The order of Albert and
+  Bob does not: it flips without the scale and with heights only.
+- The error within the lines is about half as high as the structure in all files. The larger part is feedback lag
+  (0.09-0.15 nm), not noise (0.04-0.08 nm), according to this estimate.
+- Plausibility: Albert_B_3 (streaks) comes last in its session and Bob_C_22 (stripes) is 39th of 40.
+- No labels exist, so the order cannot be verified. Differences within a session are small (below 0.015).
+
+**Cause of the low estimate in WaveMode simulation (found 2026-12-15).** The estimate read 8-9 % below the truth at the
+true scale. It is neither the once-per-cycle hold nor sensor noise (track B's test), but the definition of the truth:
+the simulator averages the height over each pixel, our truth took the surface at the pixel centre. Against the pixel
+mean the ratio is 1.003 and 0.998 (2 seeds); in contact mode 1.02 to 1.06 over Ki 500 to 8000 and three surface
+grain sizes, against 0.92 to 1.05 before. The difference is 0.023 nm rms on the silicon preset, a resolution loss that
+no setting changes. On microstructure it is 0.03 to 0.13 nm rms because of the edges, which raises the true error by
+about 3 % on high relief and about 25 % on 7-8 nm relief (track B's measurement, 2 seeds, not rerun here).
+The bench uses the pixel mean as truth since 2026-12-15, about 20:05.
+
+### Full sweep with the corrected truth (current numbers, 2026-12-15 20:05)
+Same 4215 scans and identical candidate values, only the truth changed. Scans without smoothing, seeds 1 to 5. "Off" is
+|estimate / truth - 1|.
+
+| | Truth | silicon, old | silicon, new | microstructure, old | microstructure, new |
+|---|---|---|---|---|---|
+| **`err_est_nolines_nm`** (the score's within error) off, median / 90 % | lines levelled | 6 / 13 % | 1 / 16 % | 9 / 25 % | 7 / 14 % |
+| rank correlation | lines levelled | 0.990 | 0.991 | 0.995 | 0.998 |
+| `err_est_nm` (with line wander) off, median / 90 % | plane removed | 1.5 / 5 % | 0.3 / 1.4 % | 22 / 406 % | 20 / 449 % |
+| rank correlation | plane removed | 0.994 | 0.994 | 0.760 | 0.759 |
+| `lambda_nm` rank correlation | lines levelled | 0.938 | 0.937 | 0.892 | 0.903 |
+
+- Ranking of the candidates: the first five (silicon) and six (microstructure) keep their order for both truths; further
+  down no candidate moves by more than 2 places, no rank correlation changes by more than 0.03.
+- On silicon the 90th percentile of the within error got slightly worse (13 to 16 %). Not investigated.
+- `err_est_nm` stays unusable on microstructure; this supports keeping line wander out of the combined number.
+- Earlier percentages and rank correlations on this page (19:05 section, unseen seeds) use the old truth. The
+  smoothing-flag counts do not depend on it.
+
+Rerun: `conda run -n microhack python -m copilot.quality.bench --sweep full --workers 8 --out <new folder outside the
+repo>` (568 s on PC Nick).
+
+### Evidence and recommendation given to the user for Q1d
 The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
 where smoothing made the image truly worse (plane removed), it called the image better in 38 % of the silicon and 10 %
 of the microstructure cases of the attack sweep and never worse.
@@ -115,7 +229,14 @@ image was smoothed, but a score from the heights alone (`err_est_h_nm`, `pair_di
 **Independent check of the threshold (frozen 2026-12-15 before the run):** `RAW_RATIO_MIN` = 0.15 in
 `copilot/quality/bench.py`, as committed in f08a9e0. It was chosen on seeds 1 to 5. The check runs the sweeps `full`
 and `attack` on seeds 6 to 25 only; its numbers are reported here whatever they are, and the threshold stays.
-Result: pending.
+Result (2026-12-15 19:51, seeds 6 to 25 only, sweeps `attack` 3240 and `full` 16860 scans, no failures; the raw and
+smoothed scans the two sweeps share are counted once):
+- Raw scans flagged: **0 of 16540** (lowest value 0.195).
+- Smoothed by 1, 2 or 4 px, caught: **2160 of 2160** (highest value 0.0081).
+- Smoothed by 0.5 px, caught: 11 of 720. The check misses light smoothing.
+Limit: new seeds, but the same simulator and the same settings as before. Gaussian smoothing only.
+The candidate ranking on these seeds agrees with the earlier one: `err_est_nolines_nm` 0.99 / 1.00 (silicon /
+microstructure, lines levelled); `err_est_nm` again fails on microstructure (26 % median, factor 5.8 at 90 %).
 
 Design of the main candidate (proposal of this session, to be decided by the bench):
 - `err_est_nm`: reference-free estimate of the RMS error of one pass against the true contact surface, as the sum of
@@ -140,11 +261,10 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   the truth is 1). A fit on cross-spectra between the passes, with a free scanner offset, gives 0.95-1.01 on
   simulation (contact and WaveMode-like, also with an added 1 px offset) and on the files: Albert 0.53-0.57, Bob
   0.73-0.82, Clara 0.59-0.63, Diana 0.50-0.56. Cause unknown. `tracking_rms_nm` (median 0.19 nm) is too large by
-  that factor. The fit is a scratch script so far; it has to move into `metrics.py`.
+  that factor. The fit is `fit_error_scale` in `copilot/quality/score.py`.
 - Pass-independent noise: median 65 pm.
 - `line_common_rms_nm` (median 0.35 nm, up to 1.1) dominates `err_est_nm` on real data and is largest in the first
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: cross-spectral error scale into `metrics.py`; split the score as recommended; apply it to the 40 files and
-rank them; then B3 (tip part). Silicon sweeps with track B's `silicon_wave_scan` (B1w, a7277b6).
+Next: confirmation of the combination rule; connection to `TipTracker` (B3).

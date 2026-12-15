@@ -14,7 +14,8 @@ Baselines (`BASELINES`, one per class, 500 x 500 px, 2 nm/px, tip radius 10 nm, 
                 SILICON_LOOP, SILICON_NOISE): 2 Hz, Ki 1400, sensor noise 3.4 pm/sqrt(Hz), slow line wander
     structured  track B's microstructure, kind "mixed" (5-100 nm features), at the simulator's default loop
                 and noise (Ki 4000, 0.5 pm/sqrt(Hz)) and 1 Hz
-The tip image is `copilot.sim.dilate.dilate_tips`. `gen` in the parameters names the generator set, so rows
+The tip image is `copilot.sim.dilate.dilate_tips`. The truth is its mean over each pixel (`afm_sim.pixel_mean`), the best a
+pixel can record; until 2026-12-15 it was the height at the pixel centre (`gen` "trackB-1"). `gen` in the parameters names the generator set, so rows
 made with other generators have other keys and are never mixed in by a resume.
 
 Sweeps (`--sweep`): one factor at a time around the baseline of each class, each level x seeds.
@@ -74,7 +75,7 @@ import numpy as np
 __all__ = ["BASELINE", "CLASSES", "axes", "plan", "run_key", "make_scan", "run_row", "rank", "main"]
 
 CLASSES = ("silicon", "structured")
-GENERATORS = "trackB-1"          # part of every key; change it when a generator's output changes
+GENERATORS = "trackB-1/pixel-mean"          # part of every key; change it when a generator or the truth changes
 BASELINE = {
     "cls": "silicon", "seed": 1, "n_px": 500, "pixel_nm": 2.0, "line_rate_hz": 2.0, "tip_radius_nm": 10.0,
     "Ki": 1400.0, "Kp": 0.0, "sensor_pm_rthz": 3.4, "readout_nm": 0.010, "vib_nm": 0.0, "vib_hz": 50.0,
@@ -225,7 +226,7 @@ def line_offsets(n_lines: int, seed: int, jump_nm: float, gap_lines: float = JUM
 def make_scan(params: dict) -> dict:
     """Simulate the scan of one parameter dict.
 
-    Returns surface, ideal (surface dilated by the tip; the truth), sim_input (ideal plus line jumps),
+    Returns surface, ideal (surface dilated by the tip), seen (its mean over each pixel; the truth), sim_input (ideal plus line jumps),
     height_trace, height_retrace (as analysed: after the optional smoothing), error_trace, error_retrace
     (all (n_px, n_px), nm), the per-line diagnostics of `scan_image` under `diag`, `surface_source` and the
     simulation time `t_sim_s`.
@@ -233,7 +234,7 @@ def make_scan(params: dict) -> dict:
     from scipy import ndimage
 
     from copilot.contracts import TipParams
-    from copilot.sim.afm_sim import LoopParams, NoiseParams, scan_image
+    from copilot.sim.afm_sim import LoopParams, NoiseParams, pixel_mean, scan_image
     from copilot.sim.dilate import dilate_tips
 
     p = _params(params)
@@ -257,7 +258,7 @@ def make_scan(params: dict) -> dict:
         sigma = (0.0 if p["smooth_dir"] == "x" else p["smooth_px"], p["smooth_px"])
         heights = [ndimage.gaussian_filter(h, sigma, mode="nearest") for h in heights]
     names = ("line_duration_s", "out_of_contact_frac", "saturated_frac", "peak_deflection_nm")
-    return {"surface": surface, "ideal": ideal, "sim_input": sim_input, "height_trace": heights[0],
+    return {"surface": surface, "ideal": ideal, "seen": np.array([pixel_mean(row) for row in ideal]), "sim_input": sim_input, "height_trace": heights[0],
             "height_retrace": heights[1], "error_trace": sim["error_trace"],
             "error_retrace": sim["error_retrace"], "diag": {k: sim[k] for k in names},
             "surface_source": source, "t_sim_s": t_sim}
@@ -277,7 +278,7 @@ def _minus_plane(a: np.ndarray) -> np.ndarray:
 def _bench_numbers(scan: dict, edge: int = 8) -> dict:
     """The bench's own numbers, independent of the metrics module: calibration targets and a cross-check of
     the main truth (`bench_err_plane_nm`: rms of pass - ideal after plane removal, both passes)."""
-    t, r, ideal = scan["height_trace"], scan["height_retrace"], scan["ideal"]
+    t, r, ideal = scan["height_trace"], scan["height_retrace"], scan["seen"]
     cut = (slice(edge, -edge), slice(edge, -edge)) if min(t.shape) > 4 * edge else (slice(None), slice(None))
     d = (t - r)[cut]
     err = [_rms(_minus_plane((h - ideal)[cut])) for h in (t, r)]
@@ -325,7 +326,7 @@ def run_row(task: dict) -> dict:
     t, r = scan["height_trace"], scan["height_retrace"]
     t1 = time.perf_counter()
     found = mod.analyse(t, r, scan["error_trace"], scan["error_retrace"], pixel_size_nm=p["pixel_nm"])
-    true = mod.truth(t, r, scan["ideal"], scan["surface"], pixel_size_nm=p["pixel_nm"])
+    true = mod.truth(t, r, scan["seen"], scan["surface"], pixel_size_nm=p["pixel_nm"])
     t2 = time.perf_counter()
     row = {"key": task["key"], "labels": "|".join(task["labels"])}
     row.update(p)
