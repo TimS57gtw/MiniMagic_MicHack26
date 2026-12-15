@@ -234,12 +234,22 @@ def _pair_lag(k_rad: np.ndarray, c: np.ndarray, coherence: np.ndarray, weight: n
     for _ in range(30):                                   # Gauss-Newton on the first-order model
         r = np.angle(cs * np.exp(2j * np.arctan(k * d)))
         jac = 2 * k / (1 + (k * d) ** 2)
-        step = float((w * jac * r).sum() / (w * jac * jac).sum())
+        curv = float((w * jac * jac).sum())
+        if not curv > 1e-12 * float((w * k * k).sum()):   # ran off to a huge lag, where the phase is flat
+            d = math.nan
+            break
+        step = float((w * jac * r).sum()) / curv
         d -= step
         if abs(step) < 1e-6:
             break
     if not (math.isfinite(d) and cost(d) <= cost(0.5 * s)):
-        d = 0.5 * s                                       # no gain over the small-k limit: keep that
+        lo, hi = -0.125 * n, 0.125 * n                    # diverged: search the lag on a grid, refined 5 times
+        for _ in range(5):
+            grid = np.linspace(lo, hi, 101)
+            d = float(grid[int(np.argmin([cost(v) for v in grid]))])
+            lo, hi = d - (grid[1] - grid[0]), d + (grid[1] - grid[0])
+        if cost(0.5 * s) < cost(d):
+            d = 0.5 * s                                   # no gain over the small-k limit: keep that
     return s, d, (cost(d) / cost_lin if cost_lin > 0 else math.nan)
 
 

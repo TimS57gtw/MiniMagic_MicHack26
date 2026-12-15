@@ -96,8 +96,9 @@ class ScanView:
 
     @property
     def tip(self) -> TipParams | None:
-        """Latest tip estimate, None if there is none yet."""
-        for t in reversed(self.tips[:self.lines_done] if self.header else []):
+        """Latest tip estimate since the last tip event (the event's own line included), None if there is none yet."""
+        first = max((ev.line for ev in self.events), default=0)
+        for t in reversed(self.tips[first:self.lines_done] if self.header else []):
             if t is not None:
                 return t
         return None

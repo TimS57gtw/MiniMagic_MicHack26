@@ -1,0 +1,325 @@
+"""The real parts of the scan process (`--brain real`), and a simulated scan on which they can work.
+
+    tip and events    track A's `TipTracker` (official mode; a new one for every scan)
+    quality           track Q's `quality_score` on the lines since the last tip event, with the tracker's tip
+    speed             track B's `SpeedPlanner` at the scan's line rate (time moved from flat ground to edges), frozen
+                      from a tip event until the new tip is estimated
+
+Nothing here reads the simulated truth. The runner hands these parts `blind_header` and `blind_record` only.
+Two things are taken as known, as an operator knows them: the probe as delivered (header.nominal_tip) and the
+sample class. The class enters as two reference surfaces from the same generator with other seeds.
+
+Quality (rules of the track Q page and of `copilot.quality.segments`)
+- Scored are the valid lines since the last tip event (or the scan start), from MIN_LINES = 64 lines on, every
+  EVERY = 16 lines and whenever the tip estimate changes. In between the last score is repeated
+  (`parts["scored_at"]`). Before that there is no number; `parts["state"]` says why.
+- `general` = grade of the error within the lines, `tip` = tip grade, `parts["combined"]` = the worse of the two.
+  The alarm compares `combined` with the goal. `parts["limited_by"]` names the worse one.
+- The tip grade is withheld (None, with the reason in `parts["tip_state"]`) without a tip estimate, when the tracker's
+  confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
+  the tracker's round tip cannot describe. The kind of the first event is read again from the tracker's class
+  probabilities, averaged from MIN_LINES / 2 lines after it on (track A: much more often right than at the alarm
+  line); later events keep the kind they were raised with. `combined` then rests on the error within the lines alone and does NOT
+  show the tip damage; a warning in the log says so.
+
+The scene (`real_scene`): spikes and pillars 8 to 14 nm high at 1 nm/px, one per 64 nm cell, so that every stretch of
+the scan holds something sharper than the tip; at line 200 (the tracker is silent before line 103) the radius goes
+from 2 to 15 nm (abrupt fracture). How it was chosen, and how often it works: README.md.
+
+    conda run --no-capture-output -n microhack python -m copilot.mcp.real --seeds 0-11     (table over seeds)
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from copilot import contracts as c
+from copilot.quality.segments import MIN_CONFIDENCE, MIN_LINES
+
+__all__ = ["SegmentQuality", "EventPlanner", "real_parts", "real_scene", "spike_surface"]
+
+EVERY = 16                              # lines between scores
+RADIUS_AFTER_NM = 15.0
+_SCENE, _REFERENCE = 1, 2               # separate random streams: a reference is never the scanned surface
+_CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")
+_NO_ROUND_TIP = ("double_tip", "debris_pickup")
+
+
+# ----------------------------------------------------------------------------------------------------------
+# sample class
+# ----------------------------------------------------------------------------------------------------------
+def spike_surface(shape, pixel_size_nm: float, *key: int) -> np.ndarray:
+    """Cones (60 %) and flat-topped pillars, one per cell of a jittered 64 nm grid, on 0.15 nm rms roughness."""
+    from scipy import ndimage
+
+    (ny, nx), px = shape, float(pixel_size_nm)
+    rng = np.random.default_rng(list(key))
+    rough = ndimage.gaussian_filter(rng.standard_normal((ny, nx)), 2.0 / px, mode="wrap")
+    surface = rough * (0.15 / rough.std())
+    x, y = np.arange(nx) * px, (np.arange(ny) * px)[:, None]
+    cells = [max(1, round(n * px / 64.0)) for n in (ny, nx)]
+    pitch = [n * px / k for n, k in zip((ny, nx), cells)]
+    features = np.zeros((ny, nx))
+    for iy in range(cells[0]):
+        for ix in range(cells[1]):
+            r = np.hypot(x - (ix + rng.uniform(0.3, 0.7)) * pitch[1], y - (iy + rng.uniform(0.3, 0.7)) * pitch[0])
+            height = rng.uniform(8.0, 14.0)
+            if rng.random() < 0.6:
+                shape_ = height * np.maximum(1.0 - r / rng.uniform(2.5, 4.0), 0.0)
+            else:
+                shape_ = height * (r <= rng.uniform(6.0, 11.0))
+            np.maximum(features, shape_, out=features)
+    return surface + features
+
+
+def real_scene(*, n_lines: int = 512, n_px: int = 512, pixel_size_nm: float = 1.0, line_rate_hz: float = 3.0,
+               change_line: int = 200, seed: int = 0, radius_nm: float = RADIUS_AFTER_NM):
+    """make_world(i): scan 0 with the tip change, every later one with a fresh tip. The worlds carry no truth."""
+    from copilot.samples.scan import sample_world
+
+    if not 0 < change_line < n_lines:
+        raise ValueError("change_line must lie inside the scan")
+    surface = spike_surface((n_lines, n_px), pixel_size_nm, seed, _SCENE)
+
+    def make_world(i: int):
+        blunt = c.TipParams(radius_nm=radius_nm)
+        tips = [c.NOMINAL_TIP] * n_lines if i else [c.NOMINAL_TIP] * change_line + [blunt] * (n_lines - change_line)
+        world = sample_world(surface, tips, pixel_size_nm=pixel_size_nm, line_rate_hz=line_rate_hz,
+                             scan_seed=1000 * i + seed, scan_id=f"real-{seed}-scan-{i}", meta={"sample": "spikes"})
+        world.truth.clear()
+        return world
+
+    return make_world
+
+
+# ----------------------------------------------------------------------------------------------------------
+# quality
+# ----------------------------------------------------------------------------------------------------------
+def _num(x):
+    return None if x is None or not math.isfinite(x) else round(float(x), 4)
+
+
+class SegmentQuality:
+    name = (f"real: track Q quality_score on the lines since the last tip event (every {EVERY} lines, from "
+            f"{MIN_LINES} on), tip part with the tracker's tip")
+
+    def __init__(self, make_references=None):
+        self.make_references = make_references or (
+            lambda px: [spike_surface((256, 256), px, k, _REFERENCE) for k in (1, 2)])
+
+    def reset(self, header: c.ScanHeader) -> None:
+        self.px, self.fresh = header.pixel_size_nm, header.nominal_tip
+        self.references = self.make_references(self.px)
+        self._grades: dict = {}                           # tip -> tip grade: the dilations are the slow part
+        self._out: list[c.Message] = []
+        self._said = None
+        self._n_events = 0
+        self._start(0, None)
+
+    def _start(self, line: int, kind: str | None) -> None:
+        self.first, self.kind = line, kind
+        self._probs = np.zeros(len(c.CLASSES) - 1)
+        self.rows: list[tuple] = []
+        self.score: dict | None = None
+        self.scored_tip = None
+
+    def pop_messages(self) -> list[c.Message]:
+        out, self._out = self._out, []
+        return out
+
+    def _tip_state(self, tr: c.TrackerRecord) -> str:
+        if tr.tip is None:
+            return "withheld: no tip estimate yet"
+        if tr.tip_confidence is None or tr.tip_confidence < MIN_CONFIDENCE:
+            return f"withheld: tip confidence below {MIN_CONFIDENCE} (tracker's fallback radius)"
+        if self.kind in _NO_ROUND_TIP:
+            return f"withheld: event of kind {self.kind}, which the tracker's round tip cannot describe"
+        return "assessed"
+
+    def _compute(self, line: int, tr: c.TrackerRecord) -> dict:
+        from copilot.quality.score import quality_score, tip_part
+
+        q = quality_score(*(np.stack(rows) for rows in zip(*self.rows)), pixel_size_nm=self.px)
+        tip_state = self._tip_state(tr)
+        grade = None
+        if tip_state == "assessed":
+            if tr.tip not in self._grades:
+                self._grades[tr.tip] = tip_part(tr.tip, self.references, self.px, self.fresh)["tip"]
+            grade = self._grades[tr.tip]
+        # the worst grade, as in quality_score, which would dilate the references again at every call
+        parts = {"within": _num(q["within"])} | ({} if grade is None else {"tip": _num(grade)})
+        ok = q["limited_by"] != "invalid"
+        worst = min(parts, key=parts.get) if ok else "invalid"
+        return {"state": "scored" if ok else "no number: raw-data check failed" if q["raw_ok"] is False
+                else "no number: the error within the lines cannot be estimated",
+                "combined": parts[worst] if ok else None, "limited_by": worst, "within": parts["within"],
+                "tip": _num(grade), "tip_state": tip_state, "first_line": self.first, "n_lines": len(self.rows),
+                "scored_at": line, **{k: _num(q[k]) for k in ("within_error_nm", "noise_nm", "tracking_nm", "lag_px",
+                                                              "raw_ratio", "noise_grade", "lag_grade")}}
+
+    def __call__(self, rec: c.LineRecord, tr: c.TrackerRecord, min_quality: float,
+                 nominal: c.TipParams) -> c.QualityRecord:
+        if tr.events:
+            self._n_events += len(tr.events)
+            self._start(rec.line, tr.events[-1].kind)
+        elif self._n_events == 1 and rec.line - self.first >= MIN_LINES // 2:
+            # The class probabilities go on learning after the event; the kind at the alarm line is often wrong. They
+            # jump from line to line, so their mean since then counts, first for the question that matters here:
+            # is the damage one that a round tip describes?
+            self._probs = self._probs + np.asarray(tr.class_probs[1:])
+            if rec.line - self.first >= MIN_LINES - 1:
+                p = dict(zip(c.CLASSES[1:], self._probs))
+                odd = sum(p[k] for k in _NO_ROUND_TIP) > 0.5 * sum(p.values())
+                self.kind = max((k for k in p if (k in _NO_ROUND_TIP) == odd), key=p.get)
+        valid = tr.stripe_state != "invalid" and rec.error_trace is not None and rec.error_retrace is not None
+        if valid:
+            self.rows.append(tuple(getattr(rec, name) for name in _CHANNELS))
+        n = len(self.rows)
+        if valid and n >= MIN_LINES and ((n - MIN_LINES) % EVERY == 0 or tr.tip != self.scored_tip):
+            self.score, self.scored_tip = self._compute(rec.line, tr), tr.tip
+        s = self.score or {"state": f"no number yet: {MIN_LINES} valid lines are needed since "
+                                    + ("the scan start" if self.kind is None else f"the tip event at line {self.first}"),
+                           "combined": None, "limited_by": None, "within": None, "tip": None,
+                           "tip_state": "not assessed yet", "first_line": self.first, "n_lines": n}
+        self._tell(rec.line, s)
+        return c.QualityRecord(line=rec.line, general=s["within"], tip=s["tip"], goal=min_quality,
+                               alarm=s["combined"] is not None and s["combined"] < min_quality,
+                               parts={k: v for k, v in s.items() if k not in ("within", "tip")})
+
+    def _tell(self, line: int, s: dict) -> None:
+        """A message whenever the kind of answer changes."""
+        now = (s["state"], s["tip_state"])
+        if now == self._said:
+            return
+        self._said = now
+        if s["state"] != "scored":
+            text, level = f"quality: {s['state']}", "info" if self.score is None else "warning"
+        elif s["tip"] is None:
+            text, level = (f"quality {s['combined']:.2f} from the error within the lines alone; tip grade "
+                           f"{s['tip_state']}", "warning" if self.kind else "info")
+        else:
+            text, level = (f"quality {s['combined']:.2f}, limited by {s['limited_by']} (within the lines "
+                           f"{s['within']:.2f}, tip {s['tip']:.2f}), lines {s['first_line']} to {line}", "info")
+        self._out.append(c.Message(text, level=level, line=line, source="quality"))
+
+
+# ----------------------------------------------------------------------------------------------------------
+# speed
+# ----------------------------------------------------------------------------------------------------------
+class EventPlanner:
+    """`SpeedPlanner` that repeats one speed profile from a tip event until the tracker has the new tip. Fixed time
+    per line: with the line rate left to the planner (target error) the tracker marks many lines after a tip event
+    as invalid, see README.md."""
+    name = ("real: track B SpeedPlanner, fixed time per line, frozen from a tip event until the new tip is estimated")
+
+    def reset(self, header: c.ScanHeader) -> None:
+        from copilot.control.speed import SpeedPlanner
+
+        self.planner = SpeedPlanner(line_rate_hz=header.line_rate_hz)
+        self.planner.reset(header)
+        self.frozen, self._out = False, []
+
+    def plan(self, line: int, last: c.LineRecord | None) -> c.Action:
+        return self.planner.plan(line, last)
+
+    def observe(self, tr: c.TrackerRecord) -> None:
+        if tr.events and not self.frozen:
+            self.frozen = True
+            self.planner.freeze()
+            self._out.append(c.Message("speed profile frozen until the new tip is estimated", line=tr.line, source="speed"))
+        elif self.frozen and not tr.events and tr.tip is not None:
+            self.frozen = False
+            self.planner.resume()
+            self._out.append(c.Message("speed planning resumed", line=tr.line, source="speed"))
+
+    def pop_messages(self) -> list[c.Message]:
+        out, self._out = self._out, []
+        return out
+
+
+# ----------------------------------------------------------------------------------------------------------
+def real_parts():
+    """(make_estimator, quality, planner) for `run_session(..., blind=True)`."""
+    import copilot.official.scoring  # noqa: F401  (sets the BLAS DLL folder on Windows)
+    from copilot.tracker.tracker import TipTracker
+
+    class Tracker(TipTracker):
+        name = "real: track A TipTracker on the recorded heights"
+
+    return lambda header: Tracker(), SegmentQuality(), EventPlanner()
+
+
+# ----------------------------------------------------------------------------------------------------------
+# behaviour over seeds (here, and only here, the true change line is used: for the delay)
+# ----------------------------------------------------------------------------------------------------------
+def _seed_row(job) -> dict:
+    seed, change, min_quality = job
+    from copilot.mcp.runner import run_session
+    from copilot.viewer.scan_view import ScanView
+
+    out = {"seed": seed}
+    with tempfile.TemporaryDirectory(prefix="copilot_seed_", ignore_cleanup_errors=True) as tmp:
+        scene = real_scene(seed=seed, change_line=change)
+        for tag, make_world in (("changed", scene), ("fresh", lambda i: scene(1))):
+            run_session(Path(tmp) / tag, make_world, *real_parts(), blind=True, hold_s=0.0, speedup=None,
+                        goal={"text": "seed table", "min_quality": min_quality})
+            v = ScanView.from_log(Path(tmp) / tag / "scan_000.jsonl")
+            alarms = [q for i, q in enumerate(v.quality) if q.alarm and not (i and v.quality[i - 1].alarm)]
+            out[tag] = {"events": [(e.line, e.kind) for e in v.events],
+                        "alarms": [(q.line, q.parts["limited_by"], q.parts["combined"]) for q in alarms],
+                        "radius": None if v.tips[-1] is None else round(v.tips[-1].radius_nm, 1),
+                        "no_number": sum("raw-data" in q.parts["state"] for q in v.quality),
+                        "grades": [(q.line, q.tip) for q in v.quality if v.events and q.line > v.events[0].line
+                                   and q.tip is not None][:1],
+                        "withheld": any("event of kind" in q.parts["tip_state"] for q in v.quality),
+                        "seconds": round(float(np.nansum(v.line_duration_s)))}
+    return out
+
+
+def _seeds(text: str) -> list[int]:
+    a, _, b = text.partition("-")
+    return list(range(int(a), int(b or a) + 1))
+
+
+def main(argv=None) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    ap = argparse.ArgumentParser(prog="python -m copilot.mcp.real", description="The real parts over several seeds of "
+                                 "the demo scene: one scan with the tip change, one with a fresh tip, no agent.")
+    ap.add_argument("--seeds", default="0-11", help="first-last (default 0-11)")
+    ap.add_argument("--change-line", type=int, default=200)
+    ap.add_argument("--min-quality", type=float, default=0.75)
+    ap.add_argument("--workers", type=int, default=3)
+    args = ap.parse_args(argv)
+    rows = []
+    print("seed | first event after the change: line, delay, kind | false events | alarm: line, limited by, grade | tip "
+          "at the end nm | fresh tip: events, alarms | lines without number | scan s")
+    with ProcessPoolExecutor(args.workers) as pool:
+        for r in pool.map(_seed_row, [(s, args.change_line, args.min_quality) for s in _seeds(args.seeds)]):
+            rows.append(r)
+            a, f = r["changed"], r["fresh"]
+            hit = next((e for e in a["events"] if e[0] >= args.change_line), None)
+            false = [e[0] for e in a["events"] if e != hit]
+            found = "missed" if hit is None else f"{hit[0]}, {hit[0] - args.change_line}, {hit[1]}"
+            alarm = ("; ".join(f"{x}, {by}, {g:.2f}" for x, by, g in a["alarms"])
+                     or ("none, tip grade withheld" if a["withheld"] else "none"))
+            print(f"{r['seed']} | {found} | {false or 0} | {alarm} | {a['radius']} | {len(f['events'])}, "
+                  f"{len(f['alarms'])} | {a['no_number']} + {f['no_number']} | {a['seconds']} + {f['seconds']}", flush=True)
+    firsts = [next((e for e in r["changed"]["events"] if e[0] >= args.change_line), None) for r in rows]
+    found = [e for e in firsts if e is not None]
+    kinds = {k: sum(e[1] == k for e in found) for k in c.CLASSES[1:]}
+    print(f"event found in {len(found)} of {len(rows)} scans, median delay "
+          f"{np.median([e[0] - args.change_line for e in found]) if found else math.nan:g} lines; kind named (true: "
+          f"abrupt_fracture) {kinds}; tip grade given in {sum(bool(r['changed']['grades']) for r in rows)}; alarm limited by "
+          f"the tip in {sum(any(x[1] == 'tip' for x in r['changed']['alarms']) for r in rows)}; false events "
+          f"{sum(len(r['changed']['events']) - (e is not None) for r, e in zip(rows, firsts))} in the scans with the "
+          f"change, {sum(len(r['fresh']['events']) for r in rows)} in {len(rows)} scans with a fresh tip")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

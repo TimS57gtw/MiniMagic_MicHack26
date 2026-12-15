@@ -403,7 +403,8 @@ def draw(view: ScanView, fig: Figure | None = None, *, upto_line: int | None = N
                       title=f"Tip estimate after line {max(view.lines_done - 1, 0)}")
         else:
             _draw_tip(fig, _SLOT_TIP[0], hd.nominal_tip or NOMINAL_TIP, px, name="tip", cmap=_TIP_OLD,
-                      title="Nominal tip (no estimate in the log yet)")
+                      title="Nominal tip (no estimate since the event)" if view.events
+                      else "Nominal tip (no estimate in the log yet)")
         before = next((ev for ev in reversed(view.events) if ev.tip_before is not None), None)
         if before is not None:
             _draw_tip(fig, _SLOT_TIP[1], before.tip_before, px, name="tip_before", cmap=_TIP_OLD,
