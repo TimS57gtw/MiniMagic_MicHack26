@@ -130,3 +130,9 @@ simulator is accepted ([track B](plans/track-b-sim-control.md), package B1w).
 Track T session on PC 3: env, Auburn package and PyTorch 2.15.0 (conda-forge `cuda134_mkl`) installed;
 `scratches/torch_check.py` and all twelve self-checks pass. `environment.yml` now lists `pytorch=*=cuda*`.
 Details and install gotchas: [track T](plans/track-t-transformer.md).
+
+## [2026-12-15T17:40:00+01:00] build | Track T: T1 data pipeline, model, first overnight run (PC 3)
+New `copilot/learned/` (`tipnet`, `data`, `train`; self-checks pass) and `scratches/t1_overfit.py`. 129,600 windows
+built from track A's lists; query-token heads replaced by pooling after they learned nothing; run `t1_run1` started
+17:37 (9 h budget). Details: [track T](plans/track-t-transformer.md). Correction: the previous entry's time
+17:20 should read about 16:58.
