@@ -25,6 +25,10 @@ from copilot.features.lines import FEATURES, LAGS, LineMeasurer
 
 MODEL = Path(__file__).with_name("model_v1.npz")
 FIRST_LINE = 103  # earliest onset the generator draws; p_deg is 0 before it
+# Alarm level for submissions (blind_submit.py --tau): median over 300 draws of the highest final p_deg of 10 of
+# our held-back clean scans (7 analytic + 3 sparse), stored model, no gate (results/track_a/c3_full_measure.py).
+# Accepted with it: the two clean SimuScan bacteria val scans alarm. Recompute after every refit.
+TAU = 0.886
 N_DROP = 2 * len(LAGS)  # measured drops (drop2_h, drop1_h)
 N_ALL = 3 * len(LAGS)   # plus asym_h = log(drop2_h / rise2_h): top against valley sharpness
 _RISE = FEATURES.index("rise2_1")
@@ -204,24 +208,22 @@ def predict(X: np.ndarray, trees: tuple) -> np.ndarray:
 
 
 @numba.njit(cache=True)
-def accumulate(score: np.ndarray, info: np.ndarray, smooth: int) -> np.ndarray:
+def accumulate(score: np.ndarray, smooth: int) -> np.ndarray:
     """p_deg per line from per-line tree scores (logits) of one scan.
 
-    The score is averaged over the last `smooth` informative lines, squashed, and p_deg is its running
-    maximum from line FIRST_LINE on. The detector does the same line by line (`TipEventDetector.step`).
+    The score is averaged over the last `smooth` lines (every line counts: a structure gate here hid events
+    that wipe out the relief, such as debris on a grating), squashed, and p_deg is its running maximum from
+    line FIRST_LINE on. The detector does the same line by line (`TipEventDetector.step`).
     """
     ring = np.zeros(smooth)
     p = np.zeros(score.size)
-    n = 0
     total = 0.0
     best = 0.0
     for y in range(score.size):
-        if info[y]:
-            total += score[y] - ring[n % smooth]
-            ring[n % smooth] = score[y]
-            n += 1
-        if y >= FIRST_LINE and n > 0:
-            m = min(max(total / min(n, smooth), -30.0), 30.0)
+        total += score[y] - ring[y % smooth]
+        ring[y % smooth] = score[y]
+        if y >= FIRST_LINE:
+            m = min(max(total / min(y + 1, smooth), -30.0), 30.0)
             best = max(best, 1.0 / (1.0 + math.exp(-m)))
         p[y] = best
     return p
@@ -254,7 +256,6 @@ class TipEventDetector:
         model = load_model()
         self._det, self._cls, self._smooth = model["det"], model["cls"], model["smooth"]
         self._ring = np.zeros(self._smooth)
-        self._n = 0
         self._total = 0.0
         self._p = 0.0
         self._raw = np.zeros(1)
@@ -267,13 +268,11 @@ class TipEventDetector:
         _temporal(f, int(y), self._px, self._S, self._g, self._x)
         x = self._x.astype(np.float32).astype(np.float64)
         _trees(x, *self._det, self._raw)
-        if x[3] > 0.0:
-            slot = self._n % self._smooth
-            self._total += self._raw[0] - self._ring[slot]
-            self._ring[slot] = self._raw[0]
-            self._n += 1
-        if y >= FIRST_LINE and self._n > 0:
-            m = min(max(self._total / min(self._n, self._smooth), -30.0), 30.0)
+        slot = y % self._smooth
+        self._total += self._raw[0] - self._ring[slot]
+        self._ring[slot] = self._raw[0]
+        if y >= FIRST_LINE:
+            m = min(max(self._total / min(y + 1, self._smooth), -30.0), 30.0)
             self._p = max(self._p, 1.0 / (1.0 + math.exp(-m)))
         _trees(x, *self._cls, self._raw_cls)
         return self._p, class_probs(self._p, self._raw_cls)
@@ -316,7 +315,7 @@ def _self_check() -> None:
     assert np.array_equal(p[:cut], p3) and np.array_equal(probs[:cut], probs3), "output depends on later lines"
     model = load_model()
     X = temporal_scan(measure_scan(trace, retrace, lab["pixel_size_nm"]).astype(np.float32), lab["pixel_size_nm"])
-    offline = accumulate(predict(X, model["det"])[:, 0], X[:, 3] > 0, model["smooth"])
+    offline = accumulate(predict(X, model["det"])[:, 0], model["smooth"])
     assert np.array_equal(p, offline), "the detector class and the training path differ"
     print(f"{lab['scan_id']} (class {lab['degradation_class']}, onset {lab['onset_line']}): p_deg at the onset "
           f"{p[lab['onset_line'] - 1]:.3f}, 20 lines later {p[min(lab['onset_line'] + 20, p.size - 1)]:.3f}, "

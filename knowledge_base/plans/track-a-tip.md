@@ -340,10 +340,27 @@ request).
     0.977/0.977 -> 0.984/0.962, so val-tau misses get worse (13 -> 15); clean medians per kind unchanged. Reason
     (subagent's inference): in those scenes sharp objects do not come back, so "no recovery" equals blunting. One
     fit per arm, refit noise unknown. Big cache `c2_rows.npz` (1.4 GB) can be deleted.
-- **Next (2026-12-15 18:36, awaiting the user's answer):** proposal in the [latest
-  snapshot](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md): remove the gate; add the next-line
-  "vanish*struct" catastrophic detector OR-ed after checking its gain beyond the no-gate version; alarm level from
-  our clean scans (about 0.88); candidate 2 only after a refit-noise check. Older text of this bullet follows.
+- **Next, agreed by the user 2026-12-15 about 18:45** (proposal in the [latest
+  snapshot](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md), all five steps as recommended): (1) remove
+  the gate; (2) add the next-line "vanish*struct" catastrophic detector OR-ed with the trees, after checking its gain
+  beyond the no-gate version on the full tune lists; (3) alarm level from our clean scans (about 0.88), accepting the
+  two clean bacteria val alarms; (4) candidate 2 left out unless a second refit per arm shows its gain beats refit
+  noise; (5) then Villarrubia in `finalize`, the contracts adapter, the A4 tracker. Older text of this bullet follows.
+- **Steps 1-3 done** (2026-12-15 evening, session `Tim-A-Tip`, PC Tim; model unchanged, `model_v1.npz` of the refit).
+  (1) Gate removed in `accumulate` (signature now `(score, smooth)`, `train.py` adjusted) and
+  `TipEventDetector.step`; self-check passes. Old probe scripts in `results/track_a/` that call `accumulate` with
+  `info` no longer run unchanged. (2) Catastrophic "vanish*struct" detector measured on the full lists
+  (`results/track_a/c3_full_measure.py`, module `results/track_a/c3_vanish.py`, log
+  `../HackathonNSF_ext/copilot_data/c3_full_measure.log`): threshold just above the highest of 2250 held-back
+  clean scans is 0.71 (the probe's 300 scans gave a lower one); beyond the no-gate trees it adds **0** detections on
+  `tune`, `tune_sparse` and val, only fires 1-8 lines earlier on 10 / 12 / 4 scans already found. **Not built**
+  (agreed rule). (3) `TAU = 0.886` in `copilot/detect/tip_event.py` (draw rule on held-back clean scans, no gate).
+  Official val through the harness, audit passed: **tau 0.886: FAR 0.20 (the two clean bacteria / SimuScan scans),
+  missed 7 of 40, premature 2, latency median 35 / mean 138, macro-F1 0.639**; tau from val 0.9771: FAR 0, missed
+  12, median 55, F1 0.658. Offline at 0.886: `tune` missed 57 of 480, 6 of 120 clean alarms, median 41;
+  `tune_sparse` missed 196, 7 of 120 clean alarms, median 184. Rerun: `python -m copilot.official.scoring
+  copilot.detect.tip_event:TipEventDetector val 0.886` (third argument = fixed tau, new).
+  Step 4 (candidate 2 refit noise: second refit per arm on rows at line phase +3) running in a subagent.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows

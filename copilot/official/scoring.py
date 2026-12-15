@@ -167,7 +167,9 @@ def _self_check() -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        full = score(sys.argv[1], split=sys.argv[2] if len(sys.argv) > 2 else "val")
+        # python -m copilot.official.scoring pkg.module:Class [split] [tau]   (no tau: calibrated on the split)
+        full = score(sys.argv[1], split=sys.argv[2] if len(sys.argv) > 2 else "val",
+                     tau=float(sys.argv[3]) if len(sys.argv) > 3 else None)
         print(summary(full))
         print(json.dumps({k: v for k, v in full.items() if k != "per_scan"}, indent=1))
     else:
