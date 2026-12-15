@@ -169,6 +169,10 @@ evaluates its sparse part on the old surfaces. Version 2 sparse windows are buil
 11 GB, no errors; differ from version 1 as expected) in `<data>/learned/windows_v2/`, the old ones stay in place
 for `t1_run1`. The next run needs the non-sparse shards of `windows/` and the sparse ones of `windows_v2/`: either
 use `train.py --data <data>/learned/windows,<data>/learned/windows_v2` (done 18:25).
+Orchestrator, relayed by the user (2026-12-15 about 20:00): `t1_run1` trains on older data than the rest of the
+project (sparse version 1). The user's view: that can help as well. So the next run may train on both versions
+(more variety) instead of replacing version 1; `data.shards` currently takes each list from one folder only, so this
+needs a small change (both folders for the sparse lists, evaluation on version 2).
 
 **Open (T1/T2):** read `t1_run1` in the morning and rerun the official val score with its final model; the next run
 uses `--data <data>/learned/windows,<data>/learned/windows_v2`; the macro-F1 ideas above; the first accuracy
