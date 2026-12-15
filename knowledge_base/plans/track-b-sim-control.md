@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: P0.1, P0.2, B1 and B2 (first version) done; B1w and C1 next. Updated: 2026-12-15 (written by the planning session on PC Nick as
+Status: P0.1, P0.2, B1 and B2 (first version) and B1w done; C1 running. Updated: 2026-12-15 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -94,5 +94,16 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
     10 Hz the mean error is 2 to 8 times larger on the edge mask than off it, which is what the speed planner uses.
 - B2 first version done: `python -m copilot.viewer <log> [--out x.png|x.gif] [--follow]`, `--demo`, `--selfcheck`.
   The demo log uses an oracle estimator (it reads the truth), so its figure is a layout demo, not a result.
-- Next: B1w (model above; track Q relies on height + error = contact height in the default mode, tell Q before the
-  error channel's meaning changes), C1 speed planner, M1 MCP server.
+- P0.1's done-check holds on all three PCs (reported by Hack_Supervisor, 2026-12-15 evening).
+- B1w done: `LoopParams(mode="wave", wave_hz, wave_amp_nm, wave_scale)` in `afm_sim`, presets and
+  `silicon_wave_scan` in `copilot/samples/silicon_wave.py` (self-check `python -m copilot.samples.silicon_wave`).
+  Default mode bit-identical to the version before (track session's own comparison: 40 varied runs, 560 arrays).
+  - Error channel in wave mode: deflection at the wave's lowest point minus setpoint, nm, held per cycle;
+    height + error / wave_scale = contact height plus noise.
+  - Inside the real range (3 seeds): the 8 height statistics, error rms 0.178 nm, spectrum peak 174-219 Hz and the
+    half-power band. Not matched: trace/retrace error correlation -0.64 (data -0.69 to -0.82), track Q's g 0.71
+    (data 0.42-0.64; true value in the model 1), error density up to 8 % low at 200-600 Hz and 15 % high above
+    800 Hz. `SILICON_WAVE_LOOP_SCALED` (1.9) is an empirical fit without a known cause: not an explanation.
+  - Subagent findings, not rechecked: the 0.37 nm/mV error scale holds only for Albert (others about 0.29, 0.20,
+    0.18), so setpoints are 1.36-1.56 nm and amplitudes 11-17 nm; Ki from the spectra 656-1374 1/s.
+- Running: C1 speed planner with a resumable bench (subagent; candidate for tonight's job on PC Nick). Then M1.

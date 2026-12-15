@@ -26,6 +26,31 @@ Physics (per controller sample, period dt = 1 / sample_rate_hz)
   with the sample rate) enters before the controller. Optional white readout noise is added to the
   recorded height after the loop, independently for trace and retrace.
 
+Wave mode (opt-in, LoopParams(mode="wave")): an off-resonance oscillating mode such as Nanosurf's WaveMode.
+The default mode="contact" is the model above and is not affected. Once per oscillation cycle (wave_hz) the
+wave's lowest point meets the surface; that is the only moment at which the loop sees the sample:
+    trunc = clip(h + dist - z, 0, 2 * wave_amp_nm)        z = piezo position expressed as the height of the free
+                                                          wave's lowest point (centre minus amplitude)
+    e     = wave_scale * trunc + sensor_noise - setpoint_nm
+    the same PID as above, with the cycle time in place of dt; the new command is applied at the start of
+    the next cycle (half a cycle later) and held for one cycle; the piezo moves at the controller clock.
+- Error channel in wave mode: cantilever deflection at the lowest point of the last cycle minus the
+  setpoint, in nm of deflection, held between cycles and averaged over the pixel. With wave_scale = 1,
+  height + error = contact height (plus noise), as in contact mode; in general
+  height + error / wave_scale = contact height.
+- Off the surface trunc = 0, so the error saturates at -setpoint_nm; the largest error is
+  wave_scale * 2 * wave_amp_nm - setpoint_nm. d_max_nm is not used.
+- lost_* and out_of_contact_frac count samples in cycles that never touch the surface (the tip is off the
+  surface for most of every cycle in any case); saturated_frac counts cycles at trunc = 2 * wave_amp_nm;
+  peak_deflection_nm is the largest wave_scale * trunc.
+- The sensor noise keeps its density, with one sample per cycle (std = density * sqrt(wave_hz / 2)).
+- The command is a staircase with one step per cycle. A lightly damped piezo resonance at or near wave_hz
+  (the default f0_hz = 10 kHz is exactly there) is driven by it, and z at the touch then differs from the
+  mean z by about 1.3 * dz/dt / wave_hz. Use f0_hz = 0 or a resonance well away from wave_hz.
+- Simplifications: the surface is rigid, the waveform itself, the cantilever dynamics and the baseline
+  correction are not simulated. What WaveMode does inside a cycle is not documented; this is a generic
+  off-resonance loop (see `copilot/samples/silicon_wave.py` for the comparison with real data).
+
 Timeline of one line (all at the controller clock, sample i at local time i * dt):
     slow-axis step (turnaround_s): h moves linearly from the previous line's x = 0 to this line's x = 0
     trace:  pixels 0 .. n-1; inside pixel p the tip moves from p - 0.5 to p + 0.5, h is linear between
@@ -88,6 +113,12 @@ class LoopParams:
         Kp = 0.3; the exact limit depends on the controller clock, as on a real digital controller.
     slew_nm_s: rate limit of the command (0 = none). z_min_nm, z_max_nm: command range.
     sample_rate_hz: controller clock. Every pixel needs at least one sample.
+    mode: "contact" (default) or "wave" (module docstring, "Wave mode"); fixed during a scan. The other
+        fields are used in wave mode only:
+    wave_hz: oscillation frequency = update rate of the loop; sample_rate_hz must be a multiple (>= 2) of it.
+    wave_amp_nm: free amplitude A; the truncation is limited to 2 A.
+    wave_scale: nm of measured deflection per nm of truncation. 1 = a rigid, ideally calibrated lever. Any
+        other value is an empirical fit, not a model of a known effect. The loop gain is Ki * wave_scale.
     """
     Kp: float = 0.0
     Ki: float = 4000.0
@@ -101,9 +132,13 @@ class LoopParams:
     z_min_nm: float = -math.inf
     z_max_nm: float = math.inf
     sample_rate_hz: float = 50e3
+    mode: str = "contact"
+    wave_hz: float = 10e3
+    wave_amp_nm: float = 15.0
+    wave_scale: float = 1.0
 
     def __post_init__(self):
-        v = {f.name: float(getattr(self, f.name)) for f in fields(self)}
+        v = {f.name: float(getattr(self, f.name)) for f in fields(self) if f.name != "mode"}
         if any(math.isnan(x) for x in v.values()):
             raise ValueError("loop parameters must not be NaN")
         if min(v["Kp"], v["Ki"], v["Kd"], v["f0_hz"], v["slew_nm_s"]) < 0 or v["zeta"] <= 0:
@@ -112,6 +147,16 @@ class LoopParams:
             raise ValueError("need 0 < setpoint_nm < d_max_nm")
         if not (v["sample_rate_hz"] > 0 and v["fd_hz"] > 0 and v["z_min_nm"] < v["z_max_nm"]):
             raise ValueError("sample_rate_hz and fd_hz must be positive, z_min_nm < z_max_nm")
+        if self.mode not in ("contact", "wave"):
+            raise ValueError('mode must be "contact" or "wave"')
+        if self.mode == "wave":
+            if not (min(v["wave_hz"], v["wave_amp_nm"], v["wave_scale"]) > 0
+                    and v["setpoint_nm"] < 2 * v["wave_amp_nm"] * v["wave_scale"] < math.inf):
+                raise ValueError("wave mode needs wave_hz, wave_amp_nm, wave_scale > 0 and "
+                                 "setpoint_nm < 2 * wave_amp_nm * wave_scale")
+            ratio = v["sample_rate_hz"] / v["wave_hz"]
+            if not (ratio > 1.5 and abs(ratio - round(ratio)) < 1e-9 * ratio):
+                raise ValueError("wave mode needs sample_rate_hz = a whole multiple (>= 2) of wave_hz")
 
 
 @dataclass(frozen=True)
@@ -154,7 +199,8 @@ class LoopState:
     """Everything a line inherits from the past. `x` = [z, piezo velocity, command, integrator,
     derivative filter, previous error]; `flicker` = 1/f component values (nm); `h_last` = contact height
     under the tip when the previous line ended (NaN: nothing scanned yet); `height_ref_nm` = offset added
-    to z for the height channel."""
+    to z for the height channel; `wave` (wave mode only) = [samples into the current cycle, held error,
+    held command, held flags cycle lost / cycle saturated]."""
     scan_seed: int = 0
     line: int = 0
     t: float = 0.0
@@ -163,9 +209,11 @@ class LoopState:
     x: np.ndarray = field(default_factory=lambda: np.zeros(6))
     flicker: np.ndarray = field(default_factory=lambda: np.zeros(0))
     vib_phase: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    wave: np.ndarray = field(default_factory=lambda: np.zeros(5))
 
     def copy(self) -> "LoopState":
-        return replace(self, x=self.x.copy(), flicker=self.flicker.copy(), vib_phase=self.vib_phase.copy())
+        return replace(self, x=self.x.copy(), flicker=self.flicker.copy(), vib_phase=self.vib_phase.copy(),
+                       wave=self.wave.copy())
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -258,6 +306,101 @@ def _line_kernel(b, t0, inv_dur, hl, hc, hr, dt, Kp, Ki, Kd, a_d, sp, dmax, idea
             eseg[s] = np.nan
         nlost[s] = nl
     x[0] = z; x[1] = v; x[2] = clim; x[3] = integ; x[4] = deriv; x[5] = e_prev
+    return dpk, nsat
+
+
+@numba.njit(cache=True)
+def _wave_kernel(b, t0, inv_dur, hl, hc, hr, dt, ncyc, Kp, Ki, Kd, a_d, sp, scale, tmax, ideal, p00, p01, p10,
+                 p11, slew_step, zmin, zmax, x, w, noise, sigma, drift0, drift_step, vamp, vs, vc, vsd, vcd,
+                 fl, fl_scale, zseg, eseg, nlost):
+    """`_line_kernel` for wave mode: same segments, disturbances and outputs, but the surface is sensed at
+    one sample per cycle of `ncyc` samples (number ncyc // 2) and the command changes at the cycle start.
+    a_d and slew_step are per cycle, noise holds one value per cycle, w is `LoopState.wave`. x[2] is the
+    latest computed command, w[2] the one the piezo is following.
+    """
+    z = x[0]; v = x[1]; clim = x[2]; integ = x[3]; deriv = x[4]; e_prev = x[5]
+    ph = int(w[0]); e_held = w[1]; c_out = w[2]; lost = int(w[3]); sat = int(w[4])
+    if ph >= ncyc:
+        ph = 0
+    touch = ncyc // 2
+    tc = ncyc * dt
+    nv = vamp.size
+    use_fl = fl.size > 1
+    dpk = 0.0
+    nsat = 0
+    m_noise = 0
+    for s in range(b.size - 1):
+        zs = 0.0; es = 0.0; nl = 0
+        a = hl[s]; m = hc[s]; r = hr[s]
+        ts = t0[s]; iv = inv_dur[s]
+        for i in range(b[s], b[s + 1]):
+            if ph == touch:                           # lowest point of the wave: the only look at the surface
+                u = (i * dt - ts) * iv
+                if u < 0.5:
+                    h = a + (m - a) * (2.0 * u)
+                else:
+                    h = m + (r - m) * (2.0 * u - 1.0)
+                dist = drift0 + drift_step * i
+                for k in range(nv):
+                    dist += vamp[k] * vs[k]
+                if use_fl:
+                    pos = i * fl_scale
+                    j = int(pos)
+                    dist += fl[j] + (fl[j + 1] - fl[j]) * (pos - j)
+                trunc = h + dist - z
+                lost = 0; sat = 0
+                if trunc <= 0.0:                      # this cycle does not reach the surface
+                    trunc = 0.0; lost = 1
+                elif trunc >= tmax:                   # the whole wave is blocked
+                    trunc = tmax; sat = 1
+                d = scale * trunc
+                if d > dpk:
+                    dpk = d
+                e = d - sp
+                if sigma > 0.0:
+                    e += sigma * noise[m_noise]
+                    m_noise += 1
+                e_held = e
+                if Kd != 0.0:
+                    deriv += a_d * ((e - e_prev) / tc - deriv)
+                e_prev = e
+                di = Ki * e * tc
+                craw = Kp * e + integ + di + Kd * deriv
+                c = min(max(craw, zmin), zmax)
+                if slew_step > 0.0:
+                    c = min(max(c, clim - slew_step), clim + slew_step)
+                if c == craw or (craw > c and di < 0.0) or (craw < c and di > 0.0):
+                    integ += di
+                clim = c
+            for k in range(nv):                       # vibration phasors advance on every sample
+                sn = vs[k] * vcd[k] + vc[k] * vsd[k]
+                vc[k] = vc[k] * vcd[k] - vs[k] * vsd[k]
+                vs[k] = sn
+            zs += z
+            es += e_held
+            nl += lost
+            nsat += sat
+            ph += 1
+            if ph == ncyc:                            # next sample starts a cycle: apply the new command
+                ph = 0
+                c_out = clim
+            if ideal:
+                z = c_out
+            else:
+                dz = z - c_out
+                zn = c_out + p00 * dz + p01 * v
+                v = p10 * dz + p11 * v
+                z = zn
+        cnt = b[s + 1] - b[s]
+        if cnt > 0:
+            zseg[s] = zs / cnt
+            eseg[s] = es / cnt
+        else:
+            zseg[s] = np.nan
+            eseg[s] = np.nan
+        nlost[s] = nl
+    x[0] = z; x[1] = v; x[2] = clim; x[3] = integ; x[4] = deriv; x[5] = e_prev
+    w[0] = ph; w[1] = e_held; w[2] = c_out; w[3] = lost; w[4] = sat
     return dpk, nsat
 
 
@@ -406,6 +549,8 @@ class AFMSim:
         new = replace(self.loop, **gains) if isinstance(gains, dict) else gains
         if not isinstance(new, LoopParams):
             raise TypeError("gains must be a LoopParams or a dict of LoopParams fields")
+        if new.mode != self.loop.mode and not math.isnan(self._state.h_last):
+            raise ValueError("the feedback mode cannot change during a scan; call reset first")
         x = self._state.x
         x[3] += (self.loop.Kp - new.Kp) * x[5] + (self.loop.Kd - new.Kd) * x[4]
         self.loop = new
@@ -445,6 +590,7 @@ class AFMSim:
         n = row.size
         fs = float(p.sample_rate_hz)
         dt = 1.0 / fs
+        wave = p.mode == "wave"
         dw = _dwell_times(n, line_rate_hz, dwell, speed, fixed_line_time)
         if dw.min() * fs < 1.0:
             raise ValueError("tip too fast: a pixel gets less than one controller sample")
@@ -483,9 +629,11 @@ class AFMSim:
         vsd, vcd = np.sin(self._vib_w * dt), np.cos(self._vib_w * dt)
         drift0 = nz.drift_nm_s * t_line
         if first:                                       # only the first line starts in contact
-            z0 = row[0] + drift0 + float(np.sum(self._vib_amp * vs)) + float(st.flicker.sum()) - p.setpoint_nm
+            sp_h = p.setpoint_nm / p.wave_scale if wave else p.setpoint_nm       # setpoint in nm of height
+            z0 = row[0] + drift0 + float(np.sum(self._vib_amp * vs)) + float(st.flicker.sum()) - sp_h
             st.x[:] = (z0, 0.0, z0, z0, 0.0, 0.0)
-            st.height_ref_nm = p.setpoint_nm
+            st.wave[:] = (0.0, 0.0, z0, 0.0, 0.0)
+            st.height_ref_nm = sp_h
         if self._fl_sig.size:
             n_int = max(1, math.ceil(nsamp * dt / self._fl_dt))
             step = nsamp * dt / n_int
@@ -497,17 +645,27 @@ class AFMSim:
             fl_scale = n_int / nsamp
         else:
             fl, fl_scale = _EMPTY, 0.0
-        sigma = nz.sensor_pm_rthz * 1e-3 * math.sqrt(0.5 * fs)
-        noise = _rng(seed, _LINE, k, _SRC_SENSOR).standard_normal(nsamp) if sigma > 0 else _EMPTY
+        ncyc = round(fs / p.wave_hz) if wave else 1           # samples per feedback update
+        sigma = nz.sensor_pm_rthz * 1e-3 * math.sqrt(0.5 * (p.wave_hz if wave else fs))
+        n_noise = nsamp // ncyc + 1 if wave else nsamp
+        noise = _rng(seed, _LINE, k, _SRC_SENSOR).standard_normal(n_noise) if sigma > 0 else _EMPTY
 
         ideal, p00, p01, p10, p11 = _piezo_step(float(p.f0_hz), float(p.zeta), dt)
-        a_d = dt / (dt + 1.0 / (2 * math.pi * p.fd_hz))
+        a_d = ncyc * dt / (ncyc * dt + 1.0 / (2 * math.pi * p.fd_hz))
         zseg = np.empty(nseg); eseg = np.empty(nseg); nlost = np.empty(nseg, dtype=np.int64)
-        dpk, nsat = _line_kernel(b, edges[:-1], inv_dur, hl, hc, hr, dt, float(p.Kp), float(p.Ki),
-                                 float(p.Kd), a_d, float(p.setpoint_nm), float(p.d_max_nm), ideal,
-                                 p00, p01, p10, p11, float(p.slew_nm_s) * dt, float(p.z_min_nm),
-                                 float(p.z_max_nm), st.x, noise, sigma, drift0, nz.drift_nm_s * dt,
-                                 self._vib_amp, vs, vc, vsd, vcd, fl, fl_scale, zseg, eseg, nlost)
+        if wave:
+            dpk, nsat = _wave_kernel(b, edges[:-1], inv_dur, hl, hc, hr, dt, ncyc, float(p.Kp), float(p.Ki),
+                                     float(p.Kd), a_d, float(p.setpoint_nm), float(p.wave_scale),
+                                     2.0 * p.wave_amp_nm, ideal, p00, p01, p10, p11,
+                                     float(p.slew_nm_s) * ncyc * dt, float(p.z_min_nm), float(p.z_max_nm),
+                                     st.x, st.wave, noise, sigma, drift0, nz.drift_nm_s * dt, self._vib_amp,
+                                     vs, vc, vsd, vcd, fl, fl_scale, zseg, eseg, nlost)
+        else:
+            dpk, nsat = _line_kernel(b, edges[:-1], inv_dur, hl, hc, hr, dt, float(p.Kp), float(p.Ki),
+                                     float(p.Kd), a_d, float(p.setpoint_nm), float(p.d_max_nm), ideal,
+                                     p00, p01, p10, p11, float(p.slew_nm_s) * dt, float(p.z_min_nm),
+                                     float(p.z_max_nm), st.x, noise, sigma, drift0, nz.drift_nm_s * dt,
+                                     self._vib_amp, vs, vc, vsd, vcd, fl, fl_scale, zseg, eseg, nlost)
         st.t = t_line + nsamp * dt
         st.line = k + 1
         st.h_last = float(row[0])
@@ -952,6 +1110,57 @@ def _self_check() -> int:
            f"1/f distance noise (1 nm rms in 1 mHz-100 Hz): height PSD slope {slope:.2f} over 0.5-30 Hz, band power "
            f"{power:.2f} x the model; drift 0.05 nm/s recovered as {dfit:.4f} nm/s; readout 0.1 nm: height std "
            f"{ro_std:.4f} nm, trace-retrace correlation {ro_corr:+.3f}, error channel untouched")
+
+    # (n) wave mode ------------------------------------------------------------------------------------------
+    WV = LoopParams(mode="wave", setpoint_nm=1.5, f0_hz=0.0)
+    tc = 1.0 / WV.wave_hz
+    rate_h = np.abs(np.gradient(h)).max() * px_s          # fastest surface change, nm/s
+    tol_trk, tol_sum = rate_h * (1 / WV.Ki + 1.5 * tc), 0.6 * rate_h * tc   # lag + delay; age of the held error
+    cyc = round(WV.sample_rate_hz / WV.wave_hz)
+    wv = AFMSim(WV, NOISE_OFF).scan_line(h, pixel_size_nm=1.0, line_rate_hz=1.0)
+    w_flat = AFMSim(WV, NOISE_OFF).scan_line(np.full(n, 3.0), pixel_size_nm=1.0, line_rate_hz=1.0)
+    w_trk = max(np.abs(wv["height_trace"] - h).max(), np.abs(wv["height_retrace"] - h).max())
+    w_sum = np.abs(wv["height_trace"] + wv["error_trace"] - h)[8:-8].max()
+    w_still = max(np.abs(w_flat["height_trace"] - 3.0).max(), np.abs(w_flat["error_trace"]).max())
+    drop = np.zeros(n); drop[:512] = 100.0                # falls off a 100 nm cliff
+    w_off = AFMSim(WV, NOISE_OFF).scan_line(drop, pixel_size_nm=1.0, line_rate_hz=1.0)
+    off_px = w_off["lost_trace"] == 1.0
+    fall = -np.diff(w_off["height_trace"][off_px]) * px_s
+    w_up = AFMSim(WV, NOISE_OFF).scan_line(up, pixel_size_nm=1.0, line_rate_hz=1.0)
+    # one pixel = one controller sample, ideal piezo: the height channel shows every command change
+    step = np.zeros(1000); step[503:] = 1.0
+    w_raw = AFMSim(WV, NOISE_OFF, turnaround_s=0.0).scan_line(
+        step, pixel_size_nm=1.0, dwell=1.0 / WV.sample_rate_hz)
+    moves = np.nonzero(np.abs(np.diff(w_raw["height_trace"])) > 1e-12)[0] + 1
+    reads = np.nonzero(np.abs(np.diff(w_raw["error_trace"])) > 1e-12)[0] + 1
+    w_once = (moves[0] == 510 and reads[0] == 507 and np.all(np.diff(moves[:40]) == cyc)
+              and np.all(np.diff(reads[:40]) == cyc))
+    wrun = lambda seed: AFMSim(WV, nz).scan_image(rough, pixel_size_nm=1.0, line_rate_hz=3.7, scan_seed=seed)
+    w1, w2, w3 = wrun(11), wrun(11), wrun(12)
+    sim = AFMSim(WV, nz, scan_seed=11)
+    for y in range(9):
+        sim.scan_line(rough[y], pixel_size_nm=1.0, line_rate_hz=3.7)
+    saved = sim.get_state()
+    sim.scan_line(rough[0], pixel_size_nm=1.0, line_rate_hz=3.7)
+    sim.set_state(saved)
+    w9 = sim.scan_line(rough[9], pixel_size_nm=1.0, line_rate_hz=3.7)
+    w_det = (same(w1, w2) and not np.array_equal(w1["height_trace"], w3["height_trace"])
+             and np.array_equal(w9["height_trace"], w1["height_trace"][9])
+             and np.array_equal(w9["error_retrace"], w1["error_retrace"][9]))
+    s2 = AFMSim(replace(WV, wave_scale=2.0, Ki=WV.Ki / 2), NOISE_OFF).scan_line(h, pixel_size_nm=1.0, line_rate_hz=1.0)
+    w_scale = max(np.abs(s2["height_trace"] - wv["height_trace"]).max(),
+                  np.abs(s2["error_trace"] - 2 * wv["error_trace"]).max())
+    report("n", w_trk < tol_trk and w_sum < tol_sum and w_still < 1e-9 and wv["out_of_contact_frac"] == 0
+           and off_px.sum() > 10 and np.all(w_off["error_trace"][off_px] == -WV.setpoint_nm)
+           and np.abs(fall / (WV.Ki * WV.setpoint_nm) - 1).max() < 0.05
+           and w_up["peak_deflection_nm"] == 2 * WV.wave_amp_nm and w_once and w_det and w_scale < 1e-9,
+           f"wave mode ({WV.wave_hz / 1e3:g} kHz): smooth surface max|height-h| {w_trk:.4f} nm (tol {tol_trk:.3f}), "
+           f"|height+error-h| {w_sum:.4f} nm (tol {tol_sum:.3f}), flat surface {w_still:.0e} nm; after a 100 nm cliff the error is exactly "
+           f"-{WV.setpoint_nm} nm in all {off_px.sum()} lost pixels, fall {fall.mean():.0f} nm/s (Ki * setpoint = "
+           f"{WV.Ki * WV.setpoint_nm:.0f}); 100 nm step up: truncation stops at 2 A = {w_up['peak_deflection_nm']:g} nm; "
+           f"sample by sample the error and the command each change every {cyc} samples only, the command "
+           f"{moves[0] - reads[0]} samples after the reading; same seed bit-identical, state restore too; "
+           f"wave_scale 2 with Ki / 2: same height, doubled error")
 
     # (g) speed --------------------------------------------------------------------------------------------
     big = _rough((1, n), 5.0, 6.0, seed=21)[0] + np.where((x // 128) % 2 == 0, 0.0, 30.0)
