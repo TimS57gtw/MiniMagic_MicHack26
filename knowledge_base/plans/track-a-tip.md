@@ -591,8 +591,14 @@ request).
   (level 0.91-0.93), but the one at 0.970 still alarms. Reading (inference): clean and missed damaged scans overlap
   within the same kind of scene, so the level is not what limits us; the evidence is. Tested: a different level per
   scene type. Not tested: separate trees per scene type.
-- **Running:** double tip as a second top at the same lag on repeated object crossings
-  (subagent, `results/track_a/e3_twin_tops.py`; pass mark 40 of the double tips missed on `tune_sparse`).
+- **Classical double-tip check ("the image appears twice"): rejected** (2026-12-15, PC Tim; `results/track_a/e3_twin_tops.py eval`,
+  cache `../HackathonNSF_ext/copilot_data/e3/`). Second top at a constant lag per object crossing (3 variants) and
+  lag-stable autocorrelation peak (3 variants), causal, level at 2.3 % of 300 held-back clean scans. Found of the double
+  tips the stored detector misses: `tune_sparse` at most 5 of 104 (2-3 expected by chance; pass mark 40), `tune` at most
+  7 of 38; AUC on sparse scenes 0.48-0.56. Not a lack of objects: 102 of 104 have an object crossing after the onset,
+  83 a visible image change. Even with the true lag given, double tips rank at chance on the development scans. Reading
+  (inference): new objects in clean sparse scenes give equally strong repeated lags. Not tested: agreement of several
+  distinct objects. So no double-image input in the second retraining.
 - **Trace against retrace and abruptness** (`results/track_a/d3_trace_retrace.py`, 600 `tune` + 600 `tune_sparse`, from the
   true onset against clean scans, AUC, 0.5 = chance). In the official simulator both passes of a line share one tip
   and a change starts at a line boundary (`twin.py`, `tips.py`), so they never straddle a change. Trace-retrace
