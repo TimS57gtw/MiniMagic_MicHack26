@@ -52,26 +52,14 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-15T22:47:24+01:00 (session `Nick-Q-Quality`, PC Nick; successor: `Nick-Q-Quality_Continue`).
+Newest first. Updated: 2026-12-15T23:27:39+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
 down to about 5-6 nm; one scan tells how fine it can be trusted; feedback lag costs more than noise in all 40 scans.
 
-**1. Read the night job and report it to `Hack_Supervisor` before 08:00 on Wednesday, also if it failed.**
-- What: `copilot.quality.repeat_bench`, 3840 simulated pairs of scans (20 seeds, limit 2 h, estimated 45 min). Question:
-  does the one-scan prediction still match a repeat scan when noise, speed, gain, vibration, wander or tip change?
-- It runs detached (PC Nick, process 44444 started 22:20, `night.ps1`) and starts by itself when track B's process 14688
-  has ended. Folder `q_repeat_bench` next to the other external data: `night.txt` (start, report, exit code), `log.txt`
-  (progress), `pairs.csv` (one row per pair), `detached_test.txt` (a start test, ignore).
-- Not started or stopped early: the same command resumes it:
-  `conda run -n microhack python -m copilot.quality.repeat_bench --out <that folder> --workers 8 --seeds 20 --budget-min 120`.
-  Agree with track B first if its job runs. The report alone: the same with `--report` (add `--out`).
-- How to read the report, one line per sample class and axis: "|dev|" is prediction minus measured agreement; on the
-  real files it was 0.00 to 0.02 above 7.5 nm detail and up to 0.08 below. "rho" near 1: worse settings are ranked worse.
-  "with the truth" lower than "measured" is expected: loop damping returns in a repeat but is not the surface.
-- Expected weak spot, not a surprise: "vibration locked" repeats in every line and in both scans, so prediction and
-  repeat can agree although it is not structure. Small sample so far: 10 pairs, no conclusion. It makes no figure yet.
+**1. Night job: done and reported to `Hack_Supervisor` (2026-12-15, 23:25).** Result in "Simulated repeat scans" below.
+Open from it: the wording for the write-up, see "can be said" there.
 
 **2. Answers the users will ask for (Wednesday)**
 - What leads in the write-up: the repeat-scan check. It is evidence from the real data itself, without labels.
@@ -93,11 +81,49 @@ settings will come (users, 2026-12-15): on real data we cannot show that the gra
 tip grade is claimed with the true tip only, with the estimated tip as a demonstration for abrupt blunting;
 `line_level.py` stays out of the public repo until the users decide.
 
-**Figures fit for a report:** `results/track_q/report_card.png`, `results/track_q/repeat_figure.png`.
+**Figures fit for a report:** `results/track_q/report_card.png`, `results/track_q/repeat_figure.png`,
+`results/track_q/structured_misses.png` (simulation).
 
 **Scripts in `results/track_q/`** (usage in each docstring): `repeat_pairs.py` makes the JSON the others read (rerun
 2026-12-15: identical to the stored file), `report_card.py`, `repeat_figure.py`, `cleaning_test.py`, `levelling_test.py`,
-`smoothing_control.py`, `tip_damage.py`, `two_change_scans.py`. Anything that opens the Nanosurf files runs with `python -I`.
+`smoothing_control.py`, `structured_misses.py`, `tip_damage.py`, `two_change_scans.py`. Anything that opens the Nanosurf files runs with `python -I`.
+
+### Simulated repeat scans over many settings (night job, 2026-12-15, 23:12 to 23:25)
+**Simulation. Numbers from the job's own report and rows, not independently rerun.** `copilot.quality.repeat_bench`, 20
+seeds, 3840 pairs, 0 failed, 13 min, PC Nick at 230aa9f. Each pair: one spot scanned twice with the same settings and new
+noise. Agreement: 1 = identical. "Off" = size of prediction minus measured agreement over all detail sizes; "rank" =
+Spearman rho of the two per pair (says little where marked *, the measured agreement spans 0.07 or less).
+
+| Sample, what changes | Pairs | Off, median | Off, worst tenth from | Rank | Mean agreement, measured / with the truth |
+|---|---|---|---|---|---|
+| silicon, noise x gain x speed | 1600 | 0.006 | 0.067 | 0.98 | 0.77 / 0.77 |
+| silicon, vibration 50.3 Hz | 80 | 0.003 | 0.065 | 0.46 | 0.80 / 0.85 |
+| silicon, vibration locked to the line rate | 80 | 0.009 | 0.280 | 0.90 | 0.74 / 0.74 |
+| silicon, line wander | 60 | 0.002 | 0.018 | 0.27 * | 0.86 / 0.89 |
+| silicon, tip radius | 100 | 0.002 | 0.019 | 0.96 | 0.80 / 0.84 |
+| **structured, noise x gain x speed** | 1600 | 0.013 | **0.480** | **0.54** | **0.98 / 0.78** |
+| structured, vibration 50.3 Hz | 80 | 0.001 | 0.117 | 0.49 | 0.96 / 0.96 |
+| structured, vibration locked | 80 | 0.001 | 0.050 | 0.38 * | 0.99 / 0.98 |
+| structured, line wander | 60 | 0.003 | 0.065 | 0.97 | 0.83 / 0.87 |
+| structured, tip radius | 100 | 0.001 | 0.045 | 0.38 * | 0.99 / 0.98 |
+
+**Where the structured sample fails** (`results/track_q/structured_misses.png`, script `structured_misses.py` beside it):
+- Slow feedback with fast scanning, as guessed. Gain 500 or 1400 at 4 or 8 lines per second is a quarter of the pairs
+  and holds 79 % of the worst tenth. By gain 500 / 1400 / 4000 / 8000: 70 / 27 / 4 / 0.1 %. By speed 1 / 2 / 4 / 8 lines
+  per second: 4 / 14 / 30 / 52 %. Sensor noise plays no part (18 to 21 % at each of the five levels).
+- The prediction is too pessimistic about the repeat in 99.8 % of the worst tenth. Worst setting (gain 500, 8 lines per
+  second): repeat 0.92, predicted 0.44, truth 0.24. So it is still too optimistic about the truth.
+- 88 % of the worst tenth lies in scans where the tip is off the surface in more than 1 % of the pixels (39 % of all
+  scans). Likely reason (inference): the two passes then lose the surface on opposite sides of a step, so they disagree,
+  while a second scan repeats the same error.
+
+**Repeating is not being right.** Two scans can share the error of a slow loop. Equal averages on the silicon grid do not
+show the opposite: noise lowers scan against scan more than scan against truth, and can hide a shared error.
+
+**Can be said:** on simulated silicon the one-scan prediction follows the repeat scan over wide ranges of noise, gain, speed and
+tip radius, which supports the real-silicon result. **Cannot be said:** that it works for any sample or setting, that
+vibration locked to the line rate is recognised, or that detail which repeats is the true surface. Say "repeatable
+detail", not "true detail", and show the lag grade beside it.
 
 ### Report card of the 40 real files (2026-12-15, about 22:30; the must-have for the Nanosurf award)
 `results/track_q/report_card.png` and `.csv`, made by `report_card.py` there (under a minute). Medians per run:
@@ -115,8 +141,6 @@ tip grade is claimed with the true tip only, with the estimated tip as a demonst
   4.6 nm is the finest value the method can report at 2 nm per pixel, so Diana and Bob may be better than that.
 - Stated limits: the lag grade rests on the fitted scale of the error signal; no labels confirm the order; all files
   were taken with nearly the same settings.
-- Night job on PC Nick: `copilot.quality.repeat_bench` (simulated repeat scans over many settings), detached, waits for
-  track B's run; log `night.txt` in the folder `q_repeat_bench` next to the other external data.
 
 ### Signal against noise on the real data (user direction 2026-12-15: this is the core of 1.12)
 The real files have no quality label. **An independent repeat scan is the label:** Nanosurf scanned each spot 2 to 3
