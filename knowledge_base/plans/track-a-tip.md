@@ -502,6 +502,33 @@ request).
   - Kind, measured on our lists (`results/track_a/b2_kind_delay.py`, valid alarms with 256 lines left): right at the
     alarm line 142 of 305 (`tune`) / 78 of 214 (`tune_sparse`); 64 lines later 226 / 123; 128 lines later 249 / 133.
     So reading the kind later is worth building. Not built yet.
+- **Clean scans outside the official simulator alarm far more often** (track B's numbers, message 2026-12-15 evening;
+  not rerun here; tool `copilot/control/false_alarms.py`, arrives with the next sync). 96 clean scans each, same
+  surfaces and tips, tau 0.886: official output 2 alarms, track B's loop 28, track B's loop plus the official
+  simulator's confounders 13. At 0.971: track B's loop 9, with confounders 1. By surface (tau 0.886): bacteria 12 of
+  16, beads 7 of 16, gratings 0. Suspected by track B: lower noise (about 31 against 79 pm); most of the rest at
+  5 nm/px. Consequence: the official numbers stand, but no claim that the detector works on other simulators or real
+  scans at these levels. OPEN.
+- **Kind and validity, follow-up from track B** (same message, not rerun here): kind read from `class_probs` 64 lines
+  after the first event gives a tip grade in 12 of 12 demo scans (8 before). Invalid lines at 8 Hz come in blocks on
+  rows that cross features (mismatch ratio up to 7.5, between them about 1; at 3 Hz at most 2.7), so the fixed
+  `MISMATCH` = 5 discards informative rows. OPEN; scene `copilot.mcp.real.real_scene(seed=1, line_rate_hz=8.0)`.
+- **Track Q's tip grade on the new tracker** (`4107cb6`; numbers via `Hack_Supervisor` 2026-12-15 evening, not rerun
+  here). 12 two-change scans: second change within 31 lines in 7, 111-240 lines late in 3, not found separately in
+  2; 1 extra event left; abrupt blunting: grade within 0.05 in 11 of 12. **Gradual blunting got worse:** grade off by
+  0.12 median (before 0.04), too good by more than 0.1 in 6 of 12 shown grades (before 4 of 11). Track Q's untested
+  reading: the old false events cut a gradual change into pieces, now one segment averages over a changing tip; its
+  suggestion: estimate the tip from the latest lines during a gradual change. OPEN.
+- **Track B, correction and double tips** (message 2026-12-15 evening, code on origin/main `65aa1b0`; not rerun here).
+  The most likely class jumps from line to line after the event, so the "12 of 12" above was too good; track B now
+  averages `class_probs` from 32 lines after the event and first decides blunting + fracture against double tip +
+  debris (seeds 300-323, fracture to 15 nm: event 24 of 24, tip alarm 19 of 24, no false event). For our own kind
+  fix: average, do not read single lines. Seeds 400-423, 24 scans per damage, 512 lines, change at 200: fracture event
+  22, debris 24, **double tip 1**. Cause not checked by track B. Ours for comparison (tau 0.886, valid alarms): val 5 of
+  10, `tune` 80 of 120, `tune_sparse` 16 of 120, so double tips on sparse scenes are weak in the official simulator too.
+- **Waiting for the user (evening of 2026-12-15):** robustness retraining tonight (varied noise, track B's loop; the
+  supervisor recommends a quick check of the two suspected causes first); tracker fixes (kind read later, validity
+  limit, gradual blunting). Nothing started.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
   lobe offset); done, see above; (b) then the two-event tracker false events: done, see above;
