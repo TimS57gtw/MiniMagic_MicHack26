@@ -59,7 +59,7 @@ def run(F: np.ndarray, labels: list[dict], model: dict) -> tuple[np.ndarray, np.
     final = np.empty((F.shape[0], 5))
     for i, lab in enumerate(labels):
         X = te.temporal_scan(F[i], float(lab["pixel_size_nm"]))
-        p[i] = te.accumulate(te.predict(X, model["det"])[:, 0], X[:, 3] > 0, model["smooth"])
+        p[i] = te.accumulate(te.predict(X, model["det"])[:, 0], model["smooth"])
         final[i] = te.class_probs(p[i, -1], te.predict(X[-1:], model["cls"])[0])
     return p, final
 

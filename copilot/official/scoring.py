@@ -16,7 +16,10 @@ The detector is named as "package.module:Class" so worker processes can import i
 Emulator location: env AUBURN_ROOT, else ../HackathonNSF_ext/auburn/src next to this repo.
 Also runs with the env's python.exe started directly (the module puts the env's DLL folder first, see below).
 
-ponytail: no radius/surface RMSE: the package ships no truth archives. Add when truth is regenerated (A3).
+Radius and surface RMSE: the package ships no truth archives, so truth is regenerated from the labels
+(`_reconstruction_rmse`): radius for every class 1-2 scan, surface only for analytic scenes (34 of the 40
+degraded val scans; the afMLevel and SimuScan source images are not in the package). The organisers' val means
+(WP4 baseline_t009_scores.json) cover all 40, so our surface mean is over a subset.
 """
 from __future__ import annotations
 
@@ -40,6 +43,7 @@ REPO = Path(__file__).resolve().parents[2]
 AUBURN_ROOT = Path(os.environ.get("AUBURN_ROOT", REPO.parent / "HackathonNSF_ext" / "auburn" / "src"))
 BASELINE = "evaluation.baseline:BaselineDetector"
 AUDIT_SEED = 20261203  # default of the official CLI
+WORKERS = int(os.environ.get("SCORE_WORKERS", 8))  # worker processes; lower it when the PC is shared
 
 
 def _setup_path() -> None:
@@ -84,7 +88,7 @@ def load_scan(entry: dict) -> tuple[np.ndarray, np.ndarray, dict]:
 
 def _run_one(job: tuple) -> dict:
     """Worker: run one scan through the official harness and its replay audit; return a metrics record."""
-    spec, entry, cuts, seed, leak, fast = job
+    spec, entry, cuts, seed, leak, fast, truth = job
     _setup_path()
     from evaluation import harness
     from evaluation.score import audit_cuts
@@ -98,27 +102,79 @@ def _run_one(job: tuple) -> dict:
     chosen = audit_cuts(entry["scan_id"], trace.shape[0], cuts, seed)
     harness.audit_causality(factory, trace, retrace, info, result, chosen, seed=seed, leak=leak)
     lab = entry["labels"]
-    return {"scan_id": entry["scan_id"], "split": entry["split"],
-            "degradation_class": lab["degradation_class"], "onset_line": lab["onset_line"],
-            "n_lines": int(result["p_deg"].size), "p_deg": result["p_deg"],
-            "final_class_probs": result["class_probs"][-1], "audit_cuts": chosen}
+    record = {"scan_id": entry["scan_id"], "split": entry["split"],
+              "degradation_class": lab["degradation_class"], "onset_line": lab["onset_line"],
+              "n_lines": int(result["p_deg"].size), "p_deg": result["p_deg"],
+              "final_class_probs": result["class_probs"][-1], "audit_cuts": chosen,
+              "finalize": sorted(result["outputs"])}
+    if truth:
+        record.update(_reconstruction_rmse(entry, trace, retrace, result["outputs"]))
+    return record
+
+
+def _true_radius(lab: dict) -> np.ndarray:
+    """Scored radius per line, max(R, plateau radius) (spec section 4), from the label's tip schedule alone."""
+    from copilot.official.datasets import _sim
+    _, tips, _ = _sim(fast=False)
+    kind = tips.CLASSES[lab["degradation_class"]]
+    schedule = tips.tip_schedule(kind, lab["onset_line"], **({} if kind == "clean" else lab["tip_params"]))
+    return np.array([max(s.radius_nm, s.plateau_radius_nm) for s in schedule], np.float32)
+
+
+def _reconstruction_rmse(entry: dict, trace: np.ndarray, retrace: np.ndarray, outputs: dict) -> dict:
+    """radius_rmse / surface_rmse of one degraded scan against regenerated truth, as `score.py score`.
+
+    Missing finalize outputs get the organisers' defaults (`score.py run`): nominal radius, mean of the two
+    channels. The true radius needs only the label (tip schedule), so every class 1-2 scan gets one. The true
+    surface comes from `datasets.generate` and only for analytic scenes (the package ships no afMLevel or
+    SimuScan source image); it is used only if the regenerated trace and retrace equal the official ones bit for
+    bit and the surface matches the manifest's surface_sha256, otherwise this raises.
+    """
+    import hashlib
+    from evaluation import metrics
+    from copilot.official.datasets import generate
+    lab = entry["labels"]
+    onset = int(lab["onset_line"])
+    if onset < 0:
+        return {}
+    out = {}
+    if lab["degradation_class"] in metrics.RADIUS_CLASSES:
+        radius = outputs.get("tip_radius_per_line",
+                             np.full(trace.shape[0], float(lab.get("nominal_R0_nm", 2.0)), np.float32))
+        out["radius_rmse"] = metrics.radius_rmse(radius, _true_radius(lab), onset)
+    if lab["sample_source"] != "analytic":
+        return out
+    gen = generate(lab)
+    if not (np.array_equal(gen["height_trace"], trace) and np.array_equal(gen["height_retrace"], retrace)):
+        raise AssertionError(f"{entry['scan_id']}: regenerated scan differs from the official one")
+    if hashlib.sha256(np.ascontiguousarray(gen["true_surface"], np.float32).tobytes()).hexdigest() \
+            != lab["surface_sha256"]:
+        raise AssertionError(f"{entry['scan_id']}: regenerated true surface does not match surface_sha256")
+    if "radius_rmse" in out:
+        assert np.array_equal(gen["tip_radius_per_line"], _true_radius(lab))
+    mean = (0.5 * (trace.astype(np.float64) + retrace)).astype(np.float32)
+    out["surface_rmse"] = metrics.surface_rmse(outputs.get("surface", mean), gen["true_surface"], onset)
+    return out
 
 
 def score(detector: str, split: str = "val", *, tau: float | None = None,
           tau_splits: tuple[str, ...] | None = None, audit_cuts: int = 1, audit_seed: int = AUDIT_SEED,
-          workers: int = 8, limit: int = 0, leak: bool = False, fast: bool = False) -> dict:
+          workers: int = WORKERS, limit: int = 0, leak: bool = False, fast: bool = False,
+          truth: bool = True) -> dict:
     """Run `detector` over a split through the official harness with the replay audit; return the report.
 
     tau: fixed threshold, or None to calibrate (FAR <= 5 %) on the clean scans of `tau_splits`
     (default: the scored split, the organisers' "tau from val"; the spec's rule is ("train", "val")).
     Raises harness.CausalityError / ProtocolError if the audit fails. `leak` is the organisers' deliberate
     break (lines handed out as views), for testing the audit. `limit` scores only the first scans.
-    The report is `metrics.score_scans` output plus "detector", "tau_splits", "causality_audit".
+    The report is `metrics.score_scans` output plus "detector", "tau_splits", "causality_audit", and with
+    `truth` the radius/surface RMSE against regenerated truth (see `_reconstruction_rmse`; finalize outputs a
+    detector does not give are scored with the organisers' defaults) plus "reconstruction_by_class".
     """
     _setup_path()
     from evaluation import metrics
     splits = [split] + [s for s in (tau_splits or ()) if s != split] if tau is None else [split]
-    jobs = [(detector, e, audit_cuts, audit_seed, leak, fast)
+    jobs = [(detector, e, audit_cuts, audit_seed, leak, fast, truth)
             for s in splits for e in (load_entries(s)[:limit] if limit else load_entries(s))]
     if workers > 1:
         with ProcessPoolExecutor(workers) as pool:
@@ -132,6 +188,12 @@ def score(detector: str, split: str = "val", *, tau: float | None = None,
     report = metrics.score_scans([r for r in records if r["split"] == split], tau)
     report.update(detector=detector, split=split, tau_splits=list(tau_splits or (split,)),
                   causality_audit=f"passed ({audit_cuts} cut(s) per scan, seed {audit_seed})")
+    if truth:
+        mine = [r for r in records if r["split"] == split]
+        report["finalize_outputs"] = sorted({k for r in mine for k in r["finalize"]})
+        report["reconstruction_by_class"] = {
+            str(c): {key: metrics._summary([r[key] for r in mine if r["degradation_class"] == c and key in r])
+                     for key in ("radius_rmse", "surface_rmse")} for c in range(1, metrics.N_CLASSES)}
     return report
 
 
@@ -141,7 +203,10 @@ def summary(report: dict) -> str:
     return (f"{report['detector']} on {report['split']}: tau {report['tau']:.4f}, "
             f"FAR {report['false_alarm_rate_clean']:.2f}, missed {o['missed']}, premature {o['premature']}, "
             f"valid {o['valid']} of {lat['n']}, latency median {lat['median']} / mean {lat['mean']:.1f} lines, "
-            f"macro-F1 {report['macro_f1']:.3f}")
+            f"macro-F1 {report['macro_f1']:.3f}" + "".join(
+                f", {name} {report[key]['mean']:.3f} nm (median {report[key]['median']:.3f}, n {report[key]['n']})"
+                for name, key in (("radius RMSE", "radius_rmse_nm_classes_1_2"),
+                                  ("surface RMSE", "surface_rmse_nm_degraded")) if report[key]["n"]))
 
 
 def _self_check() -> None:
@@ -162,12 +227,19 @@ def _self_check() -> None:
                 "macro_f1", "confusion_true_by_predicted"):
         assert report[key] == want[key], f"{key}: {report[key]} != organisers' {want[key]}"
     assert report["trigger_outcomes_degraded"]["missed"] == 38 and report["latency_lines"]["median"] == 357.5
+    # regenerated truth: the radius covers all 20 class 1-2 scans, so it must give the organisers' number
+    got, ref = report["radius_rmse_nm_classes_1_2"], want["radius_rmse_nm_classes_1_2"]
+    assert got["n"] == ref["n"] == 20 and np.isclose(got["mean"], ref["mean"], rtol=1e-9, atol=0) \
+        and np.isclose(got["median"], ref["median"], rtol=1e-9, atol=0), f"radius RMSE {got} != organisers' {ref}"
+    assert report["surface_rmse_nm_degraded"]["n"] == 34  # analytic scenes only
     print("all checks passed")
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        full = score(sys.argv[1], split=sys.argv[2] if len(sys.argv) > 2 else "val")
+        # python -m copilot.official.scoring pkg.module:Class [split] [tau]   (no tau: calibrated on the split)
+        full = score(sys.argv[1], split=sys.argv[2] if len(sys.argv) > 2 else "val",
+                     tau=float(sys.argv[3]) if len(sys.argv) > 3 else None)
         print(summary(full))
         print(json.dumps({k: v for k, v in full.items() if k != "per_scan"}, indent=1))
     else:

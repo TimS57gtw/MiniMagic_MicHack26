@@ -37,16 +37,19 @@ from copilot.official import scoring  # first: sets the DLL folder
 import numba
 import numpy as np
 
-from a2_info_weight_probe import evaluate
+from a2_info_weight_probe import evaluate, pool_scan
 from copilot.detect import tip_event as te
 from copilot.detect.train import VISIBLE_NM, fit_trees
 from copilot.features.build import DATA, load
 from copilot.features.lines import FEATURES, measure_scan
 
+# --phase P (default 0): detection rows from line FIRST_LINE + (i + P) % 6; P != 0 writes caches with suffix _pP
+PHASE = int(sys.argv[sys.argv.index("--phase") + 1]) if "--phase" in sys.argv else 0
+SUF = f"_p{PHASE}" if PHASE else ""
 VAL = DATA / "c2_val_measurements.npz"
-ROWS = DATA / "c2_rows.npz"
-MODEL = {arm: DATA / f"c2_model_{arm}.npz" for arm in ("base", "irrev")}
-SCORES = DATA / "c2_scores.npz"
+ROWS = DATA / f"c2_rows{SUF}.npz"
+MODEL = {arm: DATA / f"c2_model_{arm}{SUF}.npz" for arm in ("base", "irrev")}
+SCORES = DATA / f"c2_scores{SUF}.npz"
 DROP_COLS = np.array([FEATURES.index(f"{k}_{h}") for k in ("drop2", "drop1") for h in (1, 2, 4, 8)])
 WINDOWS = (8, 32, 128)
 N_NEW = len(DROP_COLS) * (len(WINDOWS) + 1)
@@ -127,7 +130,7 @@ def build_rows() -> None:
             F, vis, labels = F[:len(labels) // 2], vis[:len(labels) // 2], labels[:len(labels) // 2]
         for i, lab in enumerate(labels):  # list sizes are multiples of 6, so i % 6 matches train._rows
             X = features(F[i], float(lab["pixel_size_nm"]))
-            lines = np.arange(te.FIRST_LINE + i % 6, X.shape[0], 6)
+            lines = np.arange(te.FIRST_LINE + (i + PHASE) % 6, X.shape[0], 6)
             seen = np.maximum.accumulate(vis[i]) > VISIBLE_NM
             cls, onset = lab["degradation_class"], lab["onset_line"]
             keep = lines[(lines < onset) | seen[lines]] if cls else lines
@@ -204,7 +207,7 @@ def report() -> None:
             P = {}
             for k in L:
                 s, info = a[f"{k}_{arm}_s"].astype(float), a[f"{k}_info"]
-                P[k] = np.stack([te.accumulate(s[i], info[i] if gate else np.ones(s.shape[1], bool), 1)
+                P[k] = np.stack([pool_scan(s[i], info[i].astype(float), 0.0, 0.0) if gate else te.accumulate(s[i], 1)
                                  for i in range(len(s))])
             top = np.r_[P["clean_calib"][:, -1], P["clean_sparse"][:, -1]]
             medians[(arm, gate)] = [float(np.median(top[[lab["sample_category"] == c for lab in clean_labs]]))
@@ -229,7 +232,7 @@ if __name__ == "__main__":
     if not VAL.exists():
         build_val()
         print(f"val measured {time.time() - t0:.0f} s", flush=True)
-    if not ROWS.exists():
+    if not ROWS.exists() and not all(m.exists() for m in MODEL.values()):
         build_rows()
         print(f"rows built {time.time() - t0:.0f} s", flush=True)
     for arm in MODEL:
@@ -238,4 +241,6 @@ if __name__ == "__main__":
     if not SCORES.exists():
         build_scores()
         print(f"scored {time.time() - t0:.0f} s", flush=True)
+        if PHASE and ROWS.exists():
+            ROWS.unlink()  # 1.4 GB; models are kept
     report()
