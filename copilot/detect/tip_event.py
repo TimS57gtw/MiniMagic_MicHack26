@@ -6,7 +6,7 @@
 
     conda run -n microhack --no-capture-output python -m copilot.detect.tip_event   # self-check, official val
 
-Per line: the 22 measurements of `copilot.features.lines.LineMeasurer` -> temporal features (`_temporal`:
+Per line: the measurements of `copilot.features.lines.LineMeasurer` -> temporal features (`_temporal`:
 levels of the log drops over 2/8/32/128 informative lines against references from earlier in the same scan,
 a CUSUM per drop, spikes, ghost) -> boosted trees for "the tip has changed and it shows" -> p_deg = running
 maximum of the smoothed tree score (0 before line FIRST_LINE). Class probabilities come from a second set of
@@ -25,7 +25,9 @@ from copilot.features.lines import FEATURES, LAGS, LineMeasurer
 
 MODEL = Path(__file__).with_name("model_v1.npz")
 FIRST_LINE = 103  # earliest onset the generator draws; p_deg is 0 before it
-N_DROP = 2 * len(LAGS)
+N_DROP = 2 * len(LAGS)  # measured drops (drop2_h, drop1_h)
+N_ALL = 3 * len(LAGS)   # plus asym_h = log(drop2_h / rise2_h): top against valley sharpness
+_RISE = FEATURES.index("rise2_1")
 LAG, LONG, RECENT, GLAG = 48, 128, 8, 64  # informative lines (LAG, LONG), lines (RECENT, GLAG)
 PER_DROP = ("e8_ref", "e32_ref", "e2_e32", "e128_long", "e32_max", "e32", "cusum", "q32_ref")
 _DROPS = FEATURES[6:6 + N_DROP]
@@ -33,7 +35,8 @@ _GLOBAL = ("px", "y", "n_info", "info", "sigma", "log_relief", "relief_frac", "n
            "n_tops_e32_e128", "up_innov", "down_innov", "up_recent", "down_recent", "up_e32", "down_e32",
            "para_e32_e128", "ghost", "ghost_rho", "ghost_rise", "ghost_du", "ghost_dv", "ghost_steady",
            "info_frac")
-NAMES: tuple[str, ...] = (*_GLOBAL, *(f"{d}:{s}" for d in _DROPS for s in PER_DROP))
+NAMES: tuple[str, ...] = (*_GLOBAL, *(f"{d}:{s}" for d in (*_DROPS, *(f"asym_{h}" for h in LAGS))
+                                       for s in PER_DROP))
 N_GLOBAL, N_PER = len(_GLOBAL), len(PER_DROP)
 # rows of the per-drop state S; the three rings follow
 _E2, _E8, _E32, _E128, _Q32, _Q128, _CSUM, _MAX, _SCALE, _CUS, _RING = range(11)
@@ -46,7 +49,7 @@ _G = _GRING + 2 * RECENT + GLAG
 
 def new_state() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Fresh state of `_temporal`: per-drop sums and rings, scalars and rings, the held feature vector."""
-    return np.zeros((_ROWS, N_DROP)), np.zeros(_G), np.zeros(len(NAMES))
+    return np.zeros((_ROWS, N_ALL)), np.zeros(_G), np.zeros(len(NAMES))
 
 
 @numba.njit(cache=True)
@@ -109,9 +112,13 @@ def _temporal(f: np.ndarray, y: int, px: float, S: np.ndarray, g: np.ndarray, x:
     if info:
         log_relief = math.log(relief)
         slot, slot_long = _RING + n % LAG, _RING + 2 * LAG + n % LONG
-        for k in range(N_DROP):
-            l = math.log(max(f[6 + k], 1e-3))
-            q = l - log_relief
+        for k in range(N_ALL):
+            if k < N_DROP:
+                l = math.log(max(f[6 + k], 1e-3))
+                q = l - log_relief
+            else:
+                l = math.log(max(f[6 + k - N_DROP], 1e-3)) - math.log(max(f[_RISE + k - N_DROP], 1e-3))
+                q = l
             if n == 0:
                 ref = e32_prev = long = l
                 ref_q = q
@@ -162,8 +169,8 @@ def _temporal(f: np.ndarray, y: int, px: float, S: np.ndarray, g: np.ndarray, x:
 
 @numba.njit(cache=True)
 def temporal_scan(F: np.ndarray, px: float) -> np.ndarray:
-    """Temporal features of a whole scan from its measurements F (n_lines, 22): the loop over `_temporal`."""
-    S, g, x = np.zeros((_ROWS, N_DROP)), np.zeros(_G), np.zeros(N_GLOBAL + N_DROP * N_PER)
+    """Temporal features of a whole scan from its measurements F (n_lines, len(FEATURES)): the loop over `_temporal`."""
+    S, g, x = np.zeros((_ROWS, N_ALL)), np.zeros(_G), np.zeros(N_GLOBAL + N_ALL * N_PER)
     out = np.empty((F.shape[0], x.size), np.float32)
     f = np.empty(F.shape[1])
     for y in range(F.shape[0]):

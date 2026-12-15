@@ -109,6 +109,13 @@ def sparse_surface(kind: str, *, seed: int, shape: tuple[int, int] = (1024, 1024
             _strand(surface, rng, cx, cy, height if kind == "sparse_strands" else relief * rng.uniform(0.1, 0.4))
     # substrate roughness, smooth over a few pixels
     surface += gaussian_filter(rng.normal(0, 1, shape), rng.uniform(1.5, 5)) * rng.uniform(0.02, 0.15) * 5
+    # fine texture, pixel scale, different on the objects and on the substrate (version 2, 2026-12-15: the
+    # official SimuScan scans show sharpness at 1 px that changes along the scan; ours had none). Drawn after
+    # everything else, so the objects of a seed are the same as in version 1.
+    texture = gaussian_filter(rng.normal(0, 1, shape), rng.uniform(0.4, 1.2))
+    scale = min(1.0, relief / 20.0)
+    amp_obj, amp_bg = rng.uniform(0, 1.2) * scale, rng.uniform(0, 0.4) * scale
+    surface += texture / texture.std() * np.where(surface > 0.2 * surface.max(), amp_obj, amp_bg)
     if rng.random() < 0.5:  # ponytail: half the scenes get the 8-bit steps of a PNG source image
         step = surface.max() / 255.0
         surface = np.round(surface / step) * step
@@ -127,7 +134,7 @@ if __name__ == "__main__":
         for i in range(2):
             z = sparse_surface(kind, seed=10 + i, pixel_size_nm=(1.0, 5.0)[i])
             assert z.shape == (1024, 1024) and z.dtype == np.float32 and z.min() == 0.0
-            assert 0.3 * RELIEF_NM[kind] < z.max() < 1.5 * RELIEF_NM[kind], (kind, z.max())
+            assert 0.3 * RELIEF_NM[kind] < z.max() < 1.8 * RELIEF_NM[kind], (kind, z.max())
             assert (z > 0.2 * z.max()).mean() < 0.5, "scene is not sparse"
             assert np.array_equal(z, sparse_surface(kind, seed=10 + i, pixel_size_nm=(1.0, 5.0)[i]))
             ax[i, j].imshow(z, cmap="afmhot")

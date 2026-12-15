@@ -191,7 +191,66 @@ request).
   - Reading: sparse data helps val (official tau falls, 9 more scans found) but the present measurements do not
     separate tip change from scene change on sparse scenes; more data of this kind will not close that. Open:
     measurements that compare like with like (same object across lines, or trace against retrace of one line).
-- Next: measurement work for sparse scenes. Then afMLevel images as surfaces (conversion to be checked
+- **Measurement probes** (2026-12-15, PC Tim, 240 scans of `tune_sparse` and of `tune` each; scripts
+  `results/track_a/a5_convexity_probe.py`, `a5_step_probe.py`). One model, one sample of scans.
+  - Top against valley sharpness, log(drop2_h / rise2_h), rise2 = sharpest two-sided rise (a blunt or doubled
+    tip rounds tops, the kinks at the feet of objects stay sharp). Per-line AUC, visible damage against clean
+    and pre-onset lines, best lag. Analytic: class 4 0.28 (present drop2 / relief: 0.43), class 2 0.39 (0.41),
+    class 3 0.43 (0.47), class 1 0.38 (0.41). Sparse: 0.42 to 0.49, no better than the present one. **Built**:
+    `rise2_h` appended to `copilot/features/lines.py` (28 measurements), `asym_h` with the eight temporal
+    statistics in `copilot/detect/tip_event.py`.
+  - Burst of the line-to-line second or third difference at the onset line (scene trend removed), also
+    restricted to pixels already on an object: **no use on sparse scenes**. At 5 % false alarms per scan the
+    onset is found in 0 to 14 % of the damaged sparse scans, because an object entering the line gives a burst
+    of the same or larger size. On analytic scans it finds 40 to 65 % of the abrupt classes, no better than the
+    present `up` + `down`. Not built.
+  - Old measurement sets (22 per line) kept as `../HackathonNSF_ext/copilot_data/features_22meas/`; all six
+    lists rebuilt with 28 from 2026-12-15 (check the folder before relying on it).
+- **Retrained with `asym_h`** (2026-12-15, PC Tim, smooth 4; previous model kept as
+  `../HackathonNSF_ext/copilot_data/model_v1_sparse_22meas.npz`). Official val, audit passed: tau from val
+  0.9619, FAR 0.00, missed 14 of 40, latency median 102.5 / mean 203, macro-F1 0.590 (before 19, 168.5, 0.505).
+  Tau from train + val: 0.9572, FAR 0.10, missed 13, median 86, F1 0.600. Offline `tune`: missed 87 of 480,
+  median 82.5, F1 0.676 (before 110, 89, 0.646). `tune_sparse`: missed 321 of 480, F1 0.321 (unchanged).
+  - **Per scan on val** (`results/track_a/a2_val_per_scan.py`): 12 of the 14 misses are analytic scans, 2 are
+    not (dna / SimuScan, kinetoplast_DNA / afMLevel); 4 of 6 non-analytic damaged scans are found. The seven
+    analytic clean scans reach at most 0.48; tau 0.96 comes from the two clean bacteria / SimuScan scans (0.957,
+    0.962). Eight of the missed analytic scans have a p_deg between 0.70 and 0.95: they would count with a tau
+    below 0.70. So val now hangs on the score of two clean scans, not on the damaged sparse ones.
+  - Coverage check (`results/track_a/a5_sparse_realism.py`): the extremes of the detector's features on the
+    official clean non-analytic scans lie inside the range of our clean sparse scans, except sharpness at 1 px
+    that changes along the scan (`drop2_1:e32_max`, `drop2_1:e128_long`) and the count of tops. Reading: the
+    SimuScan images carry fine texture that ours lacked. `sparse.py` version 2 adds pixel-scale texture,
+    different on objects and substrate (objects of a seed unchanged); version 1 measurement sets kept as
+    `../HackathonNSF_ext/copilot_data/features_sparse_v1/`. Rebuild and retrain started 2026-12-15.
+  - Probes after that: edges of followed objects jumping sideways at the onset (`a5_edge_probe.py`, seen in
+    `a5_onset_*.png`: objects widen by 15-20 px at an abrupt change). At 5 % false alarms it finds 15 % of
+    fractures and 33 % of debris on sparse scans at the onset line; only 42 % of sparse scans have a followed
+    object at the onset, and a second object entering beside a followed one gives the same jump. Not built.
+  - Tip estimate over a window against the earlier estimate (agreed with the user 2026-12-15): not built. Open
+    doubt (reasoning, not tested): an image made by a blunter tip is consistent with the old tip, and a soft
+    stretch of scene gives a blunt estimate with a sharp tip, so the comparison has the same ambiguity as the
+    present sharpness measures ([critique](2026-12-15-overview-critique.md), "Tip estimation").
+- **Texture: real in the SimuScan scans, but not the reason for the high clean score** (2026-12-15, PC Tim).
+  - Test (`results/track_a/a5_texture_or_noise.py`): pixel-scale part of a line, trace against retrace. Control
+    (our analytic bacteria, 1 nm/px, smooth surface): correlation 0.00. Clean official scans, on objects:
+    bacteria / SimuScan 0.57 and 0.50 (repeatable part 0.19 and 0.11 nm), mixed / SimuScan 0.73 (0.15 nm), dna /
+    SimuScan 0.15 (0.06 nm), DNA_supercoiling / afMLevel 0.43 and 0.25 (0.06 nm). The amount follows the height
+    given to the image; inference: baked-in noise of the 8-bit SimuScan image becomes surface. Our version 2
+    scenes: 0.21-0.23 nm on objects.
+  - Retrain on textured sparse scenes (`model_v1.npz`, smooth 1; before: `model_v1_sparse_v1_28meas.npz` in
+    `../HackathonNSF_ext/copilot_data/`). Official val, audit passed: tau from val 0.9822, missed 15 of 40,
+    latency median 110.5 / mean 220, macro-F1 0.627; tau from train + val 0.9776, missed 15, F1 0.612. Clean
+    bacteria / SimuScan: 5 nm/px 0.957 -> 0.892, 1 nm/px 0.962 -> 0.982. Offline: `tune` missed 84 of 480, F1
+    0.669; `tune_sparse` missed 204 of 480 (before 321), median 191, F1 0.479 (before 0.321).
+  - Smoothing 1 to 64 lines changes nothing (`results/track_a/a2_smooth_choice.py`): val misses 15 at every
+    value, so the high clean score is sustained over many lines, not a spike. Same script, threshold set the
+    official way on our own data (highest of 10 held-back clean scans, 7 analytic + 3 sparse, 300 draws):
+    median tau 0.90, damaged scans lost 19 % analytic, 40 % sparse, 23 % in the official mix. Val loses 37 %:
+    the difference is one clean scan (`scan_val_005`).
+- Next: decide with the user (more training scans for a larger margin of the damaged scans, or the remaining
+  measurement ideas); commit. Sparse scenes stay open: what is missing is a comparison that follows
+  one object (the tip change at fixed scene), not found yet. Then afMLevel images as surfaces (conversion to be
+  checked
   against `surface_sha256`);
   commit A2; report to `Hack_Supervisor`; then the
   official adapter to the
