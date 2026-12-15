@@ -526,9 +526,28 @@ request).
   fix: average, do not read single lines. Seeds 400-423, 24 scans per damage, 512 lines, change at 200: fracture event
   22, debris 24, **double tip 1**. Cause not checked by track B. Ours for comparison (tau 0.886, valid alarms): val 5 of
   10, `tune` 80 of 120, `tune_sparse` 16 of 120, so double tips on sparse scenes are weak in the official simulator too.
-- **Waiting for the user (evening of 2026-12-15):** robustness retraining tonight (varied noise, track B's loop; the
-  supervisor recommends a quick check of the two suspected causes first); tracker fixes (kind read later, validity
-  limit, gradual blunting). Nothing started.
+- **User decisions 2026-12-15 22:00** (via `Hack_Supervisor`): retrain the detector tonight on PC Tim on mixed scans
+  (varied noise, track B's loop, double tips more frequent), official numbers as the check; `model_v1.npz` stays the
+  answer under the organisers' constraints. Cheap test: recognise the scene type first and treat it accordingly.
+  Use abruptness and trace against retrace; classical ghost check for double tips. Cut from the scope: naming the kind
+  (track T's task; delayed kind not built), separating two close changes, rescans, rebuilding the fresh tip from the
+  first 100 lines. Seeds reserved by track B, never for training or tuning: 7,000,000-7,099,999 and 400-423 of
+  `results/track_b/damage_kinds.py`.
+- **Night job being prepared** (subagent; `results/track_a/d2_mixed.py`, outputs
+  `../HackathonNSF_ext/copilot_data/d2/`). Selection rule fixed before any result: among candidates whose mean latency
+  cost on `tune` and `tune_sparse` is at most 5 % worse than model_v1's, the lowest mean cost on the mixed choosing
+  list; otherwise keep model_v1. Val once, as a check.
+- **Why clean scans of track B's loop alarm: both suspected causes hold** (2026-12-15 about 22:20, PC Tim;
+  `python -m copilot.control.false_alarms --why --scans 192`, log `../HackathonNSF_ext/copilot_data/d1_why.log`; 96
+  clean scans, tau 0.886, alarms at 1 / 5 nm/px of 48 each): official 2 / 0; official motion with the loop's low noise
+  12 / 4; loop with its own noise 11 / 17; loop with the official noise and background 2 / 10. So low noise explains
+  the 1 nm/px alarms, and at 5 nm/px the loop itself (not only its noise) adds most.
+- **Trace against retrace and abruptness** (`results/track_a/d3_trace_retrace.py`, 600 `tune` + 600 `tune_sparse`, from the
+  true onset against clean scans, AUC, 0.5 = chance). In the official simulator both passes of a line share one tip
+  and a change starts at a line boundary (`twin.py`, `tips.py`), so they never straddle a change. Trace-retrace
+  residual: `tune` 0.35-0.41 over 128 lines (it falls after damage), `tune_sparse` 0.45-0.49. Line-to-line rise on the
+  onset line: fracture 0.88 / 0.79, double tip 0.77 / 0.59, debris 0.89 / 0.75 (`tune` / `tune_sparse`), blunting
+  0.46 / 0.49; gone within 8 lines. Both are already among the detector's measurements.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
   lobe offset); done, see above; (b) then the two-event tracker false events: done, see above;
