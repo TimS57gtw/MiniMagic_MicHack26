@@ -13,3 +13,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-15-175000 PC Tim, track A: A2 detector trained, diagnosed on official val, improved](2026-12-15-175000-pc-tim-track-a-a2-detector.md)
 - [2026-12-15-180221 PC Tim, track A: handoff before clearing, next = graded information weight](2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md)
 - [2026-12-15-184016 PC 3, track T: setup, T1 training overnight, T2 part 1 audit passed](2026-12-15-184016-pc3-track-t-setup-t1-t2.md)
+- [2026-12-15-183645 PC Tim, track A: information weight and three probes, proposal awaiting the user](2026-12-15-183645-pc-tim-track-a-probes-handoff.md)

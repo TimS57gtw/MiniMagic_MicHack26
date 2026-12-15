@@ -141,6 +141,7 @@ built from track A's lists; query-token heads replaced by pooling after they lea
 Sparse-scene lists, valley-sharpness measurement, textured sparse scenes, A2 self-check, per-class table; refit on
 12750 scans running. Snapshot: [session](sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Changed:
 [track A](plans/track-a-tip.md), [plans index](plans/index.md), [current task](current-task.md).
+
 ## [2026-12-15T17:55:00+01:00] build | Track T: repeatable CPU inference (T2 part 1, PC 3)
 New `copilot/learned/infer.py` (stateless CPU estimator, fixed threads and batch shape); bit-identical across calls,
 fresh estimators and fresh processes, causal. `data.prepare` shared by training and inference.
@@ -156,6 +157,12 @@ New `copilot/learned/detector.py`: replay audit passed; official val with `t1_ru
 median latency 223.5, macro-F1 0.339 (baseline 38 / 357.5 / 0.102). `train.py --data a,b`. Version 2 sparse windows
 built. Details: [track T](plans/track-t-transformer.md).
 
+## [2026-12-15T18:36:45+01:00] checkpoint | Track A: information weight not built, three probes, proposal (PC Tim)
+Graded weight and per-scan clean reference do not separate the clean SimuScan bacteria scans; candidates 1 and 2
+not worth building; next-line "vanish" worth building as a catastrophic-event detector; removing the gate pays.
+Snapshot: [session](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md). Changed:
+[track A](plans/track-a-tip.md), [current task](current-task.md), [sessions](sessions/index.md).
+
 ## [2026-12-15T18:40:16+01:00] checkpoint | Track T: setup, T1 overnight run, T2 part 1 (PC 3)
 Snapshot: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md). Changed:
 [track T](plans/track-t-transformer.md) (macro-F1 analysis, ideas, correction of the track A comparison),
@@ -166,3 +173,7 @@ Snapshot: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md). Chan
 output unused; own-error estimate ranks well (0.71). Next agreed with the user: fair evaluation on windows where the
 change is visible, with Villarrubia on the same windows; then a dense kernel decoder. Relay from track A: the
 network may be called on every line. Details: [track T](plans/track-t-transformer.md).
+
+## [2026-12-15T19:30:00+01:00] sync | PC 3 merge with track A's probes
+`current-task.md`: both "completed" entries kept (track T, track A), "track A's latest" checkpoint link updated.
+`log.md`: entries re-sorted by timestamp.

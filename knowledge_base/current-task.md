@@ -56,6 +56,10 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   17:37 (ends about 01:00). T2 part 1: repeatable CPU inference; network as official detector passed the replay
   audit; val with an early snapshot: 26 of 40 missed, macro-F1 0.339. State: [track T](plans/track-t-transformer.md);
   handoff: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md).
+- PC Tim, 2026-12-15 evening, track A: graded information weight probed, not built; three more probes (irreversible
+  damage, object following, next-line surprise). Only the next-line "vanish" signal pays, as a separate
+  catastrophic-event detector; removing the gate is a plain gain. Proposal awaits the user:
+  [session](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md).
 
 ## Active plan and relevant knowledge
 **[Milestone plan](plans/2026-12-15-milestone-plan.md)** (working document),
@@ -114,4 +118,4 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
 
 ## Latest checkpoint
 [sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md)
-(track T, PC 3); track A's latest: [sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md)
+(track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md)

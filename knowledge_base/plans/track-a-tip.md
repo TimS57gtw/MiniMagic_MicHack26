@@ -43,7 +43,7 @@ Done checks and times are in the milestone plan.
 
 ## State
 Updated 2026-12-15T17:50+01:00 (sessions `Tim-A-tip` and `Tim-A-API`, PC Tim). Status: In progress. Handoff:
-[session 2026-12-15-180221](../sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md) (latest), [session 2026-12-15-175000](../sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Older note: files uncommitted (commit needs a person's
+[session 2026-12-15-183645](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md) (latest), [session 2026-12-15-180221](../sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md), [session 2026-12-15-175000](../sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Older note: files uncommitted (commit needs a person's
 request).
 - **P0.4 done.** `copilot/official/scoring.py`: `score("pkg.module:Class", split="val")` runs a detector through
   the organisers' `harness.run_scan` + `audit_causality` (replay audit, 1 cut per scan as in the official CLI) on
@@ -290,7 +290,61 @@ request).
 - Committed and pushed 2026-12-15 (`5869b00`, merge `edc0aeb`). **User, 2026-12-15: agreed to the proposal** (graded
   information weight in place of the gate; alarm level fixed by us from our clean scans, decided after the
   weight is in): "Think about and test the adaptive idea if you think it's worth it."
-- Next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
+- **Graded information weight probed, not built** (2026-12-15 evening, PC Tim; `results/track_a/a2_info_weight_probe.py`,
+  offline, stored model, log in `../HackathonNSF_ext/copilot_data/probe_info_weight.log`). Pooling m = (A + c*M0) /
+  (B + c) with per-line weight w, decay lam; tau per variant from our 2250 held-back clean scans (draw rule of
+  `a2_smooth_choice.py`). As built (gate, lam 0): tau 0.883, val clean alarms 2/10, missed 9, premature 2, median
+  41; `tune` missed 62, `tune_sparse` 196. Findings: (1) no weight separates the two clean SimuScan bacteria val
+  scans: wherever damaged scans stay found they sit at 0.93-0.98, above every clean-derived tau. (2) Sharpness weights
+  (sharpest top, number of tops, gate x top) collapse detection (val missed 16-33, `tune` 170-390): a worn tip removes
+  sharp structure, so the weight mutes exactly the evidence. Steep-edge weight: clean alarms 0 only at missed 16.
+  (3) Shrink c alone is a monotone rescale, changes nothing. (4) No gate (w = 1, lam 0) is a plain gain: tau 0.886,
+  val missed 7, premature 2, median 35, `tune` missed 57, median 41, `tune_sparse` 196; clean alarms still 2/10.
+  Villarrubia certainty map not tried: it measures sharp contact, same flaw as (2) (inference, not tested).
+- **Per-scan clean reference probed, worse** (same evening, `results/track_a/a2_baseline_probe.py`, log
+  `probe_baseline.log`): user's idea "lower the confidence for clean surfaces at clean scans". Lines before 103 are
+  clean in every scan; score minus their median / q90 / max: val missed at val-tau 19-31 (as built 13), `tune` missed
+  73-160 (62). Our own clean scans score high too: final p_deg median 0.5-0.75 for every kind except grating (0.03-0.08);
+  sparse_blobs 5 nm/px reach 0.883 in 14 %, like the SimuScan bacteria. So the bacteria case is ambiguity of the
+  present measurements (scene softness changing along y reads like blunting), not a scene the model never saw.
+- **Three probes launched in parallel** (user, 2026-12-15 evening; subagents on PC Tim, no edits under `copilot/`,
+  results not in yet): candidate 2 "tip damage is irreversible: a later edge as sharp as the early ones argues
+  against damage" (new temporal features from stored measurements + refit, `results/track_a/c2_irrev_*`);
+  candidate 1 "follow one object across the change" (`c1_follow_*`); user's idea "predict the next line from the
+  previous ones, score the surprise" (structure vanishing everywhere at once is unlikely without a tip change, a blob
+  ending is expected; linked by the user to variable scan speed and a separate catastrophic-event detector;
+  `c3_nextline_*`). Outputs in `../HackathonNSF_ext/copilot_data/c{1,2,3}_*`.
+  - **Candidate 1 result: not worth building as a detector part** (subagent report, figure
+    `results/track_a/c1_follow_cases.png` checked by the coordinating session). Objects followed line to line at
+    three cut levels; score = both edges step outward against a 12-line linear fit. Stand-alone, tau from our clean
+    draws: val 0/10 clean alarms but 27/40 missed, 7 premature; `tune` subset 109/160 missed, `tune_sparse` 136/160.
+    Clean SimuScan bacteria stay low (0.30 and 0.57 of tau). Ceiling is coverage: only 37 % of damaged sparse scans
+    have a followed object at the onset (nearly all of those caught); blunting invisible. Finds none of the 9 val
+    misses of the present detector; OR-combination trades 3 misses for 5 more premature. Possible use: veto or
+    corroboration on sparse scenes (untested). Scripts `c1_follow_{probe,eval,figure}.py`.
+  - **Next-line surprise result: useful as a separate catastrophic-event detector, weak as a general score**
+    (subagent report; figure `results/track_a/c3_nextline_cases.png` checked by the coordinating session). Causal,
+    trace only; per-column predictors (previous line, +-2 px shift, linear in y over 4/8 lines) and "vanish" = share
+    of structured columns (15-px range > 8 sigma) whose range halves. Subset: tune 0..199, tune_sparse 0..199, 300
+    held-back clean, val. Alone: vanish val missed 30/40, 0 clean alarms; clean SimuScan bacteria 0.34 and 0.51 of
+    tau (blob ends are predicted, as the user expected). Blunting invisible by construction. Combined (max with the
+    tree scores): val 8 -> 7 missed, tune mixed; the two bacteria alarms come from the tree and stay. Catastrophic
+    detector, threshold above all 300 held-back clean scans: vanish*struct fires at latency 0 in 14/160 tune,
+    12/160 tune_sparse, 6/40 val (debris, fracture; includes the grating debris val scan), no alarm on any clean scan
+    seen (390). Doubts: tail risk on 300 clean scans; subset small. Scripts `c3_nextline_{signals,eval,cases}.py`.
+  - **Candidate 2 result: not worth building as it stands** (subagent report, `results/track_a/c2_irrev_probe.py`,
+    log `c2_irrev_probe.log`, about 10 min). 32 features (drop2_h, drop1_h, h 1-8): recent max sharpness minus the
+    max before (k 8/32/128) and informative lines since sharpness last came within 0.2 log of its max. Reference
+    refit reproduces both reference rows exactly. With the features: gate missed 9 -> 7, latency 41 -> 32; no gate
+    7 -> 5, latency 35 -> 29; `tune` 62 -> 59 / 57 -> 54; `tune_sparse` 196 -> 193 / 189. Clean bacteria val
+    0.977/0.977 -> 0.984/0.962, so val-tau misses get worse (13 -> 15); clean medians per kind unchanged. Reason
+    (subagent's inference): in those scenes sharp objects do not come back, so "no recovery" equals blunting. One
+    fit per arm, refit noise unknown. Big cache `c2_rows.npz` (1.4 GB) can be deleted.
+- **Next (2026-12-15 18:36, awaiting the user's answer):** proposal in the [latest
+  snapshot](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md): remove the gate; add the next-line
+  "vanish*struct" catastrophic detector OR-ed after checking its gain beyond the no-gate version; alarm level from
+  our clean scans (about 0.88); candidate 2 only after a refit-noise check. Older text of this bullet follows.
+- Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
   one object (the tip change at fixed scene), not found yet. Then afMLevel images as surfaces (conversion to be
