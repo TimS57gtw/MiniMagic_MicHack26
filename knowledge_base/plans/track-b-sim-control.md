@@ -111,4 +111,7 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
   `mcp==1.30.0` is in `environment.yml`. Not real yet: tip, event and tip score come from an oracle, the client is
   scripted, and no run with Claude Code as the agent has been done (the plan's done-check for M1 is still open).
 - `LogFollower` now skips a broken log line and keeps it in `bad_lines`.
+- PC Nick's env holds everything in `environment.yml` (2026-12-15 19:50): PyTorch 2.15.0 `cuda134_mkl` from conda-forge,
+  `scratches/torch_check.py` passes (numpy, numba and the GPU in one process); `mcp` 1.30.0 and scikit-learn 1.10.0 from
+  pip. No `conda env update` was needed or run.
 - Running: C1 speed planner with a resumable bench (subagent; candidate for tonight's job on PC Nick).
