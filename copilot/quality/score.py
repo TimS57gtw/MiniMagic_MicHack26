@@ -17,6 +17,8 @@ Common scale: for each combined part r = (rms error of that part) / (rms height 
 removing each line's mean, and grade = 1 / (1 + r). 1 = perfect, 0.5 = the error is as high as the structure.
 Heights and not variances, because on tall structures a variance ratio stays near 1 whatever the error.
     combined = the smallest grade of the assessed parts; NaN if raw_ok is False.
+`noise_grade` and `lag_grade` are the two contributions to `within` graded alone: noise differs between the passes and
+asks for averaging or a quieter instrument, lag asks for lower speed or higher gain. Reported, not combined.
 The grade is relative to the sample: the same error in nm costs more on a flat sample.
 
 Smooth images: a smooth sample keeps both grades. A slow loop lowers `within` and raises `lag_px`. A blunt tip lowers
@@ -129,6 +131,7 @@ def quality_score(height_trace, height_retrace, error_trace=None, error_retrace=
     out = {"within": grade(err, sig), "within_error_nm": err, "signal_nm": sig, "noise_nm": m["noise_rms_nm"],
            "tracking_nm": tracking, "lag_px": m["lag_px"], "wander_nm": m["line_common_rms_nm"],
            "lambda_nm": lam, "raw_ratio": ratio, "raw_ok": raw_ok, "tip": math.nan, "tip_error_nm": math.nan}
+    out.update(noise_grade=grade(out["noise_nm"], sig), lag_grade=grade(tracking, sig))
     references = list(references)
     out["tip_assessed"] = tip is not None and bool(references)
     if out["tip_assessed"]:
@@ -184,7 +187,7 @@ def _self_check() -> int:
         report(f"{cls} a", smooth["within"] > good["within"] - 0.05 and smooth["tip"] == 1.0,
                "smooth sample keeps its grades: " + show(smooth))
         report(f"{cls} b", slow["within"] < good["within"] - 0.005 and slow["tip"] == 1.0
-               and slow["lag_px"] > 3 * good["lag_px"], "slow loop lowers within, raises the lag: " + show(slow))
+               and slow["lag_px"] > 3 * good["lag_px"] and slow["lag_grade"] < good["lag_grade"], "slow loop lowers within, raises the lag: " + show(slow))
         report(f"{cls} c", blunt["tip"] < 0.75 and blunt["limited_by"] == "tip"
                and abs(blunt["lag_px"] - good["lag_px"]) < 0.1, "blunt tip limits by the tip grade, lag unchanged: "
                + show(blunt))
