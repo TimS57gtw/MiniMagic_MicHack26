@@ -519,6 +519,13 @@ request).
   0.12 median (before 0.04), too good by more than 0.1 in 6 of 12 shown grades (before 4 of 11). Track Q's untested
   reading: the old false events cut a gradual change into pieces, now one segment averages over a changing tip; its
   suggestion: estimate the tip from the latest lines during a gradual change. OPEN.
+- **Track B, correction and double tips** (message 2026-12-15 evening, code on origin/main `65aa1b0`; not rerun here).
+  The most likely class jumps from line to line after the event, so the "12 of 12" above was too good; track B now
+  averages `class_probs` from 32 lines after the event and first decides blunting + fracture against double tip +
+  debris (seeds 300-323, fracture to 15 nm: event 24 of 24, tip alarm 19 of 24, no false event). For our own kind
+  fix: average, do not read single lines. Seeds 400-423, 24 scans per damage, 512 lines, change at 200: fracture event
+  22, debris 24, **double tip 1**. Cause not checked by track B. Ours for comparison (tau 0.886, valid alarms): val 5 of
+  10, `tune` 80 of 120, `tune_sparse` 16 of 120, so double tips on sparse scenes are weak in the official simulator too.
 - **Waiting for the user (evening of 2026-12-15):** robustness retraining tonight (varied noise, track B's loop; the
   supervisor recommends a quick check of the two suspected causes first); tracker fixes (kind read later, validity
   limit, gradual blunting). Nothing started.
