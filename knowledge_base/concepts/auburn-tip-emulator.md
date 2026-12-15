@@ -1,6 +1,6 @@
 # Auburn tip-degradation emulator (challenge 3.10)
 
-Updated: 2026-12-14. Evidence: zip from the challenge's Box link (1,682,038,263 bytes, SHA-256 matches the
+Updated: 2026-12-15. Evidence: zip from the challenge's Box link (1,682,038,263 bytes, SHA-256 matches the
 challenge text), extracted to `../HackathonNSF_ext/auburn/src` (outside the repo); test runs, profiling and
 `scratches/Auburn_Tour.ipynb` headless run on PC 1, 2026-12-14. Package docs: `README.md`, `CHALLENGE.md`,
 `NOTATION.md`, `workstreams/` in the zip.
@@ -42,6 +42,17 @@ trace and retrace **bit for bit** (6 val scans checked; notebook section 10). So
 - Run through `conda run -n microhack` / an activated env: direct `python.exe` crashes in `polyfit`
   (0xc06d007f), see [gotchas](../gotchas.md).
 - Tests: 93/94 pass; the failure checks POSIX key-file mode 0o600, which Windows cannot set (harmless).
+
+## PC 2 check (2026-12-15)
+- Zip downloaded from the Box link: 1,682,038,263 bytes, SHA-256 `962f873a...977fd8` matches the challenge text.
+  Extracted to a data drive outside the repo; `AUBURN_ROOT` (user environment variable) points at it, path in
+  PC 2's `CLAUDE.local.md`. See [patterns](../patterns.md).
+- Env: `cryptography` 51.0.1 (the package pins 48.0.1); decryption of the gated streams works.
+- Tests: 93/94, the same POSIX key-file-mode failure as on PC 1.
+- `python scripts/auburn_fast.py`: bit-identical; `dilate_rows` 1024^2 beads blunting 0.89 -> 0.05 s (17x), debris
+  8.00 -> 0.29 s (28x), 20 numba threads.
+- `scratches/Auburn_Tour.ipynb` headless: all 16 code cells pass, 15 figures, 126 s. `scratches/qexp_3_10_vs_1_12.py`:
+  192 scans in 58 s.
 
 ## Speed (PC 1, 20 threads, 2026-12-14)
 | step | original | with `scripts/auburn_fast.py` |

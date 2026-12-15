@@ -4,7 +4,7 @@ Living plans for multi-step work. Statuses: Planned, Active, Blocked, Done, Supe
 
 | Plan | Status | Next action / dependency |
 |---|---|---|
-| [Project setup](2026-12-11-project-setup.md) | Active | Read the Miro challenges; then rows 5 (twin: build or reuse) and 10 (what is allowed) |
+| [Project setup](2026-12-11-project-setup.md) | Active | Both PCs verified (PC 2 full check 2026-12-15). Open: rows 5 (twin: build or reuse), 9 and 10 (hardware, what is allowed) |
 | [Decision guide 3.10 + 1.12](2026-12-14-decision-guide-3-10-1-12.md) | Active | Topic decided ([ADR-0002](../decisions/0002-topic-3-10-main-1-12-side.md)); checkpoints 2-3 remain the first milestone |
 
 ## Ideas

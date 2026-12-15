@@ -17,7 +17,7 @@
 | 9 | (optional, only if hardware is used) On instrument PC: scripting option active? `nanosurf` 2.0.7 vs 1.14.1 with Naio? simulation mode scriptable? | Planned | needs Naio control software |
 | 10 | Check what is allowed (own instrument, own project) | Deferred | user: decide when challenges are released 2026-12-14 |
 | 6 | Shared conda env | Done on both PCs | `microhack`, Python 3.12.16, `environment.yml`; PC 2 created 2026-12-14 |
-| 7 | Second machine onboarding | Done 2026-12-14 | PC 2: clone, `/kb-resume` gave the same next action, env created, `CLAUDE.local.md` written; imports, BLAS and matplotlib draw pass under `conda run`. DTMicroscope server/tour not run on PC 2 |
+| 7 | Second machine onboarding | Done 2026-12-14 | PC 2: clone, `/kb-resume` gave the same next action, env created, `CLAUDE.local.md` written; imports, BLAS and matplotlib draw pass under `conda run`. Full check 2026-12-15: DTMicroscope server and tour, `dt_feedback`, Auburn emulator and tour all pass on PC 2 ([session](../sessions/2026-12-15-090230-pc2-full-check.md)) |
 
 ## Proposed workflow (proposal, not yet accepted)
 
