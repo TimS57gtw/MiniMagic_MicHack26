@@ -177,8 +177,29 @@ mean the ratio is 1.003 and 0.998 (2 seeds); in contact mode 1.02 to 1.06 over K
 grain sizes, against 0.92 to 1.05 before. The difference is 0.023 nm rms on the silicon preset, a resolution loss that
 no setting changes. On microstructure it is 0.03 to 0.13 nm rms because of the edges, which raises the true error by
 about 3 % on high relief and about 25 % on 7-8 nm relief (track B's measurement, 2 seeds, not rerun here).
-The bench still uses the pixel centre as truth for both classes, so its numbers contain this part. To do: switch it to
-`pixel_mean` and repeat the full sweep, after telling the supervisor, whose rerun compares with the old truth.
+The bench uses the pixel mean as truth since 2026-12-15, about 20:05.
+
+### Full sweep with the corrected truth (current numbers, 2026-12-15 20:05)
+Same 4215 scans and identical candidate values, only the truth changed. Scans without smoothing, seeds 1 to 5. "Off" is
+|estimate / truth - 1|.
+
+| | Truth | silicon, old | silicon, new | microstructure, old | microstructure, new |
+|---|---|---|---|---|---|
+| **`err_est_nolines_nm`** (the score's within error) off, median / 90 % | lines levelled | 6 / 13 % | 1 / 16 % | 9 / 25 % | 7 / 14 % |
+| rank correlation | lines levelled | 0.990 | 0.991 | 0.995 | 0.998 |
+| `err_est_nm` (with line wander) off, median / 90 % | plane removed | 1.5 / 5 % | 0.3 / 1.4 % | 22 / 406 % | 20 / 449 % |
+| rank correlation | plane removed | 0.994 | 0.994 | 0.760 | 0.759 |
+| `lambda_nm` rank correlation | lines levelled | 0.938 | 0.937 | 0.892 | 0.903 |
+
+- Ranking of the candidates: the first five (silicon) and six (microstructure) keep their order for both truths; further
+  down no candidate moves by more than 2 places, no rank correlation changes by more than 0.03.
+- On silicon the 90th percentile of the within error got slightly worse (13 to 16 %). Not investigated.
+- `err_est_nm` stays unusable on microstructure; this supports keeping line wander out of the combined number.
+- Earlier percentages and rank correlations on this page (19:05 section, unseen seeds) use the old truth. The
+  smoothing-flag counts do not depend on it.
+
+Rerun: `conda run -n microhack python -m copilot.quality.bench --sweep full --workers 8 --out <new folder outside the
+repo>` (568 s on PC Nick).
 
 ### Evidence and recommendation given to the user for Q1d
 The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
@@ -246,4 +267,4 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: bench truth to `pixel_mean`; confirmation of the combination rule; connection to `TipTracker` (B3).
+Next: confirmation of the combination rule; connection to `TipTracker` (B3).
