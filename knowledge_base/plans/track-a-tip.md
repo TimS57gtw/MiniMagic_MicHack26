@@ -58,4 +58,42 @@ request).
   only, so no DNA-like low-relief scenes (20 % of the official mix): open gap for clean-scan calibration.
 - `copilot/__init__.py` and `copilot/official/__init__.py` are empty files created here (P0.1 on PC Nick may
   create the same `copilot/__init__.py`: keep it empty or merge by hand).
-- Next: A1.
+- P0.4 and P0.5 committed on PC Tim as `601e6ce` (not pushed; `Hack_Supervisor` merges).
+- Contracts review (P0.1, `copilot/contracts.py` v1 from `Nick-B-Sim`, 2026-12-15): ok to build on. Asked for
+  `ScanHeader.official(scan_info)` with a `nominal_tip` field and `sample_source` / `sample_category` dropped, an
+  optional `finalize()` named in the `Estimator` docstring, and p_event / class_probs validation equal to the
+  harness. Not verified whether adopted: check the file after the merge.
+- Villarrubia moves to `copilot/tip/villarrubia.py` with track B's merge; do not create `copilot/tip/` before.
+- Working mode (supervisor, 2026-12-15): this session orchestrates; packages go to subagents, the session reruns
+  each self-check before reporting a number, commits own files by path, reports to `Hack_Supervisor`.
+- **A1 running** (subagent, `copilot/features/lines.py`): causal per-line measurements `LineMeasurer.step` /
+  `measure_scan`: noise sigma, trace/retrace residual, relief, line-to-line up/down change, top count, two-sided
+  and one-sided drops at lags 1..32 px (sharpest top and steepest edge the tip allowed), and a ghost measurement
+  (gradient cross-correlation at 5-40 nm lags, short against long time constant). Deferred to A2: the residual
+  after removing the previous tip estimate (needs Villarrubia per segment). Plots go to `results/track_a/`.
+- **Crash with the direct interpreter fixed** (2026-12-15): `F:\Anaconda\envs\microhack\python.exe -m
+  copilot.official.scoring` died with `BrokenProcessPool`; cause is the known OPEN gotcha (BLAS call without env
+  activation, here `polyfit` in the baseline's `finalize`). Reproduced in a 5-line script (exit 127); with the
+  env's `Library\bin` first on `PATH` plus `os.add_dll_directory` before the numpy import it passes.
+  `scoring.py` now does this at import (workers too); both self-checks rerun with the direct interpreter: pass.
+  Other modules started directly still need it (import `copilot.official.scoring` first, or use `conda run`).
+- **P0.5 gap, image-based scenes (decision with the user, nothing built):**
+  - Where the official ones come from: afMLevel AFM images (`DNA_supercoiling` in train, `kinetoplast_DNA` in
+    val; an upstream Hugging Face set, CC BY 4.0) and SimuScan PNGs (`data/raw/simuscan_v2_5nm_px/<class>/images/`
+    with an assumed relief of 2 nm, per `source_details` in the manifests). The zip ships neither; counts:
+    train 18 of 150, val 9 of 50 (3 afMLevel, 6 SimuScan).
+  - To close it exactly: download both upstream sets and run them through `simulate_scan` as surfaces. Risk
+    (critique, "Simulator"): the hidden test probably draws from the same upstream images, so training on them
+    is a leak. Not recommended (my view).
+  - Size of the gap: smaller than "no low relief". The analytic `linear_fibers` and `circular_fibers` kinds are
+    already DNA-like (radius 3-7 nm, height 1-3 nm) and are 2 of 6 kinds in every list. Missing is the texture of
+    real images (their own noise, background roughness, features already dilated by a real tip).
+  - Bias: yes, the tune list is easier than the official validation mix for about 18 % of the scans; numbers on
+    `tune` are optimistic there and a tau from `clean_calib` alone may be too low for image-based clean scans.
+  - Cheap mitigations: (a) report every number also on the official train split (150 scans, 18 image-based),
+    which no list of ours touches; (b) the final tau comes from the 40 official clean scans as the spec says,
+    `clean_calib` only shapes the detector; (c) if wanted, a synthetic low-relief class from track B's
+    rough-surface generator added as a seventh kind (new list entries only, old ones unchanged).
+- Plan for A3: store measurements and labels per generated scan, not the scans (12 MB each); scans regenerate
+  from the seed lists.
+- Next: rerun A1's self-check, commit, then A2 and A3.

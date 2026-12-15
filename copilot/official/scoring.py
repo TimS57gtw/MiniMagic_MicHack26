@@ -14,7 +14,7 @@ The detector is named as "package.module:Class" so worker processes can import i
 `scan_info` the gated container hands out (public fields plus `scan_angle_deg`).
 
 Emulator location: env AUBURN_ROOT, else ../HackathonNSF_ext/auburn/src next to this repo.
-Run through `conda run -n microhack` (direct python.exe crashes in polyfit, see knowledge_base/gotchas.md).
+Also runs with the env's python.exe started directly (the module puts the env's DLL folder first, see below).
 
 ponytail: no radius/surface RMSE: the package ships no truth archives. Add when truth is regenerated (A3).
 """
@@ -26,6 +26,13 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+# Without env activation Windows finds another conda root's MKL/OpenMP first and the first BLAS call dies
+# (0xc06d007f, knowledge_base/gotchas.md). Putting the env's own DLL folder first fixes it, also in workers.
+_dlls = Path(sys.executable).parent / "Library" / "bin"
+if os.name == "nt" and _dlls.is_dir() and str(_dlls) not in os.environ["PATH"].split(os.pathsep)[:1]:
+    os.environ["PATH"] = f"{_dlls}{os.pathsep}{os.environ['PATH']}"
+    os.add_dll_directory(str(_dlls))
 
 import numpy as np
 
