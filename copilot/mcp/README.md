@@ -37,7 +37,7 @@ The alarm compares `combined` (the worse of tip grade and grade within the lines
 scan first without a number; after `continue`, the alarm comes about 64 lines later if the goal is missed.
 
 **No tip grade** after an event that the tracker calls double tip or debris (its round tip cannot describe them), or with
-its fallback radius. `get_status` gives the reason in `tip_state`; `combined` then says nothing about the tip damage.
+its fallback radius. `get_status` gives the reason in `tip_state`; after an event there is then no `combined` number.
 
 **The tip grade is an estimate.** After fractures and gradual blunting it is often too good by more than 0.1 (track Q's
 test, 7 of 11 and 6 of 12 scans), so `get_status` adds a note. On the demo seed it is not: 0.39 shown, 0.42 with the true tip.
