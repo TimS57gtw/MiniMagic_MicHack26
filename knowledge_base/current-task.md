@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T13:06:44+01:00
+Updated: 2026-12-15T13:13:55+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: Planning (setup done on both PCs; project idea
@@ -36,7 +36,7 @@ and implementation not started).
   issues per the [critique](plans/2026-12-15-overview-critique.md) (Simulator): pure-Python speed, no saturation or
   contact loss, auburn_pid update is incremental (type-2), per-line noise timing. Research filed:
   [quality score and noise](concepts/quality-score-noise-research.md); 9-critic review of the overview filed:
-  [critique](plans/2026-12-15-overview-critique.md).
+  [critique](plans/2026-12-15-overview-critique.md). Prior work per topic: [prior work](concepts/prior-work.md).
 
 ## Active plan and relevant knowledge
 **[Scan co-pilot overview](plans/2026-12-15-scan-copilot-overview.md)** (active),

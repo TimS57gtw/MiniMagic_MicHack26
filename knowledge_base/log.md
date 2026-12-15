@@ -99,3 +99,7 @@ confirmed), [open SPM data and BTR code](concepts/open-spm-data-and-btr-code.md)
 New `scripts/afm_loop.py` (noise before controller, PID) and `scripts/auburn_pid.py` (flagged PI hook in Auburn);
 v1 `scripts/dt_feedback.py` unchanged. Filed [quality score and noise research](concepts/quality-score-noise-research.md)
 and [9-critic overview critique](plans/2026-12-15-overview-critique.md). Overview itself unchanged.
+
+## [2026-12-15T13:13:55+01:00] research | Prior work per topic (7 scouts, PC 1)
+Filed [prior work](concepts/prior-work.md) with seven topic pages; three gotchas added (blind-test imports, MCP 2.x,
+scikit-image). Plan unchanged.

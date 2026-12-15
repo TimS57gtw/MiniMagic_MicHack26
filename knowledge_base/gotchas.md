@@ -65,3 +65,17 @@ plus symptoms, evidence, fix, and residual risk.
   the session). Before relying on it: check `conda list -n microhack` for `pytorch`, then run a script that imports
   numpy, numba and torch, does a numpy matrix product, a numba `prange` loop and a GPU operation twice (outputs must
   be bit-identical), and rerun both self-checks. Only then add `pytorch` to `environment.yml` and install on PC 1.
+
+## ANTICIPATED: blind-test detector must not import Auburn simulator or metrics
+Evidence: prior-work scout read the Auburn README, 2026-12-15 ([hackathon and Auburn](concepts/prior-work-hackathon-auburn.md)).
+The blind-test branch ships no `simulator.*`, `evaluation/metrics.py` or `score.py`. Fix: copy any kernel or
+tip-catalog code the detector needs into our package; test the detector import in a tree without those modules.
+
+## ANTICIPATED: MCP Python SDK 2.x moved FastMCP
+Evidence: scout, 2026-12-15 ([LLM agents](concepts/prior-work-llm-agents.md)). PyPI `mcp` 2.3.0;
+`from mcp.server.fastmcp import FastMCP` fails, new class `mcp.server.mcpserver.MCPServer`. All examples use v1.
+Fix: pin `mcp[cli]<2` or use the new import. Neither `mcp` nor `anthropic` is in `microhack`.
+
+## ANTICIPATED: scikit-image not in `microhack`
+Evidence: scout checked with find_spec, 2026-12-15. scipy is present; PyWavelets and torch are not on PC 1.
+Fix: use scipy/numpy versions (MAD sigma in a few lines) or add scikit-image to `environment.yml`.
