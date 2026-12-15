@@ -389,6 +389,22 @@ request).
   one event at the first p_deg >= TAU, kind = most likely class at that line (often wrong that early: fracture
   scan `tune_00002` gives double_tip at line 123; the official class is read on the last line), stripe state from
   the detector's structure flag (informative / flat; invalid not yet), finalize passed through. Self-check passes.
+- **Step 5c: A4 tracker built, done-check met on one scan, false events at 5 nm/px OPEN** (2026-12-15 evening;
+  subagent; self-check and `copilot.e2e` rerun by this session). `copilot/tracker/tracker.py`, `TipTracker`
+  (`Estimator`): official answer (p_event, class_probs) bit-equal to `TipEventDetector`; after an alarm the segment
+  closes and a fresh detector is fed from the event line (its 103-line wait per segment: no second event sooner);
+  Villarrubia per segment refreshed every 64 lines, radius by the `segment_tip` rule; redo of the closed segment on
+  the event, sent as a `Message` (source `tracker:redo`, collect with `pop_messages()`) and written into
+  `trk.events`; invalid = non-finite, constant, clipped run >= max(8, n_px/128) px, trace-retrace mismatch > 5x
+  the running median (none of 100 clean generated scans flagged), never used for the tip; free-mode memory only
+  with `free_mode=True` and `header.meta["same_probe"]`. Done-check (beads 1 nm/px, tips 2 -> 12 nm at line 300
+  -> 30 nm at 700): events at 301 and 706, tips 2.0 / 11.6 / 26.8 nm; kinds wrong (double_tip, gradual_blunting
+  for two fractures). 2.3 s per scan. **Open:** sweep of 12 two-event scans (`results/track_a/a4_sweep.py`, 6
+  kinds x 1 / 5 nm/px): exactly two correct events on 5; at 5 nm/px a re-armed detector on a segment that is
+  blunt from its start fires falsely (beads 4 false events, bacteria 1); inference: absolute sharpness features
+  read an already blunt tip as damage. Confirming re-armed alarms by a blunter tip estimate does not separate
+  (`a4_confirm.py`). Radii on the done-check scan depend on the scene (fallback 18 nm elsewhere). Rerun:
+  `python -m copilot.tracker.tracker`.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
