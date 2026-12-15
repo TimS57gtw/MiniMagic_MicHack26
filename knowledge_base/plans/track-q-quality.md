@@ -139,8 +139,8 @@ fell back to its fixed radius, the tip grade is withheld. Test: 12 simulated sca
 changes (2 nm, then 12 nm at line 300, then 30 nm at line 700), 10 bead and 2 fibre scans, heights only:
 - Last scored segment: grade 0.55 to 0.63 against 0.55 to 0.58 with the true tip, at most 0.05 apart.
 - Middle tip where it was found: 0.66 to 0.83 against 0.67 to 0.73, at most 0.12 apart.
-- **The weak point is the event, not the radius.** The first change was found within 11 lines in 7 of 12 scans, 48 to 185
-  lines late in 3, and more than 300 lines late in 2 (lines 648 and 762, the latter after the second change). Until
+- **The weak point is the event, not the radius.** The first change was found within 11 lines in 6 of 12 scans, 48 to 185
+  lines late in 4, and more than 300 lines late in 2 (lines 648 and 762, the latter after the second change). Until
   then the old grade is shown. On 5 nm/px beads (5 scans) extra events split segments; the grades stay about right.
 - Limits: blunting only, no double tip or contamination; mostly beads; reference surfaces from the same generator
   as the sample, so the sample class is taken as known.
