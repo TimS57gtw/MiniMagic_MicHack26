@@ -3,4 +3,6 @@
 One concept per page, linked to supporting evidence.
 
 - [Auburn tip emulator](auburn-tip-emulator.md) - challenge 3.10 simulator: physics, data, ground-truth recovery, speed-ups, baseline score
+- [Open SPM data and BTR code](open-spm-data-and-btr-code.md) - open AFM/STM datasets per sample type, tip-wear data, blind-tip-reconstruction code (survey 2026-12-15)
+- [University cluster](university-cluster.md) - optional Slurm GPU cluster: facts from old notes, login failed 2026-12-15, pitfalls
 - [Digital twins 2026](digital-twins-2026.md) - the four provided twins; DTMicroscope AFM API, artefacts, Windows setup

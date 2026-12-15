@@ -1,10 +1,11 @@
 # Current task
 
-Updated: 2026-12-15T09:02:30+01:00
+Updated: 2026-12-15T12:57:11+01:00
 
 ## Objective and status
-Pre-hackathon project setup. Status: In progress (KB, git, research, env, AFM twin and Auburn emulator verified
-on both PCs; topic decided 2026-12-15; project goal and first milestone open).
+Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: Planning (setup done on both PCs; project idea
+worked out in a grilling session 2026-12-15; overview written, awaiting the user's final confirmation; milestone plan
+and implementation not started).
 
 ## Completed and verified
 - KB scaffold, skills, root CLAUDE.md; link check passed 2026-12-11T16:07:22+01:00.
@@ -24,17 +25,27 @@ on both PCs; topic decided 2026-12-15; project goal and first milestone open).
   Details: [Auburn notes](concepts/auburn-tip-emulator.md), [session](sessions/2026-12-15-090230-pc2-full-check.md).
 - Research filed (unverified secondary summaries): [sources](sources/index.md).
 - PC 1, 2026-12-14: 62 challenges filed; other twins surveyed; Auburn 3.10 emulator run, sped up and toured
-  ([notes](concepts/auburn-tip-emulator.md)); decision guide 3.10 + 1.12 written (see below).
+  ([notes](concepts/auburn-tip-emulator.md)); decision guide 3.10 + 1.12 written (now superseded).
+- PC 2, 2026-12-15, grilling session: every scope decision accepted by the user question by question
+  ([overview](plans/2026-12-15-scan-copilot-overview.md)); Auburn spec read in full; open data and BTR code
+  surveyed ([page](concepts/open-spm-data-and-btr-code.md), second-hand).
 
 ## Active plan and relevant knowledge
-[Project setup plan](plans/2026-12-11-project-setup.md), [project overview](project-overview.md),
+**[Scan co-pilot overview](plans/2026-12-15-scan-copilot-overview.md)** (active),
+[project setup plan](plans/2026-12-11-project-setup.md), [project overview](project-overview.md),
+[Auburn tip emulator](concepts/auburn-tip-emulator.md),
 [gotchas](gotchas.md), [patterns](patterns.md).
 
 ## Open questions and blockers
-- Topic decided 2026-12-15: 3.10 main, 1.12 side ([ADR-0002](decisions/0002-topic-3-10-main-1-12-side.md)).
-  Own Nanosurf AFM + STM silicon data exist (AFM likely not atomic resolution); bring in only when needed.
-  Idea filed: PID feedback in the Auburn emulator ([plans, Ideas](plans/index.md)).
-- Naio hardware use and allowed scope: deferred by user until the challenges are read.
+- Topic decided 2026-12-15: 3.10 main, 1.12 side ([ADR-0002](decisions/0002-topic-3-10-main-1-12-side.md)). The
+  grilling session then fused 1.12 into the main project as its quality score; record this as a new ADR once the
+  user confirms the overview.
+- **PyTorch on PC 2 is unverified:** the pip wheel collides with the env's OpenMP and was removed; the user then ran
+  the conda-forge install themselves. Not tested with numpy, not in `environment.yml` ([gotchas](gotchas.md)).
+- Open in the overview: who takes which half of the work; real data (Nanosurf images first, then own silicon
+  scans; flat silicon only shows the noise part); blind-test zip not downloaded.
+- Naio hardware and new measurements: optional, only for a clear benefit (user, 2026-12-15).
+- University cluster: not used, down for maintenance ([notes](concepts/university-cluster.md)).
 - Open-submission rule: decided 2026-12-14, separate public repo generated from an allowlist
   ([ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md), [git-publish](workflows/git-publish.md)).
   Nothing is on the allowlist yet.
@@ -43,18 +54,20 @@ on both PCs; topic decided 2026-12-15; project goal and first milestone open).
   Runs on PC 2 since 2026-12-15 (emulator found through `AUBURN_ROOT`, see [patterns](patterns.md)).
 
 ## Next concrete action
-Define project goal, constraints and first milestone for 3.10 + 1.12; run the guide's checkpoints 2-3
-([decision guide](plans/2026-12-14-decision-guide-3-10-1-12.md)). If the project trains a model on twin data: build a generator on the twin's filter functions
-(see "Using the twin for training data" in [digital twins 2026](concepts/digital-twins-2026.md)).
+1. User confirms or corrects the [overview](plans/2026-12-15-scan-copilot-overview.md).
+2. Write the detailed milestone plan from it: milestones of 2-4 h, two people in parallel, a merge session after
+   each; record the confirmed scope as an ADR.
+3. PC 2: verify PyTorch as described in [gotchas](gotchas.md), then add it to `environment.yml` and install on PC 1.
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
-- Uncommitted work: none expected; the PC 2 check and this checkpoint go out with the `/git-sync` of 2026-12-15
+- Uncommitted work: none expected; this checkpoint goes out with the `/git-sync` of 2026-12-15 about 13:00
   (PC 2). Check `git status`.
+- `environment.yml` does not list PyTorch; PC 2's env may already contain it (see above), PC 1's does not.
 - Tests: none; no application code. Self-checks in `scripts/dt_feedback.py` and `scripts/auburn_fast.py` (`__main__`);
   both pass on PC 1 (2026-12-14) and PC 2 (2026-12-15).
 - Running processes: none.
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint
-[sessions/2026-12-15-090230-pc2-full-check.md](sessions/2026-12-15-090230-pc2-full-check.md)
+[sessions/2026-12-15-125711-grill-scan-copilot-overview.md](sessions/2026-12-15-125711-grill-scan-copilot-overview.md)

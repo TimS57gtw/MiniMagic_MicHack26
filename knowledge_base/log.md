@@ -86,3 +86,11 @@ User chose 3.10 main, 1.12 side; own Nanosurf AFM + STM silicon data exist. [ADR
 Snapshot: [session](sessions/2026-12-15-090230-pc2-full-check.md). Changed: [current task](current-task.md),
 [Auburn tip emulator](concepts/auburn-tip-emulator.md) (PC 2 check), [patterns](patterns.md) (`AUBURN_ROOT`),
 [setup plan](plans/2026-12-11-project-setup.md) row 7.
+
+## [2026-12-15T12:57:11+01:00] checkpoint | Grilling session: scan co-pilot overview
+Snapshot: [session](sessions/2026-12-15-125711-grill-scan-copilot-overview.md). New:
+[scan co-pilot overview](plans/2026-12-15-scan-copilot-overview.md) (decisions accepted one by one, whole not yet
+confirmed), [open SPM data and BTR code](concepts/open-spm-data-and-btr-code.md),
+[university cluster](concepts/university-cluster.md). Changed: [current task](current-task.md),
+[Auburn tip emulator](concepts/auburn-tip-emulator.md) (spec facts), [gotchas](gotchas.md) (PyTorch OpenMP conflict),
+[decision guide](plans/2026-12-14-decision-guide-3-10-1-12.md) (superseded), [project overview](project-overview.md).

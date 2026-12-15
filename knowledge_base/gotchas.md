@@ -1,6 +1,6 @@
 # Gotchas
 
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 Each entry carries a status `ANTICIPATED`, `OPEN`, or `RESOLVED (YYYY-MM-DD)`
 plus symptoms, evidence, fix, and residual risk.
@@ -40,3 +40,28 @@ plus symptoms, evidence, fix, and residual risk.
 - Residual risk: cause on PC 2 not diagnosed (which DLL is missing is Not verified).
 - Also hits the Auburn 3.10 emulator (2026-12-14): `numpy.polyfit` in its baseline kills a direct `python.exe` run;
   its tests pass under `conda run -n microhack`.
+
+## OPEN: PyTorch pip wheel collides with the env's OpenMP runtime
+- Symptom (PC 2, 2026-12-15): after `pip install torch==2.14.1+cu126` (PyTorch's own wheel index) into `microhack`,
+  any script that imports torch and then makes a numpy BLAS call dies with
+  `OMP: Error #15: Initializing libomp.dll, but found libiomp5md.dll already initialized.` Both import orders fail.
+- Cause (from the message and `conda list`): the env's numpy uses conda-forge MKL with `llvm-openmp` (`libomp.dll`);
+  the pip wheel bundles Intel's `libiomp5md.dll`. Two OpenMP runtimes in one process.
+- State: the wheel and its three dependencies (`sympy`, `mpmath`, `networkx`) were uninstalled again; the env is back
+  to the `environment.yml` state and both self-checks (`scripts/dt_feedback.py`, `scripts/auburn_fast.py`) pass.
+  `environment.yml` was not changed. Scripts that did not import torch kept working while it was installed.
+- Do not use `KMP_DUPLICATE_LIB_OK=TRUE`: it can give silently wrong results, and the Auburn scans must stay
+  bit-identical.
+- Candidate fix, Not verified: the conda-forge CUDA build (`pytorch=*=cuda*`), which shares the env's OpenMP, with
+  `numpy=2.5.5` and `scipy=1.18.1` pinned. Its dry-run solve took more than 10 minutes on PC 2.
+- Dry run (PC 2, 2026-12-15): clean. It adds 7 packages (`pytorch` and `libtorch` 2.15.0 build `cuda134_mkl`,
+  `libcudnn`, `cuda-*` 13.4; 2.2 GB download) and changes no installed package. `cuda-arch 7.5` in the plan means
+  compute capability 7.5 or higher is needed (RTX 3080 is 8.6; check PC 1's GPU).
+- The real install was started and then stopped by the host because the PC ran low on RAM (6.7 of 31.7 GB free
+  afterwards). Nothing was installed: `conda list` shows no torch package, `scripts/dt_feedback.py` self-check passes.
+  Command to rerun: `conda install -n microhack -c conda-forge -y "pytorch=*=cuda*" "numpy=2.5.5" "scipy=1.18.1"`.
+  Whether this build really avoids the OpenMP error is still Not verified.
+- Later on 2026-12-15 the user ran that command in their own terminal on PC 2 (user's statement; result not seen in
+  the session). Before relying on it: check `conda list -n microhack` for `pytorch`, then run a script that imports
+  numpy, numba and torch, does a numpy matrix product, a numba `prange` loop and a GPU operation twice (outputs must
+  be bit-identical), and rerun both self-checks. Only then add `pytorch` to `environment.yml` and install on PC 1.

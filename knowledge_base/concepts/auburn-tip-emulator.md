@@ -74,6 +74,32 @@ Our in-process run reproduces the organisers' `workstreams/WP4_validation/baseli
 FAR 0, **38 of 40 degraded scans missed**, latency mean 409 / median 358 lines, macro-F1 0.10 (only clean and
 one blunting class ever predicted). The baseline leaves large headroom.
 
+## Spec facts that constrain the design (read 2026-12-15, PC 2)
+Sources in the zip: `workstreams/WP1_challenge_spec/SPEC_challenge_3_10.md`, `WP2_digital_twin/NOTE_tip_models.md`,
+`NOTE_digital_twin.md`, `WP4_validation/NOTE_evaluation_harness.md`.
+- **No action channel.** The scored contract is `step(y, row_trace, row_retrace)` only; a detector cannot request
+  the 90 deg rescan during the scored pass (`grep` of `code/evaluation/`: only `row_container.py` reads
+  `scan_angle_deg`). The emulator supports angles 0 and 90 only. Active sensing is a separate demo, not a score.
+- **Blind test strips `sample_source` / `sample_category`** from `scan_info`; a detector must not depend on them.
+  Base images are disjoint between train and test. Test class composition is not disclosed.
+- **Tau** is the smallest threshold with FAR <= 5 % on the 40 pooled clean train + val scans (at most 2 may
+  trigger). A premature trigger on a degraded scan costs `N_y - y_0`, the same as a miss.
+- **Latency floor:** 5 validation double-tip scans never exceed the 0.3 nm observability threshold and stay in
+  the latency average. A recessed second apex or lobe only touches features taller than its recess, so
+  visibility depends on scene relief (DNA 1-3 nm, bacteria up to 100 nm).
+- Only `p_deg` and `class_probs` must be causal. `finalize()` returns `tip_radius_per_line` and `surface` and
+  may use the whole scan. Radius RMSE covers classes 1-2 only, against `max(R, r_plat)`. Missing reconstruction
+  is scored as nominal radius and the mean of trace and retrace.
+- At 5 nm/px the nominal 2 nm cap is below one pixel; the kernel is cone-dominated.
+- Gradual blunting: first changed line is `y0 + 1`, linear ramp to `R_max` in 10-35 nm; fracture 10-40 nm.
+- Baseline failure modes (organisers' note): double tips leave the apparent radius unchanged; smooth scenes
+  certify no radius; a scene whose features get blunter down the image looks like blunting (false alarms); the
+  96-line window costs about 70 lines. Reference numbers: tau from train gives 16 valid / 1 premature / 23
+  missed, median 184 lines, macro-F1 0.25, but 10 % FAR (fails the target). "Do nothing": median 384 lines,
+  radius RMSE 17.6 nm, surface RMSE 3.9 nm.
+- Train split surface mix: 132 analytic, 10 afMLevel (`DNA_supercoiling`), 8 SimuScan (`dna`, `bacteria`,
+  `geometric`, `mixed`).
+
 ## License
 The zip has no code LICENSE; only `data/*/attribution.json` (afMLevel data, CC BY 4.0). `scripts/auburn_fast.py`
 mirrors the structure of `twin.dilate_rows`: check with the organisers before putting it in the public repo.
