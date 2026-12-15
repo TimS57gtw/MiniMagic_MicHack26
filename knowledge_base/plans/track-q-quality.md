@@ -88,18 +88,26 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
 
 ### Tip grade for other damage (100 simulated scans of track A's `tune` list, 20 per class)
-| Damage | True tip grade, median | Noticed | Delay, median lines | Grade off, median | Too good by more than 0.1 | Withheld |
-|---|---|---|---|---|---|---|
-| none | 1.00 | 0 of 20 | - | 0.00 | 0 | 5 |
-| gradual blunting | 0.59 | 17 | 87 | 0.04 | 4 | 9 |
-| fracture | 0.60 | 19 | 33 | 0.23 | 6 | 9 |
-| double tip | 0.74 | 13 | 52 | 0.16 | 10 | 6 |
-| debris | 0.51 | 19 | 4 | 0.19 | 10 | 9 |
+Rerun with track A's changed tracker (4107cb6). "Shown": a grade was given; in the other scans it was withheld.
 
-With the true tip the grade drops for every kind of damage. With the tracker's tip it is right only for blunting: the
-tracker reports a round radius, which cannot describe a second apex or debris. Until a tip shape is available (track T
-estimates lobes), an event of kind double tip or debris should lower confidence, not give a number. The delay is
-accepted by the user (2026-12-15).
+| Damage | True tip grade, median | Noticed | Delay, median lines | Shown | Too good by more than 0.1, of those shown | Grade off, median |
+|---|---|---|---|---|---|---|
+| none | 1.00 | 0 of 20 | - | 15 | 0 | 0.00 |
+| gradual blunting | 0.59 | 17 | 87 | 12 | 6 | 0.12 |
+| fracture | 0.60 | 19 | 33 | 11 | 7 | 0.23 |
+| double tip | 0.74 | 13 | 52 | 14 | 10 | 0.16 |
+| debris | 0.51 | 19 | 4 | 11 | 11 | 0.20 |
+
+- With the true tip the grade drops for every kind of damage. **With the tracker's tip it is too good in about half or
+  more of the shown cases for every kind.** It is close only for abrupt blunting (the two-change test below).
+- Gradual blunting got worse with the new tracker (before: off 0.04, too good in 4 of 11). Likely reason (inference):
+  the old false later events cut the scan into pieces, so the last piece saw only the latest, bluntest tip; now one
+  segment averages over a tip that keeps changing.
+- The tracker reports a round radius, which cannot describe a second apex or debris. After such an event show no tip
+  grade until a tip shape is available (track T estimates lobes).
+- Correction: an earlier version of this table and my report gave "too good" out of 20 scans, which understated it,
+  because the withheld scans were counted as fine.
+- The delay is accepted by the user (2026-12-15).
 
 ### Line wander (code from another project of the user, not in git yet)
 Received from session T_OrchNS on the user's request: levels lines from the dominant difference between neighbours
@@ -193,11 +201,13 @@ against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip).
 runs the tracker, cuts the scan at its tip events and scores each segment with that segment's tip. If the tracker
 fell back to its fixed radius, the tip grade is withheld. Test: 12 simulated scans of the Auburn emulator with two abrupt
 changes (2 nm, then 12 nm at line 300, then 30 nm at line 700), 10 bead and 2 fibre scans, heights only:
-- Last scored segment: grade 0.55 to 0.63 against 0.55 to 0.58 with the true tip, at most 0.05 apart.
-- Middle tip where it was found: 0.66 to 0.83 against 0.67 to 0.73, at most 0.12 apart.
-- **The weak point is the event, not the radius.** The first change was found within 11 lines in 6 of 12 scans, 48 to 185
-  lines late in 4, and more than 300 lines late in 2 (lines 648 and 762, the latter after the second change). Until
-  then the old grade is shown. On 5 nm/px beads (5 scans) extra events split segments; the grades stay about right.
+(Rerun with the tracker of 4107cb6.)
+- Last shown grade: 0.55 to 0.63 against 0.55 to 0.58 with the true tip in 11 of 12 scans, at most 0.05 apart. In one scan
+  the grade of the last segment is withheld, and the last one shown is 0.70 against 0.58.
+- Middle tip where it was found: 0.70 to 0.83 against 0.67 to 0.73, at most 0.12 apart.
+- **The weak point is the event, not the radius.** First change: found within 11 lines in 6 of 12 scans, 48 to 185 lines
+  late in 4, more than 300 lines late in 2 (unchanged by the new tracker). Second change: within 31 lines in 7, 111 to
+  240 lines late in 3, not found separately in 2. Until the event the old grade is shown. Extra events: 1 in 12 scans.
 - Limits: blunting only, no double tip or contamination; mostly beads; reference surfaces from the same generator
   as the sample, so the sample class is taken as known.
 
