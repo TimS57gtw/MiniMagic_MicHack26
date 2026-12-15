@@ -106,4 +106,9 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
     800 Hz. `SILICON_WAVE_LOOP_SCALED` (1.9) is an empirical fit without a known cause: not an explanation.
   - Subagent findings, not rechecked: the 0.37 nm/mV error scale holds only for Albert (others about 0.29, 0.20,
     0.18), so setpoints are 1.36-1.56 nm and amplitudes 11-17 nm; Ki from the spectra 656-1374 1/s.
-- Running: C1 speed planner with a resumable bench (subagent; candidate for tonight's job on PC Nick). Then M1.
+- M1 built, self-check rerun by the track session: `python -m copilot.mcp.demo --selfcheck` (scan runner, MCP server
+  with four tools, scripted client, both goal scenarios). Start and registration: `copilot/mcp/README.md`.
+  `mcp==1.30.0` is in `environment.yml`. Not real yet: tip, event and tip score come from an oracle, the client is
+  scripted, and no run with Claude Code as the agent has been done (the plan's done-check for M1 is still open).
+- `LogFollower` now skips a broken log line and keeps it in `bad_lines`.
+- Running: C1 speed planner with a resumable bench (subagent; candidate for tonight's job on PC Nick).
