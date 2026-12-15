@@ -480,10 +480,31 @@ request).
 - **Env update on PC Tim done** (2026-12-15 about 20:35): scikit-learn 1.10.0, mcp 1.30.0, torch 2.15.0 (CUDA).
   `scratches/torch_check.py` passes under `conda run -n microhack`; the bare interpreter fails ("Cannot load symbol
   cudnnGetVersion"). Track A self-checks and `copilot.e2e` pass after it.
+- **(b) Tracker false second events: much reduced, at the cost of some true ones** (2026-12-15 about 21:15; subagent;
+  final half, tracker stage and self-checks rerun by this session). `copilot/tracker/tracker.py`, `_SegmentDetector`:
+  after an event the tree score is read relative to the median over the segment's own lines 20-102; alarm 8.633
+  (logit) above it. Level chosen on 300 generated scans (at most 5 % of 108 constant segments alarm), numbers on 300
+  others (`results/track_a/b1_rearm.py`; `tune` seeds, 6 analytic kinds, 1 and 5 nm/px, abrupt radius steps),
+  before -> now: false later events 100 -> 10 on the 240 scans with a change; second change found when the first was
+  79 -> 59 of 86; exactly the true events: two changes 66 -> 58 of 120, one change 71 -> 104 of 120. No-change scans:
+  7 of 60 raise a false first event (official detector, unchanged). Official answer still bit-equal (300/300).
+  - Cause: with a constant tip from line 0, a fresh detector alarms on 8 of 72 scenes at 2 nm, 44 at 20 nm; absolute
+    sharpness features carry most of it. It is not mainly a 5 nm/px problem, as step 5c says.
+  - Alternative, not built: a second tree model fitted on segments with a changed tip. 61 of 86 found, 10 false; more
+    false events after other damage kinds and on sparse scenes (42 against 15 of 480 scans), but finds more second
+    changes on sparse scenes (41 against 26 of 57). A higher level alone finds 32 of 86; skipping lines: no effect.
+  - Limits: the first change is missed until after the second in 34 of 120 (official detector); no second event
+    sooner than 103 lines after an alarm; second changes other than abrupt steps not tested. Done-check scan: second
+    event now at line 811 (change at 700, before 706).
+- **From track B** (message 2026-12-15 evening, their simulator and scene, 24 seeds; not rerun here): event found in
+  22 of 24, kind right in 4 of 22; at 8 Hz 45 good lines after the change were marked invalid on one seed, suspected
+  cause `MISMATCH` against the recent median. Both OPEN.
+  - Kind, measured on our lists (`results/track_a/b2_kind_delay.py`, valid alarms with 256 lines left): right at the
+    alarm line 142 of 305 (`tune`) / 78 of 214 (`tune_sparse`); 64 lines later 226 / 123; 128 lines later 249 / 133.
+    So reading the kind later is worth building. Not built yet.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
-  lobe offset); done, see above; (b) then the two-event tracker false events (subagent
-  running since 20:40, files `results/track_a/b1_*`);
+  lobe offset); done, see above; (b) then the two-event tracker false events: done, see above;
   (c) an unattended job on PC Tim tonight.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
