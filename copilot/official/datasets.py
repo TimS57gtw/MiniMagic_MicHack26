@@ -29,12 +29,17 @@ from dataclasses import asdict
 import numpy as np
 
 from copilot.official.scoring import AUBURN_ROOT, REPO, _setup_path, load_entries, load_scan
+from copilot.official.sparse import SPARSE_KINDS, sparse_surface
 
 # name: first seed, length, classes cycled through. Ranges are disjoint (1e6 apart).
 LISTS: dict[str, dict] = {
     "train": {"base": 1_000_000, "n": 6000, "classes": (0, 1, 2, 3, 4)},
     "tune": {"base": 2_000_000, "n": 600, "classes": (0, 1, 2, 3, 4)},
     "clean_calib": {"base": 3_000_000, "n": 3000, "classes": (0,)},  # threshold calibration: clean scans only
+    # sparse scenes (copilot/official/sparse.py, sample_source "sparse"): 40 consecutive entries are balanced
+    "train_sparse": {"base": 4_000_000, "n": 3000, "classes": (0, 1, 2, 3, 4), "kinds": SPARSE_KINDS},
+    "tune_sparse": {"base": 5_000_000, "n": 600, "classes": (0, 1, 2, 3, 4), "kinds": SPARSE_KINDS},
+    "clean_sparse": {"base": 6_000_000, "n": 1500, "classes": (0,), "kinds": SPARSE_KINDS},
 }
 PIXEL_SIZES = (1.0, 5.0)
 N = 1024
@@ -62,9 +67,11 @@ def label(name: str, i: int) -> dict:
     classes = spec["classes"]
     cls = classes[i % len(classes)]
     px = PIXEL_SIZES[(i // len(classes)) % 2]
-    kind = surfaces.SURFACE_KINDS[(i // (2 * len(classes))) % len(surfaces.SURFACE_KINDS)]
+    kinds = spec.get("kinds", surfaces.SURFACE_KINDS)
+    kind = kinds[(i // (2 * len(classes))) % len(kinds)]
     _, meta = tips.sample_tip_schedule(tips.CLASSES[cls], seed=seed, pixel_size_nm=px, n_lines=N)
-    return {**meta, "scan_id": f"{name}_{i:05d}", "split": name, "sample_source": "analytic",
+    return {**meta, "scan_id": f"{name}_{i:05d}", "split": name,
+            "sample_source": "sparse" if kind in SPARSE_KINDS else "analytic",
             "sample_category": kind, "surface_seed": seed, "tip_seed": seed, "pixel_size_nm": px,
             "fov_nm": [N * px, N * px], "nominal_R0_nm": 2.0, "nominal_alpha_deg": 15.0, "scan_angle_deg": 0,
             "line_rate_hz": twin.sample_line_rate_hz(seed, px),
@@ -79,10 +86,12 @@ def generate(lab: dict, *, fast: bool = True) -> dict[str, np.ndarray]:
     `tips.tip_schedule(kind, onset_line, **tip_params)`.
     """
     surfaces, tips, twin = _sim(fast)
-    if lab["sample_source"] != "analytic":
-        raise ValueError("only analytic surfaces can be regenerated (source images are not in the package)")
+    if lab["sample_source"] not in ("analytic", "sparse"):
+        raise ValueError("only analytic and our sparse surfaces can be regenerated (source images are not in "
+                         "the package)")
     px = lab["pixel_size_nm"]
-    surface = surfaces.generate_surface(lab["sample_category"], seed=lab["surface_seed"], pixel_size_nm=px)
+    make = sparse_surface if lab["sample_source"] == "sparse" else surfaces.generate_surface
+    surface = make(lab["sample_category"], seed=lab["surface_seed"], pixel_size_nm=px)
     kind = tips.CLASSES[lab["degradation_class"]]
     schedule = tips.tip_schedule(kind, lab["onset_line"], **({} if kind == "clean" else lab["tip_params"]))
     scan = twin.simulate_scan(surface, schedule, px, seed=lab["seed"], line_rate_hz=lab["line_rate_hz"],
@@ -121,6 +130,14 @@ def _self_check() -> None:
     assert a["height_trace"].shape == (N, N) and a["height_trace"].dtype == np.float32
     print(f"{lab['scan_id']} (class {lab['degradation_class']}, {lab['sample_category']}) regenerates, "
           f"fast path bit-identical")
+    # 4. sparse lists: balanced over class x pixel size x kind, regenerate identically, fast path identical
+    labs = [label("train_sparse", i) for i in range(40)]
+    assert len({(l["degradation_class"], l["pixel_size_nm"], l["sample_category"]) for l in labs}) == 40
+    assert {l["sample_source"] for l in labs} == {"sparse"} and label("train", 0)["sample_source"] == "analytic"
+    lab = labs[11]
+    a, b = generate(lab), generate(lab, fast=False)
+    assert all(np.array_equal(a[k], b[k]) for k in a), "sparse: fast and original simulator differ"
+    print(f"{lab['scan_id']} (class {lab['degradation_class']}, {lab['sample_category']}) regenerates")
     print("all checks passed")
 
 

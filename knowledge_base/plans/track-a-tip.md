@@ -112,5 +112,87 @@ request).
   lists, accumulation into p_deg (0 before line 103), class model; inference pure numpy/numba from
   `model_v1.npz`; done check through `score(...)` on official val with the audit. scikit-learn 1.10 is in the env
   on PC Tim (not listed in `environment.yml`, came with another package): used for training only.
-- Next: rerun A2's self-check, commit, report numbers to `Hack_Supervisor`; then the official adapter to the
+- **A2 first numbers** (session `Tim-A-API`, PC Tim, 2026-12-15; `copilot/detect/` uncommitted, done check not
+  met). The subagent left no model file; `python -m copilot.detect.train` crashed in `class_probs` (3 class
+  outputs instead of 4) because the held-out split `% 5 == 4` took exactly class 4 out of the fit (lists cycle
+  through the classes). Split changed to `% 7 == 6` plus an assert. Then: `model_v1.npz` written, smooth 8.
+  - Offline on `tune` (600, tau 0.894 from `clean_calib` 500..999): FAR 0.058, missed 94 of 480, latency median
+    71.5 / mean 175, macro-F1 0.666. 1 nm/px: FAR 0.100, missed 74 of 240, median 145.5, F1 0.535. 5 nm/px: FAR
+    0.017, missed 20 of 240, median 31, F1 0.793. Class 3 weakest (52 of 120 called clean, median 226). 89 of the
+    misses were visible damage.
+  - Official val through `score(...)`, audit passed: tau from val 0.9977, FAR 0.00, missed 28 of 40, latency
+    median 268.5 / mean 302, macro-F1 0.411 (valid triggers alone: median 35). With tau from official train + val
+    clean scans (40): tau 0.9943, FAR on val 0.20, missed 23, median 207, F1 0.474.
+  - **OPEN: official clean scans score far higher than ours** (tau 0.994 against 0.894). Not one outlier. Cause
+    Not verified; candidates: our lists differ from the official scans (kinds, pixel sizes, noise), or the
+    streaming detector differs from the offline path. First check: run the harness on some `tune` entries and
+    compare with the offline p_deg.
+  - **Cause found** (2026-12-15, `results/track_a/a2_harness_vs_offline.py`, PC Tim). Stream equals offline
+    exactly (difference 0 on 20 `tune` entries and all 200 official train + val scans), so the detector code is
+    not the cause. Official clean scans with `sample_source` analytic score like ours (none of 34 reaches 0.894).
+    The four highest clean scores are all the non-analytic sources, which our lists do not contain: bacteria /
+    SimuScan 0.998 and 0.996, DNA_supercoiling / afMLevel 0.994, mixed / SimuScan 0.952 (4 of 6 non-analytic
+    clean scans reach 0.894). They set the official tau. Small numbers, one model.
+  - Also: in our own clean scans the score depends strongly on the sample: grating median 0.01, beads 0.27,
+    bacteria at 5 nm/px 0.76 with 21 % reaching tau. One tau over all samples is paid for by the easy ones.
+  - What the emulator has of these (checked 2026-12-15 in the manifests and the package): no source image and no
+    loader code, only finished scans. Official train: 8 SimuScan (bacteria, dna, geometric, mixed; 2 each) + 10
+    afMLevel (all study DNA_supercoiling) of 150; val: 6 SimuScan (bacteria, dna, geometric) + 3 afMLevel
+    (kinetoplast_DNA) of 50. So 12 % / 18 % non-analytic, and val's afMLevel study is not in train. Labels give
+    per scan: SimuScan path (`data/raw/simuscan_v2_{1,5}nm_px/<kind>/images/*.png`), image sha256,
+    `assumed_relief_nm` (dna 2, bacteria 50, geometric and mixed 20); afMLevel upstream id and file name
+    (`train_image_0276.tiff`), study, DOI; `surface_sha256` for both. Upstream per spec: SimuScan v0.1.0 and
+    `Heath-AFM-Lab/afMLevel-data` (CC-BY-4.0). Whether SimuScan is publicly downloadable: Not verified.
+  - Quick check, official train scans added to the fit (`results/track_a/a2_quick_official.py`, 2026-12-15,
+    repeated x10, visible = from `first_observable_line`): **no gain on val**. All 150: tau from val 0.995,
+    missed 25 of 40, macro-F1 0.428. Only the 18 non-analytic: tau 0.998, missed 28, F1 0.411 (stored model:
+    0.9977, 28, 0.411). Val has 10 clean scans: 7 analytic (max 0.62), 3 SimuScan (0.70 dna, 0.996 and 0.998
+    bacteria), no afMLevel. So val's tau is set by the two clean bacteria / SimuScan scans alone, and they stay
+    near 0.99 after the refit. With our tau 0.894 the stored model on val: missed 9 of 40, F1 0.621, FAR 0.20
+    (those two scans).
+  - Sources (2026-12-15): `Heath-AFM-Lab/afMLevel-data` is on Hugging Face (CC-BY-4.0, 2001 train + 164 test
+    float TIFFs in nm); levelled images downloaded to `../HackathonNSF_ext/afmlevel-data/` (2001 + 164 files, 1.6 GB, none empty;
+    raw images only `train_image_0276` and `_0349`; the provenance CSVs named in the dataset card are not in the
+    repository, so there is no study name per image). SimuScan:
+    `Rmillansol/SimuScan-AFMtools` cloned to `../HackathonNSF_ext/simuscan/`; it holds one example set (80
+    images, 512 px, geometric only, none of the organisers' images by hash). The generator is a separate
+    `SimuScan.exe`, not in the repo, not fetched.
+  - **Why the clean SimuScan bacteria scans read as damage** (`results/track_a/a2_bacteria_look.py`, plots
+    `results/track_a/a2_look_<scan_id>.png`, 2026-12-15; score share = drop of the tree score when one feature is
+    set to our clean median). The scenes are sparse: about ten smooth blobs and rods, 50 nm high, on a flat
+    background, with different edge softness per object. Each line crosses one or two objects, so the measured
+    sharpness follows the scene. `scan_val_001` (5 nm/px): the rods near lines 100-250 set the sharpest drop
+    seen, the round blobs after that are softer, `drop1_1:e32_max` falls to -0.47 (below every value in our clean
+    scans, share +2.6 of a score of 2.9), p_deg passes 0.894 at line 415; 81 % of all lines score as damaged.
+    `scan_val_005` (1 nm/px): `ghost_rho` and `drop2_1:e128_long` lead, 0.894 at line 619. Train clean scans show
+    the same pattern: mixed / SimuScan (`drop1_1:e32_max` -1.09), DNA_supercoiling / afMLevel (only 297 of 1024
+    lines informative, `info_frac` 0.19 and `n_tops_e32` 10, both outside our clean range). Analytic bacteria
+    stay below tau. Reading (inference, one model): the detector takes "sharpness lower than earlier in this
+    scan" as blunting; that holds on our analytic scenes, which look alike from line to line, and fails on
+    sparse scenes with mixed objects.
+- **Sparse scenes added** (user decision 2026-12-15; uncommitted). `copilot/official/sparse.py`: four surface
+  kinds imitating the SimuScan look (`sparse_blobs`, `sparse_shapes`, `sparse_strands`, `sparse_mixed`; 5-14
+  objects, sizes in pixels, edge softness per object; picture `results/track_a/sparse_kinds.png`), self-check
+  passes. `copilot/official/datasets.py`: lists `train_sparse` (seeds 4,000,000+, 3000), `tune_sparse`
+  (5,000,000+, 600), `clean_sparse` (6,000,000+, 1500), `sample_source` "sparse"; old lists unchanged,
+  self-check passes. `copilot/detect/train.py` fits on `train` + `train_sparse` + first halves of the clean
+  lists, tau from the second halves, reports both tune lists. Measurement build of the three sparse lists
+  started 2026-12-15 on PC Tim; check the folder before relying on it. Not yet retrained.
+- **Retrained on analytic + sparse** (2026-12-15, PC Tim; `model_v1.npz` replaced, smooth 1; the analytic-only
+  model is kept as `../HackathonNSF_ext/copilot_data/model_v1_analytic_only.npz`). All 51 sparse chunks built.
+  Loader bug fixed on the way: `load("train")` also took `train_sparse_*` files (glob now digits only).
+  - Official val through `score(...)`, audit passed: tau from val 0.9674, FAR 0.00, missed 19 of 40, latency
+    median 168.5 / mean 258, macro-F1 0.505 (before: 0.9977, 28, 268.5 / 302, 0.411). Tau from official train +
+    val: 0.9436, FAR 0.10, missed 16, median 143, F1 0.513 (before: 0.9943, 23, 207, 0.474).
+  - Offline, tau 0.893 from 1250 held-back clean scans (analytic 5.4 %, sparse 4.7 % reach it). `tune`: FAR
+    0.033, missed 110 of 480, median 89 / mean 202, F1 0.646 (before 94, 71.5 / 175, 0.666: slightly worse).
+    `tune_sparse`: FAR 0.025, **missed 323 of 480** (274 of them visible), median 448, F1 0.306; at 5 nm/px 200
+    of 240 missed.
+  - Reading: sparse data helps val (official tau falls, 9 more scans found) but the present measurements do not
+    separate tip change from scene change on sparse scenes; more data of this kind will not close that. Open:
+    measurements that compare like with like (same object across lines, or trace against retrace of one line).
+- Next: measurement work for sparse scenes. Then afMLevel images as surfaces (conversion to be checked
+  against `surface_sha256`);
+  commit A2; report to `Hack_Supervisor`; then the
+  official adapter to the
   contracts and Villarrubia in `finalize` once the merge is on PC Tim.
