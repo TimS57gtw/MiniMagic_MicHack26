@@ -125,3 +125,8 @@ Snapshot: [session](sessions/2026-12-15-144500-pc2-tracks-handoff.md). New track
 User: PC 1 is now "PC Tim", PC 2 "PC Nick", PC 3 "PC 3" (root `CLAUDE.md`,
 [milestone plan](plans/2026-12-15-milestone-plan.md), track pages). A small WaveMode-like feedback option in the
 simulator is accepted ([track B](plans/track-b-sim-control.md), package B1w).
+
+## [2026-12-15T17:20:00+01:00] setup | PC 3 ready; PyTorch verified, added to environment.yml
+Track T session on PC 3: env, Auburn package and PyTorch 2.15.0 (conda-forge `cuda134_mkl`) installed;
+`scratches/torch_check.py` and all twelve self-checks pass. `environment.yml` now lists `pytorch=*=cuda*`.
+Details and install gotchas: [track T](plans/track-t-transformer.md).
