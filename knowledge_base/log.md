@@ -177,3 +177,8 @@ network may be called on every line. Details: [track T](plans/track-t-transforme
 ## [2026-12-15T19:30:00+01:00] sync | PC 3 merge with track A's probes
 `current-task.md`: both "completed" entries kept (track T, track A), "track A's latest" checkpoint link updated.
 `log.md`: entries re-sorted by timestamp.
+
+## [2026-12-15T21:45:00+01:00] checkpoint | Track T: fair evaluation, dense tip model, two overnight runs (PC 3)
+Snapshot: [session](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md). Changed:
+[track T](plans/track-t-transformer.md) (fair evaluation, dense model, lobe vs dense, `t2_dense1`, corrected times),
+[current task](current-task.md).

@@ -28,7 +28,7 @@ import torch
 
 from copilot.contracts import Lobe, TipParams
 from copilot.learned.data import CONTEXT, WIDTH, prepare
-from copilot.learned.tipnet import TipNet
+from copilot.learned.tipnet import TipNet, build_model
 
 THREADS = 4
 
@@ -51,7 +51,7 @@ class TipEstimator:
         torch.set_num_threads(threads)
         torch.use_deterministic_algorithms(True)
         ck = torch.load(Path(checkpoint), map_location="cpu", weights_only=False)
-        self.net = TipNet()
+        self.net = build_model(ck.get("config", {}).get("model", "lobes"))
         self.net.load_state_dict(ck["model"])
         self.net.eval()
         self.step = ck.get("step")
@@ -61,8 +61,11 @@ class TipEstimator:
         """Raw outputs for a batch of prepared windows (n, 2, CONTEXT, WIDTH)."""
         x = torch.from_numpy(np.ascontiguousarray(windows, dtype=np.float32))
         out = self.net(x, torch.full((len(x),), float(pixel_nm)))
-        return {"main": out["main"].numpy(), "lobes": out["lobes"].numpy(),
-                "cls": torch.softmax(out["cls"], 1).numpy(), "log_err": out["log_err"].numpy()}
+        raw = {"main": out["main"].numpy(), "lobes": out["lobes"].numpy(),
+               "cls": torch.softmax(out["cls"], 1).numpy(), "log_err": out["log_err"].numpy()}
+        if "kernel" in out:                                     # dense model: the drawn kernel (nm, <= 0)
+            raw["kernel"] = out["kernel"].numpy()
+        return raw
 
     def estimate_line(self, trace, retrace, line: int, pixel_nm: float) -> dict:
         """Tip estimate for newest line `line` from the height images so far (rows 0..line are used)."""

@@ -1,6 +1,6 @@
 # Track T: transformer tip estimator
 
-Status: T1 running (`t1_run1`, overnight); T2 part 1 done (repeatable CPU inference, official harness and audit passed). Updated: 2026-12-15 18:40 (first written by the
+Status: two overnight runs (`t1_run1` lobe model, `t2_dense1` dense model); T2 part 1 done (repeatable CPU inference, audit passed), fair evaluation done. Updated: 2026-12-15 21:45 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -163,6 +163,59 @@ windows):** `results/track_t/t1_figures.py` writes `t1_error_estimate.png`, `t1_
 - Typical (median) blunting and double-tip windows are still predicted as the nominal tip.
 - Training mix: 108,000 windows, 40 % with the tip unchanged, 17 k per damage class; 17.7 % flat (< 1 nm relief).
 
+**Fair evaluation (2026-12-15 about 20:00, `results/track_t/t2_fair_eval.py`, model `t1_run1` step 40,000):** all
+1,200 tune and tune_sparse scans regenerated (sparse version 2), 12 windows each (14,400). Visibility of the change
+in the newest stripe as track A's `vis` (> 0.3 nm = visible). Error = mean |estimate - truth| over the pixels where
+either tip reaches above the relief (bounded; the training loss divides by the true tip's pixels only and explodes
+for broad estimates). Villarrubia (`copilot.tip.villarrubia.estimate_tip`, partial, 3 sigma) is told where the change
+happened, the network is not. Mean error, nm:
+
+| windows | n | network | nominal tip | Villarrubia, window | Villarrubia, whole scan |
+|---|---|---|---|---|---|
+| change visible | 6811 | **6.87** | 10.21 | 19.23 | 16.56 |
+| change not visible | 2322 | 1.22 | 1.32 | 3.88 | 3.37 |
+| tip unchanged | 5267 | 0.03 | 0 | – | – |
+
+Visible, per class (1 / 5 nm/px): blunting 6.4 / 6.0 (nominal 9.3 / 12.1), fracture 7.6 / 8.1 (11.2 / 11.6), debris
+7.0 / 6.7 (11.2 / 12.2), double tip 6.0 / 6.5 (5.9 / 6.4: no gain). Figure `t2_fair_eval.png`, numbers
+`t2_fair_eval.json`.
+- The network removes about a third of the error where the change is visible, except double tips.
+- Villarrubia with these settings is a valid outer bound (checked: no pixel below the truth by > 0.5 nm on 6 scans,
+  `scratches/t2_vill_check.py`) but stays 10-22 nm too blunt on windows and on the whole scan since the change.
+  Smaller thresh (1.5 sigma) carves below the truth on debris; full mode is 300-500x slower with no gain at 3 sigma
+  (`scratches/t2_vill_modes.py`). Track A's per-segment Villarrubia (`copilot/detect/segment_tip.py`, merged 20:00)
+  may use better settings: compare before calling this a fair Villarrubia number.
+
+**Dense tip model (2026-12-15 about 20:10, agreed with the user):** `tipnet.TipNetDense` draws the kernel
+(81 x 145 px) directly as a height map from the trunk vector (linear -> 64 x 11 x 19 -> three upsampling conv
+blocks; depth = softplus, centre forced to 0, so kernel <= 0 with the apex at the centre); apex, class and
+own-error heads stay. Loss: the bounded `tipnet.union_l1` (no lobes, no smooth maximum). `train.py --model dense`
+(best.pt by `union_nm`), `--union-train` (train lists from every `--data` folder: both sparse versions; evaluation
+lists from the last folder: version 2). `infer.TipEstimator` and `t2_fair_eval.py` read the model type from the
+checkpoint (`raw["kernel"]` for the dense model). Self-checks pass (`tipnet`, `train`).
+- Overfit test (`scratches/t2_overfit_dense.py`, 64 fixed windows, 600 steps): lobe model 7.8 -> 1.26 nm bounded
+  error, dense 25.2 -> 1.22 nm, both 100 % class accuracy. So capacity is not what limits the lobe model; the blur
+  on unseen windows is averaging under uncertainty. Whether the dense head generalises better is open: sanity run
+  `sanity_dense` (6000 steps, both sparse versions) started about 20:13 next to `t1_run1`.
+
+**Lobe vs dense at equal training (2026-12-15 about 20:33; `t2_fair_eval.py` without Villarrubia, `T2_NO_VILL=1`;
+`t2_fair_eval_sanity2.*`, `t2_fair_eval_sanity_dense.*`):** both 6,000 steps. Mean bounded error, nm, change visible:
+lobe model 9.25, dense 8.55, nominal 10.21 (gain over nominal 0.96 vs 1.67). Per class (1 / 5 nm/px) dense vs lobe:
+blunting 7.4 / 9.8 vs 8.7 / 10.1, fracture 8.5 / 9.0 vs 10.5 / 9.3, debris 9.1 / 10.3 vs 10.7 / 10.5, double tip
+6.6 / 7.0 vs 6.0 / 6.9 (nominal 5.9 / 6.4: neither helps). Tip unchanged: dense 0.18, lobe 0.03. Confounded: the dense
+run also trained on both sparse versions.
+
+**Running: `t2_dense1`** (started 2026-12-15 20:37, detached, next to `t1_run1`): `--model dense --union-train --data
+<data>/learned/windows,<data>/learned/windows_v2 --steps 200000 --hours 11 --eval-interval 5000 --workers 4`. Train
+lists: train (v1 folder, unchanged), train_sparse from both folders; evaluation on tune and tune_sparse version 2.
+Output `<data>/learned/runs/t2_dense1/`, `runs/t2_dense1.out`. Both runs share the GPU: each about 5.7 steps/s, so
+correction at 21:37: `t1_run1` slowed to 3.4 steps/s (step 100,000, eval kernel 2.89 nm, nominal 4.88), so its 9 h
+budget stops it about 02:40 near step 160,000; `t2_dense1` runs 6.2 steps/s (step 20,000, bounded 4.08 nm, nominal
+5.06) and should reach 200,000 steps about 05:40. `best.pt` is written at every evaluation in both.
+Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/best.pt>` passes (bit-identical across
+calls, fresh estimators and processes; causal).
+`environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
+
 **Stale data:** the `train_sparse` and `tune_sparse` windows (3,600 scans) were built from sparse scenes version 1.
 Track A's `2355566` (merged 2026-12-15 about 17:57) added a pixel-scale texture (version 2), so `t1_run1` trains and
 evaluates its sparse part on the old surfaces. Version 2 sparse windows are built (2026-12-15 about 18:05, 72 shards,
@@ -174,7 +227,7 @@ project (sparse version 1). The user's view: that can help as well. So the next 
 (more variety) instead of replacing version 1; `data.shards` currently takes each list from one folder only, so this
 needs a small change (both folders for the sparse lists, evaluation on version 2).
 
-**Open (T1/T2):** read `t1_run1` in the morning and rerun the official val score with its final model; the next run
+**Open (T1/T2):** read `t1_run1` and `t2_dense1` in the morning; fair evaluation of both final models; rerun the official val score with the better one; the next run
 uses `--data <data>/learned/windows,<data>/learned/windows_v2`; the macro-F1 ideas above; the first accuracy
 number on the tune scans (tip, T2) and the comparison with Villarrubia and ColabBTR (T3); a "stripe valid" head
 needs invalid examples; the windows hold no DNA-like low-relief scenes (track A's lists have none). Both people look after PC 3.

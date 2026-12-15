@@ -1,6 +1,7 @@
 """Track T, T2: fair evaluation of the tip network on windows where the tip change is visible, against Villarrubia.
 
     conda run -n microhack --no-capture-output python results/track_t/t2_fair_eval.py <checkpoint.pt> [n_entries]
+    conda run -n microhack python results/track_t/t2_fair_eval.py --plot      # redraw from t2_fair_eval.json
 
 All entries of tune and tune_sparse are regenerated (sparse scenes in the current version) and cut into the same 12
 windows per scan as the training data (`data.choose_windows`, `data.prepare`). Per window:
@@ -52,6 +53,9 @@ def _vill(img, shape):
     return tip
 
 
+VILLARRUBIA = os.environ.get("T2_NO_VILL") is None      # T2_NO_VILL=1 skips Villarrubia (model comparisons)
+
+
 def entry(job):
     """Everything per window of one list entry except the network (no torch in the workers)."""
     name, i = job
@@ -83,7 +87,7 @@ def entry(job):
                "vis": float(diff[line - data.STRIPE + 1: line + 1, c0: c0 + data.WIDTH].max()),
                "radius": tip.effective_radius_nm, "entry": f"{name}_{i:05d}",
                "kind": lab["sample_category"], "vill_window": None, "vill_scan": None}
-        if changed:
+        if changed and VILLARRUBIA:
             seg0 = max(line - data.CONTEXT + 1, onset)
             rec["vill_window"] = _vill(x[0, seg0 - (line - data.CONTEXT + 1):].astype(np.float64), shape)
             seg = trace[onset: line + 1]
@@ -94,13 +98,45 @@ def entry(job):
     return rows
 
 
-def main(checkpoint: str, n_entries: int | None = None):
+def plot(summary: dict, tag: str = "") -> None:
+    """Bar chart of the mean tip error per class on visible windows, four estimates, one axis per pixel size."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from copilot.contracts import CLASSES
+    BLUE, ORANGE, AQUA, VIOLET, INK, MUTED = "#257de0", "#f47230", "#00b894", "#6a4ce2", "#191919", "#666666"
+    methods = (("network", "network (sees the window)", BLUE), ("nominal", "nominal tip (do nothing)", ORANGE),
+               ("vill_window", "Villarrubia, window since the change*", AQUA),
+               ("vill_scan", "Villarrubia, whole scan since the change*", VIOLET))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), sharey=True)
+    for ax, p in zip(axes, (1.0, 5.0)):
+        for m, (key, label, color) in enumerate(methods):
+            vals = [summary["per_class"][f"{CLASSES[c]} {p:g} nm/px"][key] for c in range(1, 5)]
+            pos = np.arange(4) + (m - 1.5) * 0.2
+            ax.bar(pos, [v if v is not None else 0 for v in vals], width=0.18, color=color, label=label)
+        ax.set_xticks(range(4), [f"{CLASSES[c].replace('_', ' ')}\n(n = {summary['per_class'][f'{CLASSES[c]} {p:g} nm/px']['n']})"
+                                 for c in range(1, 5)], fontsize=8)
+        ax.set_title(f"{p:g} nm/px", loc="left", fontsize=10, color=INK)
+        ax.grid(axis="y", color="#e6e6e6")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("mean tip height error (nm), lower is better")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8, frameon=False)
+    fig.suptitle(f"Tip error on tune windows where the change is visible (> {VISIBLE_NM} nm), "
+                 f"{Path(summary['checkpoint']).parent.name} step {summary['step']}\n*Villarrubia is told where the change happened; the network is not",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.savefig(OUT / f"t2_fair_eval{tag}.png", dpi=140)
+    plt.close(fig)
+
+
+def main(checkpoint: str, n_entries: int | None = None, tag: str = ""):
     import torch
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from copilot.contracts import CLASSES, NOMINAL_TIP
-    from copilot.learned.tipnet import TipNet, pack_tip, packed_to_render, render
+    from copilot.learned.tipnet import build_model, pack_tip, packed_to_render, predicted_kernel, render
     os.environ.setdefault("NUMBA_NUM_THREADS", "2")
     jobs = [(n, i) for n in LISTS for i in range(datasets.LISTS[n]["n"] if n_entries is None else n_entries)]
     t0 = time.perf_counter()
@@ -109,7 +145,7 @@ def main(checkpoint: str, n_entries: int | None = None):
     t_gen = time.perf_counter() - t0
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(checkpoint, map_location=dev, weights_only=False)
-    net = TipNet().to(dev).eval()
+    net = build_model(ck.get("config", {}).get("model", "lobes")).to(dev).eval()
     net.load_state_dict(ck["model"])
     nominal = torch.tensor(pack_tip(NOMINAL_TIP), dtype=torch.float32, device=dev)
     err = {k: np.full(len(recs), np.nan) for k in ("network", "nominal", "vill_window", "vill_scan")}
@@ -122,7 +158,7 @@ def main(checkpoint: str, n_entries: int | None = None):
             true = render(*packed_to_render(torch.tensor(np.stack([r["tip"] for r in b]), dtype=torch.float32,
                                                          device=dev)), pix)
             out = net(x, pix)
-            err["network"][a: a + len(b)] = union_l1(render(out["main"], out["lobes"], pix), true, rel).cpu().numpy()
+            err["network"][a: a + len(b)] = union_l1(predicted_kernel(out, pix), true, rel).cpu().numpy()
             err["nominal"][a: a + len(b)] = union_l1(render(*packed_to_render(nominal.repeat(len(b), 1)), pix),
                                                       true, rel).cpu().numpy()
             for key in ("vill_window", "vill_scan"):
@@ -140,43 +176,26 @@ def main(checkpoint: str, n_entries: int | None = None):
     summary = {"checkpoint": str(checkpoint), "step": ck.get("step"), "windows": len(recs),
                "entries": len(jobs), "seconds_generate_and_villarrubia": round(t_gen), "groups": {}, "per_class": {}}
     for g, sel in groups.items():
-        summary["groups"][g] = {"n": int(sel.sum()), **{k: float(np.nanmean(v[sel])) if sel.any() else None
+        summary["groups"][g] = {"n": int(sel.sum()), **{k: (float(np.nanmean(v[sel])) if sel.any() and np.isfinite(v[sel]).any() else None)
                                                        for k, v in err.items()}}
     for c in range(1, 5):
         for p in (1.0, 5.0):
             sel = (cls == c) & (vis > VISIBLE_NM) & (px == p)
             summary["per_class"][f"{CLASSES[c]} {p:g} nm/px"] = {
-                "n": int(sel.sum()), **{k: float(np.nanmean(v[sel])) if sel.any() else None for k, v in err.items()}}
-    (OUT / "t2_fair_eval.json").write_text(json.dumps(summary, indent=1))
-    # figure: mean kernel error per class on visible windows, four estimates, one axis
-    BLUE, ORANGE, AQUA, VIOLET, INK, MUTED = "#257de0", "#f47230", "#00b894", "#6a4ce2", "#191919", "#666666"
-    methods = (("network", "network (sees the window)", BLUE), ("nominal", "nominal tip (do nothing)", ORANGE),
-               ("vill_window", "Villarrubia, window since the change*", AQUA),
-               ("vill_scan", "Villarrubia, whole scan since the change*", VIOLET))
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), sharey=True)
-    for ax, p in zip(axes, (1.0, 5.0)):
-        for m, (key, label, color) in enumerate(methods):
-            vals = [summary["per_class"][f"{CLASSES[c]} {p:g} nm/px"][key] for c in range(1, 5)]
-            pos = np.arange(4) + (m - 1.5) * 0.2
-            ax.bar(pos, [v if v is not None else 0 for v in vals], width=0.18, color=color, label=label)
-        ax.set_xticks(range(4), [f"{CLASSES[c].replace('_', ' ')}\n(n = {summary['per_class'][f'{CLASSES[c]} {p:g} nm/px']['n']})"
-                                 for c in range(1, 5)], fontsize=8)
-        ax.set_title(f"{p:g} nm/px", loc="left", fontsize=10, color=INK)
-        ax.grid(axis="y", color="#e6e6e6")
-        ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("mean tip height error (nm), lower is better")
-    axes[1].legend(fontsize=8, frameon=False, loc="upper right")
-    fig.suptitle(f"Tip error on tune windows where the change is visible (> {VISIBLE_NM} nm), t1_run1 step "
-                 f"{ck.get('step')}\n*Villarrubia is told where the change happened; the network is not",
-                 x=0.01, ha="left", fontsize=10, color=INK)
-    fig.tight_layout()
-    fig.savefig(OUT / "t2_fair_eval.png", dpi=140)
+                "n": int(sel.sum()), **{k: (float(np.nanmean(v[sel])) if sel.any() and np.isfinite(v[sel]).any() else None) for k, v in err.items()}}
+    (OUT / f"t2_fair_eval{tag}.json").write_text(json.dumps(summary, indent=1))
+    plot(summary, tag)
     print(json.dumps(summary["groups"], indent=1))
     for k, v in summary["per_class"].items():
         print(f"{k:28s} n {v['n']:4d} | network {v['network']:.2f} nominal {v['nominal']:.2f} "
-              f"vill_window {v['vill_window']:.2f} vill_scan {v['vill_scan']:.2f}")
-    print(f"generation + Villarrubia {t_gen:.0f} s; written t2_fair_eval.png, t2_fair_eval.json")
+              f"vill_window {v['vill_window']} vill_scan {v['vill_scan']}")
+    print(f"generation + Villarrubia {t_gen:.0f} s; written t2_fair_eval{tag}.png, t2_fair_eval{tag}.json")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    if sys.argv[1] == "--plot":                       # redraw: --plot [tag]
+        tag = sys.argv[2] if len(sys.argv) > 2 else ""
+        plot(json.loads((OUT / f"t2_fair_eval{tag}.json").read_text()), tag)
+    else:                                             # <checkpoint> [n_entries or 0 = all] [tag]
+        n = int(sys.argv[2]) if len(sys.argv) > 2 and int(sys.argv[2]) > 0 else None
+        main(sys.argv[1], n, sys.argv[3] if len(sys.argv) > 3 else "")
