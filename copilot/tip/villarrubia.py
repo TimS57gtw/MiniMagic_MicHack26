@@ -57,8 +57,9 @@ Certainty map (Villarrubia `icmap`): for each image point count the tip
 offsets that touch the reconstructed surface (gap <= thresh); exactly one
 contact certifies the surface pixel touched.
 
-Run `F:/Anaconda/envs/microhack/python.exe scripts/villarrubia.py` for the
-self-check (exactness vs scipy, synthetic recovery, determinism, timing).
+Self-check (exactness vs scipy, synthetic recovery, determinism, timing), from
+the repo root: `conda run -n microhack python -m copilot.tip.villarrubia`.
+Moved here unchanged from `scripts/villarrubia.py` (2026-12-15).
 """
 from __future__ import annotations
 

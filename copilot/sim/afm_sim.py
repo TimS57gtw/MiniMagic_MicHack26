@@ -52,8 +52,10 @@ Usage
     img = AFMSim().scan_image(ideal, pixel_size_nm=1.0, line_rate_hz=1.0, scan_seed=7)
     scan = auburn_generate("beads", "gradual_blunting", surface_seed=1, tip_seed=3, scan_seed=7)
 
-Needs numpy and numba. The Auburn helpers also need the emulator (env AUBURN_ROOT, see `auburn_fast.py`);
-they call its functions and never patch them. Self-check: run this file.
+Needs numpy and numba. The Auburn helpers also need the emulator (env AUBURN_ROOT, see
+`scripts/auburn_fast.py`); they call its functions and never patch them.
+Self-check, from the repo root: `conda run -n microhack python -m copilot.sim.afm_sim`.
+Moved here unchanged from `scripts/afm_sim.py` (2026-12-15); only the lookup of `scripts/` changed.
 """
 from __future__ import annotations
 
@@ -600,8 +602,16 @@ def scan_image(ideal, *, pixel_size_nm: float, line_rate_hz: float | None = 1.0,
 # ----------------------------------------------------------------------------------------------------------
 # Auburn emulator: its surface, tip schedule and dilation; our loop on its `ideal` image
 # ----------------------------------------------------------------------------------------------------------
+_SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"   # prototypes kept there: auburn_fast, dt_feedback
+
+
+def _scripts_on_path() -> None:
+    if str(_SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(_SCRIPTS))
+
+
 def _auburn():
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    _scripts_on_path()
     import auburn_fast
     auburn_fast.add_emulator_to_path()
     from simulator import surfaces, tips, twin
@@ -831,7 +841,7 @@ def _self_check() -> int:
                        for q in rows))
 
     # (f) linear regime vs dt_feedback's piezo PI -----------------------------------------------------------
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    _scripts_on_path()
     from dt_feedback import pid_line
     nf = 1000                                             # 0.5 ms per pixel = whole samples at both clocks
     gentle = 20.0 * np.sin(2 * np.pi * np.arange(nf) / 250) + _rough((1, nf), 1.0, 3.0, seed=9)[0]
