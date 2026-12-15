@@ -132,7 +132,18 @@ as high as the structure. Combined = the worst grade.
 **Tip part (B3).** Reference surfaces of the operator's sample class are imaged with the estimated and with a fresh
 tip (10 nm). The tip is an input (`TipParams`), so the true tip, track A's or track T's estimate can be passed. With
 the true tip and a different surface of the same class, the result agreed with the real one (variance shares 0.779
-against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: the connection to `TipTracker`.
+against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). 
+**Connection to `TipTracker` (done 2026-12-15, `copilot/quality/segments.py`, self-check passes).** `score_segments`
+runs the tracker, cuts the scan at its tip events and scores each segment with that segment's tip. If the tracker
+fell back to its fixed radius, the tip grade is withheld. Test: 12 simulated scans of the Auburn emulator with two abrupt
+changes (2 nm, then 12 nm at line 300, then 30 nm at line 700), 10 bead and 2 fibre scans, heights only:
+- Last scored segment: grade 0.55 to 0.63 against 0.55 to 0.58 with the true tip, at most 0.05 apart.
+- Middle tip where it was found: 0.66 to 0.83 against 0.67 to 0.73, at most 0.12 apart.
+- **The weak point is the event, not the radius.** The first change was found within 11 lines in 7 of 12 scans, 48 to 185
+  lines late in 3, and more than 300 lines late in 2 (lines 648 and 762, the latter after the second change). Until
+  then the old grade is shown. On 5 nm/px beads (5 scans) extra events split segments; the grades stay about right.
+- Limits: blunting only, no double tip or contamination; mostly beads; reference surfaces from the same generator
+  as the sample, so the sample class is taken as known.
 
 Effect of a wrong radius on the tip grade (fresh tip 10 nm; microstructure "mixed", 6 reference surfaces; silicon is
 similar):
@@ -267,4 +278,4 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the combination rule; connection to `TipTracker` (B3).
+Next: confirmation of the combination rule; tip part with damage other than blunting; figures for the write-up.
