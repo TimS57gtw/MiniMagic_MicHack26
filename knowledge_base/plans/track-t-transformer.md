@@ -216,6 +216,31 @@ Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/be
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
 
+**`t3_doubletip` NOT queued (2026-12-15 about 23:40; supervisor's request relayed by the user at about 22:00, with
+"if this cannot be made safe in about an hour, do not queue it").** Why:
+- Memory: at 23:35 the PC had 1.1 of 31.7 GB RAM and 2.1 GB page file free with `t1_run1` and `t2_dense1` running;
+  `t2_dense1`'s four loader workers hold 5.0-5.7 GB working set each, `t1_run1`'s six about 0.8 GB (cause of the
+  large worker sets Not verified: memory-mapped shards of both data folders are a candidate). A second dense run on
+  the same data next to `t2_dense1` would need about the same again and does not fit even after `t1_run1` ends at
+  about 02:40; paging or an out-of-memory failure could also stop `t2_dense1`.
+- No smoke test possible: the training self-check stalled for an hour under that memory pressure (stack dumps:
+  inside the loss, with 15 s of CPU in 11 min, i.e. paging), so the new code could not be tested; untested code is
+  not queued for an unattended night. The two trainings were not touched.
+Built but uncommitted and untested (`copilot/learned/train.py`, working copy on PC 3):
+- `--double-share 0.33`: sampling weights that raise double tips to that share of the windows with a changed tip,
+  by weighting double-tip windows whose second apex is visible (proxy `double_tip_visible`: newest stripe's relief
+  above the second apex's recess + 0.3 nm, and lines since the onset x pixel size >= |dv|); nothing dropped; the mix
+  before and after is written to `config.json`. Before: double tips about 25 % of the changed-tip windows (4 classes
+  about equal, 108,000 windows lobe data; 144,000 with both sparse versions).
+- `--init <checkpoint>`: model weights of another run as the start (retries, since `best.pt` is written in place).
+- `--until YYYY-MM-DDTHH:MM`: time budget to an end time.
+Plan for 2026-12-16 (proposal): once both runs have ended, run `python -m copilot.learned.train` (self-check, now
+covering these options), a smoke run of a few hundred steps, then `t3_doubletip`:
+`python -m copilot.learned.train t3_doubletip --model dense --union-train --data <data>/learned/windows,<data>/learned/windows_v2
+--double-share 0.33 --init <data>/learned/runs/t2_dense1/best.pt --steps 60000 --eval-interval 5000 --workers 2
+--until 2026-12-16T18:00` (fewer loader workers for memory). The bar from track A's benchmark (constant 18 nm tip:
+9.9 / 11.5 nm on tune / tune_sparse) must first be matched to our error measure: check track A's definition.
+
 **Stale data:** the `train_sparse` and `tune_sparse` windows (3,600 scans) were built from sparse scenes version 1.
 Track A's `2355566` (merged 2026-12-15 about 17:57) added a pixel-scale texture (version 2), so `t1_run1` trains and
 evaluates its sparse part on the old surfaces. Version 2 sparse windows are built (2026-12-15 about 18:05, 72 shards,
