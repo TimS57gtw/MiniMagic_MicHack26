@@ -156,3 +156,7 @@ Graded weight and per-scan clean reference do not separate the clean SimuScan ba
 not worth building; next-line "vanish" worth building as a catastrophic-event detector; removing the gate pays.
 Snapshot: [session](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md). Changed:
 [track A](plans/track-a-tip.md), [current task](current-task.md), [sessions](sessions/index.md).
+## [2026-12-15T18:35:00+01:00] build | Track T: network through the official harness; multi-folder data (PC 3)
+New `copilot/learned/detector.py`: replay audit passed; official val with `t1_run1` at step 20,000: missed 26 of 40,
+median latency 223.5, macro-F1 0.339 (baseline 38 / 357.5 / 0.102). `train.py --data a,b`. Version 2 sparse windows
+built. Details: [track T](plans/track-t-transformer.md).

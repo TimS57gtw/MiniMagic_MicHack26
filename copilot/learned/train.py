@@ -6,7 +6,8 @@
 Run folder: <data>/learned/runs/<name>/ with `last.pt` (model, optimiser, step; written at every evaluation),
 `best.pt` (lowest evaluation kernel error), `log.jsonl` (one record per evaluation) and `config.json`. Starting
 a run whose folder has `last.pt` resumes it. Shards that the data builder finishes while training runs are
-picked up at the next evaluation, so training can start before generation ends.
+picked up at the next evaluation, so training can start before generation ends. `--data a,b` reads windows from
+several folders; for each list the last folder that has it wins (config.json records which folder each list used).
 
 Loss per window: kernel error (`tipnet.kernel_l1`: mean |pred - true| in nm over the kernel, both clipped at the
 reachable depth `relief`; smooth maximum over the lobe slots with tau falling from 1 to 0.05 nm in the first 30 %
@@ -121,13 +122,14 @@ def evaluate(net, loader, dev) -> dict:
 
 
 def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 32, lr: float = 3e-4,
-          eval_interval: int = 2000, workers: int = 6, folder: Path | None = None, runs: Path | None = None,
+          eval_interval: int = 2000, workers: int = 6, folder=None, runs: Path | None = None,
           seed: int = 0, quiet: bool = False) -> dict:
     """Train or resume run `name`; return the last evaluation record."""
     run = Path(runs or RUNS) / name
     run.mkdir(parents=True, exist_ok=True)
     cfg = {"steps": steps, "batch": batch, "lr": lr, "eval_interval": eval_interval, "seed": seed,
            "train_lists": TRAIN_LISTS, "eval_lists": EVAL_LISTS, "data": str(folder or data.OUT)}
+    cfg["shards"] = {n: sorted({str(p.parent) for p in data.shards([n], folder)}) for n in (*TRAIN_LISTS, *EVAL_LISTS)}
     (run / "config.json").write_text(json.dumps(cfg, indent=1))
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(seed)
@@ -227,6 +229,12 @@ def _self_check() -> None:
                    runs=tmp / "runs", quiet=True)
         assert r2["step"] == 180, "resume did not continue from the checkpoint"
         print("ok   resume continues at step 120; checkpoint, best model and log written")
+        # several folders: per list the last folder that has it wins
+        data.build("tune", 0, 5, workers=1, out=tmp / "w2")
+        both = data.shards(["train", "tune"], f"{tmp / 'w'},{tmp / 'w2'}")
+        assert [p.parent.name for p in both] == ["w", "w", "w2"], [str(p) for p in both]
+        assert data.shards(["tune"], [tmp / "w2", tmp / "w"])[0].parent.name == "w"
+        print("ok   several data folders: each list comes from the last folder that has it")
     print("all checks passed")
 
 
@@ -240,8 +248,10 @@ if __name__ == "__main__":
         ap.add_argument("--lr", type=float, default=3e-4)
         ap.add_argument("--workers", type=int, default=6)
         ap.add_argument("--eval-interval", type=int, default=2000)
+        ap.add_argument("--data", default=None, help="window folders, comma-separated; per list the last folder "
+                        "that has it wins (default <data>/learned/windows)")
         a = ap.parse_args()
         train(a.name, hours=a.hours, steps=a.steps, batch=a.batch, lr=a.lr, workers=a.workers,
-              eval_interval=a.eval_interval)
+              eval_interval=a.eval_interval, folder=a.data)
     else:
         _self_check()

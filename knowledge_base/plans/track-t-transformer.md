@@ -112,15 +112,33 @@ repeated calls, a fresh estimator and two fresh (spawned) processes are bit-iden
 do not change the answer. Also identical with 1 and 8 threads; not identical as batch 1 against batch 2 (hence the
 fixed shape). CPU time 135-180 ms per line with training running on the same PC: a call on every line of the 40 val
 scans would take about 1.7 h, so the official detector should call it every k lines (track A's decision).
-Not yet run through the official harness with `--audit-cuts`.
+
+**Official harness (2026-12-15 about 18:30, PC 3):** `copilot/learned/detector.py`, `LearnedTipDetector`:
+the network as a 3.10 detector (call every 16 lines; score = 1 - p(clean) of the half with the lower own-error
+estimate, mean of the last 3 calls; p_deg = running max, 0 before line 103; same convention as track A). Its
+self-check runs 2 val scans with 2 audit cuts each: replay audit passed. Full val (40 scans, audit on, tau
+calibrated on val's clean scans like track A's number), model `t1_run1` at step 20,000 (snapshot
+`runs/t1_run1_snapshot.pt`, eval kernel 3.97 nm; chosen on tune, val unseen), 6 min with 4 workers:
+
+| detector on official val | tau | FAR | missed of 40 | valid | latency median / mean | macro-F1 |
+|---|---|---|---|---|---|---|
+| organisers' baseline (track A's P0.4) | 0.8555 | 0.00 | 38 | 2 | 357.5 / 408.8 | 0.102 |
+| track A, A2 (track A page, before its refit) | 0.9977 | 0.00 | 28 | – | 268.5 / 302 | 0.411 |
+| network, step 20,000 of `t1_run1` | 0.9990 | 0.00 | 26 | 14 | 223.5 / 303.2 | 0.339 |
+
+A first comparison only: one snapshot of a run that is 8 % through, one value each for the call interval and
+smoothing, no tuning; val tau is probably set by the clean SimuScan bacteria scans as for track A (not checked).
+Rerun with the final model.
 Gotcha seen again: `conda run -n microhack python -c "<multi-line code>"` hangs here too (known from PC Nick); use a
 script file.
 
 **Stale data:** the `train_sparse` and `tune_sparse` windows (3,600 scans) were built from sparse scenes version 1.
 Track A's `2355566` (merged 2026-12-15 about 17:57) added a pixel-scale texture (version 2), so `t1_run1` trains and
-evaluates its sparse part on the old surfaces. Before the next run: delete `<data>/learned/windows/*_sparse_*` and
-rebuild (about 5 min); not while `t1_run1` reads them.
+evaluates its sparse part on the old surfaces. Version 2 sparse windows are built (2026-12-15 about 18:05, 72 shards,
+11 GB, no errors; differ from version 1 as expected) in `<data>/learned/windows_v2/`, the old ones stay in place
+for `t1_run1`. The next run needs the non-sparse shards of `windows/` and the sparse ones of `windows_v2/`: either
+copy or link the train/tune shards over, or let `train.py` take several folders (not done yet).
 
-**Open (T1/T2):** read `t1_run1` in the morning; run the estimator through the official harness with the replay
-audit; the first accuracy number on the tune scans; a "stripe valid" head needs invalid examples; the windows hold no DNA-like low-relief
+**Open (T1/T2):** read `t1_run1` in the morning and rerun the official val score with its final model; the next run
+uses `--data <data>/learned/windows,<data>/learned/windows_v2` (multi-folder support added, self-check passes); the first accuracy number on the tune scans; a "stripe valid" head needs invalid examples; the windows hold no DNA-like low-relief
 scenes (track A's lists have none). Both people look after PC 3.
