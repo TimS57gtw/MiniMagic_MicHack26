@@ -43,8 +43,7 @@ milestone. If the project trains a model on twin data: build a generator on the 
 
 ## Working state
 - Repository / branch: `main`, pushed to `origin`; see `git log` for HEAD.
-- Uncommitted work: all PC 1 work of 2026-12-14 (KB pages, `scripts/auburn_fast.py`, `scratches/Auburn_Tour.ipynb`,
-  `scratches/qexp_3_10_vs_1_12.py`, `environment.yml`) until `/git-sync`; check `git status`.
+- Uncommitted work: none; PC 1 work of 2026-12-14 pushed 2026-12-15 (3698889). Check `git status`.
 - Tests: none; no application code. Self-checks in `scripts/dt_feedback.py` and `scripts/auburn_fast.py` (`__main__`).
 - Running processes: none.
 - Per-PC paths (interpreter, DTMicroscope clone): untracked `CLAUDE.local.md`.
