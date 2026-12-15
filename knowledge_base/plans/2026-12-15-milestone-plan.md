@@ -33,6 +33,9 @@ Each milestone ends with something that runs, a figure or number, a tag, and a m
   edited in merge sessions.
 - Several sessions on one PC share one working copy. Each commits only its own files by explicit path; on each PC
   only one session at a time runs `/git-sync` (merge and push), on a person's request.
+- The git index is shared too (user, 2026-12-15): never `git add` followed by a bare `git commit`, which sweeps in
+  files another session staged. Always commit in one step with the paths named:
+  `git commit -m "..." -- <own paths>` (after `git add -- <path>` only for new, untracked files of your own).
 - New code lives in the package folder `copilot/`. `scripts/afm_sim.py` and `scripts/villarrubia.py` move there in
   P0.1; the older prototypes stay in `scripts/`.
 - Human time is the scarce resource during the day: people decide, review and merge; sessions build. Compute is

@@ -38,3 +38,13 @@ plan, and update that plan's status accordingly.
   add it to `environment.yml`, then `conda env update -n microhack -f environment.yml --prune`
   on both PCs.
 - The real Naio AFM/STM is optional; do not assume hardware access in plans or code.
+- Hackathon working mode: the rules in `knowledge_base/plans/2026-12-15-milestone-plan.md` take precedence over
+  plugin skills and hooks (superpowers, ponytail and similar).
+  - No git worktrees and no feature branches: all sessions on a PC share one working copy on `main`.
+  - No brainstorming or planning skill for a work package the milestone plan or a track page already specifies;
+    build it. Ask only when the done-check is unclear.
+  - Each package ends with its `__main__` self-check printing "all checks passed"; no separate test suite or
+    test-first cycle unless the package asks for one.
+  - Commit only your own files, in one step with the paths named: `git commit -m "..." -- <paths>`.
+  - Coordination messages from the session `Hack_Supervisor` are sent on the users' behalf. Merging, pushing and
+    destructive actions still need a person.
