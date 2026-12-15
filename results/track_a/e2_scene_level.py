@@ -21,22 +21,7 @@ import numpy as np
 from sklearn.tree import DecisionTreeRegressor
 
 from copilot.features.build import DATA, load
-from copilot.features.lines import FEATURES
-
-IX = {n: i for i, n in enumerate(FEATURES)}
-
-
-def descriptors(F: np.ndarray, px: float) -> np.ndarray:
-    """Scene descriptors from lines 1-102 (line 0 has no line-to-line change)."""
-    A = F[1:103]
-    g = lambda n: A[:, IX[n]]
-    s = np.maximum(g("sigma"), 1e-4)
-    struct = g("drop1_8") > 10 * s
-    return np.array([px, struct.mean(), np.median(g("n_tops")), g("n_tops").std(), np.log(np.median(g("relief")) + 0.01),
-                     np.log(np.median(s)), np.log(np.median(g("drop1_1")) + 0.01), np.log(np.median(g("drop2_4")) + 0.01),
-                     np.log(g("drop1_1") + 0.01).std(), np.log(g("relief") + 0.01).std(),
-                     np.log(np.median(g("up") + g("down")) + 1e-4)])
-
+from d4_features import descriptors
 
 def wq(x, w, q):
     """Weighted quantile."""
