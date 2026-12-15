@@ -52,12 +52,14 @@ class LogWriter:
 
 class LogFollower:
     """Reads a log that may still be growing. `poll()` returns the records completed since the last call;
-    a last line without its newline is kept for the next call. A missing file counts as empty."""
+    a last line without its newline is kept for the next call. A missing file counts as empty. A complete
+    line that cannot be read is skipped and kept in `bad_lines`, so one broken record never costs the others."""
 
     def __init__(self, path):
         self.path = os.fspath(path)
         self._pos = 0
         self._tail = b""
+        self.bad_lines: list[bytes] = []
 
     def poll(self) -> list:
         try:
@@ -69,7 +71,14 @@ class LogFollower:
         self._pos += len(data)
         lines = (self._tail + data).split(b"\n")
         self._tail = lines.pop()
-        return [loads(line.decode("utf-8")) for line in lines if line.strip()]
+        records = []
+        for line in lines:
+            if line.strip():
+                try:
+                    records.append(loads(line.decode("utf-8")))
+                except (ValueError, TypeError, KeyError):     # includes JSON and UTF-8 errors
+                    self.bad_lines.append(line)
+        return records
 
 
 def read_log(path) -> list:
