@@ -39,6 +39,9 @@ scan first without a number; after `continue`, the alarm comes about 64 lines la
 **No tip grade** after an event that the tracker calls double tip or debris (its round tip cannot describe them), or with
 its fallback radius. `get_status` gives the reason in `tip_state`; `combined` then says nothing about the tip damage.
 
+**The tip grade is an estimate.** After fractures and gradual blunting it is often too good by more than 0.1 (track Q's
+test, 7 of 11 and 6 of 12 scans), so `get_status` adds a note. On the demo seed it is not: 0.39 shown, 0.42 with the true tip.
+
 **Demo scene.** Spikes and pillars at 1 nm/px, 512 x 512 px, tip radius 2 to 15 nm at line 200, 3 Hz. The tracker needs
 sharp features and is silent before line 103. Of six scene types tried (5 seeds each), this one gave a usable radius
 most often. Seed 0 is the demo because the whole chain works on it. How often that happens, at 3 Hz:

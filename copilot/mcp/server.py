@@ -171,6 +171,9 @@ class Session:
                                   tip_state=p["tip_state"], error_within_lines_nm=p.get("within_error_nm"),
                                   noise_grade=p.get("noise_grade"), lag_grade=p.get("lag_grade"),
                                   from_line=p["first_line"], scored_at_line=p.get("scored_at"))
+            if v.events and q.tip is not None and hd.meta.get("truth_access") is False:
+                out["quality"]["tip_note"] = ("estimate from the tracked tip; after real damage it is often too good, so "
+                                              "treat it as an upper limit")
         out["sources"] = {"tip": hd.meta.get("estimator"), "quality": hd.meta.get("quality"),
                           "speed": "constant line rate set by command" if any(r.kind == "set_speed" for r in v.commands)
                           else hd.meta.get("speed"), "can_read_simulated_truth": hd.meta.get("truth_access")}
