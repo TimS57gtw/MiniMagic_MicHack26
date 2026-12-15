@@ -123,8 +123,22 @@ as high as the structure. Combined = the worst grade.
 **Tip part (B3).** Reference surfaces of the operator's sample class are imaged with the estimated and with a fresh
 tip (10 nm). The tip is an input (`TipParams`), so the true tip, track A's or track T's estimate can be passed. With
 the true tip and a different surface of the same class, the result agreed with the real one (variance shares 0.779
-against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: how wrong the grade gets with an estimated
-tip; the connection to `TipTracker`.
+against 0.779 on silicon, 0.611 against 0.628 on lines, 40 nm tip). Open: the connection to `TipTracker`.
+
+Effect of a wrong radius on the tip grade (fresh tip 10 nm; microstructure "mixed", 6 reference surfaces; silicon is
+similar):
+
+| True radius | estimate half the true one | correct | estimate twice the true one |
+|---|---|---|---|
+| 10 nm | 0.75 | 1.00 | 0.71 |
+| 20 nm | 1.00 | 0.71 | 0.62 |
+| 40 nm | 0.71 | 0.62 | 0.57 |
+| 80 nm | 0.62 | 0.57 | 0.54 |
+
+- A clearly blunt tip (40 nm or more) is graded as poor even with a factor 2 error. Near the fresh radius the grade
+  is not usable with such an error: a 20 nm tip can look fresh, and a fresh tip worn.
+- At 40 nm the grade varies from 0.60 to 0.70 between single reference surfaces: use several.
+- Defect: a tip estimated sharper than the fresh one also loses points, because any difference counts. Not fixed yet.
 
 ### The 40 Nanosurf files ranked (2026-12-15, about 19:55)
 `quality_score` without a tip part (no tip estimate for these files). Error channel scaled by the median fitted scale
@@ -213,5 +227,5 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the combination rule; effect of a wrong tip estimate on the tip grade and the connection to
+Next: confirmation of the combination rule; no penalty for a tip sharper than the fresh one; connection to
 `TipTracker` (B3); a test in which a low setpoint does harm; the cause of the WaveMode bias.
