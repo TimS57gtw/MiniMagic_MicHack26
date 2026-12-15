@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-15T14:50:00+01:00
+Updated: 2026-12-15T18:02:21+01:00
 
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
@@ -46,6 +46,11 @@ about 14:15; unified simulator and Villarrubia exist; shared interfaces (P0.1) n
   bit-identical. `scripts/villarrubia.py` and `scripts/auburn_pid.py` self-checks pass on PC 2. Novelty claims and
   silicon numbers re-checked against primary sources: [re-check](concepts/novelty-claims-recheck.md). Blind-test CSV
   columns confirmed from `code/evaluation/blind_submit.py` (no tip or surface columns).
+- PC Tim, 2026-12-15 afternoon, track A: P0.4, P0.5, A1, A3 done; A2 tip-event detector runs through the official
+  harness with the replay audit passed. Official val: 13 of 40 damaged scans missed, latency median 63 lines,
+  macro-F1 0.642 (baseline 38, 358, 0.10), committed and pushed. Next for track A, agreed by the user: a graded
+  information weight in place of the structure gate, then the alarm level. State and numbers:
+  [track A](plans/track-a-tip.md); handoff: [session](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md).
 
 ## Active plan and relevant knowledge
 **[Milestone plan](plans/2026-12-15-milestone-plan.md)** (working document),
