@@ -18,8 +18,8 @@ Quality (rules of the track Q page and of `copilot.quality.segments`)
 - The tip grade is withheld (None, with the reason in `parts["tip_state"]`) without a tip estimate, when the tracker's
   confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
   the tracker's round tip cannot describe. The kind of the first event is read again from the tracker's class
-  probabilities on every line from MIN_LINES lines after it (track A: much more often right than at the alarm line);
-  later events keep the kind they were raised with. `combined` then rests on the error within the lines alone and does NOT
+  probabilities, averaged from MIN_LINES / 2 lines after it on (track A: much more often right than at the alarm
+  line); later events keep the kind they were raised with. `combined` then rests on the error within the lines alone and does NOT
   show the tip damage; a warning in the log says so.
 
 The scene (`real_scene`): spikes and pillars 8 to 14 nm high at 1 nm/px, one per 64 nm cell, so that every stretch of
@@ -122,6 +122,7 @@ class SegmentQuality:
 
     def _start(self, line: int, kind: str | None) -> None:
         self.first, self.kind = line, kind
+        self._probs = np.zeros(len(c.CLASSES) - 1)
         self.rows: list[tuple] = []
         self.score: dict | None = None
         self.scored_tip = None
@@ -165,9 +166,15 @@ class SegmentQuality:
         if tr.events:
             self._n_events += len(tr.events)
             self._start(rec.line, tr.events[-1].kind)
-        elif self._n_events == 1 and rec.line - self.first >= MIN_LINES:
-            # the class probabilities go on learning after the event; the kind at the alarm line is often wrong
-            self.kind = c.CLASSES[1 + int(np.argmax(tr.class_probs[1:]))]
+        elif self._n_events == 1 and rec.line - self.first >= MIN_LINES // 2:
+            # The class probabilities go on learning after the event; the kind at the alarm line is often wrong. They
+            # jump from line to line, so their mean since then counts, first for the question that matters here:
+            # is the damage one that a round tip describes?
+            self._probs = self._probs + np.asarray(tr.class_probs[1:])
+            if rec.line - self.first >= MIN_LINES - 1:
+                p = dict(zip(c.CLASSES[1:], self._probs))
+                odd = sum(p[k] for k in _NO_ROUND_TIP) > 0.5 * sum(p.values())
+                self.kind = max((k for k in p if (k in _NO_ROUND_TIP) == odd), key=p.get)
         valid = tr.stripe_state != "invalid" and rec.error_trace is not None and rec.error_retrace is not None
         if valid:
             self.rows.append(tuple(getattr(rec, name) for name in _CHANNELS))

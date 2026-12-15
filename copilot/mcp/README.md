@@ -41,14 +41,15 @@ its fallback radius. `get_status` gives the reason in `tip_state`; `combined` th
 
 **Demo scene.** Spikes and pillars at 1 nm/px, 512 x 512 px, tip radius 2 to 15 nm at line 200, 3 Hz. The tracker needs
 sharp features and is silent before line 103. Of six scene types tried (5 seeds each), this one gave a usable radius
-most often. Seed 0 is the demo because the whole chain works on it. It is not typical. Seeds 0 to 23, at 3 Hz:
+most often. Seed 0 is the demo because the whole chain works on it. How often that happens, at 3 Hz:
 
-- Event found in 22 of 24 (delay 5 to 273 lines, median 59); 1 false event; 24 scans with a fresh tip: no event, no alarm.
-- The tracker named the kind correctly in 4 of 22 (double tip 8, blunting 6, debris 4). So the tip grade was withheld in 12.
-- Tip grade and alarm "limited by the tip" in 8 of 24 (seeds 0, 1, 6, 8, 15, 18, 22, 23). In two more cases without a
-  grade (seeds 9, 19) the event came too late for 64 more lines. In 2 scans (3, 13) the alarm came from the grade within
-  the lines, which a fresh tip does not cure.
-
+- Seeds 300-323 (not used before): event found in 24 of 24, median delay 71 lines, no false event; alarm from the tip
+  grade in 19 of 24. 24 scans with a fresh tip: no event.
+- The kind named at the event is mostly wrong (0 of 24 right, 11 called double tip or debris). So the first event's kind
+  is read again from the tracker's class probabilities, averaged from 32 lines after the event on.
+- Other damage on the same surfaces (24 scans each, seeds 400-423). Fracture to a random radius of 10-30 nm: event in 22,
+  tip grade in 9. Debris: event in 24, grade withheld throughout in 22, given at some point in 2. Double tip: event in
+  only 1 of 24, so a double tip goes unnoticed here.
 **Why the planner keeps the line time fixed.** When it may choose the line rate (target error 0.3 to 0.6 nm, scans of 25
 to 45 s), two things break: the tracker marks 20 to 90 lines after the tip change as invalid (trace and retrace differ more
 than before) and raises false second events, and at a target of 0.35 nm or less track Q's raw-data check fails on raw scans,
@@ -108,7 +109,8 @@ With the real parts: add `--brain real --speedup 4`.
   only protocol messages reach stdout, and the server exits when the client closes stdin. First answer after 5 to 7 s.
 - `cmd /c conda run --no-capture-output ...` works too (where `conda` is on the PATH).
 - Without `--no-capture-output` it does not work: conda holds all output back until the server ends.
-- The `claude mcp add` line itself and a run with Claude Code as the agent have not been tested yet.
+- Claude Code (headless, `--mcp-config`) ran both scenarios on seed 0 on 2026-12-15: `exchange_tip` for the high-quality goal,
+  `continue` for the overview. The `claude mcp add` line itself has not been tested yet.
 
 Self-check (about 40 s; runner, server through `conda run`, scripted client, both scenarios):
 `conda run -n microhack python -m copilot.mcp.demo --selfcheck`

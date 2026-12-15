@@ -254,9 +254,10 @@ def _check_withheld(check: _Check) -> None:
     for kind in c.CLASSES[1:]:
         quality = SegmentQuality()
         quality.reset(blind_header(world.header))
+        probs = tuple(0.6 if k == kind else 0.1 for k in c.CLASSES)   # what the tracker would say after the event
         for rec in lines:
             event = (c.TipEvent(line=0, kind=kind),) if rec.line == 0 else ()
-            q = quality(rec, c.TrackerRecord(rec.line, 1.0, tip=blunt, tip_confidence=0.9, segment=1, events=event), 0.6,
+            q = quality(rec, c.TrackerRecord(rec.line, 1.0, probs, tip=blunt, tip_confidence=0.9, segment=1, events=event), 0.6,
                         world.header.nominal_tip)
         seen[kind] = q
         if kind in ("double_tip", "debris_pickup"):
