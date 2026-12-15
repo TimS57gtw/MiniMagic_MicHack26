@@ -549,6 +549,9 @@ request).
   the loader. SimuScan.exe is on Zenodo (doi 10.5281/zenodo.17957102, 139 MB, non-commercial academic use), not downloaded,
   users' decision; the authors' image set (10.5281/zenodo.17037229) is deleted. Substitute: `results/track_a/f1_clean_blobs.py`,
   fresh clean scans of our `sparse_blobs` through the official simulator, seeds 8,000,000+ (reserved).
+  Result for `model_v1` on 1000 scans (2026-12-15, PC Tim): tau 0.886: 63 alarm = 6.3 % [5.0, 8.0] (1 nm/px 2.6 %,
+  5 nm/px 10.0 %); tau 0.971: 6 = 0.6 % [0.3, 1.3] (0.2 % / 1.0 %). Limit: the two official clean bacteria scans of val alarm
+  at both levels, so the imitation is easier than the real scenes; this is not a proof of 5 % on them.
 - **Why clean scans of track B's loop alarm: both suspected causes hold** (2026-12-15 about 22:20, PC Tim;
   `python -m copilot.control.false_alarms --why --scans 192`, log `../HackathonNSF_ext/copilot_data/d1_why.log`; 96
   clean scans, tau 0.886, alarms at 1 / 5 nm/px of 48 each): official 2 / 0; official motion with the loop's low noise
