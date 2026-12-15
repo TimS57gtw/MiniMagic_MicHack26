@@ -1,5 +1,7 @@
 # Research: AFM image-quality score (challenge 1.12) and noise injection
 
+Correction 2026-12-15: some novelty claims here are refuted or softened; see [novelty claims re-check](novelty-claims-recheck.md) (FRC on AFM exists, channel capacity predates Pruchnik, joint speed+gain adaptation exists commercially).
+
 Updated: 2026-12-15. Agent research (about 20 min web search), not independently verified. Tags in text: [V] page read, [S] snippet only, [D] derivation.
 
 Date: 2026-12-15, about 20 min of searching. Tags: [V] I fetched and read the page; [S] search snippet or abstract

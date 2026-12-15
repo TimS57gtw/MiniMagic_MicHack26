@@ -1,5 +1,7 @@
 # Prior work: what exists, what to use, what to adapt
 
+Correction 2026-12-15: some novelty claims here are refuted or softened; see [novelty claims re-check](novelty-claims-recheck.md) (FRC on AFM exists, channel capacity predates Pruchnik, joint speed+gain adaptation exists commercially).
+
 Updated: 2026-12-15. Summary of seven prior-work scouts (PC 1, short web and code search, papers and READMEs read
 where marked [V]). Not re-checked by us; licences to be re-read before anything enters the public repo. Context:
 [overview](../plans/2026-12-15-scan-copilot-overview.md), [critique](../plans/2026-12-15-overview-critique.md).
