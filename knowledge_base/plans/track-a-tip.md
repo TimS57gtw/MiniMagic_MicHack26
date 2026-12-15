@@ -66,11 +66,20 @@ request).
 - Villarrubia moves to `copilot/tip/villarrubia.py` with track B's merge; do not create `copilot/tip/` before.
 - Working mode (supervisor, 2026-12-15): this session orchestrates; packages go to subagents, the session reruns
   each self-check before reporting a number, commits own files by path, reports to `Hack_Supervisor`.
-- **A1 running** (subagent, `copilot/features/lines.py`): causal per-line measurements `LineMeasurer.step` /
-  `measure_scan`: noise sigma, trace/retrace residual, relief, line-to-line up/down change, top count, two-sided
-  and one-sided drops at lags 1..32 px (sharpest top and steepest edge the tip allowed), and a ghost measurement
-  (gradient cross-correlation at 5-40 nm lags, short against long time constant). Deferred to A2: the residual
-  after removing the previous tip estimate (needs Villarrubia per segment). Plots go to `results/track_a/`.
+- Contracts v1 with my requests adopted is commit `d9df558` on PC Nick (message from `Nick-B-Sim`); not on PC
+  Tim yet, not verified here.
+- **A1 done** (subagent; self-check rerun by this session, PC Tim; commit `7ae299a`). `copilot/features/lines.py`:
+  `LineMeasurer.step` / `measure_scan`, 22 causal measurements per line: noise sigma, trace/retrace residual,
+  relief, line-to-line up/down change, top count, two-sided and one-sided drops at lags 1..32 px (sharpest top
+  and steepest edge the tip allowed), ghost (gradient cross-correlation at 5-40 nm lags, short against long time
+  constant). 0.63 s per 1 nm/px scan single-threaded, 0.27 s at 5 nm/px; stream equals batch; causal. Plots:
+  `results/track_a/a1_features_class{0..4}.png` (beads, 1 nm/px).
+  - Seen in the plots (one scan per class, so anecdote): blunting and fracture drop `drop1` / `drop2` clearly
+    and take `n_tops` to 0; debris spikes `up`/`down` at the onset and lowers `drop1`; double tip lowers `drop2`
+    at lags 8-16 px but **the ghost measurement does not lock** on beads (clean scans reach the same level, the
+    lag wanders). It works on a synthetic image of small sharp bumps. Needs lag stability or a per-lag
+    baseline before it is useful.
+  - Deferred: residual after removing the previous tip estimate (needs Villarrubia per segment, after the merge).
 - **Crash with the direct interpreter fixed** (2026-12-15): `F:\Anaconda\envs\microhack\python.exe -m
   copilot.official.scoring` died with `BrokenProcessPool`; cause is the known OPEN gotcha (BLAS call without env
   activation, here `polyfit` in the baseline's `finalize`). Reproduced in a 5-line script (exit 127); with the
@@ -94,6 +103,14 @@ request).
     which no list of ours touches; (b) the final tau comes from the 40 official clean scans as the spec says,
     `clean_calib` only shapes the detector; (c) if wanted, a synthetic low-relief class from track B's
     rough-surface generator added as a seventh kind (new list entries only, old ones unchanged).
-- Plan for A3: store measurements and labels per generated scan, not the scans (12 MB each); scans regenerate
-  from the seed lists.
-- Next: rerun A1's self-check, commit, then A2 and A3.
+- **A3 done as a tool** (this session; commit `3e83871`). `copilot/features/build.py`: measurement sets per list,
+  no images kept; `load(name)` gives features, per-line visibility truth `vis` (nm) and labels. Output outside
+  git in `../HackathonNSF_ext/copilot_data/features/` (env `COPILOT_DATA`), resumable chunks of 100. Self-check
+  passes. Build started 2026-12-15 on PC Tim: `tune` 600, `clean_calib` 0..999, `train` 0..1999 (about 1 s per
+  scan and core). Check the folder before relying on it.
+- **A2 running** (subagent, `copilot/detect/`): temporal features on the A1 stream, per-line model trained on our
+  lists, accumulation into p_deg (0 before line 103), class model; inference pure numpy/numba from
+  `model_v1.npz`; done check through `score(...)` on official val with the audit. scikit-learn 1.10 is in the env
+  on PC Tim (not listed in `environment.yml`, came with another package): used for training only.
+- Next: rerun A2's self-check, commit, report numbers to `Hack_Supervisor`; then the official adapter to the
+  contracts and Villarrubia in `finalize` once the merge is on PC Tim.

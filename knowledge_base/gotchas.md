@@ -37,6 +37,12 @@ plus symptoms, evidence, fix, and residual risk.
   So this is not specific to PC 1's Mamba PATH.
 - Also PC 2: `conda run -n microhack python -c "<multi-line code>"` fails with a conda error report. Pass a
   script file instead.
+- PC Tim, 2026-12-15: in a process pool the symptom is `BrokenProcessPool` (workers die in `polyfit`), seen in
+  `copilot/official/scoring.py` at `601e6ce`. Cause confirmed by track A as the DLL search order. Code-side fix
+  in `5f8b61d`: before importing numpy, put the env's `Library\bin` first on `PATH` and call
+  `os.add_dll_directory` on it; workers inherit it. Rerun by the supervisor session with the bare interpreter
+  path: "all checks passed". Covers only modules that import `copilot.official.scoring`; everything else still
+  needs `conda run`. Proposed, not decided: move the two lines into `copilot/__init__.py` after the `m0` merge.
 - Residual risk: cause on PC 2 not diagnosed (which DLL is missing is Not verified).
 - Also hits the Auburn 3.10 emulator (2026-12-14): `numpy.polyfit` in its baseline kills a direct `python.exe` run;
   its tests pass under `conda run -n microhack`.
