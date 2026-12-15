@@ -1,4 +1,4 @@
-# Track A: tip estimation and official 3.10 scoring
+﻿# Track A: tip estimation and official 3.10 scoring
 
 Status: In progress (see "State"). Updated: 2026-12-15 (starting brief written by the planning session on PC Nick).
 This page is the handoff of track A. The session that runs the track keeps the "State" section current; other
@@ -43,7 +43,7 @@ Done checks and times are in the milestone plan.
 
 ## State
 Updated 2026-12-15T17:50+01:00 (sessions `Tim-A-tip` and `Tim-A-API`, PC Tim). Status: In progress. Handoff:
-[session 2026-12-15-175000](../sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Older note: files uncommitted (commit needs a person's
+[session 2026-12-15-180221](../sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md) (latest), [session 2026-12-15-175000](../sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Older note: files uncommitted (commit needs a person's
 request).
 - **P0.4 done.** `copilot/official/scoring.py`: `score("pkg.module:Class", split="val")` runs a detector through
   the organisers' `harness.run_scan` + `audit_causality` (replay audit, 1 cut per scan as in the official CLI) on
@@ -270,7 +270,7 @@ request).
   the per-scan list. Started 2026-12-15 about 17:35 on PC Tim; the model of commit `2355566` is kept as
   `../HackathonNSF_ext/copilot_data/model_v1_2355566.npz`. Result not in yet: check the folder and
   `copilot/detect/model_v1.npz` before relying on either.
-- **Refit on 11250 + clean scans done** (2026-12-15 about 18:10, PC Tim; all 147 chunks; `model_v1.npz`, smooth 1;
+- **Refit on 11250 + clean scans done** (2026-12-15 about 18:00, PC Tim; all 147 chunks; `model_v1.npz`, smooth 1;
   uncommitted; self-check passes). Official val, audit passed: tau from val 0.9771, missed 13 of 40, latency
   median 63 / mean 176, macro-F1 0.642 (before 15, 110.5, 0.627); tau from train + val 0.9702, FAR 0.20, missed
   12, premature 1, F1 0.609. Offline at tau 0.899 (2250 held-back clean scans): `tune` missed 66 of 480, median
@@ -287,8 +287,11 @@ request).
   found at either tau, clean scans unchanged. User's idea (2026-12-15): confidence should follow how much the
   line can tell; proposal: a graded weight from sharp structure, for example the Villarrubia certainty map
   (`copilot/tip/villarrubia.py`, self-check passes on PC Tim 2026-12-15, used nowhere yet). Not built.
-- Next: commit by path; decide the alarm level with the user; graded information weight in place of the gate;
-  report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
+- Committed and pushed 2026-12-15 (`5869b00`, merge `edc0aeb`). **User, 2026-12-15: agreed to the proposal** (graded
+  information weight in place of the gate; alarm level fixed by us from our clean scans, decided after the
+  weight is in): "Think about and test the adaptive idea if you think it's worth it."
+- Next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
+  then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
   one object (the tip change at fixed scene), not found yet. Then afMLevel images as surfaces (conversion to be
   checked

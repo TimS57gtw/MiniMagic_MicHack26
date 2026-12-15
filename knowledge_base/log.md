@@ -145,3 +145,8 @@ Sparse-scene lists, valley-sharpness measurement, textured sparse scenes, A2 sel
 New `copilot/learned/infer.py` (stateless CPU estimator, fixed threads and batch shape); bit-identical across calls,
 fresh estimators and fresh processes, causal. `data.prepare` shared by training and inference.
 Details: [track T](plans/track-t-transformer.md).
+
+## [2026-12-15T18:02:21+01:00] checkpoint | Track A: refit pushed, handoff before clearing the session (PC Tim)
+Val 13 of 40 missed at tau 0.977; user agreed to the graded information weight and to fixing the alarm level
+ourselves. Snapshot: [session](sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md). Changed: [track A](plans/track-a-tip.md),
+[current task](current-task.md).
