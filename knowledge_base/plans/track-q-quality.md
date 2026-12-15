@@ -64,27 +64,45 @@ Commands, from the repo root (`<dir>` outside the repo; on PC Nick the folder `q
 - `conda run -n microhack python -m copilot.quality.bench --sweep small --out <dir>`; `--sweep full` is 3750 scans,
   `--budget-min M` limits the time, a stopped sweep resumes, `--no-resume` starts over, `--rank-only` only ranks.
 
-Surfaces: silicon from track B's `copilot/samples/silicon.py`; the structured class and the tip dilation still use
-our placeholders. The row key does not contain the surface source: after switching a generator use `--no-resume`.
+### Results on track B's generators (2026-12-15, 19:05)
+The bench now uses track B's silicon preset, microstructure ("mixed") and `dilate_tips`; `gen` in the row key keeps
+rows of different generators apart. Sweeps `full` (4215 scans, 440 s with 8 workers) and `attack` (smoothing, 810
+scans, 85 s): no failures. Simulation only. The earlier small sweep on placeholders is superseded.
 
-Small sweep, simulation only, 2 seeds (Spearman rho against the true error after plane removal; silicon / structured):
+Spearman rho against the true error, full sweep:
 
-| Candidate | rho | Estimate off by, median / 90 % | Gains check | Smoothing check | Common-mode check |
-|---|---|---|---|---|---|
-| `err_est_h_nm` (height only) | 0.96 / 0.95 | 3 / 7 % ; 4 / 11 % | pass | FAIL | pass |
-| `err_est_nm` | 0.95 / 0.95 | 3 / 13 % ; 4 / 13 % | pass | FAIL | pass |
-| `err_est_jump_nm` | 0.94 / 0.96 | - | pass | FAIL | pass |
-| `pair_diff_rms_nm` | 0.83 / 0.88 | - | pass | FAIL | see `ranking.md` |
-| `pair_corr` | 0.79 / 0.87 | - | pass | FAIL / pass | see `ranking.md` |
-| `lambda_nm` | 0.59 / 0.69 | - | pass | pass | see `ranking.md` |
+| Candidate | silicon, plane removed | silicon, lines levelled | microstructure, plane removed | microstructure, lines levelled |
+|---|---|---|---|---|
+| `err_est_nm` | 0.99 | 0.24 | 0.76 | 0.76 |
+| `err_est_jump_nm` | 0.31 | 0.98 | 0.99 | 0.99 |
+| `err_est_nolines_nm` | 0.27 | 0.99 | 0.98 | 0.99 |
+| `pair_diff_rms_nm` | 0.43 | 0.75 | 0.97 | 0.98 |
+| `pair_corr` | -0.02 | 0.87 | 0.95 | 0.96 |
+| `lambda_nm` | 0.17 | 0.94 | 0.88 | 0.89 |
 
-- "Mostly noise" (estimated SNR below 1) is right in 98 % of the silicon scans; 18 of 98 truly are below 1.
-- **No error estimate survives the smoothing cheat:** smoothing the heights by 4 px makes `err_est_nm` 63 % better
-  while the truth is 129 % worse. `lambda_nm` is not fooled. Either the score takes raw data only, or both are
-  reported together. Open decision for Q1d.
-- The simulator uses the first-order lag the height-only estimate assumes, so its good result is partly built in.
-- Common-mode check corrected by this session: a linear drift is removed with the plane, the truth does not move
-  along that axis (ratio 1.00), and every candidate failed for that reason. Such axes are now skipped and named.
+- On silicon the plane-removed error is mostly slow line wander, so only a candidate with that term can follow it.
+- **Defect found:** on microstructure `err_est_nm` is off by 22 % (median) and by a factor of 5 at the 90th
+  percentile (silicon: 1 % and 5 %). Likely cause: its line term assumes an isotropic surface and counts real
+  structure in the line means as error. Without that term the ranking is 0.98-0.99. So the score needs two parts.
+- "Mostly noise" is right in 99 % (silicon) and 100 % (microstructure), but 1973 of 2070 silicon scans truly are
+  below 1 there, so that number says little.
+
+### Decision for Q1d, for the user
+The error estimate tells how many nm a pixel is wrong. It cannot tell when somebody smoothed the image afterwards:
+where smoothing made the image truly worse (plane removed), it called the image better in 38 % of the silicon and 10 %
+of the microstructure cases of the attack sweep and never worse.
+
+Recommendation:
+1. **Score:** `err_est_nolines_nm` (error within the lines, nm), with line wander and jumps as a second number.
+2. **Beside it:** `lambda_nm`, the smallest trustworthy detail. It got worse in 100 % / 79 % of those cases, but that
+   shows only next to the raw scan, so it cannot serve as a flag for a single file.
+3. **Guard:** `raw_ratio` (new). An integral controller moves z by gain x error, so height slope and error must
+   match at every detail size; smoothing the heights breaks that. Flag below 0.15: 0 of 4135 raw scans flagged, all
+   scans smoothed by 1 px or more caught, smoothing by 0.5 px mostly missed. The threshold was chosen on these same
+   sweeps. Nanosurf files: 0.89 to 0.94 in all 40; smoothed by us with 1 px along the fast axis or both, below
+   0.001 in all 40. Smoothing across the lines only gives 0.38 to 0.47 and is missed at 0.15.
+
+Cost: the guard needs the recorded error channel and Kp = 0. Without the error channel there is no guard.
 
 Design of the main candidate (proposal of this session, to be decided by the bench):
 - `err_est_nm`: reference-free estimate of the RMS error of one pass against the true contact surface, as the sum of
@@ -105,16 +123,15 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
 - **The question on the WaveMode error channel is answered: it carries the tracking error.** After line levelling
   trace and retrace errors correlate at -0.69 to -0.82 in the rows checked, once shifted by 1-2 px. The earlier
   +0.48 came from a search for the largest positive correlation.
-- **Its scale in nm is not settled.** The factor that makes height + error equal in both passes is 0.42 to 0.64
-  instead of 1 (`error_gain_fit`). Either the nm of deflection is not nm of height in WaveMode, or scanner
-  hysteresis contributes to the trace/retrace shift; the files cannot separate the two. With factor 1
-  `tracking_rms_nm` (median 0.19 nm) is probably too large; the height-only value is 0.14 nm.
+- **Its scale in nm is below 1 and depends on the session.** `error_gain_fit` is biased by sensor noise (0.62 where
+  the truth is 1). A fit on cross-spectra between the passes, with a free scanner offset, gives 0.95-1.01 on
+  simulation (contact and WaveMode-like, also with an added 1 px offset) and on the files: Albert 0.53-0.57, Bob
+  0.73-0.82, Clara 0.59-0.63, Diana 0.50-0.56. Cause unknown. `tracking_rms_nm` (median 0.19 nm) is too large by
+  that factor. The fit is a scratch script so far; it has to move into `metrics.py`.
 - Pass-independent noise: median 65 pm.
 - `line_common_rms_nm` (median 0.35 nm, up to 1.1) dominates `err_est_nm` on real data and is largest in the first
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: full sweep; switch the structured class to track B's microstructure generator and the dilation to
-`copilot.sim.dilate.dilate_tips` when track B reports them verified; Q1d (slow-axis part, error scale, smoothing).
-Track B also adds a WaveMode-like feedback option (B1w) tuned to the Nanosurf data; use it for the silicon sweeps
-once it exists.
+Next: cross-spectral error scale into `metrics.py`; split the score as recommended; apply it to the 40 files and
+rank them; then B3 (tip part). Silicon sweeps with track B's `silicon_wave_scan` (B1w, a7277b6).

@@ -70,6 +70,12 @@ Scalars (all in `analyse`; `CANDIDATES` gives the direction of each quality cand
     in k (crossing interpolated in log k), 2 * pixel if it never does, the scan width if the lowest band
     already does. lambda_pair_nm: eps_pair with threshold 1; lambda_h_nm: eps_h with 0.5.
     bits_per_um = sum_k log2(1 + S_true / (Trk + N)) dk (k in cycles/um, ratio capped at 1e6).
+    raw_ratio (not a quality candidate): flag for heights that were filtered after the scan. An integral
+    controller moves z with Ki * error, so k^2 P_height / P_error is the same at every k, whatever the
+    sample, the gain, the speed and the sensor noise. raw_ratio = that quantity in the top quarter of k
+    over its value at 0.02..0.1 cycles/px (geometric means, both passes): about 1 for raw data, larger
+    with readout noise on the height, far below 1 after smoothing the heights. Needs raw error channels
+    and Kp = 0 (a proportional gain adds height power at high k).
     Baselines: pair (pair_noise_rms_nm, snr_pair, pair_diff_rms_nm, pair_corr, pair_corr_shifted,
     liu_mismatch), error channel (error_rms_nm), single image on T only (acf_nugget_rms_nm,
     immerkaer_slow_nm, psd_floor_rms_nm), sq_nm.
@@ -115,7 +121,7 @@ CANDIDATES: dict[str, int] = {
 
 # every key of `analyse` (the rest are descriptions of the scan, not quality candidates)
 _INFO_KEYS = ("signal_rms_nm", "signal_h_rms_nm", "sq_nm", "pair_shift_px", "lag_lin_px", "lag_fit_ratio",
-              "drift_nm_per_line", "stripe_period_lines", "error_gain_fit")
+              "drift_nm_per_line", "stripe_period_lines", "error_gain_fit", "raw_ratio")
 _SPECTRA_KEYS = ("k_cyc_per_nm", "wavelength_nm", "P_T", "P_R", "S_rep", "N", "Trk", "S_true", "Trk_h",
                  "S_true_h", "eps", "eps_pair", "eps_h", "coherence", "phase")
 
@@ -336,6 +342,11 @@ def _core(height_trace, height_retrace, error_trace, error_retrace, pixel_size_n
         fUT, fUR = fT + fET, fR + fER                     # U = T + E (the transform is linear)
         S_true = _debiased(_cross(fUT, fUR), _power(fUT), _power(fUR), ny)
         sp.update(Trk=Trk, S_true=S_true, eps=_ratio(Trk + N, S_true))
+        p_err = _power(fET) + _power(fER)
+        low, top_k = (jbin >= 0.02 * n) & (jbin <= 0.1 * n), jbin >= 0.375 * n
+        if low.any() and (p_err > 0).all() and (P_T + P_R > 0).all():
+            transfer = np.log(k_rad ** 2 * (P_T + P_R) / p_err)
+            sc["raw_ratio"] = math.exp(float(transfer[top_k].mean() - transfer[low].mean()))
 
     # ---- line means (k = 0) ------------------------------------------------------------------------------
     mT, mR = T.mean(axis=1), R.mean(axis=1)
@@ -535,7 +546,7 @@ def _self_check() -> int:
     a1h = analyse(h + nT, h + nR, pixel_size_nm=px)
     s1 = spectra(h + nT, h + nR, zero, zero, pixel_size_nm=px)
     err_keys = ("tracking_rms_nm", "signal_rms_nm", "err_est_nm", "err_est_nolines_nm", "err_est_jump_nm", "snr_est",
-                "lambda_nm", "bits_per_um", "error_rms_nm", "error_gain_fit")
+                "lambda_nm", "bits_per_um", "error_rms_nm", "error_gain_fit", "raw_ratio")
     same_h = all(a1[key] == a1h[key] for key in a1 if key not in err_keys)
     bad = analyse(np.full(shape, np.nan), h, pixel_size_nm=px)
     ok = (set(CANDIDATES) <= set(a1) and set(a1) == set(CANDIDATES) | set(_INFO_KEYS) and set(s1) == set(_SPECTRA_KEYS)

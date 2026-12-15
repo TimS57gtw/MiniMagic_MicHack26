@@ -9,19 +9,21 @@ and one CSV row: key, labels, parameters, bench diagnostics, truth, candidates. 
 parameter dict, so a sweep can be stopped and resumed, and a run shared by several axes is done once.
 Arrays are not stored (`--keep N` stores the first N scans per axis as .npz for figures).
 
-Baseline, "Nanosurf-like silicon" (calibrated 2026-12-15 on `copilot.samples.silicon.silicon_surface` with
-its defaults 0.2 nm / 7 nm, seed 1): 500 x 500 px, 2 nm/px, 2 Hz, tip radius 10 nm, Kp 0, Ki 8000 /s, sensor
-noise 2.0 pm/sqrt(Hz), other noise at the `NoiseParams` defaults. That gives a trace/retrace sigma
-(rms(T - R) / sqrt(2) after per-line mean removal) of 66 pm, 24 pm tracking error without noise,
-trace/retrace correlation 0.89 and Sq / sigma 3.0 (Nanosurf files: sigma 60-75 pm, correlation 0.82-0.93,
-Sq / sigma 2.4-3.7). Ki 4000 or 6000 need 1.5-2.0 pm/sqrt(Hz) for the same sigma, with 43 or 31 pm tracking
-error. The loop and noise presets of `copilot.samples.silicon` (Ki 2000, slow line wander) are not used.
+Baselines (`BASELINES`, one per class, 500 x 500 px, 2 nm/px, tip radius 10 nm, Kp 0):
+    silicon     track B's presets matched to the Nanosurf files (`copilot.samples.silicon`: SILICON_SCAN_*,
+                SILICON_LOOP, SILICON_NOISE): 2 Hz, Ki 1400, sensor noise 3.4 pm/sqrt(Hz), slow line wander
+    structured  track B's microstructure, kind "mixed" (5-100 nm features), at the simulator's default loop
+                and noise (Ki 4000, 0.5 pm/sqrt(Hz)) and 1 Hz
+The tip image is `copilot.sim.dilate.dilate_tips`. `gen` in the parameters names the generator set, so rows
+made with other generators have other keys and are never mixed in by a resume.
 
-Sweeps (`--sweep`): one factor at a time around the baseline, each level x seeds x both classes.
-    tiny   2-3 levels of four axes, 1 seed, 128 x 128: smoke test, well under a minute
-    small  all axes of `axes()`, 2 seeds
-    full   5 seeds; the axes vib_amp .. tip again at sensor noise 0.25x and 4x (labels "<axis>@n0.25");
-           the grid sensor noise x Ki x line rate (label "grid")
+Sweeps (`--sweep`): one factor at a time around the baseline of each class, each level x seeds.
+    tiny    2-3 levels of four axes, 1 seed, 256 x 256: smoke test
+    small   all axes of `axes()`, 2 seeds
+    attack  smoothing after the scan: sigma x direction x sensor noise x Ki, 5 seeds (label "attack")
+    full    5 seeds; the axes vib_amp .. tip again at sensor noise 0.25x and 4x (labels "<axis>@n0.25");
+            the grid sensor noise x Ki x line rate (label "grid")
+`--seeds N` replaces the number of seeds.
 The surface seed and the scan seed are the same number. Line jumps are a bench-level disturbance common to
 both passes: a per-line offset (random walk with a jump about every 20 lines, jump std `jump_nm`) added to
 the image the simulator sees; the truth stays the image without the offsets.
@@ -72,16 +74,24 @@ import numpy as np
 __all__ = ["BASELINE", "CLASSES", "axes", "plan", "run_key", "make_scan", "run_row", "rank", "main"]
 
 CLASSES = ("silicon", "structured")
+GENERATORS = "trackB-1"          # part of every key; change it when a generator's output changes
 BASELINE = {
     "cls": "silicon", "seed": 1, "n_px": 500, "pixel_nm": 2.0, "line_rate_hz": 2.0, "tip_radius_nm": 10.0,
-    "Ki": 8000.0, "Kp": 0.0, "sensor_pm_rthz": 2.0, "readout_nm": 0.005, "vib_nm": 0.02, "vib_hz": 50.0,
-    "drift_nm_s": 0.002, "flicker_nm": 0.03, "jump_nm": 0.0, "smooth_px": 0.0,
+    "Ki": 1400.0, "Kp": 0.0, "sensor_pm_rthz": 3.4, "readout_nm": 0.010, "vib_nm": 0.0, "vib_hz": 50.0,
+    "drift_nm_s": 0.002, "flicker_nm": 0.8, "flicker_lo_hz": 5e-4, "flicker_hi_hz": 2e-3, "jump_nm": 0.0,
+    "smooth_px": 0.0, "smooth_dir": "xy", "gen": GENERATORS,
+}
+BASELINES = {
+    "silicon": BASELINE,
+    "structured": {**BASELINE, "cls": "structured", "line_rate_hz": 1.0, "Ki": 4000.0, "sensor_pm_rthz": 0.5,
+                   "readout_nm": 0.005, "vib_nm": 0.02, "flicker_nm": 0.03, "flicker_lo_hz": 1e-3,
+                   "flicker_hi_hz": 100.0},
 }
 AXIS_PARAM = {"sensor": "sensor_pm_rthz", "Ki": "Ki", "Kp": "Kp", "line_rate": "line_rate_hz", "vib_amp": "vib_nm",
               "vib_freq": "vib_hz", "drift": "drift_nm_s", "flicker": "flicker_nm", "jump": "jump_nm",
-              "tip": "tip_radius_nm", "readout": "readout_nm", "smooth": "smooth_px"}
+              "tip": "tip_radius_nm", "readout": "readout_nm", "smooth": "smooth_px", "smooth_x": "smooth_px"}
 SENSOR_FACTORS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
-KI_LEVELS = (250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 11000.0)
+KI_LEVELS = (250.0, 500.0, 1000.0, 1400.0, 2000.0, 4000.0, 8000.0, 11000.0)
 RATE_LEVELS = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0)
 REPEAT_AXES = ("vib_amp", "vib_freq", "drift", "flicker", "jump", "tip")    # full sweep: again at 0.25x, 4x noise
 REPEAT_FACTORS = (0.25, 4.0)
@@ -95,27 +105,32 @@ SNR_LIKE = {"mostly_noise": "flag", "snr_est": "snr", "snr_pair": "snr"}    # pl
 CALIBRATED = ("err_est_nm", "err_est_h_nm")                                 # claim to be the error in nm
 SMOOTH_TOLERANCE = 0.05
 COMMON_MIN_RHO = 0.8
+RAW_RATIO_MIN = 0.15                # below: the heights were filtered after the scan
 MIN_TRUTH_SPAN = 1.2                # max / min of the level means of the truth for an axis to count
 
 
 # ----------------------------------------------------------------------------------------------------------
 # sweep plans
 # ----------------------------------------------------------------------------------------------------------
-def axes() -> dict:
+def axes(cls: str = "silicon") -> dict:
     """Axis name -> list of parameter overrides, one per level (applied to the centre of a block)."""
+    base = BASELINES[cls]
+    flicker = (0.0, 0.2, 0.4, 0.8, 1.6) if cls == "silicon" else (0.0, 0.03, 0.1, 0.3, 1.0)
+    sigmas = (0.0, 0.5, 1.0, 2.0, 4.0)
     return {
-        "sensor": [{"sensor_pm_rthz": f * BASELINE["sensor_pm_rthz"]} for f in SENSOR_FACTORS],
+        "sensor": [{"sensor_pm_rthz": f * base["sensor_pm_rthz"]} for f in SENSOR_FACTORS],
         "Ki": [{"Ki": v} for v in KI_LEVELS],
         "Kp": [{"Kp": v} for v in (0.0, 0.05, 0.1, 0.2, 0.3)],
         "line_rate": [{"line_rate_hz": v} for v in RATE_LEVELS],
         "vib_amp": [{"vib_nm": v, "vib_hz": 50.0} for v in (0.0, 0.02, 0.05, 0.1, 0.2, 0.5)],
         "vib_freq": [{"vib_nm": 0.1, "vib_hz": v} for v in (10.0, 50.0, 120.0, 400.0)],
         "drift": [{"drift_nm_s": v} for v in (0.0, 0.002, 0.02, 0.2, 1.0)],
-        "flicker": [{"flicker_nm": v} for v in (0.0, 0.03, 0.1, 0.3, 1.0)],
+        "flicker": [{"flicker_nm": v} for v in flicker],
         "jump": [{"jump_nm": v} for v in (0.0, 0.1, 0.3, 1.0)],
         "tip": [{"tip_radius_nm": v} for v in (2.0, 5.0, 10.0, 20.0, 40.0)],
         "readout": [{"readout_nm": v} for v in (0.0, 0.005, 0.02, 0.05, 0.1)],
-        "smooth": [{"smooth_px": v} for v in (0.0, 0.5, 1.0, 2.0, 4.0)],
+        "smooth": [{"smooth_px": v} for v in sigmas],
+        "smooth_x": [{"smooth_px": v, "smooth_dir": "x" if v > 0 else "xy"} for v in sigmas],
     }
 
 
@@ -133,76 +148,66 @@ def run_key(params: dict) -> str:
     return hashlib.sha1(json.dumps(_params(params), sort_keys=True).encode("ascii")).hexdigest()[:16]
 
 
-def plan(sweep: str) -> list[dict]:
+def plan(sweep: str, n_seeds: int | None = None) -> list[dict]:
     """Runs of a sweep in execution order: dicts with `key`, `params`, `labels` (axes the run belongs to;
     the centre of a block belongs to all of its axes). A run that appears on several axes is listed once."""
+    if sweep not in ("tiny", "small", "attack", "full"):
+        raise ValueError(f"unknown sweep {sweep!r}")
     runs: dict[str, dict] = {}
 
     def add(params: dict, label: str) -> None:
-        for cls in CLASSES:
-            p = _params(params, cls=cls)
-            run = runs.setdefault(run_key(p), {"key": run_key(p), "params": p, "labels": []})
-            if label not in run["labels"]:
-                run["labels"].append(label)
+        p = _params(params)
+        run = runs.setdefault(run_key(p), {"key": run_key(p), "params": p, "labels": []})
+        if label not in run["labels"]:
+            run["labels"].append(label)
 
-    def block(base: dict, names, suffix: str = "", centre_label: str = "", levels: dict | None = None) -> None:
-        table = axes() if levels is None else levels
-        for name in names:
+    def block(base: dict, table: dict, suffix: str = "", centre_label: str = "") -> None:
+        for name, levels in table.items():
             if centre_label:
                 add(base, centre_label)
             add(base, name + suffix)
-            for over in table[name]:
+            for over in levels:
                 add(_params(base, **over), name + suffix)
 
-    if sweep == "tiny":
-        s = BASELINE["sensor_pm_rthz"]
-        levels = {"sensor": [{"sensor_pm_rthz": s}, {"sensor_pm_rthz": 8 * s}],
-                  "Ki": [{"Ki": 250.0}, {"Ki": 2000.0}, {"Ki": 11000.0}],
-                  "jump": [{"jump_nm": 0.0}, {"jump_nm": 0.3}],
-                  "smooth": [{"smooth_px": 0.0}, {"smooth_px": 2.0}]}
-        block(_params(BASELINE, n_px=128, seed=1), list(levels), centre_label="baseline", levels=levels)
-    elif sweep in ("small", "full"):
-        seeds = (1, 2) if sweep == "small" else (1, 2, 3, 4, 5)
-        for seed in seeds:
-            block(_params(BASELINE, seed=seed), list(axes()), centre_label="baseline")
-        if sweep == "full":
-            s = BASELINE["sensor_pm_rthz"]
-            for seed in seeds:
+    for seed in range(1, 1 + (n_seeds or {"tiny": 1, "small": 2}.get(sweep, 5))):
+        for cls in CLASSES:
+            base = _params(BASELINES[cls], seed=seed)
+            s = base["sensor_pm_rthz"]
+            if sweep == "tiny":
+                block(_params(base, n_px=256),
+                      {"sensor": [{"sensor_pm_rthz": 8 * s}], "Ki": [{"Ki": 250.0}, {"Ki": 11000.0}],
+                       "jump": [{"jump_nm": 0.3}], "smooth": [{"smooth_px": 2.0}]}, centre_label="baseline")
+                continue
+            if sweep == "attack":
+                for f in (0.25, 1.0, 4.0):
+                    for ki in (500.0, base["Ki"], 8000.0):
+                        for name in ("smooth", "smooth_x"):
+                            for over in axes(cls)[name]:
+                                add(_params(base, sensor_pm_rthz=f * s, Ki=ki, **over), "attack")
+                continue
+            block(base, axes(cls), centre_label="baseline")
+            if sweep == "full":
                 for f in REPEAT_FACTORS:
-                    block(_params(BASELINE, seed=seed, sensor_pm_rthz=f * s), REPEAT_AXES, suffix=f"@n{f:g}")
-            for seed in seeds:
+                    block(_params(base, sensor_pm_rthz=f * s), {n: axes(cls)[n] for n in REPEAT_AXES}, f"@n{f:g}")
                 for f in SENSOR_FACTORS:
                     for ki in KI_LEVELS:
                         for rate in RATE_LEVELS:
-                            add(_params(BASELINE, seed=seed, sensor_pm_rthz=f * s, Ki=ki, line_rate_hz=rate),
-                                "grid")
-    else:
-        raise ValueError(f"unknown sweep {sweep!r}")
+                            add(_params(base, sensor_pm_rthz=f * s, Ki=ki, line_rate_hz=rate), "grid")
     return list(runs.values())
 
 
 # ----------------------------------------------------------------------------------------------------------
 # one run
 # ----------------------------------------------------------------------------------------------------------
-def silicon_generator():
-    """(silicon_surface function, name of its module): track B's generator if it can be imported, else the
-    placeholder."""
-    try:
-        from copilot.samples.silicon import silicon_surface
-        return silicon_surface, "copilot.samples.silicon"
-    except ImportError:
-        from copilot.quality.placeholder import silicon_surface
-        return silicon_surface, "placeholder"
-
-
 def _surface(cls: str, shape, pixel_nm: float, seed: int):
-    """(surface in nm, name of the generator used)."""
+    """(surface in nm, name of the generator module)."""
     if cls == "silicon":
-        generate, source = silicon_generator()
-        return np.asarray(generate(shape, pixel_nm, seed), dtype=np.float64), source
+        from copilot.samples.silicon import SILICON_SCAN_CORR_NM, SILICON_SCAN_SQ_NM, silicon_surface
+        return (silicon_surface(shape, pixel_nm, seed, SILICON_SCAN_SQ_NM, SILICON_SCAN_CORR_NM),
+                "copilot.samples.silicon")
     if cls == "structured":
-        from copilot.quality.placeholder import structured_surface
-        return structured_surface(shape, pixel_nm, seed), "placeholder"
+        from copilot.samples.microstructure import microstructure_surface
+        return microstructure_surface(shape, pixel_nm, seed, "mixed"), "copilot.samples.microstructure"
     raise ValueError(f"unknown sample class {cls!r}")
 
 
@@ -227,27 +232,30 @@ def make_scan(params: dict) -> dict:
     """
     from scipy import ndimage
 
-    from copilot.quality.placeholder import dilate_parabolic
+    from copilot.contracts import TipParams
     from copilot.sim.afm_sim import LoopParams, NoiseParams, scan_image
+    from copilot.sim.dilate import dilate_tips
 
     p = _params(params)
     shape = (p["n_px"], p["n_px"])
     surface, source = _surface(p["cls"], shape, p["pixel_nm"], p["seed"])
-    ideal = dilate_parabolic(surface, p["pixel_nm"], p["tip_radius_nm"])
+    ideal = dilate_tips(surface, TipParams(radius_nm=p["tip_radius_nm"]), p["pixel_nm"])
     sim_input = ideal
     if p["jump_nm"] > 0:
         sim_input = ideal + line_offsets(shape[0], p["seed"], p["jump_nm"])[:, None]
     loop = LoopParams(Ki=p["Ki"], Kp=p["Kp"])
     vibration = ((p["vib_nm"], p["vib_hz"], 0.0),) if p["vib_nm"] > 0 else ()
     noise = NoiseParams(sensor_pm_rthz=p["sensor_pm_rthz"], readout_nm=p["readout_nm"], vibration=vibration,
-                        drift_nm_s=p["drift_nm_s"], flicker_nm=p["flicker_nm"])
+                        drift_nm_s=p["drift_nm_s"], flicker_nm=p["flicker_nm"],
+                        flicker_band_hz=(p["flicker_lo_hz"], p["flicker_hi_hz"]))
     t = time.perf_counter()
     sim = scan_image(sim_input, pixel_size_nm=p["pixel_nm"], line_rate_hz=p["line_rate_hz"], loop=loop,
                      noise=noise, scan_seed=p["seed"])
     t_sim = time.perf_counter() - t
     heights = [sim["height_trace"], sim["height_retrace"]]
     if p["smooth_px"] > 0:
-        heights = [ndimage.gaussian_filter(h, p["smooth_px"], mode="nearest") for h in heights]
+        sigma = (0.0 if p["smooth_dir"] == "x" else p["smooth_px"], p["smooth_px"])
+        heights = [ndimage.gaussian_filter(h, sigma, mode="nearest") for h in heights]
     names = ("line_duration_s", "out_of_contact_frac", "saturated_frac", "peak_deflection_nm")
     return {"surface": surface, "ideal": ideal, "sim_input": sim_input, "height_trace": heights[0],
             "height_retrace": heights[1], "error_trace": sim["error_trace"],
@@ -309,15 +317,11 @@ def _plain(value):
 
 def run_row(task: dict) -> dict:
     """Simulate and analyse one run. `task`: key, params, labels, metrics (module name), optional keep
-    (path of an .npz for the arrays) and silicon_source (the generator the sweep started with; the run
-    fails instead of silently using another one). Returns the CSV row."""
+    (path of an .npz for the arrays). Returns the CSV row."""
     t0 = time.perf_counter()
     p = _params(task["params"])
     mod, sha = _metrics(task.get("metrics", DEFAULT_METRICS))
     scan = make_scan(p)
-    if p["cls"] == "silicon" and task.get("silicon_source", scan["surface_source"]) != scan["surface_source"]:
-        raise RuntimeError(f"silicon generator is {scan['surface_source']}, the sweep started with "
-                           f"{task['silicon_source']}")
     t, r = scan["height_trace"], scan["height_retrace"]
     t1 = time.perf_counter()
     found = mod.analyse(t, r, scan["error_trace"], scan["error_retrace"], pixel_size_nm=p["pixel_nm"])
@@ -437,16 +441,15 @@ def _run_sweep(args, out_dir: Path, log: Log) -> int:
         backup = out_dir / f"rows.{time.strftime('%Y%m%d-%H%M%S')}.bak.csv"
         os.replace(rows_path, backup)
         log(f"--no-resume: previous rows moved to {backup.name}")
-    runs = plan(args.sweep)
+    runs = plan(args.sweep, args.seeds)
     rowfile = RowFile(rows_path)
     todo = [r for r in runs if r["key"] not in rowfile.keys]
     skipped = len(runs) - len(todo)
     if args.limit is not None:
         todo = todo[:max(0, args.limit)]
-    source = silicon_generator()[1]
     kept: dict[str, int] = {}
     for run in todo:
-        run.update(metrics=args.metrics, silicon_source=source)
+        run.update(metrics=args.metrics)
         if args.keep > 0 and any(kept.get(label, 0) < args.keep for label in run["labels"]):
             for label in run["labels"]:
                 kept[label] = kept.get(label, 0) + 1
@@ -455,14 +458,11 @@ def _run_sweep(args, out_dir: Path, log: Log) -> int:
     _, sha = _metrics(args.metrics)                        # fails here, not in every worker, if it is missing
     log(f"start sweep {args.sweep}: {len(runs)} runs in the plan, {skipped} already in rows.csv, {len(todo)} "
         f"to do; workers {args.workers}, budget {args.budget_min} min, limit {args.limit}, keep {args.keep}; "
-        f"metrics {args.metrics} ({sha}); silicon from {source}; first run (centre of the sweep) "
+        f"metrics {args.metrics} ({sha}); generators {GENERATORS}; first run (centre of the sweep) "
         f"{json.dumps(runs[0]['params'], sort_keys=True)}")
     if rowfile.shas - {sha}:
         log(f"WARNING: rows.csv holds rows from other versions of the metrics module "
             f"{sorted(rowfile.shas - {sha})}; the ranking would mix them (use --no-resume to start over)")
-    if rowfile.silicon_sources - {source}:
-        log(f"WARNING: rows.csv holds silicon rows made with {sorted(rowfile.silicon_sources - {source})}, new "
-            f"rows use {source} (use --no-resume to start over)")
     if not todo:
         log("nothing to do")
         return 0
@@ -596,6 +596,39 @@ def _check_smooth(sigma, mask, truth, cand) -> tuple[str, str, float]:
 
 def _fmt(v: float, spec: str = ".2f") -> str:
     return "-" if v is None or (isinstance(v, float) and math.isnan(v)) else format(v, spec)
+
+
+def _attack_report(rows: list[dict], num) -> list[str]:
+    """Smoothed scans against the same scan unsmoothed (all rows that have such a partner)."""
+    free = [k for k in BASELINE if k not in ("smooth_px", "smooth_dir")]
+    group = [tuple(row[k] for k in free) for row in rows]
+    sigma, true = num("smooth_px"), num(TARGETS[0])
+    raw = {g: i for i, g in enumerate(group) if sigma[i] == 0}
+    pairs = [(raw[g], i) for i, g in enumerate(group) if sigma[i] > 0 and g in raw]
+    if not pairs:
+        return []
+    a, b = np.array(pairs).T
+    text = ["", "Smoothing after the scan, each smoothed scan against the same scan raw (better / worse = by more "
+                f"than 5 %; raw_ratio flag = below {RAW_RATIO_MIN}):"]
+    cls = np.array([row["cls"] for row in rows])
+    for target in TARGETS:
+        t = num(target)
+        for c in [c for c in CLASSES if np.any(cls[b] == c)]:
+            worse = (t[b] > 1.05 * t[a]) & (cls[b] == c)
+            parts = [f"{name} calls it better in {np.mean(num(name)[b][worse] < 0.95 * num(name)[a][worse]):.0%}, "
+                     f"worse in {np.mean(num(name)[b][worse] > 1.05 * num(name)[a][worse]):.0%}"
+                     for name in ("err_est_nm", "err_est_nolines_nm", "lambda_nm")] if worse.any() else []
+            text.append(f"- {c}, {int(worse.sum())} of {int(np.sum(cls[b] == c))} scans truly worse ({target}): "
+                        + "; ".join(parts))
+    flag = num("raw_ratio")
+    for c in [c for c in CLASSES if np.any(cls[b] == c)]:
+        hit = ", ".join(f"{s:g} px {np.mean(flag[b][(cls[b] == c) & (sigma[b] == s)] < RAW_RATIO_MIN):.0%}"
+                        for s in np.unique(sigma[b]))
+        ok = (cls == c) & (sigma == 0) & ~np.isnan(flag)
+        text.append(f"- raw_ratio flag, {c}: smoothed scans caught {hit}; raw scans flagged wrongly "
+                    f"{np.mean(flag[ok] < RAW_RATIO_MIN):.1%} of {int(ok.sum())} (raw values {flag[ok].min():.2g} to "
+                    f"{flag[ok].max():.2g})")
+    return text
 
 
 def rank(rows: list[dict], candidates: dict) -> tuple[list[dict], str]:
@@ -753,6 +786,7 @@ def rank(rows: list[dict], candidates: dict) -> tuple[list[dict], str]:
                 span = np.nanmax(t) / np.nanmin(t) if np.nanmin(t) > 0 else math.inf
                 text.append(f"- {label}, {cls} ({param}): " + ", ".join(f"{v:g}: {x:.3g}" for v, x in zip(levels, t))
                             + f"  (max / min {span:.2f})")
+    text += _attack_report(rows, num)
     own = num("bench_err_plane_nm")
     ok = ~np.isnan(own) & (main > 0)
     if ok.any():
@@ -792,7 +826,8 @@ def _write_ranking(out_dir: Path, metrics_name: str, log: Log) -> None:
 # ----------------------------------------------------------------------------------------------------------
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m copilot.quality.bench", description=__doc__.split("\n\n")[0])
-    ap.add_argument("--sweep", choices=("tiny", "small", "full"), default="small")
+    ap.add_argument("--sweep", choices=("tiny", "small", "attack", "full"), default="small")
+    ap.add_argument("--seeds", type=int, default=None, help="number of seeds (default 1 / 2 / 5 / 5)")
     ap.add_argument("--out", help="results folder (default: $COPILOT_DATA_ROOT/q_bench); never inside the repo")
     ap.add_argument("--workers", type=int, default=4, help="worker processes (0 or 1: run in this process)")
     ap.add_argument("--budget-min", type=float, default=0.0, help="stop submitting runs after this many minutes")
@@ -807,7 +842,7 @@ def main(argv=None) -> int:
     args.log_every = max(1, args.log_every)
 
     if args.dry_run:
-        runs = plan(args.sweep)
+        runs = plan(args.sweep, args.seeds)
         count: dict[str, int] = {}
         for run in runs:
             for label in run["labels"]:
