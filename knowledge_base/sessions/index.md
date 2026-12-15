@@ -7,3 +7,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-15-083708 challenges, Auburn, decision guide](2026-12-15-083708-challenges-auburn-decision-guide.md)
 - [2026-12-15-090230 PC 2 full check](2026-12-15-090230-pc2-full-check.md)
 - [2026-12-15-125711 grilling session, scan co-pilot overview](2026-12-15-125711-grill-scan-copilot-overview.md)
+- [2026-12-15-131600 PC 1 handoff: simulator v2, 1.12 research, critique, prior work](2026-12-15-131600-pc1-sim-research-critique-handoff.md)

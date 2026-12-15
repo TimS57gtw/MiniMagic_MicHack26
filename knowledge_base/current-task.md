@@ -78,4 +78,4 @@ and implementation not started).
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint
-[sessions/2026-12-15-125711-grill-scan-copilot-overview.md](sessions/2026-12-15-125711-grill-scan-copilot-overview.md)
+[sessions/2026-12-15-131600-pc1-sim-research-critique-handoff.md](sessions/2026-12-15-131600-pc1-sim-research-critique-handoff.md)
