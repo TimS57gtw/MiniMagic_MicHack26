@@ -550,6 +550,11 @@ request).
   `model_v1.npz` never overwritten; first verdict wanted about 05:00, then track B repeats its false-alarm test only if
   there is a winner. Trace against retrace: no further work unless told. Code freeze Thu 2026-12-17 12:00, submission Fri
   2026-12-18 05:59 German time; the official tip-alarm table is must-have number one.
+- **Adoption rule of the users for "our best"** (2026-12-15 night, applied by `Hack_Supervisor`): on fresh scans the new alarm
+  misses no more than the stored one beyond chance, false alarms on our own simulator clearly lower (about 29 % now,
+  target below 10 %), delay not worse; unclear = the stored one stays; val never chooses. The chain's own selection
+  rule differs, so after the verdict run `F:/Anaconda/envs/microhack/python.exe results/track_a/d5_adoption.py` (seconds; writes
+  `d5_adoption.md` and `.png` into `d2/`; criteria fixed before any result).
 - **Verdict of the first retraining** (inserted below by the night job; empty = not finished)
   <!-- d2-verdict-1 -->
 - **Real SimuScan scenes cannot be generated with what we have:** the organisers' package holds neither the images nor
