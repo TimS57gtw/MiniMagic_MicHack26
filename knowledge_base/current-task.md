@@ -72,8 +72,8 @@ and implementation not started).
 - Uncommitted work: none expected; PC 1 simulator v2, research and critique pushed 2026-12-15 about 13:10
   (PC 1). Check `git status`.
 - `environment.yml` does not list PyTorch; PC 2's env may already contain it (see above), PC 1's does not.
-- Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`;
-  first two pass on both PCs, last two on PC 1 only (2026-12-15).
+- Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
+  first two pass on both PCs, last three on PC 1 only (2026-12-15).
 - Running processes: none.
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 

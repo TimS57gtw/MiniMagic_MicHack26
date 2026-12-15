@@ -18,7 +18,7 @@ Done (between 13:00 and 13:16):
 5. Seven prior-work scouts with literature: [prior work](../concepts/prior-work.md) and 7 topic pages.
 6. Three gotchas added to [gotchas](../gotchas.md).
 
-Still running at checkpoint: an Opus agent writing `scripts/villarrubia.py` (numba Villarrubia blind tip
+Finished after the checkpoint (see the addendum): an Opus agent wrote `scripts/villarrubia.py` (numba Villarrubia blind tip
 reconstruction: dilation and erosion, partial and full estimate, certainty map, `row_range`, `init_tip`,
 bit-identical results). Result not yet in the KB.
 
@@ -145,8 +145,7 @@ Nothing in the overview was changed. The user has not decided which findings to 
 ## Working state at checkpoint
 
 - `main`, last pushed commit 4d5ad04. This file is committed with the next sync.
-- Untracked or in progress: `scripts/villarrubia.py`, written by a background agent. It is not committed until
-  its self-check passes.
+- `scripts/villarrubia.py` finished and committed (see the addendum).
 - New code on PC 1 only; PC 2 must `git pull`.
 
 ## Handoff
@@ -170,3 +169,32 @@ Concrete next steps proposed by the critics:
 - Generate training data from the official Auburn manifests.
 - Port `opening_1d` to numba.
 - Unify the simulator into one numba loop with saturation.
+
+## Addendum 2026-12-15 about 13:25: `scripts/villarrubia.py` done
+
+Self-check reran by the coordinating session on PC 1: "all checks passed", rc 0.
+- API:
+  - `estimate_tip(image, tip_shape, thresh, partial=True, row_range=None, init_tip=None, max_iter=200,
+    height_step=None) -> (tip, n_refinements)`
+  - `certainty_map(image, tip, thresh, height_step)`
+  - `dilate`, `erode`, `opening`, plus `*_int` variants.
+- Conventions match Auburn:
+  - Arrays are [y slow, x fast].
+  - Tip values <= 0, apex at the centre = 0.
+  - Imaging I = max_u S(x-u) + T(u).
+  - Heights are stored as int64 steps of (max-min)/10000.
+  - Pass one fixed `height_step` when chaining segments.
+- Bit-identical: two runs and 1 vs 20 numba threads give identical output. Chaining `row_range` segments with
+  `init_tip` gives exactly the full-image tip.
+- Accuracy (256^2, 1 nm/px, 0.05 nm noise, thresh 0.3 nm): every estimate is an outer bound. RMS error is 0.12 nm
+  for the cone and the double tip, and 0.58-1.14 nm for the paraboloid (R = 4 nm). The double tip's second lobe is
+  recovered (-1.87 vs -2.00 nm).
+- Timing, 1024^2 with a 31x31 tip: partial 0.08 s, full 1.13 s, certainty map 0.15 s.
+- Limits:
+  - Deviation from the original: thresh is also used in the contact test, because noise otherwise carved 11 nm
+    into the tip.
+  - thresh must be about 6 sigma of the noise.
+  - A single running estimate only shrinks, so it never shows blunting. Run it per segment and reset.
+  - Not yet tested on Auburn scans or ColabBTR truth.
+- Next step: per segment inside the CUSUM detector, using the residual `I - opening(I, tip_prev)` and the
+  certainty-map coverage as features.
