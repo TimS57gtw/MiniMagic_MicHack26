@@ -128,5 +128,16 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
     redesigned after looking at earlier test seeds; the reported seeds were new.
   - No 100-seed night run: 8 seeds and the rerun agree, more seeds would not change the answer.
 - Running (subagents): C1b, false alarms of track A's detector with and without speed control
-  (`copilot/control/false_alarms.py`), the open half of C1's done-check; M1b, real tracker, score and planner in the
-  MCP demo (`copilot/mcp/`).
+  (`copilot/control/false_alarms.py`), the open half of C1's done-check.
+- M1b done: `--brain real` runs the MCP demo with track A's `TipTracker`, track Q's `quality_score` and `SpeedPlanner`
+  (`copilot/mcp/real.py`; self-check `python -m copilot.mcp.demo --selfcheck-real`, rerun by the track session). The
+  parts get only recorded lines and a reduced header; replaying the log alone reproduces their records.
+  - Demo seed 0: break at line 200, event at 220, grade 0.39 at 283; goal "high quality": exchange, second scan 0.95;
+    goal "overview": continue. The scene and seed were chosen because the chain works there; say so when shown.
+  - Over seeds (tip 2 to 15 nm, abrupt fracture): event found in 22 of 24 (subagent) and 12 of 12 (track session, new
+    seeds 100-111), median delay 59 and 63.5 lines, one false event in each set, none with a fresh tip (36 scans). Alarm
+    from the tip grade: 8 of 24 and 8 of 12, together 16 of 36. Main reason: the kind is often called double tip or
+    debris, and then track Q's tip grade is withheld. Kind right in 4 of 22 and 2 of 12. Track A informed.
+  - Fixed line time in the demo, not target mode: in target mode track Q's raw-data check refused a score, and at 8 Hz
+    the tracker marked good lines invalid (subagent's findings).
+- `ScanView.tip` no longer returns the tip from before the last event.
