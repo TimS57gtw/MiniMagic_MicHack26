@@ -1,4 +1,4 @@
-﻿# Track A: tip estimation and official 3.10 scoring
+# Track A: tip estimation and official 3.10 scoring
 
 Status: In progress (see "State"). Updated: 2026-12-15 (starting brief written by the planning session on PC Nick).
 This page is the handoff of track A. The session that runs the track keeps the "State" section current; other
