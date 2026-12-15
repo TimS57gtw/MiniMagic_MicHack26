@@ -3,6 +3,7 @@
     from copilot.detect.tip_event import TipEventDetector
     det = TipEventDetector(scan_info)                       # fresh per scan
     p_deg, class_probs = det.step(y, row_trace, row_retrace)
+    out = det.finalize()     # after the scan: {"tip_radius_per_line", "surface"} (copilot.detect.segment_tip)
 
     conda run -n microhack --no-capture-output python -m copilot.detect.tip_event   # self-check, one scan
 
@@ -12,6 +13,8 @@ a CUSUM per drop, spikes, ghost) -> boosted trees for "the tip has changed and i
 maximum of the smoothed tree score (0 before line FIRST_LINE). Class probabilities come from a second set of
 trees. The trees are fitted by `copilot.detect.train` and stored as node arrays in `model_v1.npz`; inference
 is numpy/numba only, deterministic, single-threaded, and keeps all state in the detector object.
+finalize (val only; never called in the blind test) splits the scan at the first alarm line and runs Villarrubia
+blind tip estimation per segment (`copilot.detect.segment_tip`); step keeps float32 copies of the rows for it.
 """
 from __future__ import annotations
 
@@ -260,9 +263,14 @@ class TipEventDetector:
         self._p = 0.0
         self._raw = np.zeros(1)
         self._raw_cls = np.zeros(4)
+        self._trace: list[np.ndarray] = []    # kept for finalize only; step outputs never read them
+        self._retrace: list[np.ndarray] = []
+        self._alarm = -1                       # first line with p_deg >= TAU
 
     def step(self, y: int, row_trace: np.ndarray, row_retrace: np.ndarray) -> tuple[float, np.ndarray]:
         """(p_deg, class_probs) after line y."""
+        self._trace.append(np.array(row_trace, dtype=np.float32))
+        self._retrace.append(np.array(row_retrace, dtype=np.float32))
         # float32 like the cached training measurements, so offline and harness numbers are the same
         f = self._measurer.step(row_trace, row_retrace).astype(np.float32).astype(np.float64)
         _temporal(f, int(y), self._px, self._S, self._g, self._x)
@@ -274,8 +282,21 @@ class TipEventDetector:
         if y >= FIRST_LINE:
             m = min(max(self._total / min(y + 1, self._smooth), -30.0), 30.0)
             self._p = max(self._p, 1.0 / (1.0 + math.exp(-m)))
+        if self._alarm < 0 and self._p >= TAU:
+            self._alarm = int(y)
         _trees(x, *self._cls, self._raw_cls)
         return self._p, class_probs(self._p, self._raw_cls)
+
+    def finalize(self) -> dict[str, np.ndarray]:
+        """After the last line: per-line tip radius and surface (nm) from Villarrubia per segment.
+
+        The scan is split at the first alarm line (one segment if p_deg never reached TAU); see
+        `copilot.detect.segment_tip`. Not causal, and not needed to be: the harness calls it after the scan.
+        """
+        from copilot.detect.segment_tip import reconstruct
+        n = len(self._trace)
+        return reconstruct(np.stack(self._trace), np.stack(self._retrace),
+                           self._alarm if self._alarm >= 0 else n, self._px)
 
 
 def class_probs(p_deg: float, raw: np.ndarray) -> np.ndarray:
@@ -317,6 +338,30 @@ def _self_check() -> None:
     X = temporal_scan(measure_scan(trace, retrace, lab["pixel_size_nm"]).astype(np.float32), lab["pixel_size_nm"])
     offline = accumulate(predict(X, model["det"])[:, 0], model["smooth"])
     assert np.array_equal(p, offline), "the detector class and the training path differ"
+    import time
+    from evaluation import metrics
+    det = TipEventDetector(info)
+    for y in range(trace.shape[0]):
+        det.step(y, trace[y], retrace[y])
+    t0 = time.perf_counter()
+    out = det.finalize()
+    seconds = time.perf_counter() - t0
+    radius, surface = out["tip_radius_per_line"], out["surface"]
+    assert radius.shape == (trace.shape[0],) and surface.shape == trace.shape
+    assert radius.dtype == np.float32 and surface.dtype == np.float32
+    assert np.isfinite(radius).all() and np.isfinite(surface).all() and radius.min() > 0.0
+    assert det._alarm == int(np.flatnonzero(p >= TAU)[0]) and np.all(radius[:det._alarm] == 2.0)
+    assert np.all(np.diff(radius[det._alarm:]) >= 0.0), "damage persists: radius is non-decreasing"
+    again = TipEventDetector(info)
+    for y in range(trace.shape[0]):
+        again.step(y, trace[y], retrace[y])
+    out2 = again.finalize()
+    assert all(np.array_equal(out[k], out2[k]) for k in out), "finalize is not deterministic"
+    on = lab["onset_line"]
+    print(f"finalize {seconds:.1f} s: alarm line {det._alarm}, radius RMSE {metrics.radius_rmse(radius, scan['tip_radius_per_line'], on):.2f} nm "
+          f"(nominal {metrics.radius_rmse(np.full_like(radius, 2.0), scan['tip_radius_per_line'], on):.2f}), surface RMSE "
+          f"{metrics.surface_rmse(surface, scan['true_surface'], on):.2f} nm (channel mean "
+          f"{metrics.surface_rmse(0.5 * (trace + retrace), scan['true_surface'], on):.2f})")
     print(f"{lab['scan_id']} (class {lab['degradation_class']}, onset {lab['onset_line']}): p_deg at the onset "
           f"{p[lab['onset_line'] - 1]:.3f}, 20 lines later {p[min(lab['onset_line'] + 20, p.size - 1)]:.3f}, "
           f"final {p[-1]:.3f}, class {int(np.argmax(probs[-1]))}")

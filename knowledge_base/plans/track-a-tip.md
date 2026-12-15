@@ -368,6 +368,27 @@ request).
   -3 / -4, `tune_sparse` -7 / -16, `tune` premature +1 / +3; clean bacteria val scores move either way. Val gain
   does not survive, `tune` gain is within the noise; only `tune_sparse` in phase 3 beats it. Possible later: irrev
   is more stable across refits than base (not tested further).
+- **Step 5a done: Villarrubia per segment in `finalize`** (2026-12-15 evening; subagent, all checks and val rerun by
+  this session). `copilot/detect/segment_tip.py` (new): segments = before the alarm (first p_deg >= TAU), then
+  blocks of 128 lines; Villarrubia restarted per segment, kernel half-width 16 nm, threshold 2 sigma (4-6 sigma gave
+  flat estimates on our scans); radius = 2 nm + (block fit - fit on the 256 lines before the split), fallback 18 nm
+  when nothing is pinned, clipped 2-40 nm, non-decreasing after the split; surface = erosion per segment by its raw
+  tip. Constants chosen on `tune` 0-119, not on val. `tip_event.py`: step keeps float32 rows (outputs unchanged),
+  `finalize()`. `scoring.py`: radius and surface RMSE from regenerated truth (trace, retrace and `surface_sha256`
+  checked bit for bit; surface only for the 34 analytic degraded val scans, image-based sources not in the
+  package); baseline radius RMSE equals the organisers' published val number (12.069 / 9.581, n 20); env
+  `SCORE_WORKERS`. Val, tau 0.886, audit passed: **radius RMSE classes 1-2 10.58 / median 6.87 nm (baseline
+  12.07 / 9.58, do-nothing 17.57); surface RMSE 3.44 / 1.71 nm, n 34 (baseline 3.64 / 2.58)**; class 3 surface
+  worse than baseline (3.83 vs 3.38). Finalize about 1 s per scan. **Doubt:** the radius gain is mostly the split
+  plus the 18 nm fallback (on 48 tune scans: Villarrubia rule 9.92, constant 18 nm after the split 10.37, 2 nm
+  everywhere 19.32; log correlation block fit vs truth 0.12): the blind estimate only resolves tips blunter than
+  the scene's own features. The radius metric is scored only after the true onset, so a large constant would
+  also score well; we keep 2 nm before the alarm. Rerun: `SCORE_WORKERS=6 NUMBA_NUM_THREADS=1 python -m
+  copilot.official.scoring copilot.detect.tip_event:TipEventDetector val 0.886`.
+- **Step 5b done: contracts adapter** `copilot/detect/estimator.py` (`TipEventEstimator`, `Estimator` protocol):
+  one event at the first p_deg >= TAU, kind = most likely class at that line (often wrong that early: fracture
+  scan `tune_00002` gives double_tip at line 123; the official class is read on the last line), stripe state from
+  the detector's structure flag (informative / flat; invalid not yet), finalize passed through. Self-check passes.
 - Earlier next: probe, then build if it pays, the graded information weight (steps in the latest session snapshot);
   then propose the alarm level; report the numbers to `Hack_Supervisor`; then Villarrubia per segment in `finalize`, the adapter
   to `copilot/contracts.py`, and the A4 tracker. Sparse scenes stay open: what is missing is a comparison that follows
