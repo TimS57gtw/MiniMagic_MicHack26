@@ -36,6 +36,14 @@ Each milestone ends with something that runs, a figure or number, a tag, and a m
 - The git index is shared too (user, 2026-12-15): never `git add` followed by a bare `git commit`, which sweeps in
   files another session staged. Always commit in one step with the paths named:
   `git commit -m "..." -- <own paths>` (after `git add -- <path>` only for new, untracked files of your own).
+- Sync and env updates (user, 2026-12-15 19:20): the supervising session `Hack_Supervisor` may run `/git-sync` on
+  PC Tim and may tell a track session on another PC to run it, without asking the user each time. Sync only when
+  needed (another track needs the files, a milestone, the end of the day): tracks work on separate files and each
+  sync costs time and tokens. Each session runs `conda env update -n microhack -f environment.yml` itself when
+  `environment.yml` changed and no heavy job of its PC is running.
+- Results are delivered for two cases (user, 2026-12-15 19:20): one under the organisers' hard constraints (for 3.10
+  the false-alarm target of 5 %), one with the settings we consider best. No questions to the organisers about
+  settings or alarm levels.
 - New code lives in the package folder `copilot/`. `scripts/afm_sim.py` and `scripts/villarrubia.py` move there in
   P0.1; the older prototypes stay in `scripts/`.
 - Human time is the scarce resource during the day: people decide, review and merge; sessions build. Compute is
