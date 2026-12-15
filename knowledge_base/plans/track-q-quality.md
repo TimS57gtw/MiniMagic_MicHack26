@@ -117,8 +117,17 @@ as high as the structure. Combined = the worst grade.
 - **b is recognised by the feedback lag** (`lag_px`), which tip and sample hardly change. So b can be told from a and
   c without a tip estimate, as long as the poor setting is a slow loop.
 - **a and c can only be told apart by the tip estimate.**
-- Setpoint too low: 0.5 nm instead of 5 nm changed nothing in a 3-seed run, the tip never left the surface. This case
-  is not covered yet; it needs steeper structures or higher speed.
+- **Setpoint too low** is seen once the tip loses contact. 60 nm lines with 80 degree walls, 4 Hz, 3 seeds, simulation:
+
+| Ki | Setpoint nm | Out of contact | Estimated / true error nm | Within grade | Lag px |
+|---|---|---|---|---|---|
+| 8000 | 2 to 20 | 0 % | 0.18 / 0.16 | 0.99 | 0.23 |
+| 8000 | 0.2 | 14 % | 4.1 / 4.8 | 0.78 | 5.4 |
+| 2000 | 2 | 0.9 % | 0.71 / 0.62 | 0.96 | 0.93 |
+| 2000 | 0.5 | 21 % | 7.8 / 8.0 | 0.61 | 11.7 |
+
+  While the tip keeps contact the setpoint changes nothing, as expected. Contact loss raises the lag far more than a
+  slow loop does. At 42 % loss (Ki 2000, 0.2 nm) no lag can be fitted any more; the grade is 0.39.
 
 **Tip part (B3).** Reference surfaces of the operator's sample class are imaged with the estimated and with a fresh
 tip (10 nm). The tip is an input (`TipParams`), so the true tip, track A's or track T's estimate can be passed. With
@@ -234,4 +243,4 @@ Real data (all 40 files, `metrics.analyse`, measured by this session 2026-12-15)
   scans of a series. Inference: slow settling or creep that a plane does not remove. It would rank Diana_A_1 low,
   which looks best otherwise. Q1d has to separate slow bow from line jumps (`line_jump_rms_nm`, median 35 pm) first.
 
-Next: confirmation of the combination rule; connection to `TipTracker` (B3); a test in which a low setpoint does harm.
+Next: confirmation of the combination rule; connection to `TipTracker` (B3).
