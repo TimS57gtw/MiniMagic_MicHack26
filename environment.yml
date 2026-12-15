@@ -9,6 +9,7 @@ dependencies:
   - numpy
   - scipy
   - matplotlib
+  - scikit-learn   # track A trains its tip-event detector with it
   - ipykernel
   - cryptography   # Auburn 3.10 emulator: decrypts gated .afmr line streams
   # Track T. conda-forge CUDA build only: the pip wheel's OpenMP clashes with MKL numpy (KB gotchas).
