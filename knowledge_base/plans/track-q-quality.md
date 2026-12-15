@@ -209,6 +209,16 @@ Same 4215 scans and identical candidate values, only the truth changed. Scans wi
 - Earlier percentages and rank correlations on this page (19:05 section, unseen seeds) use the old truth. The
   smoothing-flag counts do not depend on it.
 
+- **Reproduced on PC Tim** at efe9dff by `Hack_Supervisor` (4215 rows, same metrics version a8cdafee, 2026-12-15): the
+  "new" values are quotable.
+- **FAIL next to the main score in `ranking.md` is by design.** `err_est_nolines_nm` fails the checks "smooth" and
+  "common": smoothing is caught by the separate raw-data check, line offsets are the separate wander number.
+- The divide warning from `metrics.py` (line 237, lag fit) was checked: it occurs in 2 of 4215 rows (silicon, Ki 250,
+  2 and 8 Hz). The code then falls back to half the measured shift. The main score does not use this fit and is right
+  there (0.8 % off); the height-only tracking error is wrong in these two rows (0.5 and 6.5 times the error-channel
+  value). `lag_px` is NaN in 395 silicon rows, all with a true signal-to-noise ratio below 0.8, as intended. To do
+  after track B's C1 run: guard the fit, so that such a lag is NaN instead of a wrong number.
+
 Rerun: `conda run -n microhack python -m copilot.quality.bench --sweep full --workers 8 --out <new folder outside the
 repo>` (568 s on PC Nick).
 
