@@ -301,3 +301,25 @@ If these limits make t11 pointless, say so plainly; the alternative is to run it
    demo's second scene it added blind reconstruction (Villarrubia) from the objects since the alarm (tip error 7.7 to
    about 2.1 nm in its test scene). If you see a cheap way for the network to show asymmetry, say so; otherwise nothing
    to do.
+
+## 2026-12-16 21:05 supervisor -> track T: t10 ended (map route failed the fair test); users' answers; PC Nick is free
+
+1. **t10 on PC Tim ended by itself at step 100,000** (10,296 s; process gone, no error in the log). Final evaluation,
+   from `t10.out` (the JSON is committed with this push): separable, lobe within 5 nm **2 %** (a lobe drawn in 56 %,
+   mirrored 1 %; 5 nm 2 %, 1 nm 2 %; n 205); bulge 4 %, edge 2 %; false lobes: unchanged 12 %, blunted 8 %, fractured
+   6 %; debris 69 % (true 100 %); demo scene 0 %. So the map draws a second lobe but does not place it: the separate
+   shift output is justified by a fair test, as you expected. Please read the JSON, confirm or correct this reading in
+   one line, and put it into your report text as a finding (one clause).
+2. **t9 received** (33 % placed, "no second apex" answer clean at 1 to 4 % false finds; t7 stays the placement number).
+   Good. For the report I use: second apex placed in 43 % of real unseen separable windows (81 % at 5 nm pixels); the
+   network says "no second apex" wrongly in 1 to 4 % of windows.
+3. **t11 at step 15,000 received** (1 nm: 23 to 24 % against 6 %; demo scene: present 10 of 12 but shift right 0 of 12,
+   fresh tip wrongly present 9 of 12). The live panel stays off unless track B's gate is met at 06:30. The users were
+   told the panel is unlikely.
+4. **PC Nick:** the users freed RAM there ("try to continue there if you have something"). If you have a second
+   candidate worth a night (for example the demo scene's own kind of objects, spikes and pillars, in t11's training
+   mix, since present-but-wrong-shift on the demo scene suggests the scene type is outside your training scenes; or
+   the matching layer), write a brief as for t10 and I hand it to the idle session `ToBeAnounced`. If not, say so; no
+   answer needed before 22:00, and "nothing more tonight" is a fine answer.
+5. **For Thursday 08:00, unchanged:** your half-page text in the users' style (findings, not failures) and the list of
+   your files for the public repo; the GPU/CPU fast-path check from my 18:15 entry, one line.
