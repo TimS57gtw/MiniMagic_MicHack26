@@ -573,6 +573,88 @@
      "shift_within_5nm_in_first_4": null
     }
    }
+  },
+  {
+   "step": 35000,
+   "s": 12455,
+   "separable_share": 0.021266058350342176,
+   "real 1 nm separable, view 2x": {
+    "n": 559,
+    "found": 0.5277280858676208,
+    "found_within_5nm": 0.29695885509839,
+    "mirrored": 0.025044722719141325,
+    "per_scene": {
+     "circular_fibers": 0.5571428571428572,
+     "linear_fibers": 0.41545893719806765,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.0,
+     "sparse_strands": 0.09090909090909091
+    }
+   },
+   "real 1 nm separable, view 4x": {
+    "n": 559,
+    "found": 0.5295169946332737,
+    "found_within_5nm": 0.3416815742397138,
+    "mirrored": 0.012522361359570662,
+    "per_scene": {
+     "circular_fibers": 0.6357142857142857,
+     "linear_fibers": 0.43478260869565216,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.06578947368421052,
+     "sparse_strands": 0.3181818181818182
+    }
+   },
+   "false finds: tip unchanged, view 2x": {
+    "n": 240,
+    "found": 0.0375
+   },
+   "false finds: tip unchanged, view 4x": {
+    "n": 240,
+    "found": 0.0125
+   },
+   "false finds: blunted, view 2x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: blunted, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: fractured, view 2x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: fractured, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: debris, view 2x": {
+    "n": 240,
+    "found": 0.04583333333333333
+   },
+   "false finds: debris, view 4x": {
+    "n": 240,
+    "found": 0.0375
+   },
+   "demo": {
+    "double": {
+     "scans": 12,
+     "present_in_first_4": 8,
+     "shift_within_5nm_in_first_4": 1
+    },
+    "blunt": {
+     "scans": 12,
+     "present_in_first_4": 1,
+     "shift_within_5nm_in_first_4": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present_in_first_4": 7,
+     "shift_within_5nm_in_first_4": null
+    }
+   }
   }
  ]
 }
