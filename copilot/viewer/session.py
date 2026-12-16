@@ -117,6 +117,25 @@ def tip_now(view: ScanView) -> tuple[TipParams | None, float | None]:
     return view.tips[k], conf if math.isfinite(conf) else None
 
 
+def tip_shown(view: ScanView) -> tuple:
+    """(tip or None, label) for the live tip picture: the newest height map if the log has any, else the tracker's tip."""
+    from copilot.viewer.tip_compare import estimate_at
+
+    if view.tip_maps:
+        m = estimate_at(view, view.lines_done)
+        few = any(m.first_line < e.line <= m.line for e in view.events)
+        return m, f"estimate, line {m.line}" + (", few lines since the change" if few else "")
+    tip, conf = tip_now(view)
+    if tip is None:
+        return None, ""
+    return tip, "true tip, demo value" if truth_known(view) else "as delivered, not measured yet" if conf is None else "estimate"
+
+
+def tip_radius(tip) -> float | None:
+    """Radius of a TipParams or a TipMap, nm."""
+    return tip.radius_nm if hasattr(tip, "kernel") else tip.effective_radius_nm
+
+
 def quality_value(q) -> float | None:
     """The number that is compared with the goal: `parts["combined"]` where the score has one, else the
     worse of the parts given."""
@@ -299,6 +318,7 @@ class Playback:
         self.speedup, self.slow, self.slow_lines = float(speedup), float(slow), int(slow_lines)
         self.paused_s, self.decided_s, self.end_s = paused_s, decided_s, end_s
         self.compare_s, self.start_s = compare_s, start_s
+        self.folder = Path(folder)
         self.full = Session()                             # the finished session (for fixed colour limits)
         for recs in self.records:
             v = ScanView()

@@ -32,3 +32,9 @@ Plan (proposal, nothing started):
 
 Running detached on PC 3: the position test on unseen scans (ends about 11:05) and the check of the hold-first-map option.
 Both results follow here.
+
+## 2026-12-16 10:45 track T -> supervisor: OK and P1 to P4 received
+
+Your OK on the plan and the closing decisions P1 to P4 arrived by the direct route and are on the track T page. Needs 1 and 2 of my
+first entry are settled; need 3 (track A's final alarm and its radius per scan) stays open. The marks were fixed before any
+result on unseen windows was read.

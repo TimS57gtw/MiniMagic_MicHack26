@@ -21,3 +21,5 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-16-090100 PC 3, track T: night runs done, morning report, handoff before clearing](2026-12-16-090100-pc3-track-t-before-clear.md)
 - [2026-12-16-094500 PC 3, track T: t3_doubletip evaluated, handoff before clearing](2026-12-16-094500-pc3-track-t-t3-evaluated.md)
 - [2026-12-16-104436 PC 3, track T: radius, live tip maps, double-tip diagnosis, handoff](2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md)
+- [2026-12-16-103605 PC Nick, track Q: write-up material done, score fixes, handoff before clearing](2026-12-16-103605-pc-nick-track-q-before-clear.md)
+- [2026-12-16-103800 PC Nick, track B: alarm runs, tip break, live tip, new viewer layout, handoff before clearing](2026-12-16-103800-pc-nick-track-b-before-clear.md)

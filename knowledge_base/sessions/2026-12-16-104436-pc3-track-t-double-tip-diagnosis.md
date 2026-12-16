@@ -10,7 +10,7 @@
   `segment_tip.reconstruct`), `copilot/learned/radius.py`, model `copilot/learned/models/t3_doubletip.pt` (36 MB, sha256
   4d93c620...0176b; the user approved committing it). `detector.py` without the 103-line onset and environment variables.
 - Headline table (tip-shape error, image error after tip removal, with ranges): on the track page; figure `t3_tip_removed.png`.
-- Double tips: cause found with good support, plan written, NOT approved yet, nothing trained.
+- Double tips: cause found with good support, plan written and OKed by the supervisor with its marks; nothing trained yet.
 - Hold-first-map option (`LiveTipMap(hold=True)`, default off): built, its check is running.
 
 ## Decisions and findings
@@ -24,7 +24,7 @@ Users, in this session: H2 and M2 as recommended; full-size model into the repo.
 - video: live view as an operator sees it, no truth during the scan, one "check against truth" frame at the end. Recording
   Thursday 08:00 to 10:00. No publishing work until the users say so;
 - hold option: adopt only after a check on at least 24 scans that are not the four demo scans, gradual blunting included.
-The users' closing decisions P1 to P4 are not on origin; only the parts above are known here.
+The users' closing decisions P1 to P4 are on the track page, below the plan.
 Failed or rejected: radius from apex curvature (fractured tips are flat); "more double tips in the mix"; the height map
 trained on double tips only (loss dead zone, so not a valid test of learnability).
 

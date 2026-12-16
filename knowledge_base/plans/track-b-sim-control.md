@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; false-alarm repeat with track A's new model done. Updated: 2026-12-16 late morning (written by the planning session on PC Nick as
+Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 10:38 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -78,48 +78,62 @@ Done checks and times are in the milestone plan.
 - `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
 
 - Added 2026-12-16, agreed with tracks A and T: record `tip_map` (`contracts.TipMap`), a tip estimate as a height map with
-  `first_line`, `valid_depth_nm` and `eroding_kernel()`. The viewer's state keeps them (`ScanView.tip_maps`), nothing draws
-  them yet. Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
+  `first_line`, `valid_depth_nm` and `eroding_kernel()`. The viewer draws them
+  (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor of Nick-B-Sim).
+Updated 2026-12-16 10:38 (session Nick-B-Sim_Continue, PC Nick; cleared after this, the next session continues here).
+[Checkpoint](../sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md).
 
 ### Handoff: what to do next
-1. **Waiting for** (2026-12-16, late morning):
-   - Track A's next alarm: combined retraining without line-number inputs and without the fixed 103-line wait; the switch
-     becomes constructor parameters (`model=`, `tau=`) instead of `COPILOT_TIP_MODEL`. Then adapt `false_alarms*.py`, rerun
-     the 1000-scan and the sparse bench, and the demo seeds. Do not tune the demo scene to model_v2.
-   - Viewer, go from the users 2026-12-16 (relayed by Hack_Supervisor): live picture of the tip during the scan is the main idea
-     of the video; tip-removed image mostly agreed; tip error curve yes, with "nominal tip" as reference line. **Layout open**
-     (GrillMe_New confirms it with the users). Done without layout: `copilot/viewer/tip_compare.py` (truth file, error curve,
-     tip removal with each line's own tip; self-check passed), `truth_000.json` written beside the log by the real demo, for the
-     viewer only, tip picture draws a `TipMap` down to its valid depth. Left: place them in `session_figure.py`.
-   - Double tips are the wished centrepiece, but the demo chain shows nothing for one today (event in 1 of 24 with model_v1
-     and with model_v2, `damage_kinds.py 400 424`; tip always round). Track T works on it.
-   - Demo scene rule: track A's combined retraining (expected about 13:00); at least 45 of 48 found on the demo scene: 512
-     lines, else 1024 lines with the reason stated. Demo chain complete tonight, recording Thursday 08:00-10:00.
-   - `python -m copilot.mcp.demo --selfcheck-real` fails with
-     model_v2 (see "Demo with model_v2" below) and is expected to until then.
-   - When the demo is touched next: say that seed 0 is a chosen example and show the 24-seed table beside it (users).
-   - Moving the benches out of the package: later, before publishing (users).
-   - Another model: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz> --tau <level>
+**Users' decisions for the demo** (2026-12-16, relayed by Hack_Supervisor and GrillMe_New): recording Thursday 08:00-10:00, chain
+complete Wednesday night. Video: the operator's view live, no truth on it, with the live tip picture as the main idea; at the end
+one frame "check against the truth". Tip error: rms height difference, apexes aligned, nominal tip as reference. Seed 0 is called a
+chosen example, with the 24-seed table beside it. No publishing work until the users say so.
+
+1. **Now, without waiting for anyone:**
+   - Viewer layout A is built (`session_figure.py`, `truth_frame`, `session_play.truth_page`). Left to do: export one MP4 of the trial
+     session and look at it (`conda run -n microhack python -m copilot.viewer --session <external data folder>/layout_trial/session
+     --out <new file>.mp4`); add the truth page to `check_session.py` (shown last, no text off the page or overlapping, numbers equal
+     `tip_compare`); watch check (n), live following, which failed once on 2026-12-16 and passed in every run after.
+   - Looks to judge with the users: at the pause (line 221) the live tip still shows the old tip, because the last map is from line
+     207; the blunt tip appears at line 223, after the decision starts. The tip-removed image has squarish artefacts just after the
+     change. Both are real behaviour, not faults of the drawing; do not hide them.
+   - `results/track_b/live_tip_seeds.py`: its "maps removed" numbers used one late map for all lines after the change. Change it to
+     the rule the viewer uses (`TipRemover` on the real list of maps, `image_error_nm`) and rerun (5 min) before quoting the image error.
+     Its tip errors stand.
+2. **Waiting for others:**
+   - Track A's combined retraining (expected about 13:00): no line-number inputs, no fixed 103-line wait; constructor parameters
+     `model=`, `tau=` instead of `COPILOT_TIP_MODEL`. Then: adapt `false_alarms*.py`; demo seeds
+     (`python -m copilot.mcp.real --seeds 300-323 --workers 8`, plus 24 more for the rule); sparse bench (5 min); 1000-scan bench
+     (1 h 36 min). **Scene rule:** at least 45 of 48 found on the demo scene: 512 lines; else 1024 lines, with the reason stated. Do not
+     tune the scene to the alarm. `python -m copilot.mcp.demo --selfcheck-real` fails with model_v2 and must pass again after this.
+   - Double tip, until 18:00, two routes: track T's network, and session Tim-SimuScan on PC Tim (classical, two-peak tip), which has
+     the call of the scene: `real_scene(seed=s, tip_after=double_tip(s))`. Pass mark: found in at least 20 of 24 runs (seeds 400-423,
+     final test only) and tip error below the nominal tip's. Whoever passes sends a class like `LiveTipMap`; it goes into `run_demo_scan`
+     (`tip_maps=`). If neither passes: show the true double tip as an illustration and call it an open problem.
+   - Track A's mid-line check `copilot/detect/midline.py`, when on origin: rerun its test on entries 20-59, then build it in (item 5).
+3. **Then, tonight:** one full rehearsal with Claude Code as the agent (`mcp_agent_runs/agent_run.ps1 -Tag <new> -Goal "My goal: ..."`,
+   external data folder), video and stills from it, shown to the users.
+4. **Later:** moving the benches out of the package, before publishing (users).
+   - Another alarm model in the bench: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz> --tau <level>
      --strict <level> --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
      `c1b_chain/chain.py` in the external data folder. Compare with `results/track_b/c1b_compare.py`. A model with new
      inputs needs its detector code first.
-2. **Frozen on PC Nick while a run is active** (a restart would recompute everything): `copilot/control/speed.py`,
+- **Frozen on PC Nick while a run is active** (a restart would recompute everything): `copilot/control/speed.py`,
    `copilot/control/false_alarms.py`, `copilot/sim/afm_sim.py`, `copilot/sim/world.py`, `copilot/detect/tip_event.py`,
    `copilot/detect/estimator.py`, `copilot/detect/model_v1.npz`, `copilot/features/lines.py`. Track Q's job also needs
    `copilot/sim/`, `copilot/samples/` and `copilot/contracts.py` unchanged.
-3. **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
+- **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
    misses than the stored model beyond chance, delay not worse.
-4. **Mid-line tip break in the demo** (users want it as a point; recording Thursday morning). Track A's check:
+5. **Mid-line tip break in the demo** (users want it as a point; recording Thursday morning). Track A's check:
    `copilot/detect/midline.py` (commit 44d3be2, on PC Tim until pushed), one `MidLineCheck` per scan, `score, pixel =
    check.step(height_trace, height_retrace)`, alarm at score >= `midline.LEVEL` (70), no score in the first 80 lines. Track A's
    numbers, not rerun here, fresh entries 20-59, level fixed on 0-19: found 14 of 19 breaks with visible_px >= 20, 0 of 5 with
    1-19, 0 of 16 with 0 (no sign on that line); 0 of 40 undamaged twins flagged. Candidates to show: entries 36 (fracture), 32 (double tip),
    48 (fracture). Rules: say it is a chosen example with the numbers beside it; do not claim the pixel (4 of 14 marks are 100
    to 800 px off); say "our loop simulator, not part of the official result".
-5. B4 is the first thing cut.
+6. B4 is the first thing cut.
 
 ### Done
 - P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both
@@ -258,6 +272,14 @@ Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor
   `h_retrace` in `afm_sim.scan_line`; without it bit-identical to before (168 arrays). 20 scans plus 20 twins:
   `copilot/samples/tip_break.py` (self-check passed). Seeds 7,070,000-7,079,999 stay out of training. `visible_px` in the
   truth says whether the break line shows the break at all. Not modelled: the height step of a shortened tip.
+- Live tip, 2026-12-16: the real demo logs track T's `LiveTipMap` (one map per 16 lines from line 127) and writes `truth_000.json`
+  beside the log, for the viewer only. Tip error on the demo surface, 24 seeds (300-323), constant speed, simulation, medians at
+  seven lines from 207 to 495, as delivered -> network map: fracture 2 -> 15 nm 8.8 -> 4.2-5.7 nm (closer in 24 of 24 at each line); debris
+  8.3 -> 6.2-6.9; **double tip 4.8 -> 4.5-4.9: no real gain**. Without a tip change the median error is 0.0-0.1 nm, but at line 207 the
+  upper quartile is 3.1 nm: a wrong blunt tip appears there in some scans. Table: `results/track_b/live_tip_seeds_300_323.txt`.
+- Viewer: `copilot/viewer/tip_compare.py` (truth file, `tip_error_nm`, `error_curve`, `image_error_nm`, `TipRemover`: each 16-line block with its
+  own map, since the alarm comes late). On the trial session (seed 0, stored alarm): image error after the change 3.97 -> 2.03 nm, tip
+  error 8.7 -> 4.5 nm (median, lines 200-283). One chosen scan, not a result over seeds.
 - V1 done: `python -m copilot.viewer --session <folder> [--agent agent.jsonl] [--out x.mp4] [--stills <folder>] [--follow]`
   plays a whole session (tip exchange, hold, decision, before/after). Videos and stills of the Claude Code runs:
   PC Nick, external data folder, `viewer_v1`: use `high_quality_2.mp4` and `overview_3.mp4` (`overview_2` shows a fixed

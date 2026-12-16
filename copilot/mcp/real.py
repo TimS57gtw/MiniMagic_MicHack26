@@ -40,7 +40,7 @@ import numpy as np
 from copilot import contracts as c
 from copilot.quality.segments import MIN_CONFIDENCE, MIN_LINES
 
-__all__ = ["SegmentQuality", "EventPlanner", "real_parts", "real_scene", "spike_surface"]
+__all__ = ["SegmentQuality", "EventPlanner", "real_parts", "real_scene", "spike_surface", "double_tip"]
 
 EVERY = 16                              # lines between scores
 RADIUS_AFTER_NM = 15.0
@@ -52,8 +52,8 @@ _NO_ROUND_TIP = ("double_tip", "debris_pickup")
 # ----------------------------------------------------------------------------------------------------------
 # sample class
 # ----------------------------------------------------------------------------------------------------------
-def spike_surface(shape, pixel_size_nm: float, *key: int) -> np.ndarray:
-    """Cones (60 %) and flat-topped pillars, one per cell of a jittered 64 nm grid, on 0.15 nm rms roughness."""
+def spike_surface(shape, pixel_size_nm: float, *key: int, cell_nm: float = 64.0) -> np.ndarray:
+    """Cones (60 %) and flat-topped pillars, one per cell of a jittered grid of `cell_nm`, on 0.15 nm rms roughness."""
     from scipy import ndimage
 
     (ny, nx), px = shape, float(pixel_size_nm)
@@ -61,7 +61,7 @@ def spike_surface(shape, pixel_size_nm: float, *key: int) -> np.ndarray:
     rough = ndimage.gaussian_filter(rng.standard_normal((ny, nx)), 2.0 / px, mode="wrap")
     surface = rough * (0.15 / rough.std())
     x, y = np.arange(nx) * px, (np.arange(ny) * px)[:, None]
-    cells = [max(1, round(n * px / 64.0)) for n in (ny, nx)]
+    cells = [max(1, round(n * px / cell_nm)) for n in (ny, nx)]
     pitch = [n * px / k for n, k in zip((ny, nx), cells)]
     features = np.zeros((ny, nx))
     for iy in range(cells[0]):
@@ -76,19 +76,28 @@ def spike_surface(shape, pixel_size_nm: float, *key: int) -> np.ndarray:
     return surface + features
 
 
+def double_tip(seed: int) -> c.TipParams:
+    """The fresh tip with a second apex 5 to 30 nm away along the line, up to 20 nm across it and 0 to 3 nm lower; the
+    same draw as `results/track_b/damage_kinds.py`. Seeds 400-423 are the final test of the double-tip work."""
+    r = np.random.default_rng([seed, 9])
+    return c.TipParams(lobes=(c.Lobe(r.choice([-1, 1]) * r.uniform(5, 30), r.uniform(-20, 20), r.uniform(0, 3), 2.0, kind="apex"),))
+
+
 def real_scene(*, n_lines: int = 512, n_px: int = 512, pixel_size_nm: float = 1.0, line_rate_hz: float = 3.0,
-               change_line: int = 200, seed: int = 0, radius_nm: float = RADIUS_AFTER_NM):
+               change_line: int = 200, seed: int = 0, radius_nm: float = RADIUS_AFTER_NM,
+               tip_after: c.TipParams | None = None, cell_nm: float = 64.0):
     """make_world(i): scan 0 with the tip change, every later one with a fresh tip. The worlds carry no truth;
+    tip_after: the tip from change_line on (default: blunt, radius_nm). cell_nm: one spike or pillar per cell.
     `make_world.truth(i)` gives (tip per line, true surface) for the viewer's truth file."""
     from copilot.samples.scan import sample_world
 
     if not 0 < change_line < n_lines:
         raise ValueError("change_line must lie inside the scan")
-    surface = spike_surface((n_lines, n_px), pixel_size_nm, seed, _SCENE)
+    surface = spike_surface((n_lines, n_px), pixel_size_nm, seed, _SCENE, cell_nm=cell_nm)
 
     def tips(i: int) -> list:
-        blunt = c.TipParams(radius_nm=radius_nm)
-        return [c.NOMINAL_TIP] * n_lines if i else [c.NOMINAL_TIP] * change_line + [blunt] * (n_lines - change_line)
+        after = tip_after or c.TipParams(radius_nm=radius_nm)
+        return [c.NOMINAL_TIP] * n_lines if i else [c.NOMINAL_TIP] * change_line + [after] * (n_lines - change_line)
 
     def make_world(i: int):
         world = sample_world(surface, tips(i), pixel_size_nm=pixel_size_nm, line_rate_hz=line_rate_hz,

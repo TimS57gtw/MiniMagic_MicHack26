@@ -12,20 +12,24 @@ read it. `truth_000.json` beside `scan_000.jsonl` holds it, for the viewer alone
 "true tip known in simulation only".
 
 Tip removal: the highest surface that fits the recorded heights, S(q) = min over recorded pixels p of I(p) - T(p - q),
-where T is the tip of the line of p. So lines before and after a tip change are each corrected with their own tip. While
-there is no estimate (just after a change) a line only limits the surface at its own pixels, so it is shown as recorded.
-The newest lines still lack the lines below them and can become lower as the scan goes on. Lines recorded between
-a tip change and its detection are corrected with the old tip. Noise pulls the result down a little, because it is a minimum.
+where T is the tip of the line of p. So lines before and after a tip change are each corrected with their own tip. The
+newest lines still lack the lines below them and can become lower as the scan goes on. Noise pulls the result down a
+little, because it is a minimum.
 
-Estimates: the height maps of `TipMap` records if the log has any, else the tip of the tracker records. After a tip
-event an older estimate no longer counts.
+Estimates, from the height maps of `TipMap` records if the log has any: a line uses the first map made at or after it, the
+newest lines the newest map until the next one comes. Maps do not depend on the tip alarm, so a late alarm does no
+harm; but a change between two maps gives up to 15 lines the wrong one of the two tips.
+Without maps, the tip of the tracker records: one per stretch between tip events, and none from an event until the tracker
+has a new one. Lines without an estimate only limit the surface at their own pixels, so they are shown as recorded.
+Lines between a tip change and its event are then corrected with the old tip.
 
 Self-check: `conda run -n microhack python -m copilot.viewer.tip_compare`
 """
 from __future__ import annotations
 
+import base64
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numba
@@ -33,7 +37,8 @@ import numpy as np
 
 from copilot import contracts as c
 
-__all__ = ["Truth", "write_truth", "read_truth", "tip_error_nm", "estimate_at", "error_curve", "TipRemover"]
+__all__ = ["Truth", "write_truth", "read_truth", "tip_error_nm", "estimate_at", "error_curve", "TipRemover",
+           "image_error_nm"]
 
 BOX = (40, 72)                                            # half sides in px, as in track T's maps
 
@@ -43,9 +48,11 @@ BOX = (40, 72)                                            # half sides in px, as
 # ----------------------------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Truth:
-    """tips: ((first line, TipParams), ...) in order, from line 0. depth_nm: how far down a tip can touch the sample."""
+    """tips: ((first line, TipParams), ...) in order, from line 0. depth_nm: how far down a tip can touch the sample.
+    surface: the true surface, nm."""
     tips: tuple
     depth_nm: float
+    surface: np.ndarray | None = field(default=None, compare=False)
 
     def tip(self, line: int) -> c.TipParams:
         return [t for first, t in self.tips if first <= line][-1]
@@ -55,9 +62,11 @@ def write_truth(path, tips, surface) -> Truth:
     """tips: one TipParams per line. surface: the true surface; its 0.1 to 99.9 % height range sets the depth."""
     tips = list(tips)
     changes = [(k, t) for k, t in enumerate(tips) if k == 0 or t != tips[k - 1]]
-    truth = Truth(tuple(changes), float(np.ptp(np.percentile(surface, [0.1, 99.9]))))
+    truth = Truth(tuple(changes), float(np.ptp(np.percentile(surface, [0.1, 99.9]))), np.asarray(surface, np.float32))
     Path(path).write_text(json.dumps({"note": "true tip of a simulated scan, for the viewer only", "depth_nm": truth.depth_nm,
-                                      "tips": [{"first_line": k, "tip": c.dumps(_Wrap(t))} for k, t in changes]}), "utf-8")
+                                      "tips": [{"first_line": k, "tip": c.dumps(_Wrap(t))} for k, t in changes],
+                                      "shape": truth.surface.shape,
+                                      "surface": base64.b64encode(truth.surface.astype("<f4").tobytes()).decode("ascii")}), "utf-8")
     return truth
 
 
@@ -70,7 +79,8 @@ def read_truth(path) -> Truth | None:
     if not path.exists():
         return None
     d = json.loads(path.read_text("utf-8"))
-    return Truth(tuple((int(t["first_line"]), c.loads(t["tip"]).tip_after) for t in d["tips"]), float(d["depth_nm"]))
+    return Truth(tuple((int(t["first_line"]), c.loads(t["tip"]).tip_after) for t in d["tips"]), float(d["depth_nm"]),
+                 np.frombuffer(base64.b64decode(d["surface"]), "<f4").reshape(d["shape"]).astype(np.float64))
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -98,11 +108,11 @@ def tip_error_nm(estimate, true: c.TipParams, px: float, depth_nm: float) -> flo
 
 
 def estimate_at(view, line: int):
-    """The estimate in force after `line`: the newest TipMap, or the tracker's tip if the log has no maps. None if there
-    is none yet, or none since the last tip event."""
-    event = max((e.line for e in view.events if e.line <= line), default=0)
+    """The estimate in force after `line`: the newest TipMap, or the tracker's tip if the log has no maps (None from a tip
+    event until the tracker has a new tip). None if there is none yet."""
     if view.tip_maps:
-        return next((m for m in reversed(view.tip_maps) if event <= m.line <= line), None)
+        return next((m for m in reversed(view.tip_maps) if m.line <= line), None)
+    event = max((e.line for e in view.events if e.line <= line), default=0)
     return next((t for t in reversed(view.tips[event:line + 1]) if t is not None), None)
 
 
@@ -147,14 +157,14 @@ def _limit(image, first, last, dy, dx, t, out):
 
 class TipRemover:
     """`update(view)` -> float64 (n_lines, n_px) with the tip removed, NaN in lines not scanned yet. Heights are the trace,
-    levelled as in the viewer's image. The lines since the last tip event are computed again for each new estimate."""
+    levelled as in the viewer's image. Only the lines whose tip can still change are computed again."""
 
     def __init__(self):
         self._scan = None
 
     def _start(self, view):
         shape = view.height_trace.shape
-        self._scan, self._done, self._first, self._tip = view.header.scan_id, 0, 0, None
+        self._scan, self._done, self._first, self._tip, self._maps = view.header.scan_id, 0, 0, None, 0
         self._closed, self._open = np.full(shape, np.inf), np.full(shape, np.inf)
 
     def _add(self, image, first, last, tip, px):
@@ -179,6 +189,8 @@ class TipRemover:
             self._start(view)
         n, px = view.lines_done, view.header.pixel_size_nm
         image = _levelled(view.height_trace)
+        if view.tip_maps:
+            return self._with_maps(view, image, n, px)
         starts = sorted({0, *(e.line for e in view.events if e.line < n)})
         for first, last in zip(starts, starts[1:] + [n]):
             if last <= self._first or (last <= self._done and last != n):
@@ -193,10 +205,33 @@ class TipRemover:
                 self._done, self._tip = self._first, tip
             self._add(image, max(self._done, self._first), last, tip, px)
             self._done = last
+        return self._result(n)
+
+    def _with_maps(self, view, image, n, px):
+        if self._maps == 0:                               # the first map also serves all lines before it
+            self._closed[:], self._first = np.inf, 0
+        for m in view.tip_maps[self._maps:]:
+            self._open[:] = np.inf
+            self._add(image, self._first, m.line + 1, m, px)
+            self._closed = np.minimum(self._closed, self._open)
+            self._first = m.line + 1
+        self._maps = len(view.tip_maps)
+        self._open[:] = np.inf
+        self._add(image, self._first, n, view.tip_maps[-1], px)
+        self._done = n
+        return self._result(n)
+
+    def _result(self, n):
         out = np.minimum(self._closed, self._open)
         out[~np.isfinite(out)] = np.nan
         out[n:] = np.nan
         return out
+
+
+def image_error_nm(image, surface, first: int, last: int) -> float:
+    """rms height error (nm) of the lines first..last-1 against the true surface; each line's own offset does not count."""
+    d = np.asarray(image, np.float64)[first:last] - surface[first:last]
+    return float(np.sqrt(np.nanmean((d - np.nanmedian(d, axis=1, keepdims=True)) ** 2)))
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -230,45 +265,54 @@ def _self_check() -> int:
     print(f"ok   tip error: 0 for the true tip, nominal {err(fresh, double):.2f} nm, round tip of the right radius "
           f"{err(round_, double):.2f} nm, second apex on the wrong side {err(mirrored, double):.2f} nm")
 
-    # a scan without noise; event seen 10 lines late, new tip known 16 lines after that
+    assert np.array_equal(truth.surface, surface.astype(np.float32))
+    # a scan without noise; the event comes 10 lines late; once with maps every 16 lines, once with the tracker's tip only,
+    # new 16 lines after the event
     world = sample_world(surface, tips, pixel_size_nm=px, line_rate_hz=0.5, noise=NOISE_OFF)
     recs = [world.step() for _ in range(n)]
-    view, remover, steps = ScanView(), TipRemover(), []
-    view.update([world.header])
-    t = 0.0
-    for k, rec in enumerate(recs):
-        events = (c.TipEvent(line=k, kind="double_tip"),) if k == seen else ()
-        view.update([rec, c.TrackerRecord(line=k, p_event=float(k >= seen), events=events)])
-        if k == 15:
-            view.update([as_map(fresh, k)])
-        if k == seen + 16:
-            view.update([as_map(double, k, first=20)])
-        t0 = time.perf_counter()
-        steps.append(remover.update(view))
-        t = max(t, time.perf_counter() - t0) if k > 20 else 0.0
-    assert estimate_at(view, 10) is None and estimate_at(view, seen) is None and estimate_at(view, n - 1) is view.tip_maps[-1]
-    curve = error_curve(view, truth)
-    e = curve["estimate"]
-    assert np.isnan(e[:15]).all() and np.all(e[15:change] < 1e-5) and np.all(e[change:seen] > 1)
-    assert np.isnan(e[seen:seen + 16]).all() and np.all(e[seen + 16:] < 1e-5)
-    assert np.all(curve["nominal"][:change] == 0) and np.all(curve["nominal"][change:] > 1)
-    assert not curve["few_lines"][:seen + 16].any() and curve["few_lines"][seen + 16:].all()
-    print("ok   error curve: none before the first estimate and between a tip event and the next estimate, 0 with the true tip, "
-          "above 0 between the change and its detection; 'few lines' marked")
 
-    whole = TipRemover().update(view)
-    assert np.allclose(steps[-1], whole, atol=1e-9) and np.isnan(steps[40][41:]).all() and np.isfinite(steps[40][:41]).all()
+    def grow(with_maps, after=double):
+        view, remover, steps, slow = ScanView(), TipRemover(), [], 0.0
+        view.update([world.header])
+        for k, rec in enumerate(recs):
+            known = None if with_maps or seen <= k < seen + 16 else fresh if k < seen else after
+            events = (c.TipEvent(line=k, kind="double_tip"),) if k == seen else ()
+            view.update([rec, c.TrackerRecord(line=k, p_event=float(k >= seen), events=events, tip=known)])
+            if with_maps and k % 16 == 15:
+                view.update([as_map(fresh if k < change else after, k, first=max(0, k - 40))])
+            t0 = time.perf_counter()
+            steps.append(remover.update(view))
+            slow = max(slow, time.perf_counter() - t0) if k > 20 else 0.0
+        return view, steps, slow
+
+    mapped, steps_m, slow = grow(True)
+    tracked, steps_t, _ = grow(False)
+    e, few = (error_curve(mapped, truth)[k] for k in ("estimate", "few_lines"))
+    assert np.isnan(e[:15]).all() and np.all(e[15:change] < 1e-5) and np.all(e[change:79] > 1) and np.all(e[79:] < 1e-5)
+    assert few[95:127].all() and not few[:95].any() and not few[127:].any()
+    curve = error_curve(tracked, truth)
+    e = curve["estimate"]
+    assert np.all(e[:change] == 0) and np.all(e[change:seen] > 1) and np.isnan(e[seen:seen + 16]).all() and np.all(e[seen + 16:] == 0)
+    assert np.all(curve["nominal"][:change] == 0) and np.all(curve["nominal"][change:] > 1)
+    print("ok   error curve: maps hold until the next one and do not wait for the alarm; the tracker's tip ends at a tip event; no "
+          "value without an estimate; maps with few lines since the event marked")
+
     from copilot.viewer.replay import _levelled
-    image = _levelled(view.height_trace)
-    assert np.nanmax(whole - image) < 1e-9
-    part = slice(seen + 20, n - 20), slice(20, -20)
-    rms = lambda z: float(np.std((z - surface)[part]))
-    bad = ScanView()
-    bad.update([world.header, *recs, c.TrackerRecord(line=seen, p_event=1.0, events=(c.TipEvent(line=seen),)), as_map(mirrored, n - 1)])
-    before, after, wrong = rms(image), rms(whole), rms(TipRemover().update(bad))
-    assert after < 0.7 * before and after < 0.7 * wrong, (before, after, wrong)
-    print(f"ok   tip removal, line by line == all at once, never above the recorded image; error against the true surface after the "
-          f"change {before:.2f} -> {after:.2f} nm, with a mirrored tip {wrong:.2f} nm; slowest update {1e3 * t:.0f} ms")
+    image = _levelled(mapped.height_trace)
+    after_change = (seen + 20, n - 20)
+    err_of = lambda z: image_error_nm(z[:, 20:-20], surface[:, 20:-20], *after_change)
+    before, got = err_of(image), {}
+    for name, view, steps in (("maps", mapped, steps_m), ("tracker", tracked, steps_t)):
+        whole = TipRemover().update(view)
+        assert np.allclose(steps[-1], whole, atol=1e-9), name
+        assert np.isnan(steps[40][41:]).all() and np.isfinite(steps[40][:41]).all() and np.nanmax(whole - image) < 1e-9
+        got[name] = err_of(whole)
+        assert got[name] < 0.7 * before, (name, got, before)
+    wrong = err_of(grow(True, mirrored)[1][-1])
+    assert got["maps"] < 0.7 * wrong
+    print(f"ok   tip removal, line by line == all at once, never above the recorded image; rms error against the true surface after "
+          f"the change: recorded {before:.2f} nm, maps removed {got['maps']:.2f}, tracker's tip removed {got['tracker']:.2f}, mirrored tip "
+          f"{wrong:.2f}; slowest update {1e3 * slow:.0f} ms")
     print("all checks passed")
     return 0
 

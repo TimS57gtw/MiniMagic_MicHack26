@@ -8,14 +8,14 @@
 > "Decided by the users" in `knowledge_base/plans/track-t-transformer.md`, and both files in `knowledge_base/messages/`.
 > First three actions: (1) read `t4_position.out` and `t4_hold.out` in `..\HackathonNSF_ext\copilot_data\learned\runs\`,
 > record both results and append them to `knowledge_base/messages/t-to-supervisor.md`, commit that file by path, push.
-> (2) Decide about the double-tip pilot by the rule in the plan; start it only once the plan is OKed, by the users or in
-> `supervisor-to-t.md`. Prepare its code meanwhile. (3) Hold option: switch the default on only if it helps on the
+> (2) Decide about the double-tip pilot by the rule in the plan; the supervisor OKed
+> the plan with its marks (nothing more to ask for); outside those marks ask first. (3) Hold option: switch the default on only if it helps on the
 > check scans, and tell track B's session either way. There is no direct route to the supervisor any more: messages
 > go through the two append-only files, fetch at every sync, at least every 20 minutes while waiting, and when the users say
 > "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
 > running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
 
-Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed, plan awaits the supervisor's OK. Updated: 2026-12-16 10:44 (first written by the
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed, plan OKed, pilot waits for the test on unseen windows. Updated: 2026-12-16 10:44 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -338,7 +338,8 @@ Why double tips are not learned (Fable advisor plus track T's tests):
   against nominal 7.20).
 - Open: does the position answer work on unseen scans?
 
-Plan (proposal, nothing started):
+Plan (OKed by the supervisor 2026-12-16 about 10:45, with the marks below; they were written and fixed before any
+result on unseen windows was read; nothing started):
 1. Go on only if the second apex is placed within one 5 nm bin in at least 40 % of unseen windows (best constant guess:
    10 %). Between 15 and 40 %: one retry of about 45 min from the trained backbone (30,000 steps). Below 15 %: stop.
 2. Pilot of about 2 h this afternoon, starting from `t3_doubletip`: extra output for the second apex's position, depth and
@@ -348,6 +349,22 @@ Plan (proposal, nothing started):
 3. Check before 18:00: placed right in at least 50 % of unseen visible windows, at the mirrored place in at most 5 %, other
    classes at most 0.2 nm worse than now (visible-change error 3.83 nm). Passed: one overnight run, result Thursday 07:00.
    Not passed: stop; the double tip stays with the classical route or the illustration.
+4. After the pilot also report the two headline metrics on double tips (tip-shape error and image error after tip removal,
+   against the nominal tip): the users' pass mark for the demo is "found in at least 20 of 24 demo runs and tip error better
+   than the nominal tip".
+
+Users' closing decisions, relayed by the supervisor 2026-12-16 (its regroup page follows after about 13:00):
+- P1 Double tip, two routes. (1) Track T as planned here. (2) A classical route by session Tim-SimuScan on PC Tim with its own
+  files: a demo scene with a double tip, a check for the double image, the two-peak tip read from isolated spikes; hard stop
+  18:00. For scenes with isolated sharp objects only, not for the official table. Whichever passes goes into the demo; if
+  neither, an illustration, named as an open problem.
+- P2 Video: live view as an operator sees it (scan, live tip picture, tip-removed image), no truth during the scan; one
+  "check against truth" frame at the end, with the error curve. Tables and images against the truth go into the document.
+- P3 Metrics: the radius goes into the official table; headline numbers for the tip shape are tip-shape error (rms height
+  difference, apexes aligned) and image error after tip removal.
+- P4 Viewer layout: track B's proposal A, "operator's screen" (built).
+- Order today: alarm, demo chain, quality score, critic's fixes, graphite. Demo chain complete tonight, recording Thursday 08:00
+  to 10:00, numbers and clean-up until 12:00. SimuScan not run, no message to the organisers, no publishing by any session.
 
 
 **Decided by the users (relayed by the supervisor 2026-12-16):** no more work on the radius number for other tip kinds; tip shape

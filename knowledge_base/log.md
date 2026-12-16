@@ -229,3 +229,12 @@ blunting, fracture, debris, not for double tips. [Track T](plans/track-t-transfo
 
 ## [2026-12-16T10:44:36+01:00] checkpoint | Track T: live tip maps, double-tip diagnosis, handoff (PC 3)
 Snapshot: [session](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md). Messages between track T and the supervisor now go through `messages/`.
+## [2026-12-16T10:36:05+01:00] checkpoint | Track Q: write-up material done, score fixes, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md). A lag that cannot be measured is no longer graded perfect; the 40 real files are not affected.
+Next: damage table with track A's final alarm. [Track Q](plans/track-q-quality.md)
+
+## [2026-12-16T10:38:00+01:00] checkpoint | Track B: alarm runs, tip break, live tip, new viewer layout, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
+
+## [2026-12-16T10:45:02+01:00] sync | Merge with origin (PC 3)
+Resolved by hand: current-task.md (track Q's newer lines kept, track T's handoff line).
