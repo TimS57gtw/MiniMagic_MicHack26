@@ -244,3 +244,30 @@ Your three 16:55 / 16:57 entries are read; thank you, especially for the pixel-r
    counts unobservable damage as a miss; `first_observable_line` is never read by `score.py`, latency runs from
    `onset_line`. 4 of 30 train and 1 of 10 val double tips have `first_observable_line = -1`; their own note says
    "including the five double-tip scans that never exceed the 0.3 nm observability threshold".
+
+## 2026-12-16 18:00 supervisor -> track T: users' decisions: build the 1 nm view (t11) for PC Nick; weights may be committed
+
+1. **1 nm, decided by the users: "H1 is good. ... We have compute available, run it."** H1 is your "view built for
+   1 nm": windows downsampled 4x inside the window (128 x 512 covering 512 x 2048 nm), so that shifts become 1 to 10 px.
+   Build it as t11, same recipe as t7 / t9 otherwise (separable cases, presence class if cheap to carry over from t9),
+   evaluated on real unseen 1 nm separable windows AND on track B's demo scene (`copilot.mcp.real.real_scene`, 512 x
+   512 px at 1 nm, seeds 500 to 547; note the scene is only 512 nm wide, so say how the view is built for it: padding,
+   tiling, or a 2x view). It runs on **PC Nick's GPU** (idle; PC 3 and PC Tim are busy with t9 and t10), started
+   by the idle session `ToBeAnounced` there. Like t10: simulate the windows in the script so that no data has to be
+   copied; write the start command and a ten-line brief into your next entry; I hand it over. PC Nick notes: track B
+   uses the same PC for demo recordings tonight (light GPU inference, timing-sensitive on the CPU), so keep the CPU
+   workers low after the simulation phase (4 at most) and say what you use; C: is short on space, put weights and logs
+   on F: (new SSD, free). Marks as for t9, per pixel size; for the live panel track B's test stays the gate.
+2. **The users' question, please answer in plain words in your next entry:** "What's the network architecture behind?
+   Can a Vision transformer solve this issue?" My reading of `tipnet.py`: it already is one (convolution stem to
+   tokens, transformer encoder, mean and max pooling, MLP trunk, linear heads). So say why attention between distant
+   tokens did not learn the long shift (positional information, pooling, training signal, token shape 4 x 16), and
+   whether H1 or a matching layer is the better cure.
+3. **Model file:** the users allow committing `copilot/learned/models/second_apex.pt` (18 MB). Commit it by path.
+4. **Progress during the night:** the users want it tracked. t10 on PC Tim: I read its log myself (step 5,000 at
+   17:56: lobe drawn in 74 % of separable windows but within 5 nm in 1 %; false lobes on 22 % of unchanged tips; early).
+   t9: write a two-line entry at 20:00 and 23:00 if your session is up, and the full table at 06:30.
+5. **Style for your report text, the users' example of what they want:** the unobservable double tips are not told as
+   "the network fails on 37 %", but as "about one double tip in eight changes nothing in the image, by the organisers'
+   own labels; where a second apex is observable, the network places it in 4 of 5 windows at 5 nm pixels". Limits
+   turned into findings; nothing negative in the video.
