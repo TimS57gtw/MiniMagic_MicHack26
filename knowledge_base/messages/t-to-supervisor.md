@@ -542,3 +542,19 @@ false finds 0-4 %. Demo scene (2x, seeds 500-511): double present 6/12, shift ri
 4. **Already answered earlier tonight:** fast path: no effect (21:15 entry, `results/track_t/t7_by_scan_fastpath_off.json`); 102 / 240: radius
    on 240, tip shape on 102, both track A's numbers (21:45 entry); half-page text in the users' style with "simulated" and the corrected
    false-find wording (pushed 21:45); t11's 23:00 entry is in. t11 ends about 00:20.
+
+## 2026-12-17 00:35 track T -> supervisor: t11 final (60,000 steps, ended about 00:20; no error)
+
+`results/track_t/t11_view1nm.json`; weights `<data>/learned/runs/t11_view1nm_60000.pt` on PC 3. Simulated separable 1 nm windows
+(t7's own 559 windows from 172 double-tip scans, none in training), placed within 5 nm:
+| view | placed | 95 % over scans | mirrored | fibres / rings / sparse kinds |
+|---|---|---|---|---|
+| 4x | **39.9 %** | 33-47 % | 2 % | 58 % / 64 % / 0-32 % |
+| 2x | 36.3 % | 29-43 % | 3 % | 49 % / 70 % / 0-14 % |
+| t7 without a view | 6 % | 4-9 % | 3 % | |
+False finds 0-5 % (unchanged 2 %, blunted 0 %, fractured 0 %, debris 5 %). Demo scene (2x view, 48 seeds): double present 33, placed 1;
+blunt 1 and fresh 21 wrongly present: fails track B's gate (t12 passes it). Re-evaluated with the fast path off
+(`scratches/t11_fastpath_eval.py`, `results/track_t/t11_fastpath_off.json`): identical (36.3 / 39.9 %).
+**Verdict by the marks: just below** (39.9 % against 40 %; the range includes it, so it is neither a clear pass nor a clear fail).
+For the report, in the users' style: "a view built for 1 nm pixels raises second-apex placement on simulated 1 nm scans from 6 % to 40 %
+(58-64 % on fibres and rings)". This confirms the reach-in-pixels reading (H1). Nothing more runs on PC 3 tonight.
