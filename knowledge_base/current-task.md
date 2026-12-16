@@ -7,9 +7,8 @@ Full report with figures: `results/night_report_2026-12-16.html`. Times and deta
 [night log](plans/2026-12-16-night-log.md). Plan: [night plan](plans/2026-12-15-night-plan.md).
 
 **Decisions waiting for the users, first things first:**
-1. **Allow the sync on PC Nick** in session `Nick-B-Sim_Continue` (compare sha256 of the untracked
-   `copilot/detect/model_v2.npz`, move the copy aside, merge, push). Its permission check blocked this at night; track B's
-   results (`c8f0e55`, `results/track_b/c1b_compare.txt`) exist only on PC Nick.
+1. ~~Allow the sync on PC Nick~~ Done about 06:40: the user approved it, PC Nick is synced and pushed (`8b9e44b`);
+   track B's results are on origin (`results/track_b/c1b_compare.txt`).
 2. **Which tip alarm is shown where.** The supervisor did not adopt the retrained alarm (users' rule: it misses more on
    track A's fresh loop scans). Recommendation: stored alarm for the organisers'-rules case; retrained alarm for the
    "own settings" case and the demo, with the sparse-sample loss stated. Pro: false alarms at steady speed 26.0 % -> 5.2 %,
