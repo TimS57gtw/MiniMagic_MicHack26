@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-16T07:10:00+01:00
+Updated: 2026-12-16T09:01:01+01:00
 
 ## Morning briefing, Wednesday 2026-12-16 (supervisor, state 07:10)
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
@@ -85,7 +85,10 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
   audit; val with an early snapshot: 26 of 40 missed, macro-F1 0.339. State: [track T](plans/track-t-transformer.md);
   handoff: [session](sessions/2026-12-15-184016-pc3-track-t-setup-t1-t2.md). Evening: fair evaluation on
   visible changes (network 6.9 nm vs nominal 10.2), dense tip model better at equal training, second overnight run
-  `t2_dense1`; [session](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md).
+  `t2_dense1`; [session](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md). Night 2026-12-15/16: both runs done;
+  dense model cuts the visible-change tip error to 4.0 nm (nominal 10.2), double tips not learned, radius beats the
+  18 nm bar on tune only; `t3_doubletip` until 09:50: [morning report](plans/2026-12-16-track-t-morning-report.md),
+  [session](sessions/2026-12-16-090100-pc3-track-t-before-clear.md).
 - PC Tim, 2026-12-15 evening, track A: graded information weight probed, not built; three more probes (irreversible
   damage, object following, next-line surprise). Only the next-line "vanish" signal pays, as a separate
   catastrophic-event detector; removing the gate is a plain gain. Proposal awaits the user:
@@ -150,7 +153,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 
 ## Latest checkpoint
 [sessions/2026-12-16-044500-pc-tim-supervisor-night.md](sessions/2026-12-16-044500-pc-tim-supervisor-night.md) (supervisor, PC Tim, night); before that:
-[sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md](sessions/2026-12-15-214500-pc3-track-t-fair-eval-dense.md)
+[sessions/2026-12-16-090100-pc3-track-t-before-clear.md](sessions/2026-12-16-090100-pc3-track-t-before-clear.md)
 (track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
 track Q's latest: [sessions/2026-12-15-224724-pc-nick-track-q-handover.md](sessions/2026-12-15-224724-pc-nick-track-q-handover.md);
 track B's latest: [sessions/2026-12-15-231500-pc-nick-track-b-handover.md](sessions/2026-12-15-231500-pc-nick-track-b-handover.md)

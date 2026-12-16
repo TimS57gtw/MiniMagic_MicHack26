@@ -209,3 +209,8 @@ scikit-learn and mcp installed. Details: [track T](plans/track-t-transformer.md)
 ## [2026-12-16T08:35:00+01:00] report | Track T morning report (PC 3)
 [Track T morning report](plans/2026-12-16-track-t-morning-report.md): `t2_dense1` cuts the visible-change tip error
 to 4.0 nm (nominal 10.2); double tips not learned; radius beats the 18 nm bar on tune only; `t3_doubletip` until 09:50.
+
+## [2026-12-16T09:01:01+01:00] checkpoint | Track T: handoff before clearing (PC 3)
+Snapshot: [session](sessions/2026-12-16-090100-pc3-track-t-before-clear.md). New figures
+`results/track_t/t2_results_overview.png`, `t2_training_curves.png`. Changed: [track T](plans/track-t-transformer.md),
+[current task](current-task.md).

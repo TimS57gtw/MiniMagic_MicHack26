@@ -1,6 +1,6 @@
 # Track T: transformer tip estimator
 
-Status: two overnight runs (`t1_run1` lobe model, `t2_dense1` dense model); T2 part 1 done (repeatable CPU inference, audit passed), fair evaluation done. Updated: 2026-12-15 21:45 (first written by the
+Status: night runs done, `t3_doubletip` running until 09:50; morning report written. Updated: 2026-12-16 09:01 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -215,6 +215,10 @@ budget stops it about 02:40 near step 160,000; `t2_dense1` runs 6.2 steps/s (ste
 Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/best.pt>` passes (bit-identical across
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
+
+**Handoff 2026-12-16 09:01 (session cleared after this):** [session](../sessions/2026-12-16-090100-pc3-track-t-before-clear.md).
+Overview figures: `results/track_t/t2_results_overview.png`, `t2_training_curves.png` (`t2_overview.py`; re-run
+after `t3_doubletip` ends at 09:50 to add it). Next steps are in the handoff.
 
 **Morning report 2026-12-16 08:35: [track T morning report](2026-12-16-track-t-morning-report.md)** (fair evaluation of both night models per class, radius vs track A's 18 nm bar).
 
