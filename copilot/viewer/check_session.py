@@ -88,6 +88,7 @@ def _run(folder: Path, decision: str | None, *, oracle: bool = False, speedup=No
                         hold_s=hold_s, speedup=speedup)
 
     thread = threading.Thread(target=scan, daemon=True)
+    thread.worlds = worlds                                # the simulated truth, for part (o)
     thread.start()
     return thread
 
@@ -146,7 +147,7 @@ def _redraw_ms(n: int = 512) -> tuple[float, float]:
 
 
 def check_session(tmp: Path, report) -> None:
-    """`report(tag, ok, text)` as in the first version's checks; parts (g) to (n)."""
+    """`report(tag, ok, text)` as in the first version's checks; parts (g) to (o)."""
     def parts(tag: str, ok: dict, text: str) -> None:
         bad = [name for name, good in ok.items() if not good]
         report(tag, not bad, text + (f"; failed: {', '.join(bad)}" if bad else ""))
@@ -289,4 +290,43 @@ def check_session(tmp: Path, report) -> None:
                 "fast enough": math.isfinite(median) and median < 250},
           f"live view of a running session ends in the state of the log ({times['redraws']} redraws); one more line at "
           f"512 x 512 px: {median:.0f} ms median, {longest:.0f} ms longest")
+
+    # (o) the page "check against the truth" ------------------------------------------------------------------------------
+    from copilot.viewer.replay import _levelled
+    from copilot.viewer.session_figure import truth_frame
+    from copilot.viewer.session_play import TRUTH_S, _frames, truth_page
+    from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm, read_truth, write_truth
+
+    folder = folders["exchange"]
+    without = truth_page(Playback(folder, **quick)) is None
+    known = threads[0].worlds[0].truth
+    write_truth(folder / "truth_000.json", known["tips"], known["surface"])
+    playback = Playback(folder, **quick)
+    pic = SessionFigure(limits=height_limits(playback.full))
+    shown = [(m, image.copy() if m.phase == "truth" else None) for m, image in _frames(playback, pic, 5)]
+    live_texts = " ".join(pic.texts.values()).lower()
+    phases = [m.phase for m, _ in shown]
+    many = int(round(TRUTH_S * 5))
+    truth, view = read_truth(folder / "truth_000.json"), full.views[0]
+    page = truth_frame(full, truth, limits=height_limits(full))
+    problems = text_problems(page)
+    first, last = _CHANGE, view.lines_done
+    curve = error_curve(view, truth)
+    want = {"recorded_nm": image_error_nm(_levelled(view.height_trace), truth.surface, first, last),
+            "removed_nm": image_error_nm(TipRemover().update(view), truth.surface, first, last),
+            "tip_nm": float(np.nanmedian(curve["estimate"][first:last])) if np.isfinite(curve["estimate"][first:last]).any() else math.nan,
+            "tip_nominal_nm": float(np.nanmedian(curve["nominal"][first:last]))}
+    words_of = {"recorded_nm": ("recorded_error", "error {:.2f} nm rms"), "removed_nm": ("removed_error", "error {:.2f} nm rms"),
+                "tip_nm": ("tip_nm", "{:.1f} nm"), "tip_nominal_nm": ("tip_nominal_nm", "{:.1f} nm")}
+    same = {k: np.isclose(page.numbers[k], v, atol=1e-9, equal_nan=True) and page.texts[words_of[k][0]] == (
+        "no estimate" if math.isnan(v) else words_of[k][1].format(v)) for k, v in want.items()}
+    parts("o", {"only with a truth file": without, "shown last": phases[-many:] == ["truth"] * many and "truth" not in phases[:-many],
+                "same page": all(np.array_equal(i, shown[-1][1]) for _, i in shown[-many:]),
+                "first line and last line": (page.numbers["first"], page.numbers["last"]) == (first, last),
+                "numbers": all(same.values()), "labels": page.texts["simulated"] == "SIMULATED SCAN" and "SIMULATION ONLY" in page.texts["truth"],
+                "truth not in the live picture": "true surface" not in live_texts and "nm rms" not in live_texts,
+                "layout": not problems},
+          f"page 'check against the truth' comes last and only with a truth file; its numbers equal tip_compare "
+          f"(image {want['recorded_nm']:.2f} -> {want['removed_nm']:.2f} nm, tip {want['tip_nominal_nm']:.1f} -> {want['tip_nm']:.1f} nm)"
+          + (f" ({problems[0]})" if problems else ""))
     print(f"session files: {tmp}")

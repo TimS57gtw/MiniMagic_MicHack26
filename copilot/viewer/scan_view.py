@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from copilot.contracts import (CLASSES, Action, Command, LineRecord, Message, QualityRecord, ScanEnd, ScanHeader,
-                               TipEvent, TipParams, TrackerRecord)
+                               TipEvent, TipMap, TipParams, TrackerRecord)
 from copilot.log import LogFollower
 
 __all__ = ["ScanView"]
@@ -22,7 +22,7 @@ class ScanView:
     """Attributes (after the header arrived): `header`; images `height_trace`, `height_retrace`,
     `error_trace`, `error_retrace`; per-line `t_start_s`, `line_duration_s`, `p_event`, `class_probs`
     (n_lines, 5), `stripe_state` (list), `tips` (list of TipParams or None), `tip_confidence`, `quality_general`,
-    `quality_tip`; lists `events`, `quality`, `actions`, `commands`, `messages`; `lines_done`; `end`."""
+    `quality_tip`; lists `events`, `quality`, `actions`, `commands`, `messages`, `tip_maps`; `lines_done`; `end`."""
 
     def __init__(self):
         self.header: ScanHeader | None = None
@@ -33,6 +33,7 @@ class ScanView:
         self.actions: list[Action] = []
         self.commands: list[Command] = []
         self.messages: list[Message] = []
+        self.tip_maps: list[TipMap] = []
         self.unknown: list = []
 
     @classmethod
@@ -83,6 +84,8 @@ class ScanView:
                 self.quality.append(r)
                 self.quality_general[r.line] = np.nan if r.general is None else r.general
                 self.quality_tip[r.line] = np.nan if r.tip is None else r.tip
+            elif isinstance(r, TipMap):
+                self.tip_maps.append(r)
             elif isinstance(r, Action):
                 self.actions.append(r)
             elif isinstance(r, Command):

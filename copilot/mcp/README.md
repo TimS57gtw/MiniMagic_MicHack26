@@ -17,6 +17,8 @@ They share one session folder: `scan_000.jsonl`, `scan_001.jsonl`, ... (a tip ex
 **Hold.** After a tip event or a new quality alarm the scan waits before the next line. `continue`, `exchange_tip` and
 `stop` end the hold; changing goal, speed or gains does not. Without a decision the default applies after `--hold`
 seconds (120): `continue`, or `stop` with `--default-action stop`. The tip is never exchanged by default.
+With `--decide-after 64` the scan goes on for 64 lines after a tip event, so that the new tip and its quality are measured
+before it holds (or until a quality alarm, if that comes first); default 0, hold at once.
 
 The scan itself is always simulated. Who judges it is chosen with `--brain`; `get_status` names the sources.
 

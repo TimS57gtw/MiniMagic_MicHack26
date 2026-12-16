@@ -41,6 +41,7 @@ import numpy as np
 
 from copilot.contracts import LineRecord, ScanHeader
 from copilot.control.speed import ConstantSpeed, SpeedPlanner
+from copilot.detect import tip_event
 from copilot.detect.estimator import TipEventEstimator
 from copilot.detect.tip_event import TAU, TipEventDetector
 from copilot.official import datasets
@@ -52,7 +53,7 @@ SEED0, N_MAX = 7_000_000, 100_000
 LIST = "control_false_alarms"
 datasets.LISTS.setdefault(LIST, {"base": SEED0, "n": N_MAX, "classes": (0, 1, 0, 2, 0, 3, 0, 4)})
 FREEZE_LINE = 96
-STRICT_TAU = 0.971                                        # track A, "case 1"
+STRICT_TAU = tip_event.LEVELS[tip_event.MODEL_NAME]["case1"]
 ARMS = ("official", "const", "fixed", "target", "const+", "fixed+", "target+")
 PAIRS = (("official", "const"), ("official", "const+"), ("const", "fixed"), ("const", "target"), ("const+", "fixed+"),
          ("const+", "target+"))
@@ -268,9 +269,9 @@ def signature(shape=FULL) -> str:
     for f in (detect, record, confounders_of, recordings, run_scan):
         h.update(inspect.getsource(f).encode())
     for name in ("control/speed.py", "sim/afm_sim.py", "sim/world.py", "detect/tip_event.py", "detect/estimator.py",
-                 "detect/model_v1.npz", "features/lines.py"):
-        data = (ROOT / "copilot" / name).read_bytes()
-        h.update(data if name.endswith("npz") else data.replace(b"\r\n", b"\n"))
+                 "features/lines.py"):
+        h.update((ROOT / "copilot" / name).read_bytes().replace(b"\r\n", b"\n"))
+    h.update(tip_event.MODEL.read_bytes())
     return h.hexdigest()[:16]
 
 

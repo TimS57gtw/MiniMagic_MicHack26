@@ -56,6 +56,7 @@ class Session:
         self.delivered = 0
         self.holding: dict | None = None
         self.last_hold: dict | None = None
+        self.planned: dict | None = None                  # a hold put off until the new tip is measured
         self.goal: dict | None = None
         self.by_id: dict[str, c.Command] = {}             # commands that took effect, by their id
         self.tracker: c.TrackerRecord | None = None       # the latest one of the current scan
@@ -98,9 +99,14 @@ class Session:
                 self._alarm = r.alarm
             elif isinstance(r, c.ScanEnd):
                 self.news.append({"type": "scan_end", "scan": i, "lines_done": r.lines_done, "reason": r.reason})
-                self.holding = None
+                self.holding = self.planned = None
             elif isinstance(r, c.Command):
-                if r.source == RUNNER and r.kind == "hold":
+                if r.source == RUNNER and r.kind == "hold_planned":
+                    self.planned = r.args
+                elif r.source == RUNNER and r.kind == "hold":
+                    if self.planned:                      # its tip event was told long ago: wake the agent
+                        self.news.append({"type": "decision_needed", "scan": i, "line": r.line, "reasons": r.args["reasons"]})
+                        self.planned = None
                     self.holding = dict(r.args, before_line=r.line)
                 elif r.source == RUNNER and r.kind == "hold_end":
                     self.last_hold = {**(self.holding or {}), "ended_by": r.args.get("by")}
@@ -134,6 +140,8 @@ class Session:
         if self.view is not None:
             out.update(scan=len(self.views) - 1, lines_done=self.views[-1].lines_done,
                        lines_total=self.view.header.n_lines)
+        if self.planned:
+            out["hold_planned"] = {k: self.planned[k] for k in ("before_line", "reasons")}
         if self.holding:
             h = self.holding
             out["hold"] = {"before_line": h["before_line"], "reasons": h["reasons"],
@@ -182,7 +190,7 @@ class Session:
         out["commands_in_this_scan"] = [
             {"line": r.line, "kind": r.kind, "by": r.source,
              "args": {k: a for k, a in r.args.items() if k not in ("id", "scan", "hold")}}
-            for r in v.commands if r.kind not in ("hold", "hold_end")][-8:]
+            for r in v.commands if r.kind not in ("hold", "hold_planned", "hold_end")][-8:]
         out["messages"] = [{"line": m.line, "level": m.level, "text": m.text} for m in v.messages[-4:]]
         return out
 
@@ -258,7 +266,8 @@ INSTRUCTIONS = """You assist an atomic force microscope (AFM) scan that is runni
 goes line by line, a tracker follows the shape of the tip, and the scan holds by itself when the tip changes or \
 the quality falls below the operator's minimum. Typical loop: set_goal once with what the operator wants, then \
 wait_for_event; when the scan holds, look at get_status and decide with act (exchange_tip, continue or stop); \
-repeat until the state is "finished". A hold ends by itself after its hold time, so decide promptly."""
+repeat until the state is "finished". If an answer has hold_planned, the scan first goes on to measure the changed tip \
+and then holds for your decision: call wait_for_event again. A hold ends by itself after its hold time, so decide promptly."""
 
 
 def build_server(session: Session) -> FastMCP:
@@ -273,6 +282,8 @@ def build_server(session: Session) -> FastMCP:
           under way, a new scan follows) or "finished" (session over).
         - scan (0 = first; each tip exchange starts the next), lines_done, lines_total.
         - hold (only while holding): reasons, seconds_left, and what happens then without a decision.
+        - hold_planned (only after a tip event, before its hold): the scan goes on until this line to measure the changed
+          tip, then holds for your decision. Waiting costs little; act before that only if you must.
         - goal: the operator's text and min_quality (0 to 1).
         - tip: latest estimate of the tip: radius in nm, extra_contacts (a second apex or debris; each draws a ghost
           image of every feature at its offset in nm), and against_nominal, the change against the tip as delivered.
@@ -310,7 +321,8 @@ def build_server(session: Session) -> FastMCP:
         the end of a scan. Use this instead of calling get_status repeatedly.
 
         Returns JSON: events (everything not yet returned by an earlier call, so nothing that happened before this
-        call or between two calls is lost; each entry has type "tip_event", "quality_alarm" or "scan_end", the scan
+        call or between two calls is lost; each entry has type "tip_event", "quality_alarm", "decision_needed" (the planned
+        hold has begun) or "scan_end", the scan
         number and the line), timed_out (true = nothing happened within timeout_s seconds, simply call again), and
         the current state. If the state is "holding", the scan waits for act: exchange_tip, continue or stop. Events
         may be older than the current state: check state and hold before acting. Right after a tip event its effect

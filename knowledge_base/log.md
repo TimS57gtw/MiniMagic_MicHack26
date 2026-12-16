@@ -214,3 +214,30 @@ to 4.0 nm (nominal 10.2); double tips not learned; radius beats the 18 nm bar on
 Snapshot: [session](sessions/2026-12-16-090100-pc3-track-t-before-clear.md). New figures
 `results/track_t/t2_results_overview.png`, `t2_training_curves.png`. Changed: [track T](plans/track-t-transformer.md),
 [current task](current-task.md).
+
+## [2026-12-16T09:45:00+01:00] update | Track T: t3_doubletip evaluated
+`t3_doubletip` ended 09:20 (120,000 steps). Fair evaluation: double tips unchanged (6.31 / 7.09 nm vs nominal 5.89 / 6.40);
+visible-change error 3.83 nm; radius 8.06 / 13.19 vs 9.88 / 9.47 (constant 18 nm). Figures redrawn.
+[Morning report](plans/2026-12-16-track-t-morning-report.md), [track T](plans/track-t-transformer.md).
+
+## [2026-12-16T09:45:30+01:00] checkpoint | Track T: t3 evaluated, handoff before clearing (PC 3)
+Snapshot: [session](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md). Next: radius from the dense map until 18:00.
+
+## [2026-12-16T09:56:00+01:00] result | Track T: radius from the dense map, tip-removed image
+Radius beats the constant 18 nm on both lists with a stated fallback; apex curvature rejected; tip-removed image better for
+blunting, fracture, debris, not for double tips. [Track T](plans/track-t-transformer.md)
+
+## [2026-12-16T10:44:36+01:00] checkpoint | Track T: live tip maps, double-tip diagnosis, handoff (PC 3)
+Snapshot: [session](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md). Messages between track T and the supervisor now go through `messages/`.
+## [2026-12-16T10:36:05+01:00] checkpoint | Track Q: write-up material done, score fixes, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md). A lag that cannot be measured is no longer graded perfect; the 40 real files are not affected.
+Next: damage table with track A's final alarm. [Track Q](plans/track-q-quality.md)
+
+## [2026-12-16T10:38:00+01:00] checkpoint | Track B: alarm runs, tip break, live tip, new viewer layout, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
+
+## [2026-12-16T10:45:02+01:00] sync | Merge with origin (PC 3)
+Resolved by hand: current-task.md (track Q's newer lines kept, track T's handoff line).
+
+## [2026-12-16T11:10:00+01:00] update | Track B: dry rehearsals, option decide-after, image error with a fair reference (PC Nick)
+Changed: [track B](plans/track-b-sim-control.md). Open for the users: use of `--decide-after 64` in the recording.

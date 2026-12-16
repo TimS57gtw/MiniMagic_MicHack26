@@ -8,6 +8,7 @@ as an Obsidian vault is optional.
 - [protocol](protocol.md) - shared KB rules
 - [current task](current-task.md) - current handoff, one active task
 - [log](log.md) - append-only operations history
+- messages: [track T to supervisor](messages/t-to-supervisor.md); the answers are in `messages/supervisor-to-t.md`
 
 ## Project
 - [project overview](project-overview.md) - goal, scope, constraints, timeline

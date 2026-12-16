@@ -1,6 +1,21 @@
 # Track T: transformer tip estimator
 
-Status: night runs done, `t3_doubletip` running until 09:50; morning report written. Updated: 2026-12-16 09:01 (first written by the
+## Initial command for the next session (paste this)
+
+> You are track T on PC 3 (transformer tip estimator). git pull first. Read in this order: `CLAUDE.local.md`,
+> `knowledge_base/protocol.md`, `knowledge_base/current-task.md`,
+> `knowledge_base/sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md`, the sections "Double tips only" to
+> "Decided by the users" in `knowledge_base/plans/track-t-transformer.md`, and both files in `knowledge_base/messages/`.
+> First three actions: (1) read `t4_position.out` and `t4_hold.out` in `..\HackathonNSF_ext\copilot_data\learned\runs\`,
+> record both results and append them to `knowledge_base/messages/t-to-supervisor.md`, commit that file by path, push.
+> (2) Decide about the double-tip pilot by the rule in the plan; the supervisor OKed
+> the plan with its marks (nothing more to ask for); outside those marks ask first. (3) Hold option: switch the default on only if it helps on the
+> check scans, and tell track B's session either way. There is no direct route to the supervisor any more: messages
+> go through the two append-only files, fetch at every sync, at least every 20 minutes while waiting, and when the users say
+> "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
+> running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
+
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off. Updated: 2026-12-16 11:00 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -216,6 +231,171 @@ Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/be
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
 
+**Radius from the dense map (2026-12-16 09:56, simulation; regroup point 4):** `copilot/learned/radius.py`, numbers in
+`results/track_t/t2_radius_rmse.json` (per window, blunting and fracture after the change, RMSE in nm):
+
+| `t3_doubletip/best.pt` | tune | tune_sparse |
+|---|---|---|
+| constant 18 nm | 9.88 | 9.47 |
+| apex head (before) | 8.06 | 13.19 |
+| map, closest cap or plateau tip | 6.88 | 11.68 |
+| the same, 18 nm where the map says < 4 nm | **6.52** | **8.38** |
+| 95 % range (over scans) of the last row minus the constant | -4.02 to -2.72 | -1.56 to -0.64 |
+
+- Curvature at the apex was tried and rejected: even on the TRUE tips it is 24 / 25 nm off, because a fractured tip is flat
+  on top and its official radius is the plateau's. The closest-tip reader is 2.0 / 2.3 nm off on the true tips.
+- The map alone still loses on `tune_sparse`. The win there needs the fallback: 17 % (`tune`) and 35 % (`tune_sparse`) of
+  the windows look nominal to the network and get the constant. The fallback may only be used after an alarm or known
+  change; the constant 18 nm is told the same. So on sparse samples the estimate is "network where it sees something,
+  else 18 nm", and must be described that way.
+- Choice of settings: 15 nm depth is the best depth on the true tips; the 4 nm limit is the best one on `tune`. Chosen on
+  `tune_sparse` instead (18 nm) it gives 7.20 on `tune`, still better than the constant. `t2_dense1`, not used while
+  choosing, gives 6.69 / 8.52. Not checked: per scan as in track A's bar (9.93 / 11.54), with the real alarm's delay
+  and false alarms, and on the official val scans.
+
+**Image with the tip removed (2026-12-16 09:56, simulation):** `results/track_t/t3_tip_removed.py` / `.json`, 960 damaged
+scans, 717 where the change alters the image by > 0.3 nm. RMS difference to the true surface, median over scans, nm:
+
+| class | n | raw image | nominal tip removed | network's tip removed | true tip removed (limit) |
+|---|---|---|---|---|---|
+| blunting | 182 | 0.99 | 0.96 | **0.71** | 0.60 |
+| fracture | 195 | 1.41 | 1.38 | **0.69** | 0.56 |
+| debris | 191 | 2.08 | 2.08 | **0.99** | 0.77 |
+| double tip | 149 | 1.44 | 1.44 | 1.44 | 0.60 |
+
+The network's version beats the raw image in 91 to 94 % of the scans for the first three. Uses 40 rows after the estimate's
+line (finished image, not the live edge) and windows at least 60 lines after the onset.
+
+**Double tips (same script):** no gain on any sample kind, also not on beads (9.83 against nominal 9.75, n 18) and sparse
+blobs (8.18 against 7.80, n 21), where separate features should show the ghost. So a hidden second apex is not the whole
+explanation; likely (not verified) the averaging loss prefers "no second apex" while its position is uncertain.
+
+**Figures (10:01):** `t3_tip_removed.png` (one typical scan per class, chosen by rule, `t3_tip_removed_figure.py`) and
+`t3_double_tip_maps.png`. In 20 random visible double tips the map shows nothing at the second apex in 15; in 2 it is
+raised there and not at the mirrored place (offsets mostly along the fast axis; too few to conclude); in the other 3 the
+map is a blunt round tip that covers both places. So the network mostly draws one round tip, not a blurred second apex: this does
+not support the blur explanation as it stood. No route to a visible double-tip result by Thursday 10:00 (supervisor agreed).
+
+**`copilot/learned/detector.py` (users' decision of 2026-12-16, H2 and M2):** the fixed 103-line onset is gone; the only
+warm-up is the 128 lines the network needs, so the output did not change (old and new identical line by line on 3 tune
+scans, `scratches/t3_detector_same.py`; replay audit passes). Environment variables replaced by the constructor arguments
+`checkpoint` (default `t3_doubletip/best.pt`) and `every`; other variants are scored through a subclass.
+
+**Shared record `TipMap` (agreed in substance with tracks A and B 2026-12-16; track B adds it to `copilot/contracts.py`):**
+`TipMap(line, first_line, pixel_size_nm, kernel, valid_depth_nm, radius_nm, radius_is_fallback, class_probs, error_nm, source)`,
+a log record type of its own, proposed every 16 lines. Kernel odd-sized (ours 81 x 145), finite, <= 0, 0 at the centre, second
+apex at `kernel[40 + dv/px, 72 + du/px]` (tested, `scratches/t3_map_facts.py`).
+- `valid_depth_nm`: below the scene's relief the map is untrained. The true relief is unknown in use; stand-in: 0.1 to
+  99.9 % height range of the input window. 80 % of windows within 0.8 to 1.3 of the true relief on `tune` and 0.5 to 1.5 on
+  `tune_sparse` where the relief is > 10 nm; often far too large on nearly flat scenes.
+- `error_nm` = exp(log_err) - 0.05, cut at 0: good for ranking only (rank correlation 0.6), far too small as a number
+  (blunting / fracture after the change: mean 0.68 / 0.50 nm estimated, 2.74 / 2.61 nm real on `tune` / `tune_sparse`).
+- Track A's hook: `segment_tip.reconstruct(..., estimate=f)`, `f(trace, retrace, first, last, split, pixel_size_nm)` -> tip map or
+  None, once per 128-line block after the alarm. Track A compares per scan with the official metric (constant 18 nm, its
+  present method, ours); it needs the model file, which is only on PC 3.
+
+**Hook for track A and per-scan radius (2026-12-16):** `copilot/learned/tip_map.py`, `block_estimate(...)` -> `TipMap`; model in
+the repo, `copilot/learned/models/t3_doubletip.pt` (36 MB, weights only, identical answers; user approved the push).
+`results/track_t/t3_block_radius.py`: 240 blunting and fracture scans per list, track A's 128-line blocks and its
+combination rule, split at the TRUE onset. Pooled RMSE over the lines after it: 5.46 nm on `tune` (constant 18 nm: 9.75) and
+7.76 on `tune_sparse` (9.57); 95 % ranges of the difference -5.14 to -3.46 and -2.67 to -1.01. The rule for choosing among
+windows hardly matters (at most 0.2 nm). Open: the real alarm (delay, misses), done by track A with the official metric.
+
+**Live tip for the demo (2026-12-16, simulation):** `tip_map.LiveTipMap` (reset, step per line record, a map every 16 lines from
+line 127; slowest call 0.15 s on the CPU). On the demo scene (`results/track_t/t4_demo_scene.py`, seeds 0 to 3, radius 2 -> 15 nm
+at line 200; tip error as in `copilot/viewer/tip_compare.py`, nominal tip 8.74 nm after the change): before the change at most
+0.53 nm; first map after it (line 207) 2.2 to 6.9 nm, lines 223 to 271 mostly 2 to 5 nm, after about line 330 mostly 4 to
+6.7 nm with the radius drawn too small (6 to 14 instead of 15 nm). The rise comes when the window no longer holds lines
+from before the change; that this missing comparison is the cause is likely, not tested.
+
+**Headline table (2026-12-16, simulation; `results/track_t/t3_tip_removed.json`, "table"):** medians over scans where the change
+is visible, 95 % range in brackets, nm. Tip-shape error: rms height difference down to the scene's relief, apexes aligned.
+
+| class (scans) | tip shape: nominal | tip shape: network | image: raw | image: network's tip removed | image: true tip removed |
+|---|---|---|---|---|---|
+| blunting (182) | 12.3 (10.2-14.4) | **1.2** (0.9-1.4) | 0.99 (0.76-1.52) | **0.71** (0.59-0.83) | 0.60 (0.55-0.76) |
+| fracture (195) | 13.6 (11.8-15.6) | **1.8** (1.3-2.6) | 1.41 (0.91-1.79) | **0.69** (0.58-0.90) | 0.56 (0.49-0.62) |
+| debris (191) | 12.1 (9.9-14.4) | **1.1** (0.9-1.2) | 2.08 (0.88-3.17) | **0.99** (0.76-1.24) | 0.77 (0.61-1.05) |
+| double tip (149) | 10.7 (7.9-11.5) | 10.7 (8.5-11.5) | 1.44 (0.93-2.24) | 1.44 (0.89-1.97) | 0.60 (0.51-0.65) |
+
+Scans differ a lot, so compare within scans: median change of the image error by the network, blunting -0.34 (-0.99 to
+-0.15), fracture -0.42 (-0.68 to -0.26), debris -0.39 (-0.75 to -0.09), double tip -0.01.
+
+**Double tips only (2026-12-16, `scratches/t4_double_only.py`):** 400 visible double-tip windows, dense model from scratch, 2,500
+steps: the error on those same windows falls only from 8.85 (nominal) to 6.16 nm, the second apex is drawn in 18 % of them.
+The second part (11,385 visible windows, from t3) was stopped at step 4000: 2 % on unseen windows. Same loss with the
+dead zone, so this says nothing about whether double tips can be learned.
+**Position map instead (`scratches/t4_position_head.py`):** the same 400 windows and backbone, asked for the offset of the
+second apex in 5 nm bins: 100 % within one bin after 1,000 steps.
+
+Why double tips are not learned (Fable advisor plus track T's tests):
+- The loss `union_l1` cuts the drawn map off at the sample's relief. Below that limit it gives no correction at all. The
+  second apex starts below it, so nothing pulls it up. Advisor's measurement on 300 visible double-tip windows: 93 % of the
+  pixels the second apex should raise get no correction; blunting 26 %, fracture 33 %, debris 20 %, because those grow
+  outwards from the main apex. Track T has not repeated the measurement; that the code cuts off this way is certain.
+- It fits the memorise test: 400 windows, same backbone, 2500 steps each: height map 18 % right, position map 100 %.
+- A loss without the dead zone alone does not place the apex (advisor, only the map head trained: 1 %, error 6.61 nm
+  against nominal 7.20).
+- Open: does the position answer work on unseen scans? **Answered 2026-12-16 10:55: no.**
+
+**Position test on unseen windows (2026-12-16 10:43 to 10:55, `scratches/t4_position_head.py all`, log
+`<data>/learned/runs/t4_position.out`, weights `t4_position.pt`):** 11,385 visible double-tip windows (train lists, both data
+versions), 1,500 unseen (tune lists), backbone trained from scratch, 10,000 steps. Within one 5 nm bin: training 84 %, unseen
+**7 %** (best constant guess 10 %), mirrored place 9 %; unseen cross-entropy rose 6.4 -> 17.6 throughout (memorising only).
+Decision by rule 1 below (< 15 %): **stop**; pilot not started, no track T overnight run. Not tried, outside the marks: the
+same test from the trained `t3_doubletip` backbone. Double tips stay with the classical route (Tim-SimuScan) or the illustration.
+Moot since about 11:30: the classical route passed (24 of 24 on seeds 400-423, reported by Hack_Supervisor, recorded on the
+[track B page](track-b-sim-control.md) `7c581cc`) and goes into the demo; track B has the hold-off and network-stopped notes.
+
+**Hold option result (2026-12-16 10:55, `results/track_t/t4_hold_check.json`):** demo scene new seeds 10-21 (12): 4.88 -> 3.86 nm,
+difference -1.02 (-1.45 to -0.62); gradual blunting (24): 2.89 -> 12.49, +9.61 (6.05 to 13.28), hold better in 4 of 24;
+fracture (24): 5.60 -> 6.04, +0.44 (-3.46 to 3.90). Fails the users' rule (must help on >= 24 non-demo scans incl. gradual
+blunting): **default stays off**. Told track B via [messages](../messages/t-to-supervisor.md) (11:00 entry; no direct route to PC Nick).
+
+Plan (OKed by the supervisor 2026-12-16 about 10:45, with the marks below; they were written and fixed before any
+result on unseen windows was read; nothing started):
+1. Go on only if the second apex is placed within one 5 nm bin in at least 40 % of unseen windows (best constant guess:
+   10 %). Between 15 and 40 %: one retry of about 45 min from the trained backbone (30,000 steps). Below 15 %: stop.
+2. Pilot of about 2 h this afternoon, starting from `t3_doubletip`: extra output for the second apex's position, depth and
+   radius; cross-entropy on the position for visible double tips only; loss without the dead zone (where the true tip is
+   above the limit |drawn - true| uncut, elsewhere only what sticks out above it); full mix with `--double-share 0.33`.
+   Map shown = the higher of the drawn map and the second apex, only if the double tip is likely.
+3. Check before 18:00: placed right in at least 50 % of unseen visible windows, at the mirrored place in at most 5 %, other
+   classes at most 0.2 nm worse than now (visible-change error 3.83 nm). Passed: one overnight run, result Thursday 07:00.
+   Not passed: stop; the double tip stays with the classical route or the illustration.
+4. After the pilot also report the two headline metrics on double tips (tip-shape error and image error after tip removal,
+   against the nominal tip): the users' pass mark for the demo is "found in at least 20 of 24 demo runs and tip error better
+   than the nominal tip".
+
+Users' closing decisions, relayed by the supervisor 2026-12-16 (its regroup page follows after about 13:00):
+- P1 Double tip, two routes. (1) Track T as planned here. (2) A classical route by session Tim-SimuScan on PC Tim with its own
+  files: a demo scene with a double tip, a check for the double image, the two-peak tip read from isolated spikes; hard stop
+  18:00. For scenes with isolated sharp objects only, not for the official table. Whichever passes goes into the demo; if
+  neither, an illustration, named as an open problem.
+- P2 Video: live view as an operator sees it (scan, live tip picture, tip-removed image), no truth during the scan; one
+  "check against truth" frame at the end, with the error curve. Tables and images against the truth go into the document.
+- P3 Metrics: the radius goes into the official table; headline numbers for the tip shape are tip-shape error (rms height
+  difference, apexes aligned) and image error after tip removal.
+- P4 Viewer layout: track B's proposal A, "operator's screen" (built).
+- Order today: alarm, demo chain, quality score, critic's fixes, graphite. Demo chain complete tonight, recording Thursday 08:00
+  to 10:00, numbers and clean-up until 12:00. SimuScan not run, no message to the organisers, no publishing by any session.
+
+
+**Decided by the users (relayed by the supervisor 2026-12-16):** no more work on the radius number for other tip kinds; tip shape
+stays a core deliverable; double tips are the centrepiece of the presentation and are pursued: advisor discussion and
+an overfit test on pure double-tip windows first, plan to the supervisor before any long training.
+
+**Call time:** one call (both 512-column halves) 105 ms on the CPU (4 threads), 6 ms on the GPU.
+
+**`t3_doubletip` result (2026-12-16 09:45):** ended 09:20 after all 120,000 steps; `best.pt` = step 100,000 (bounded
+2.11 nm, nominal 5.06). Fair evaluation (`results/track_t/t2_fair_eval_t3_doubletip.json`): double tips 6.31 / 7.09 nm
+(1 / 5 nm/px), no change from `t2_dense1` (6.28 / 7.11), still worse than the nominal tip (5.89 / 6.40); so more double
+tips in the mix is not the fix. Other classes and the radius gain slightly: change visible 4.01 -> 3.83 nm, radius RMSE
+8.06 (`tune`) / 13.19 (`tune_sparse`) against 9.88 / 9.47 for the constant 18 nm tip. `t3_doubletip/best.pt` is the best
+dense model now. Figures redrawn with t3. Details: [morning report](2026-12-16-track-t-morning-report.md), addendum.
+Next (regroup point 4): radius from the dense map until 18:00; if it does not beat the constant tip on both `tune` and
+`tune_sparse`, the network is used as tip-shape picture in the demo only.
+
 **Handoff 2026-12-16 09:01 (session cleared after this):** [session](../sessions/2026-12-16-090100-pc3-track-t-before-clear.md).
 Overview figures: `results/track_t/t2_results_overview.png`, `t2_training_curves.png` (`t2_overview.py`; re-run
 after `t3_doubletip` ends at 09:50 to add it). Next steps are in the handoff.
@@ -232,7 +412,7 @@ after `t3_doubletip` ends at 09:50 to add it). Next steps are in the handoff.
   <runs>/<run>/best.pt 0 _<run>`), double tips as their own row; then decide on `t3_doubletip` (plan below).
   `environment.yml` update once no training runs. The `train.py` options for `t3` are still uncommitted, untested.
 
-**Running: `t3_doubletip`** (started 2026-12-16 06:12, detached; started once both night runs had ended, memory
+**Done: `t3_doubletip`** (ran 2026-12-16 06:12 to 09:20, detached; started once both night runs had ended, memory
 was free and the new options passed their self-check; the wait-then-start script was no longer needed):
 `python -m copilot.learned.train t3_doubletip --model dense --union-train --data <data>/learned/windows,<data>/learned/windows_v2
 --double-share 0.33 --init <data>/learned/runs/t2_dense1/best.pt --lr 1e-4 --steps 120000 --eval-interval 5000

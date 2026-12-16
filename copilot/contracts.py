@@ -19,7 +19,8 @@ Log file: UTF-8 JSON Lines, strict JSON (no NaN / Infinity; a missing number is 
 line, `{"type": <name>, ...fields}`. The first record is a `header`, the last an `end` (absent while the
 scan runs or after a crash). Arrays are `{"__nd__": "<f4", "shape": [...], "b64": "..."}` (little-endian
 raw bytes, C order, base64). Writers append whole lines and flush; readers ignore an unfinished last line.
-Record types: header, action, line, tracker, event, quality, command, message, end (`RECORD_TYPES`).
+Record types: header, action, line, tracker, tip_map, event, quality, command, message, end (`RECORD_TYPES`).
+Added within version 1: tip_map (2026-12-16, agreed with tracks A and T); older readers get it as a plain dict.
 Writer and follower: `copilot.log`.
 """
 from __future__ import annotations
@@ -34,7 +35,7 @@ import numpy as np
 
 __all__ = ["CONTRACT_VERSION", "CLASSES", "STRIPE_STATES", "Lobe", "TipParams", "NOMINAL_TIP", "render_tip",
            "tip_reach_nm", "tip_half_width_px", "ScanHeader", "Action", "LineRecord", "TipEvent",
-           "TrackerRecord", "QualityRecord", "Command", "Message", "ScanEnd", "RECORD_TYPES", "World",
+           "TrackerRecord", "TipMap", "QualityRecord", "Command", "Message", "ScanEnd", "RECORD_TYPES", "World",
            "Estimator", "to_json", "from_json", "dumps", "loads"]
 
 CONTRACT_VERSION = 1
@@ -354,6 +355,56 @@ class TrackerRecord:
             raise ValueError(f"stripe_state must be one of {STRIPE_STATES}")
 
 
+@dataclass(frozen=True, eq=False)
+class TipMap:
+    """A tip estimate as a height map (track T's network), written only on lines with a new estimate.
+
+    line, first_line: newest and oldest scan line used. The map is the tip at `line`. With first_line < event line
+        <= line it rests on few lines since the change: mark it so, do not skip it.
+    kernel: float32 (nm), in the convention of `render_tip` at `pixel_size_nm`: odd sides, 0 at the centre, <= 0
+        elsewhere, an extra apex at (+du, +dv) sits at [hy + dv / px, hx + du / px]. Finite everywhere (no -inf or NaN).
+    valid_depth_nm: the map means something only down to this depth below the apex (track T: the height range of its
+        input window, which can be too large on nearly flat scenes). Before an erosion, set deeper
+        pixels to a very low value (`eroding_kernel`): a deeper tip only loosens the reconstructed surface, so parts
+        that were never estimated cannot sharpen it. Compare tip shapes down to this depth only.
+    radius_nm: the official radius, max of cap and plateau; radius_is_fallback: a fixed value, not read from the map.
+    class_probs: in the order of CLASSES. error_nm: the estimator's own estimate of the map's mean error;
+        good for ranking maps only, far too small after blunting or fracture (track T), so never an error bar."""
+    line: int
+    first_line: int
+    pixel_size_nm: float
+    kernel: np.ndarray
+    valid_depth_nm: float
+    radius_nm: float | None = None
+    radius_is_fallback: bool = False
+    class_probs: tuple | None = None
+    error_nm: float | None = None
+    source: str = ""
+
+    def __post_init__(self):
+        k = np.array(self.kernel, dtype=np.float32)
+        object.__setattr__(self, "kernel", k)
+        if k.ndim != 2 or not (k.shape[0] % 2 and k.shape[1] % 2):
+            raise ValueError("kernel must be 2D with odd sides")
+        if not np.isfinite(k).all() or k.max() > 0 or k[k.shape[0] // 2, k.shape[1] // 2] != 0:
+            raise ValueError("kernel must be finite, <= 0 and 0 at the centre")
+        if not 0 <= self.first_line <= self.line:
+            raise ValueError("first_line must lie between 0 and line")
+        for name in ("pixel_size_nm", "valid_depth_nm", "radius_nm"):
+            v = getattr(self, name)
+            if not (v is None and name == "radius_nm") and not (v is not None and math.isfinite(v) and v > 0):
+                raise ValueError(f"{name} must be positive and finite")
+        if self.class_probs is not None:
+            object.__setattr__(self, "class_probs", tuple(float(p) for p in self.class_probs))
+            if len(self.class_probs) != len(CLASSES):
+                raise ValueError(f"class_probs needs {len(CLASSES)} values")
+
+    def eroding_kernel(self, low_nm: float = -1000.0) -> np.ndarray:
+        """float64 kernel for `copilot.tip.villarrubia.erode`, with everything below valid_depth_nm at `low_nm`."""
+        k = self.kernel.astype(np.float64)
+        return np.where(k < -self.valid_depth_nm, low_nm, k)
+
+
 @dataclass(frozen=True)
 class QualityRecord:
     """Signal 2 and its inputs, owned by track Q. `general`: reference-free image quality; `tip`: tip part;
@@ -393,7 +444,7 @@ class ScanEnd:
     reason: str = "complete"
 
 
-RECORD_TYPES = {"header": ScanHeader, "action": Action, "line": LineRecord, "tracker": TrackerRecord,
+RECORD_TYPES = {"header": ScanHeader, "action": Action, "line": LineRecord, "tracker": TrackerRecord, "tip_map": TipMap,
                 "event": TipEvent, "quality": QualityRecord, "command": Command, "message": Message,
                 "end": ScanEnd}
 _NESTED_TYPES = {"tip": TipParams, "lobe": Lobe}

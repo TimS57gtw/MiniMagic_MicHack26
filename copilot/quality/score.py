@@ -19,6 +19,9 @@ Heights and not variances, because on tall structures a variance ratio stays nea
     combined = the smallest grade of the assessed parts; NaN if raw_ok is False.
 `noise_grade` and `lag_grade` are the two contributions to `within` graded alone: noise differs between the passes and
 asks for averaging or a quieter instrument, lag asks for lower speed or higher gain. Reported, not combined.
+From heights alone the lag is fitted on frequencies both passes share. If there are too few of them, lag_assessed is False,
+lag_grade is NaN and `within` holds the noise only, so it is an upper limit. mostly_noise is True if the noise is as high as
+the structure (noise_grade below 0.5); two unrelated images end up there too.
 The grade is relative to the sample: the same error in nm costs more on a flat sample.
 
 Smooth images: a smooth sample keeps both grades. A slow loop lowers `within` and raises `lag_px`. A blunt tip lowers
@@ -29,7 +32,7 @@ sample. A speed or gain controller should use `within_error_nm`, not the grade.
 Error scale: the recorded error may not be in nm of height (WaveMode: nm of deflection). `fit_error_scale` finds the
 factor g that makes height + g * error the same surface in both passes, together with a constant lateral offset
 between the passes (scanner). It uses cross-spectra between the passes only, so sensor noise does not bias it
-(the regression `error_gain_fit` in `metrics` is biased low by noise). It needs a visible feedback lag.
+(the regression `error_gain_fit` in `candidates` is biased low by noise). It needs a visible feedback lag.
 In the WaveMode-like simulation (1 seed) the fit reads 5-9 % low.
 
 What the within error leaves out: a pixel records the mean height over its width. The difference to the height at the
@@ -113,7 +116,7 @@ def quality_score(height_trace, height_retrace, error_trace=None, error_retrace=
                   tip: TipParams | None = None, references=(), fresh_tip: TipParams = FRESH_TIP,
                   edge_px: int = 8, error_scale: float = 1.0) -> dict:
     """Score of one scan (images in nm, by position). Returns grades `within`, `tip`, `combined`; `limited_by`
-    ("within", "tip" or "invalid"); the numbers behind them; `raw_ok`; `tip_assessed`.
+    ("within", "tip" or "invalid"); the numbers behind them; `raw_ok`; `tip_assessed`; `lag_assessed`; `mostly_noise`.
     error_scale: nm of height per unit of the error channels (see `fit_error_scale`)."""
     if error_trace is not None and error_retrace is not None:
         error_trace, error_retrace = (error_scale * np.asarray(e, dtype=np.float64) for e in (error_trace, error_retrace))
@@ -124,14 +127,17 @@ def quality_score(height_trace, height_retrace, error_trace=None, error_retrace=
         err, sig, lam = m["err_est_nolines_nm"], m["signal_rms_nm"], m["lambda_nm"]
         tracking = m["tracking_rms_nm"]
     else:
-        tracking = m["tracking_h_rms_nm"]
-        err, sig, lam = math.hypot(m["noise_rms_nm"], tracking), m["signal_h_rms_nm"], m["lambda_h_nm"]
+        tracking = math.nan if math.isnan(m["lag_px"]) else m["tracking_h_rms_nm"]      # no lag fitted: not assessed
+        err = math.hypot(m["noise_rms_nm"], 0.0 if math.isnan(tracking) else tracking)
+        sig, lam = m["signal_h_rms_nm"], m["lambda_h_nm"]
     ratio = m["raw_ratio"]
     raw_ok = None if math.isnan(ratio) else ratio >= RAW_RATIO_MIN
     out = {"within": grade(err, sig), "within_error_nm": err, "signal_nm": sig, "noise_nm": m["noise_rms_nm"],
            "tracking_nm": tracking, "lag_px": m["lag_px"], "wander_nm": m["line_common_rms_nm"],
            "lambda_nm": lam, "raw_ratio": ratio, "raw_ok": raw_ok, "tip": math.nan, "tip_error_nm": math.nan}
-    out.update(noise_grade=grade(out["noise_nm"], sig), lag_grade=grade(tracking, sig))
+    out.update(noise_grade=grade(out["noise_nm"], sig), lag_grade=grade(tracking, sig),
+               lag_assessed=not math.isnan(tracking))
+    out["mostly_noise"] = out["noise_grade"] < 0.5
     references = list(references)
     out["tip_assessed"] = tip is not None and bool(references)
     if out["tip_assessed"]:
@@ -214,6 +220,13 @@ def _self_check() -> int:
     a, b = rng.normal(0, 0.1, (2, *shape))
     q = quality_score(a, b, pixel_size_nm=px)
     report("heights only, noise", q["raw_ok"] is None and not q["tip_assessed"] and q["combined"] < 0.3, show(q))
+    report("heights only, lag not measurable", not q["lag_assessed"] and math.isnan(q["lag_grade"]) and q["mostly_noise"],
+           f"two unrelated images: lag grade {q['lag_grade']}, noise grade {q['noise_grade']:.3f}")
+    one = surface("silicon", False, 5)
+    s = scan_image(one, pixel_size_nm=px, line_rate_hz=2.0, loop=LoopParams(Ki=1200.0), noise=SILICON_NOISE, scan_seed=1)
+    q = quality_score(s["height_trace"], s["height_retrace"], pixel_size_nm=px)
+    report("heights only, lag measurable", q["lag_assessed"] and 0.5 < q["lag_grade"] < 0.95 and not q["mostly_noise"],
+           f"lag grade {q['lag_grade']:.3f}, noise grade {q['noise_grade']:.3f}")
     if fails:
         print(f"FAILED: {', '.join(fails)}")
         return 1

@@ -4,7 +4,7 @@ One run = one simulated scan, defined by a plain dict of parameters (`BASELINE` 
     surface (rough silicon or the structured class)  ->  dilation by a parabolic tip = `ideal`
     -> optional line jumps added to the simulator input  ->  `copilot.sim.afm_sim.scan_image`
     -> optional Gaussian smoothing of the recorded heights (the "cheat" axis)
-    -> `metrics.analyse` (candidates, reference-free) and `metrics.truth` (error against `ideal`)
+    -> `candidates.analyse` (reference-free) and `candidates.truth` (error against `ideal`)
 and one CSV row: key, labels, parameters, bench diagnostics, truth, candidates. The key is a hash of the
 parameter dict, so a sweep can be stopped and resumed, and a run shared by several axes is done once.
 Arrays are not stored (`--keep N` stores the first N scans per axis as .npz for figures).
@@ -33,7 +33,7 @@ Output in `<out>/<sweep>/`: rows.csv (one row per scan, appended and flushed as 
 ranking.csv (all numbers), ranking.md (the table that is printed). `<out>` is `--out` or
 `$COPILOT_DATA_ROOT/q_bench`; results never go into the repo.
 
-Ranking: for every candidate in `metrics.CANDIDATES`, with its sign applied so that larger = worse image:
+Ranking: for every candidate in `candidates.CANDIDATES`, with its sign applied so that larger = worse image:
 Spearman rho against the true error (plane-levelled and line-levelled) over all rows without smoothing,
 per class and per axis; and the checks
     gains    along Ki the candidate's best level is the truth's best level or its neighbour, and the lowest
@@ -97,7 +97,7 @@ RATE_LEVELS = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0)
 REPEAT_AXES = ("vib_amp", "vib_freq", "drift", "flicker", "jump", "tip")    # full sweep: again at 0.25x, 4x noise
 REPEAT_FACTORS = (0.25, 4.0)
 JUMP_GAP_LINES = 20.0
-DEFAULT_METRICS = "copilot.quality.metrics"
+DEFAULT_METRICS = "copilot.quality.candidates"
 
 TARGETS = ("true_err_ideal_plane_nm", "true_err_ideal_lines_nm")            # ranked and shown in the table
 EXTRA_TARGETS = ("true_err_surface_plane_nm",)                              # rho in ranking.csv only
