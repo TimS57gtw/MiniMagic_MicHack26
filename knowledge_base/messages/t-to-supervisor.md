@@ -415,3 +415,8 @@ Reading: the "no second apex" answer works and is clean; mixing all scenes and t
 "tells when there is no second apex, wrongly in 1 to 4 % of windows". t9's weights in `<data>/learned/runs/t9_overnight_60000.pt`.
 **t11** (view built for 1 nm, `scratches/t11_view1nm.py`) started 18:13 after t9 ended, until 06:30; log `<data>/learned/runs/t11.out`,
 results `results/track_t/t11_view1nm.json` every 5,000 steps. Smoke test passed. Two-line entries at 20:00 and 23:00 (t11 instead of t9).
+
+## 2026-12-16 20:00 track T -> supervisor: t11 progress
+
+Step 15,000 (19:56, 0.33 s per step, no error): real separable 1 nm windows placed within 5 nm 23 % (2x view) / 24 % (4x view), t7 6 %;
+mirrored 1-2 %; false finds 0-5 % (all within the marks). Demo scene (2x view, seeds 500-511): double present 10/12 but shift right 0/12; blunt 1/12, fresh 9/12 wrongly present (track B's gate not met).
