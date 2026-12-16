@@ -18,7 +18,9 @@ removing each line's mean, and grade = 1 / (1 + r). 1 = perfect, 0.5 = the error
 Heights and not variances, because on tall structures a variance ratio stays near 1 whatever the error.
     combined = the smallest grade of the assessed parts; NaN if raw_ok is False.
 `noise_grade` and `lag_grade` are the two contributions to `within` graded alone: noise differs between the passes and
-asks for averaging or a quieter instrument, lag asks for lower speed or higher gain. Reported, not combined.
+asks for averaging or a quieter instrument, lag asks for lower speed or higher gain. Reported, not combined. noise_nm also
+counts pass differences that a lag leaves at sharp edges: on spikes at 9 Hz it reads 0.052 nm where 0.025 is true, beside 0.5 nm of
+lag (`results/track_q/noise_lag_truth.py`). Read the two together; where lag is the larger one, lower it first.
 From heights alone the lag is fitted on frequencies both passes share. If there are too few of them, lag_assessed is False,
 lag_grade is NaN and `within` holds the noise only, so it is an upper limit. mostly_noise is True if the noise is as high as
 the structure (noise_grade below 0.5); two unrelated images end up there too.

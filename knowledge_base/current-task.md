@@ -10,7 +10,8 @@ block are older (morning) and partly superseded.
 - **Final tip alarm:** `copilot/detect/model_v3.npz` (N1, one level 0.8743 in the file), accepted by the users. Official
   table done and rerun by the supervisor (`python -m copilot.detect.submission`: missed 5, premature 4, F1 0.696, radius
   7.83, surface 2.67); organisers' convention 10 missed against the baseline's 38. See [track A](plans/track-a-tip.md).
-- **Double tip:** classical finder `copilot/doubletip/` in track B's demo chain (24 of 24). Network route (track T): t4 7 %,
+- **Double tip:** classical finder `copilot/doubletip/` in track B's demo chain (24 of 24); chain complete with
+  model_v3, two runs with Claude Code and 40 s videos exist ([track B](plans/track-b-sim-control.md)). Network route (track T): t4 7 %,
   t5 11 %, t6 (autocorrelation channel) running at the handoff; the users want to go on with it.
 - **Quality score:** write-up approved by Nick; damage table rerun with model_v3; nothing open.
 - **Pause:** the users consolidate the project against the challenge texts of 3.10 and 1.12 with a new supervisor session
@@ -180,4 +181,4 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md)
 (track T, PC 3, double-tip diagnosis, handoff); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
 track Q's latest: [sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md](sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md);
-track B's latest: [sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md](sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md)
+track B's latest: [sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md](sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md)

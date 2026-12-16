@@ -1,7 +1,8 @@
 # Draft: image quality without a reference (challenge 1.12)
 
 Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
-tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16. First the short form, then the long
+tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16; the paragraph on tip
+degradation in the long form is new and not yet approved. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
@@ -52,6 +53,17 @@ where the true surface is known, slow feedback with fast scanning gives two scan
 true image at only 0.24: they repeat the same error. A blunt tip also repeats. We therefore say
 "repeatable detail", never "true detail".
 
+**A criterion for tip degradation (simulation).** The score has a second part for the tip. We image reference surfaces of the
+same sample class with the estimated tip and with a fresh one; the difference, relative to the height of the structure, gives
+the tip grade. The tip counts as degraded when this grade falls below the operator's goal. With the known tip the grade drops for
+every kind of damage we simulate: from 1.00 to a median of 0.64 for gradual blunting, 0.58 for a fracture, 0.78 for a double tip and 0.51
+for debris (20 scans each). On our demo sample, chosen because it shows the tip well, the tip breaks from 2 to 15 nm radius:
+the grade falls to 0.35 to 0.41 and raises the alarm in 48 of 48 scans, and no alarm comes in 48 scans with a fresh tip. In the
+recorded demo run the overall grade is back at 0.95 after the tip exchange.
+The limit is the tip estimate. On mixed samples and all four kinds of damage, the grade from the estimated tip is too good by more than
+0.1 in 26 of the 49 damaged scans where it is shown. So the criterion holds when the tip is known; with an estimated tip it is a
+demonstration.
+
 **Guard against polished images.** Smoothing an image after the scan makes it look better. If the error signal was saved,
 we can detect it, because height and error must fit together at every detail size. All 40 files pass. When we smoothed
 them ourselves by one pixel along the scan line or in both directions, all 40 fell below the limit. Lighter smoothing, or smoothing only across the
@@ -69,7 +81,8 @@ scans and are not a ranking.
 - The lag grade uses a scale for the error signal that is fitted per run. The height check supports the split between the
   groups; it does not confirm single files: in the two Bob runs, whose grades hardly differ, the two signals do not
   agree file by file (0.48 and -0.60).
-- The tip is not assessed on the real files: we have no tip estimate for them.
+- The tip is not assessed on the real files: we have no tip estimate for them. The criterion for tip degradation is tested in
+  simulation only.
 
 ## B. Figures and captions
 
@@ -92,4 +105,6 @@ All from the [track page](../../knowledge_base/plans/track-q-quality.md), sectio
 Real data: repeat pairs, controls and prediction ("Signal against noise on the real data", `repeat_pairs.py`), report
 card (`report_card.py`), summary figure (`summary_figure.py`: r 0.996, median difference 0.010, 90 % below 0.056; the pairs
 share scans, so they are not 33 independent tests), lag check (`lag_compare.py`), smoothing by us (`smoothing_control.py`). Simulation: slow feedback
-("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun.
+("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun. Tip criterion ("Tip grade with the
+final alarm", `tip_damage.py`, alarm `model_v3`); demo sample: `results/track_b/demo_seeds_500_547_model_v3.txt`, goal 0.75; 0.95 after the
+exchange: track B's page, one recorded run per scenario.

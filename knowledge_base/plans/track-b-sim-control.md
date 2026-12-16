@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 12:05 (written by the planning session on PC Nick as
+Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 12:51 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -82,8 +82,8 @@ Done checks and times are in the milestone plan.
   (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 12:05 (session Nick-B-Sim_Continue2, PC Nick).
-[Checkpoint](../sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md).
+Updated 2026-12-16 13:55 (session Nick-B-Sim_Continue2, PC Nick). Pause lifted 13:15 (new supervisor).
+[Checkpoint](../sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md).
 
 ### Handoff: what to do next
 **Users' decisions for the demo** (2026-12-16, relayed by Hack_Supervisor and GrillMe_New): recording Thursday 08:00-10:00, chain
@@ -91,44 +91,46 @@ complete Wednesday night. Video: the operator's view live, no truth on it, with 
 one frame "check against the truth". Tip error: rms height difference, apexes aligned, nominal tip as reference. Seed 0 is called a
 chosen example, with the 24-seed table beside it. No publishing work until the users say so.
 
-1. **Done 2026-12-16 11:10:** MP4 of the trial session made and looked at; the truth page is in the viewer's self-check, part (o);
-   `live_tip_seeds.py` corrected and rerun (numbers below); three dry rehearsals with Claude Code and the stored alarm (`dry_run_v1*`
-   in `mcp_agent_runs`, external data folder; videos and stills in each).
-   - **Finding:** with a hold right at the tip event the agent exchanges the tip at line 221, two lines before the first blunt live
-     tip (line 223). The blunt tip is then never shown and the truth page shows almost no gain (tip 8.7 -> 8.5 nm).
-   - **Built, off by default:** `--decide-after 64` (`run_session(decide_after=)`): after a tip event the scan goes on 64 lines, the
-     number the quality grade needs, and holds then, or earlier at a quality alarm. In the dry runs: pause at line 284 with the
-     blunt tip and quality 0.39; "high quality" -> exchange, second scan 0.95; "overview" -> continue, goal met.
-     **Users decide** whether the recording uses it (track B recommends it). `agent_run.ps1 -DecideAfter 64`.
-   - **To settle before the recording:** two radius estimates are in the picture. The agent's words quote the tracker (19 nm),
-     the panel "Tip now" shows the network's map (11 nm); the true radius is 15 nm. In one dry run the agent also wrote "after the
-     tip exchange at line 220" where it meant the tip change.
-   - To judge with the users: the tip-removed image has squarish artefacts just after the change. Real behaviour; do not hide it.
-   - Track T, 2026-12-16: the tip error on the demo scene rises after about line 330; say so where the live tip is shown. Its
-     option `hold` stays off. The network route for double tips is stopped.
-2. **Waiting for others:**
-   - Track A's combined retraining (expected about 13:00): no line-number inputs, no fixed 103-line wait; candidate N1, one level
-     0.87430, users' decision open; arrives as `model_v3.npz`. Then: demo seeds
-     (`python -m copilot.mcp.real --seeds 300-323 --workers 8`, plus 24 more for the rule); sparse bench (5 min); 1000-scan bench
-     (1 h 36 min). **Scene rule:** at least 45 of 48 found on the demo scene: 512 lines; else 1024 lines, with the reason stated. Do not
-     tune the scene to the alarm. `python -m copilot.mcp.demo --selfcheck-real` fails with model_v2 (passes with `--tip-model model_v1.npz`) and must pass again after this.
-   - **Double tip: in the demo since 2026-12-16 12:00** (`copilot/doubletip/` of Tim-SimuScan, limits in `results/doubletip/limits.md`).
-     `real_parts()` runs the check beside track A's tracker; a finding raises an event of kind double_tip, holds the scan, gives the
-     tip with two apexes to quality, agent and viewer, and dates the change back (`onset_line`). Scene: `--tip-after double`.
-     Chain with planner and alarm model_v1, seeds 400-423 (`results/track_b/double_tip_demo_400_423.txt`): found in 24 of 24, no report on 24 blunt and
-     24 unchanged scans, at line 271 median (231-311); image error, fresh tip removed -> viewer **1.70 -> 0.92 nm** (true tip 0.90); tip
-     error 0.10 nm (fresh tip 4.87); tip grade 0.56, as with the true tip. Track A's alarm noticed 1 of the 24.
-     The small tip error holds because the true second apex has the assumed shape (said on the truth page).
-     Until the finding the quality still says "goal met" although objects are already doubled: real behaviour, mention it.
-   - Dry run with Claude Code: `mcp_agent_runs/dry_double` (`agent_run.ps1 -TipAfter double -DecideAfter 64 -TipModel model_v1.npz`): found at
-     295, tip exchanged, second scan 0.95.
-   - Detector arguments: benches, demo and self-checks use `model=` / `tau=` (commit of 12:05); `STRICT_TAU`, `LEVELS`, `MODEL_NAME`, `model_path`
-     are no longer used by track B. `false_alarms_sparse` now compares model_v1 with the alarm in use.
-   - Mid-line break: track A's test rerun on PC Nick 2026-12-16 on entries 20-59, same numbers (item 5). Page for the video made:
-     `results/track_b/midline_page.py 36 OUT.png` (pictures of entries 36, 32, 48 in the external data folder, `midline_page`; 36 is the
-     clearest). It is a page of its own, not part of the agent's session. Users still to choose it.
-3. **Then, tonight:** one full rehearsal with Claude Code as the agent (`mcp_agent_runs/agent_run.ps1 -Tag <new> -Goal "My goal: ..."`,
-   external data folder), video and stills from it, shown to the users.
+Added about 12:20 to 12:45, relayed by Hack_Supervisor: final alarm is model_v3 (N1); `--decide-after 64` yes, with a marker at the
+alarm; live part of the video 40 s, main scene double tip, blunt tip as backup; playback speed shown, no hidden cuts; tip radius
+option (a): words and picture must give the same number; final rehearsal Thursday morning.
+
+1. **The demo chain is complete** (state of this checkpoint). Order on screen in the double-tip scene: alarm (line 210) -> marker "the agent would
+   exchange the tip here" -> scan runs on -> second tip found (295) -> quality 0.58, agent exchanges -> second scan 0.95 -> before and
+   after -> check against the truth.
+   - Record again: `mcp_agent_runs/agent_run.ps1 -Tag <new> -TipAfter double|blunt -DecideAfter 64 -Speedup 1 -Goal "My goal: a high-quality
+     image, I want to measure the feature sizes."` (external data folder; 5 to 6 min, two runs at once are fine). Speed 1 matters: at 4 the
+     agent's first suggestion comes 60 to 100 lines late.
+   - Video: `conda run -n microhack python -m copilot.viewer --session <run>/session --agent <run>/agent.jsonl --out <run>/video_40s.mp4
+     --seconds 40` (playback about 15x, shown on screen); `--stills <folder>` for pictures.
+   - Runs to show: `n1_double_3` (newest, with the error panel); backup `n1_blunt` (each with `video_40s.mp4` and `stills`). Seed 0, chosen example.
+   - How it works: the alarm says only "tip change detected"; its damage kind is never used (it calls 35 of 48 bluntings double).
+     "Double tip" comes only from `copilot/doubletip/`, whose finding joins the alarm's hold. The marker shows the agent's real answer (command
+     `suggest`, logged, no effect on the scan). After an alarm the tip grade is withheld if the estimated round tip looks fresh (grade above 0.9).
+     The scan holds at a quality alarm, or 64 lines after the alarm once there is a quality number, at the latest after 128 lines.
+   - Numbers with model_v3 (simulation): scene rule **48 of 48** at 512 lines, median delay 8 lines, no false event on 48 fresh scans
+     (`results/track_b/demo_seeds_500_547_model_v3.txt`). Double-tip chain, seeds 400-423 (`double_tip_demo_400_423.txt`): alarm 24 of 24, second tip 24 of 24 at
+     line 271 median, none on 24 blunt and 24 fresh scans; image error, fresh tip removed -> viewer 1.70 -> 0.92 nm (true tip 0.90), blunt 3.34 -> 2.01
+     (1.43); tip error 0.11 nm against 4.87. That one is so small because the true second apex has the assumed shape.
+2. **Open, small, not started because of the pause:**
+   - Radius option (a) is not needed: the video shows the double-tip scene only, the blunt run stays as backup as it is (users, 13:15).
+   - Not run with model_v3: the sparse bench, the 1000-scan bench (1 h 36 min on an idle PC) and the self-checks of the false-alarm benches.
+   - Users to choose: mid-line page (`results/track_b/midline_page.py 36 OUT.png`; track A's test rerun, same numbers, item 5).
+   - Nanosurf data in the video: accepted; track Q's still `results/track_q/repeat_still.png`, 10 s right after the live part.
+   - Announced, not decided: a loop that optimises scan settings with the quality score as reward (track Q leads; best run directly on
+     `AFMSim` / `SimWorld` with one surface for all settings, `act` only applies the result); new double-tip training data that may change the scene.
+   - Tell the viewer about real behaviour: squarish artefacts in the tip-removed image just after the change; tip error of the network rises after
+     about line 330 of a whole blunt scan.
+   **Done after the pause (13:15 on):**
+   - **Size of each error** (panel below the quality): tip, feedback lag, noise in nm rms, estimates on the lines since the last tip change.
+     Checked against the truth, 24 new seeds (`results/track_b/error_budget_600_623.txt`), median estimate / truth: double tip: tip 1.52 / 1.59, lag
+     0.16 / 0.17, noise 0.03 / 0.03; blunt: 2.74 / 2.73, 0.17 / 0.17, 0.03 / 0.03; fresh tip at 9 Hz: lag 0.17 / 0.21; 20 times the sensor noise: 0.28 / 0.27.
+     Each value follows its own cause. Claim: "estimated size of each error, in simulation"; no shares, no sum.
+     Noise is `copilot/mcp/budget.py` and not the score's `noise_nm`, which also counts what the lag leaves at fast sharp edges (0.14 instead
+     of 0.03). The tip value and grade use 12 reference surfaces since then (with 2 the nm value read 15 to 25 % low, grades differ by 0.02 at most).
+   - **Line warning** (track Q's `copilot/quality/line_check.py`): logged as a message, marked in the viewer, no effect on grades. No false warning in 96
+     chain scans (double tip, debris, blunt, fresh). Our simulator has no such lines, so the demo shows none.
+3. **Thursday morning:** final rehearsal, then the recording 08:00 to 10:00.
 4. **Later:** moving the benches out of the package, before publishing (users).
    - Another alarm model in the bench: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz>
      --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
@@ -141,9 +143,9 @@ chosen example, with the 24-seed table beside it. No publishing work until the u
 - **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
    misses than the stored model beyond chance, delay not worse.
 5. **Mid-line tip break in the demo** (users want it as a point; recording Thursday morning). Track A's check:
-   `copilot/detect/midline.py` (commit 44d3be2, on PC Tim until pushed), one `MidLineCheck` per scan, `score, pixel =
+   `copilot/detect/midline.py` (on origin), one `MidLineCheck` per scan, `score, pixel =
    check.step(height_trace, height_retrace)`, alarm at score >= `midline.LEVEL` (70), no score in the first 80 lines. Track A's
-   numbers, not rerun here, fresh entries 20-59, level fixed on 0-19: found 14 of 19 breaks with visible_px >= 20, 0 of 5 with
+   numbers, rerun on PC Nick 2026-12-16 with the same result, fresh entries 20-59, level fixed on 0-19: found 14 of 19 breaks with visible_px >= 20, 0 of 5 with
    1-19, 0 of 16 with 0 (no sign on that line); 0 of 40 undamaged twins flagged. Candidates to show: entries 36 (fracture), 32 (double tip),
    48 (fracture). Rules: say it is a chosen example with the numbers beside it; do not claim the pixel (4 of 14 marks are 100
    to 800 px off); say "our loop simulator, not part of the official result".

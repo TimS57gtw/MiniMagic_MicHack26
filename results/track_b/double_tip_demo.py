@@ -1,6 +1,6 @@
 """The second-tip check inside the whole demo chain (tracker, speed planner, quality, live tip maps), no agent.
 
-    conda run -n microhack python results/track_b/double_tip_demo.py 400 424 model_v1.npz > results/track_b/double_tip_demo_400_423.txt
+    conda run -n microhack python results/track_b/double_tip_demo.py 400 424 model_v3.npz > results/track_b/double_tip_demo_400_423.txt
 
 Three scans per seed on the demo surface, change at line 200 of 512: second apex (`real.double_tip`), blunt tip (15 nm), no change.
 Image error after the change: `tip_compare.image_error_nm`, lines 200-511, nm, by the viewer's rule (`TipRemover`): as recorded,
@@ -23,7 +23,7 @@ def job(a):
     kind, seed, model = a
     import torch; torch.set_num_threads(2)
     from copilot.learned.tip_map import LiveTipMap
-    from copilot.mcp.real import _REFERENCE, double_tip, real_parts, real_scene, spike_surface
+    from copilot.mcp.real import N_REFERENCES, _REFERENCE, double_tip, real_parts, real_scene, spike_surface
     from copilot.mcp.runner import run_session
     from copilot.quality.score import tip_part
     from copilot.viewer.replay import _levelled
@@ -44,7 +44,7 @@ def job(a):
         w.tips, w.events, w.tip_maps = tip_of_line, list(events), list(maps)
         return error(TipRemover().update(w))
     depth = float(np.ptp(np.percentile(s, [0.1, 99.9])))
-    refs = [spike_surface((256, 256), 1.0, k, _REFERENCE) for k in (1, 2)]
+    refs = [spike_surface((256, 256), 1.0, k, _REFERENCE) for k in range(1, N_REFERENCES + 1)]
     grade = v.quality[-1].tip
     first = next((q.line for q in v.quality if ev and q.line >= ev.line and q.parts["combined"] is not None), None)
     return {"kind": kind, "seed": seed, "found": None if ev is None else ev.line, "onset": None if ev is None else ev.onset_line,

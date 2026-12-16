@@ -273,7 +273,7 @@ def _session(parser, args) -> int:
         import matplotlib
 
         matplotlib.use("Agg", force=True)
-    from copilot.viewer.session import read_agent_words
+    from copilot.viewer.session import Playback, read_agent_words
     from copilot.viewer.session_play import export, follow_session, play, stills
 
     if args.follow:
@@ -283,6 +283,8 @@ def _session(parser, args) -> int:
     words = read_agent_words(args.agent) if args.agent else None
     timing = {"speedup": 8.0 if args.speedup is None else args.speedup, "slow": args.slow, "paused_s": args.pause[0],
               "decided_s": args.pause[1]}
+    if args.seconds:
+        timing = Playback.SHORT | {"seconds": args.seconds}
     try:
         if args.stills:
             for path in stills(args.session, args.stills, words=words, **timing):
@@ -311,6 +313,8 @@ def main(argv: list[str] | None = None) -> int:
                         "slower (default 4, 1 = off)")
     parser.add_argument("--pause", type=float, nargs=2, default=(4.0, 8.0), metavar=("BEFORE", "WITH"),
                         help="session: seconds a pause is shown before and with the decision (default 4 8)")
+    parser.add_argument("--seconds", type=float, help="session: length of the whole video, with short pauses; the playback speed follows "
+                        "from it and is shown (replaces --speedup, --slow and --pause)")
     parser.add_argument("--out", help="write this file instead of opening a window: .png (final frame) or .gif; session also .mp4 or a folder")
     parser.add_argument("--follow", action="store_true", help="follow a log that is still being written")
     parser.add_argument("--demo", action="store_true", help="write a demo log to a temp file and show that")

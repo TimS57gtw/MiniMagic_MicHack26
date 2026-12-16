@@ -167,6 +167,15 @@ def quality_now(view: ScanView):
     return q
 
 
+def error_budget(view) -> dict | None:
+    """{"tip", "lag", "noise"}: nm rms, estimates on the lines since the last tip event, None for one that is not known; None
+    without a score. Three sizes, not shares: they do not add up."""
+    q = quality_now(view)
+    if q is None or q.parts.get("state") != "scored" or "line_noise_nm" not in q.parts:
+        return None
+    return {"tip": q.parts.get("tip_error_nm"), "lag": q.parts.get("tracking_nm"), "noise": q.parts["line_noise_nm"]}
+
+
 def goal_now(session: Session) -> Command | None:
     """The goal in force. The runner repeats it at the start of a scan; the record of who set it is kept."""
     goal = None
@@ -327,10 +336,14 @@ class Playback:
     speedup: instrument seconds per video second. slow: factor by which the `slow_lines` lines up to a tip event
     run slower. paused_s, decided_s: how long a hold is shown before and with its decision. end_s: last frame.
     compare_s: comparison of the first and the last scan, if there is more than one.
+    seconds: length of the whole video; `speedup` is then worked out from it (short videos: `SHORT` for the other times).
     """
+    SHORT = {"slow": 2.0, "paused_s": 1.5, "decided_s": 7.0, "end_s": 0.5, "compare_s": 5.0, "start_s": 0.5, "truth_s": 6.0}
+
 
     def __init__(self, folder, *, speedup: float = 8.0, slow: float = 4.0, slow_lines: int = 24, paused_s: float = 4.0,
-                 decided_s: float = 8.0, end_s: float = 3.0, compare_s: float = 10.0, start_s: float = 1.0):
+                 decided_s: float = 8.0, end_s: float = 3.0, compare_s: float = 10.0, start_s: float = 1.0, truth_s: float = 8.0,
+                 seconds: float | None = None):
         if not (speedup > 0 and slow >= 1 and min(paused_s, decided_s, end_s, compare_s, start_s) >= 0):
             raise ValueError("speedup must be positive, slow at least 1, and no time negative")
         self.folder = Path(folder)
@@ -339,7 +352,7 @@ class Playback:
             raise ValueError(f"{folder}: no scan logs (scan_000.jsonl, ...) found")
         self.speedup, self.slow, self.slow_lines = float(speedup), float(slow), int(slow_lines)
         self.paused_s, self.decided_s, self.end_s = paused_s, decided_s, end_s
-        self.compare_s, self.start_s = compare_s, start_s
+        self.compare_s, self.start_s, self.truth_s = compare_s, start_s, truth_s
         self.folder = Path(folder)
         self.full = Session()                             # the finished session (for fixed colour limits)
         for recs in self.records:
@@ -348,6 +361,17 @@ class Playback:
             self.full.views.append(v)
         self.plans = [self._plan(recs) for recs in self.records]
         self.session = Session()
+        if seconds is not None:
+            fixed = start_s + end_s + (compare_s if len(self.plans) > 1 else 0.0) + (truth_s if (self.folder / "truth_000.json").exists() else 0.0)
+            clock = 0.0                                   # instrument seconds, slow lines counted `slow` times
+            for (ends, _, pauses), v in zip(self.plans, self.full.views):
+                fixed += (paused_s + decided_s) * len(pauses)
+                events = [ev.line for ev in v.events]
+                clock += sum((b - a) * (slow if any(k <= e + 1 and k > e - slow_lines for e in events) else 1.0)
+                             for k, (a, b) in enumerate(zip([0.0, *ends], ends)))
+            if seconds <= fixed + 1.0:
+                raise ValueError(f"{seconds:g} s are too short: the pauses and last pages alone take {fixed:g} s")
+            self.speedup = clock / (seconds - fixed)
 
     @staticmethod
     def _plan(recs) -> tuple[list[float], list[int], dict]:

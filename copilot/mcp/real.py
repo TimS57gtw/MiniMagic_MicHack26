@@ -9,13 +9,15 @@
 
 Nothing here reads the simulated truth. The runner hands these parts `blind_header` and `blind_record` only.
 Two things are taken as known, as an operator knows them: the probe as delivered (header.nominal_tip) and the
-sample class. The class enters as two reference surfaces from the same generator with other seeds.
+sample class. The class enters as 12 reference surfaces from the same generator with other seeds.
 
 Quality (rules of the track Q page and of `copilot.quality.segments`)
 - Scored are the valid lines since the last tip event (or the scan start), from MIN_LINES = 64 lines on, every
   EVERY = 16 lines and whenever the tip estimate changes. In between the last score is repeated
   (`parts["scored_at"]`). Before that there is no number; `parts["state"]` says why.
 - `general` = grade of the error within the lines, `tip` = tip grade, `parts["combined"]` = the worse of the two.
+  `parts["tip_error_nm"]`, `["tracking_nm"]`, `["line_noise_nm"]` are the error budget, nm rms: estimated tip against the fresh one
+  on the reference surfaces; feedback lag and noise (`copilot.mcp.budget`) of the recorded lines. Not shares of a whole: they do not add up.
   The alarm compares `combined` with the goal. `parts["limited_by"]` names the worse one.
 - The tip grade is withheld (None, with the reason in `parts["tip_state"]`) without a tip estimate, when the tracker's
   confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
@@ -44,7 +46,8 @@ import numpy as np
 
 from copilot import contracts as c
 from copilot.quality.segments import MIN_CONFIDENCE, MIN_LINES
-from copilot.viewer.scan_view import SECOND_TIP
+from copilot.quality.line_check import LineCheck
+from copilot.viewer.scan_view import LINE_CHECK, SECOND_TIP
 
 __all__ = ["SegmentQuality", "EventPlanner", "real_parts", "real_scene", "spike_surface", "double_tip"]
 
@@ -53,6 +56,7 @@ RADIUS_AFTER_NM = 15.0
 _SCENE, _REFERENCE = 1, 2               # separate random streams: a reference is never the scanned surface
 _CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")
 _NO_ROUND_TIP = ("double_tip", "debris_pickup")
+N_REFERENCES = 12                       # with 2 the tip error in nm reads about 15 % low (track Q, 2026-12-16)
 LOOKS_FRESH = 0.9                       # tip grade; the fresh tip has 1
 
 
@@ -129,14 +133,16 @@ class SegmentQuality:
 
     def __init__(self, make_references=None):
         self.make_references = make_references or (
-            lambda px: [spike_surface((256, 256), px, k, _REFERENCE) for k in (1, 2)])
+            lambda px: [spike_surface((256, 256), px, k, _REFERENCE) for k in range(1, N_REFERENCES + 1)])
 
     def reset(self, header: c.ScanHeader) -> None:
         self.px, self.fresh = header.pixel_size_nm, header.nominal_tip
         self.references = self.make_references(self.px)
-        self._grades: dict = {}                           # tip -> tip grade: the dilations are the slow part
+        self._grades: dict = {}                           # tip -> tip part: the dilations are the slow part
         self._out: list[c.Message] = []
         self._said = None
+        self.lines = LineCheck()                          # warns about single lines, no effect on any grade
+        self.lines.reset(header)
         self._start(0, None)
 
     def _start(self, line: int, kind: str | None) -> None:
@@ -159,17 +165,20 @@ class SegmentQuality:
         return "assessed"
 
     def _compute(self, line: int, tr: c.TrackerRecord) -> dict:
+        from copilot.mcp.budget import line_noise_nm
         from copilot.quality.score import quality_score, tip_part
 
-        q = quality_score(*(np.stack(rows) for rows in zip(*(row for _, row in self.rows))), pixel_size_nm=self.px)
+        images = [np.stack(rows) for rows in zip(*(row for _, row in self.rows))]
+        q = quality_score(*images, pixel_size_nm=self.px)
         tip_state = self._tip_state(tr)
-        grade = None
+        grade = tip_error = None
         if tip_state == "assessed":
             if tr.tip not in self._grades:
-                self._grades[tr.tip] = tip_part(tr.tip, self.references, self.px, self.fresh)["tip"]
-            grade = self._grades[tr.tip]
+                self._grades[tr.tip] = tip_part(tr.tip, self.references, self.px, self.fresh)
+            grade, tip_error = (self._grades[tr.tip][k] for k in ("tip", "tip_error_nm"))
             if self.kind == "unknown" and not tr.tip.lobes and grade > LOOKS_FRESH:
                 tip_state, grade = "withheld: the tip has changed, but the estimated round tip shows no damage", None
+                tip_error = None
         # the worst grade, as in quality_score, which would dilate the references again at every call
         parts = {"within": _num(q["within"])} | ({} if grade is None else {"tip": _num(grade)})
         ok = q["limited_by"] != "invalid"
@@ -178,11 +187,15 @@ class SegmentQuality:
                 else "no number: the error within the lines cannot be estimated",
                 "combined": parts[worst] if ok and not (self.kind and grade is None) else None, "limited_by": worst, "within": parts["within"],
                 "tip": _num(grade), "tip_state": tip_state, "first_line": self.first, "n_lines": len(self.rows),
-                "scored_at": line, **{k: _num(q[k]) for k in ("within_error_nm", "noise_nm", "tracking_nm", "lag_px",
+                "scored_at": line, "tip_error_nm": _num(tip_error),
+                "line_noise_nm": _num(line_noise_nm(*images[:2])) if ok else None, **{k: _num(q[k]) for k in ("within_error_nm", "noise_nm", "tracking_nm", "lag_px",
                                                               "raw_ratio", "noise_grade", "lag_grade")}}
 
     def __call__(self, rec: c.LineRecord, tr: c.TrackerRecord, min_quality: float,
                  nominal: c.TipParams) -> c.QualityRecord:
+        odd = self.lines.step(rec)
+        if odd is not None:
+            self._out.append(c.Message(f"line {odd} does not fit its neighbours in either pass", level="warning", line=odd, source=LINE_CHECK))
         if tr.events:
             ev = tr.events[-1]
             if ev.source == SECOND_TIP:                   # dated back: the lines since then stay
