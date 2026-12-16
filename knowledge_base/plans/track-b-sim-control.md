@@ -124,7 +124,9 @@ chosen example, with the 24-seed table beside it. No publishing work until the u
      295, tip exchanged, second scan 0.95.
    - Detector arguments: benches, demo and self-checks use `model=` / `tau=` (commit of 12:05); `STRICT_TAU`, `LEVELS`, `MODEL_NAME`, `model_path`
      are no longer used by track B. `false_alarms_sparse` now compares model_v1 with the alarm in use.
-   - Track A's mid-line check `copilot/detect/midline.py`, when on origin: rerun its test on entries 20-59, then build it in (item 5).
+   - Mid-line break: track A's test rerun on PC Nick 2026-12-16 on entries 20-59, same numbers (item 5). Page for the video made:
+     `results/track_b/midline_page.py 36 OUT.png` (pictures of entries 36, 32, 48 in the external data folder, `midline_page`; 36 is the
+     clearest). It is a page of its own, not part of the agent's session. Users still to choose it.
 3. **Then, tonight:** one full rehearsal with Claude Code as the agent (`mcp_agent_runs/agent_run.ps1 -Tag <new> -Goal "My goal: ..."`,
    external data folder), video and stills from it, shown to the users.
 4. **Later:** moving the benches out of the package, before publishing (users).
