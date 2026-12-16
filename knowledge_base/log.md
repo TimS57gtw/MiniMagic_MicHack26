@@ -195,3 +195,8 @@ Snapshot: [session](sessions/2026-12-15-231500-pc-nick-track-b-handover.md). Cha
 The supervisor's `t3_doubletip` was not queued: too little memory for a second dense run next to `t2_dense1`, and the
 new options could not be smoke-tested under that memory pressure. Code built, uncommitted. Plan for the morning:
 [track T](plans/track-t-transformer.md).
+
+## [2026-12-16T04:45:00+01:00] checkpoint | Supervisor: autonomous night, retrained tip alarm not adopted (PC Tim)
+Night jobs of tracks A and B finished. Retrained alarm kept as candidate `model_v2.npz` (tag `night-model-v2`), stored
+alarm stays. Snapshot: [session](sessions/2026-12-16-044500-pc-tim-supervisor-night.md). Changed: [current task](current-task.md)
+(morning briefing), [night log](plans/2026-12-16-night-log.md), [plans index](plans/index.md); report `results/night_report_2026-12-16.html`.
