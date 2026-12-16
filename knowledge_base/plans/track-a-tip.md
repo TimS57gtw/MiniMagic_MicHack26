@@ -107,4 +107,5 @@ Done checks and times are in the milestone plan.
   from 40,000,000 (track Q); official val. Used as final test lists: 13, 14, 16, 17.0 and 18 million.
 - **Data on PC Tim, not in git:** `../HackathonNSF_ext/copilot_data/d2/` (lists, models, scores, verdicts). `c2_rows.npz` (1.4 GB) can go; needs the
   user's yes.
-- **Next:** feature table in the code (critic H4). History up to 2026-12-16 12:45: [session](../sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md).
+- **Critic's findings H1, H2, H4, M2 done** (one level, no line number, input table and named positions in `tip_event.py`, constructor arguments);
+  H3: reconstruction kept, constant shown as a row. Nothing open in track A except on request. History up to 2026-12-16 12:45: [session](../sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md).
