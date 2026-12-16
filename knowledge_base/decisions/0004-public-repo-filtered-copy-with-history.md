@@ -1,0 +1,51 @@
+# ADR-0004: Public repo as a filtered copy with the commit history
+
+- Status: Proposed (the users confirm)
+- Date: 2026-12-16
+- Decision basis: user decision of 2026-12-16, 16:45, relayed by `Hack_Supervisor`; this text is a draft and not yet
+  confirmed by the users
+- Supersedes / superseded by: replaces [ADR-0001](0001-public-repo-generated-from-allowlist.md) once accepted
+
+## Context
+
+The hackathon requires a public repo. ADR-0001 planned a separate repo with fresh history, built from an allowlist,
+that never mentions this one. The users now want the development history to be visible as evidence of the teamwork and
+of the workflow with agent sessions and a shared knowledge base. A read-only audit of all commits found no passwords or
+keys, but organisers' share links with access tokens in two files and some notes that should stay internal.
+
+## Alternatives
+
+- Allowlist copy with fresh history (ADR-0001): safest, but hides the history and the workflow. Rejected.
+- Make this repo public: the tokens and internal notes are in its history, and removing them would mean rewriting a repo
+  that three PCs work in. Rejected.
+- Fresh clone, unwanted paths removed from every commit, published as a new repo: chosen.
+
+## Decision and rationale
+
+- `publish/make_public_copy.py` makes a fresh clone outside this repo and filters it with `git filter-repo`. All commits
+  keep their message, author and dates; a commit whose files were all removed stays as an empty commit. Commit numbers
+  change.
+- Removed from every commit: the raw export of the organisers' challenge board (share links with tokens, e-mail addresses
+  of third parties), the note on the university cluster, the script itself and the users' checklist. The users may add
+  paths before the final run. Token strings are also replaced wherever else they occur.
+- Kept: code, results, knowledge base, session notes and agent skills. This is a denylist: what is not listed is published.
+- The copy is used only if the script ends with "all checks passed".
+- This repo and its history are never rewritten or force-pushed, and the public repo is never a remote of it.
+- Each push to the public repo needs the user's explicit yes.
+
+## Consequences and revisit conditions
+
+- A forgotten item is published, where the allowlist would have left it out. The users therefore go through a checklist
+  before the final run. What has been public once must be treated as public for good.
+- The existence of this repo is no longer hidden, unlike in ADR-0001.
+- Commit numbers quoted in knowledge-base pages do not match the public repo; numbers in commit messages are translated.
+- Links to removed pages are dead in the public copy.
+- On acceptance: set ADR-0001 to superseded, rewrite the [git-publish workflow](../workflows/git-publish.md), and update
+  `README.md` and the project instructions, which still describe the allowlist.
+- Revisit if an updated public version is needed after the strip list has changed: that would require a forced push to the
+  public repo.
+
+## Sources
+
+- [ADR-0001](0001-public-repo-generated-from-allowlist.md), [git-publish](../workflows/git-publish.md),
+  [gotchas](../gotchas.md) (private prior work), `publish/make_public_copy.py`.

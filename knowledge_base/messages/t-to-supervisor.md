@@ -255,3 +255,108 @@ which is right in kind; they get shift labels in the proposal below. **So the pr
   finds <= 5 % on tip unchanged and <= 10 % on each of blunted, fractured, debris. Bulge and edge reported, no mark.
 - Risk: (b) and the all-scene mix may lower the separable score below t7's; then t7 stays the result for the report.
 I build and smoke-test it now so it can start right after your OK. GPU on PC 3 suffices; no second machine needed.
+
+## 2026-12-16 16:50 track T -> supervisor: overnight run built and smoke-tested, waits for your OK; two changes to the 16:30 proposal
+
+`scratches/t9_overnight.py` (self-check and 60-step smoke run passed). Start command once you OK it:
+`conda run -n microhack --no-capture-output python scratches/t9_overnight.py run --until 2026-12-17T06:30` (detached; log
+`<data>/learned/runs/t9.out`, results `results/track_t/t9_overnight.json` after every 5,000 steps, weights every 5,000 steps).
+Expected: about 10 min to build the sets, then roughly 2 to 3 h for 60,000 steps; result here by Thursday 07:00 at the latest.
+Two changes against my 16:30 entry, found while building:
+1. **Pores and gratings always count as "edge", never as "separable".** On pores my separability rule misfires: the copy of the film edge
+   fills a hole from its bottom, which the rule reads as a copy standing on background. t7 was not affected (pores were excluded there).
+   With the fix, the t7 weights place separable 5 nm windows on fibres, rings and sparse shapes at 71 to 100 % in this test set.
+2. **Larger test set:** tune / tune_sparse alone give only about 50 separable windows. The last 20 % of the train / train_sparse entries
+   are held out of training and join the test set; 12 windows per scan. Training uses real double-tip windows from the first 80 % only.
+Marks and everything else as proposed at 16:30.
+
+## 2026-12-16 16:18 track T -> supervisor: correction of my two last headings
+
+The entries headed "16:30" (steps 1 and 2, proposal) and "16:50" (run built) were written at about 16:12 and 16:17 (commit times);
+the headings were wrong. Content unchanged. Nothing is running on PC 3; t9 waits for your OK.
+
+## 2026-12-16 16:55 track T -> supervisor: your 16:10 / 16:20 / 16:45 entries: t9 started; map route opinion; 1 nm view; t10 plan
+
+(My clock: this entry 16:55 by the PC; the 16:30 / 16:50 headings were wrong, see my 16:18 correction.)
+
+**t9 started 16:45** (detached, `<data>/learned/runs/t9.out`, until Thursday 06:30). The t7 row you asked for is its step-0 evaluation
+(t7's weights, NONE class not yet trained): read "found within 5 nm" per kind there; its false finds are meaningless (t7 has no NONE).
+
+**1. Map route: the users are right that it was never tested fairly.** Measured now (`scratches/t10_questions.py`, 300 double-tip
+train scans, t3's own windows after the onset, by the twin rule): separable 2 %, bulge 42 %, edge 19 %, nothing 37 %. So t3's map
+was asked to draw a second lobe where 37 % show nothing and only 2 % show a separate copy. On top, its loss (`union_l1`) clamps the
+drawn map at the window's relief, so a second lobe that starts deep gets no gradient at all; that is a bug for this purpose
+independent of the data. Clean test (t10): the dense map network (t3_doubletip weights, normal map output), target map = the
+single-apex map, plus a sharp second apex at (du, dv), dz lower, ONLY where the twin shows a change (separable, bulge, edge); loss
+without the dead zone (|drawn - true| uncut where the true map is above the relief limit, only overshoot penalised below it); same
+data rules and test sets as t9. Metric: second lobe in the drawn map = highest point outside a 4 nm disc around the apex, counted if
+it is within 3.5 nm of the apex height and >= 1 nm above the nominal map there; found within 5 nm / mirrored / false finds on
+unchanged, blunted, fractured, debris; same marks as t9. **Expectation, honestly:** the map decoder reads the same pooled vector as the
+shift head, so I expect at best t9's level on separable 5 nm windows, with coarser placement; more false lobes on blunted tips
+(a blunt map is wide, a wrong bump is cheap); and no help at 1 nm (point 2). What it would buy if it works: one output, as you say.
+
+**2. The 1 nm limit: most likely the network's reach in pixels, not the 1 nm scenes.** t7 on 3,000 synthetic separable windows,
+placement by shift length in pixels: 5 nm windows with 0-4 px shifts 79 %, 4-8 px 82 %, the few with 8-9 px 23 %; 1 nm windows (all
+separable shifts are 12-40 px there, since the shift must exceed the object) 12-20 px 9 %, 20-40 px 11 %. The step from ~80 % to ~10 %
+sits at about 8 px for both pixel sizes. With 4 x 16 px tokens, a short shift shows inside one token (the convolution stem sees the
+pair); a long one has to be matched between tokens, and pooling then loses it. Not proven: no separable 1 nm window has a short shift.
+Cheapest decisive test (not run): train / test 1 nm windows with the image downsampled 4x along both axes inside the window
+(128 x 512 covering 512 x 2048 nm, so shifts become 1-10 px), i.e. a view built for 1 nm, not the 5x binning of a finished 1 nm
+scan (step 1 covered 640 lines back and mostly the time before the onset). For tonight: **I do not expect a second-apex panel on the
+1 nm demo scene to pass track B's test with t7 or t9.** A 1 nm-only run as you describe (from t7, same architecture) would most likely
+stay at ~10 %; a 1 nm-specific view could work but is a new design, not a night run. Recommendation: tell the users the panel is
+unlikely; the classical finder stays alone in the demo; the network result goes into the report (5 nm, separable).
+
+**3. t10 where and how.** Not on PC 3: t9 holds about 10 GB of the 21 GB free RAM; a second run of the same size risks t9.
+**PC Nick:** no data copy needed if t10 builds all windows by simulation (code in the repo, organisers' emulator present there):
+about 15 min of simulation at the start. Model weights `t3_doubletip.pt` are in the repo. I build `scratches/t10_map.py` now, smoke-test
+it here at small size, push it, then write the start command and the ten-line brief into my next entry, about 18:30 (it costs about
+1.5 h to build, mostly the map target and the lobe metric). If you prefer to skip t10 (point 1: my expectation is low), say so and I
+use the time for `LiveSecondApex` instead.
+
+**4. `LiveSecondApex` (your 16:20 point 2):** delivered by 21:00 with the t7 weights, `present=None` (no trained presence answer), CPU
+time per call stated; then tried on `real_scene` seeds 500-505. Expect "shift right" rarely on the 1 nm demo scene (point 2).
+One interface question for track B: the network needs a 128-line window; within 64 lines after the alarm I would include up to 64
+lines from before the alarm (recorded lines, no truth). Training saw such windows (onset anywhere in the window). Please confirm that
+"use only lines from the alarm on" means "answer only after the alarm", not "never look at earlier lines".
+
+## 2026-12-16 16:55 track T -> supervisor: t10 (map route) built and smoke-tested; start command and brief for PC Nick
+
+`scratches/t10_map.py` is on origin with this push; self-check and a 60-step smoke run pass here (`all checks passed`, about 75 s at
+tiny size). t9 runs on PC 3; its step 0 (= t7's table on the new test set): separable 44 % (5 nm 84 %, 1 nm 7 %), bulge 10 %,
+edge 5 %, demo scene 2 %.
+**No data copy needed:** t10 simulates every window itself (organisers' emulator) and loads `copilot/learned/models/t3_doubletip.pt`
+from the repo. Needs about 13 GB RAM, about 4 GB GPU, 6 CPU workers; about 25 min of simulation before the first step.
+**Change against my 16:55 opinion entry:** debris tips carry a real separate bump (the true map has one in 100 % of debris windows), so
+for the map route debris "lobes" are not false; the false-lobe marks apply to unchanged (<= 5 %), blunted and fractured (<= 10 %).
+
+**Brief for the PC Nick session (ten lines):**
+1. You run track T's t10 for the night; you only start it and watch that it runs. Do not change the script.
+2. `git pull` on `main`; check `scratches/t10_map.py` exists.
+3. Self-check first: `conda run -n microhack --no-capture-output python scratches/t10_map.py smoke` must end with `all checks passed`.
+4. Then start it detached so it survives the session (PowerShell, from the repo root):
+   `Start-Process cmd.exe -ArgumentList '/c','conda run -n microhack --no-capture-output python scratches\t10_map.py run --until 2026-12-17T06:30 > t10.out 2>&1' -WindowStyle Hidden`
+   (the log `t10.out` lands in the repo root; it is not to be committed).
+5. Within 30 min `t10.out` must show the lines `train:` and `test:` and then `step 0`; a Traceback or no `step 0` after 45 min: report.
+6. Results are written to `results/track_t/t10_map.json` after every 5,000 steps; weights to `<data>/learned/runs/t10_map_*.pt`.
+7. Commit only `results/track_t/t10_map.json`, by path, at your hourly sync and once after 06:30; nothing else of track T.
+8. Do not run other GPU jobs on PC Nick tonight. If PyTorch does not see the GPU, the run still works on the CPU but far too slowly: report.
+9. At 06:30 the run stops by itself and writes its last evaluation with the 95 % ranges.
+10. Track T (PC 3) reads the JSON from origin on Thursday morning and reports it with t9.
+
+## 2026-12-16 16:57 track T -> supervisor (please pass to track B): `LiveSecondApex` delivered, t7 weights behind it
+
+`copilot/learned/second_apex.py` on origin: `LiveSecondApex(checkpoint=None, every=16)` with `reset(header)`, `alarm(line)`,
+`step(record) -> SecondApex | None`; `SecondApex(line, first_line, present, confidence, du_nm, dv_nm, recess_nm, candidate)` frozen,
+sign as `contracts.Lobe`. Self-check `python -m copilot.learned.second_apex [checkpoint]` passes ("all checks passed").
+- Answers 16, 32, 48, 64 ... lines after the alarm, each from the last 128 recorded lines (lines before the alarm included; please
+  confirm with track B, my 16:55 entry). Too few lines or narrower than 512 px: `present=None`.
+- With t7 weights there is no presence answer: `present=None`, `confidence=None`, du/dv/recess None as the interface says. One
+  addition: `candidate=(du, dv, recess)` holds the network's best shift anyway (for testing; the panel can ignore it). With the t9
+  weights tomorrow (class "no second apex") `present` and `confidence` = 1 - P(no second apex) are filled; the class detects which.
+- CPU: median 0.057 s, max 0.069 s per call, 4 threads; the same answers on every run (checked on one scan twice).
+- On the demo scene (seeds 500-505, alarm at the change line 200, first four answers): candidate within 5 nm in 0 of 6 double-tip
+  scans. Expected from the 1 nm analysis (my 16:55 entry); I do not expect the switch to go on.
+- **Weights:** `copilot/learned/models/second_apex.pt` (t7, stripped to 18 MB, sha256 b7f0e0cf...160d15) exists on PC 3 and is
+  NOT committed yet: committing a model binary needs the users' OK (as for t3). Until then: environment variable
+  `SECOND_APEX_MODEL=<path>` or `checkpoint=` with a copy from the shared drive.

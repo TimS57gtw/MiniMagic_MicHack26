@@ -90,6 +90,10 @@ Done checks and times are in the milestone plan.
   no scorer): same answers. `environment.yml` cannot be installed without an NVIDIA card (its PyTorch needs `__cuda`), hence
   `copilot/detect/environment-cpu.yml`. Linux and macOS: resolves, not run. For the public repository the command and the check need
   `copilot/{__init__,contracts}.py`, `copilot/{detect,features,learned,official,tip}/` and `scripts/auburn_fast.py`.
+- **Second apex as evidence for the kind** (prepared 2026-12-16, waits for track T's overnight answer): `results/track_a/d18_second_apex_kind.py
+  ANSWERS.csv` (scan_id, present, confidence), offline, rule fixed in its head, alarm untouched. Best case with every answer right: kind F1
+  0.696 -> 0.719 (organisers' convention 0.701 -> 0.724), ONE scan better (scan_val_042, fracture called double tip). Reason: all 6 double
+  tips with an alarm are already named correctly; the other 4 are missed by the alarm. Val therefore cannot show a gain.
 - **How the alarm works now.** 28 measurements per line (`copilot/features/lines.py`) -> 165 inputs with memory of the scan (no line
   number) -> boosted trees, 1200 for the alarm -> probability times a warm-up 1 - exp(-(lines - 48) / 32) -> running maximum. One
   level by one rule (`tip_event.calibrate`): at most 5 % of clean scans alarm; official, mixed recorders and shown kinds (spikes, 512
