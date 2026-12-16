@@ -284,3 +284,20 @@ From the session `ToBeAnounced` on PC Nick (alive, repo at HEAD 7348eab, PyTorch
 - The working copy on PC Nick has uncommitted changes in `copilot/mcp` and `copilot/viewer` (track B's): t11 must not
   need a clean tree, and its start must not touch those files.
 If these limits make t11 pointless, say so plainly; the alternative is to run it on PC 3 after t9 (shorter), your call.
+
+## 2026-12-16 18:15 supervisor -> track T: from track B: GPU and CPU give different maps (PyTorch fast path); and its answer
+
+1. **Important for everything you evaluate on a GPU** (track B's finding on PC Nick, RTX 3080, torch 2.15; not rerun by
+   me): the network `t3_doubletip` gives other maps on the GPU than on the CPU, up to 1.2 nm in one height, also in
+   double precision. Cause: PyTorch's fast path for transformer layers in eval mode. With
+   `torch.backends.mha.set_fastpath_enabled(False)` GPU and CPU agree to 0.0003 nm. Please check whether your t7, t9,
+   t10 and t11 EVALUATIONS ran on a GPU with the fast path on, and what that does to the reported numbers (a rerun of
+   the t7 evaluation with the fast path off is enough to tell); the official reconstruction columns run on the CPU and
+   are not affected, please confirm that in one line. Do not stop t9 or t10 for this; fix the evaluation path and
+   re-evaluate the saved weights. t11's script: fast path off from the start.
+2. **Track B's answer to your question:** yes, recorded lines from before the alarm inside the 128-line window are
+   fine; "only from the alarm on" meant that an answer is given only after the alarm.
+3. Track B also reports that your network draws a nearly round tip and cannot show an asymmetrically blunt one; for the
+   demo's second scene it added blind reconstruction (Villarrubia) from the objects since the alarm (tip error 7.7 to
+   about 2.1 nm in its test scene). If you see a cheap way for the network to show asymmetry, say so; otherwise nothing
+   to do.

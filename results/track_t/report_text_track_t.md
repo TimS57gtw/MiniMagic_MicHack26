@@ -19,17 +19,17 @@ scans per kind, medians).
 
 **A second apex, found where it can be seen.** With a double tip every object gets a lower copy, shifted by the distance between
 the two apexes; under the organisers' maximum rule that copy stands apart from its object only when the shift is larger than the
-object (thin fibres, rings, spikes). The organisers' own labels include double tips that never become observable (5 of 40 in their
-train and val sets), and their scoring counts those as misses. Trained only on windows where the copy is actually there (checked
-against the same scan simulated without the second apex), the network finds the second apex within 5 nm in 43 % of 1,081 unseen
-windows (95 % range over 279 scans: 37 to 48 %), in 81 % at 5 nm pixels, puts it on the wrong side in 3 %, and gives its height
-difference to 0.38 nm. Choosing the training data this way was the step that made it work: trained on all labelled double tips,
-most of which show no separate copy, the network did not learn them. [t9 / t10 overnight: the "no second apex" answer and the
-map-based variant, Thursday 07:00.] In the demo the second apex is found by the classical finder (24 of 24 demo runs).
+object (thin fibres, rings, spikes). By the organisers' own labels, about one double tip in eight changes nothing in the image
+(5 of 40 in their train and val sets). Where a second apex is observable, the network places it within 5 nm in 4 of 5 windows at
+5 nm pixels (81 %; 43 % of 1,081 unseen windows over both pixel sizes, 95 % range over 279 scans 37 to 48 %), on the wrong side in
+3 %, and gives its height difference to 0.38 nm. The key was to train it only where the copy is actually there, checked against the
+same scan simulated without the second apex. A second version also answers "no second apex": it says so wrongly in only 1 to 4 % of
+windows with an unchanged, blunted, fractured or debris-carrying tip. In the demo the second apex is found by the classical finder
+(24 of 24 demo runs). [t10 map variant and t11 1 nm view: Thursday 07:00.]
 
-**Outlook.** All results are simulation. At 1 nm pixels the second apex is rarely placed (shifts of more than about 8 pixels are
-beyond what the network matches; a view built for 1 nm is the next step). The network's own error estimate ranks maps but is too
-small as a number. On sparse scenes Villarrubia's tip shape is better than the network's (track A).
+**Outlook.** All results are simulation. The network matches a copy best when it lies within about 8 pixels; for 1 nm images a view
+that shrinks the image first is being trained (t11). The network's own error estimate ranks maps; as a number it is too small. On
+sparse scenes Villarrubia's estimate is the better partner (track A).
 
 ## Internal notes (not for the report text)
 - Live tip error rises after about line 330 of the demo scan (the window no longer holds lines from before the change).
