@@ -252,3 +252,6 @@ Changed: [track A](plans/track-a-tip.md), [session](sessions/2026-12-16-124500-p
 Changed: [current task](current-task.md), [session](sessions/2026-12-16-125000-pc-tim-supervisor-before-clear.md), [messages to track T](messages/supervisor-to-t.md). Final alarm model_v3 accepted by the users; official table rerun by the supervisor; users pause to consolidate.
 ## [2026-12-16T12:46:41+01:00] checkpoint | Track Q: damage table with model_v3, paused for regrouping (PC Nick)
 Changed: [track Q](plans/track-q-quality.md), [session](sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md).
+
+## [2026-12-16T12:51:30+01:00] checkpoint | Track B: demo chain complete with the final alarm and the double tip, paused (PC Nick)
+Snapshot: [session](sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
