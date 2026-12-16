@@ -4,7 +4,8 @@
     while (rec := world.step(action)) is not None: ...      # action: contracts.Action or None
 
 `ideal` is the noise-free contact image (surface already dilated by the tip of each line, see
-`copilot.sim.dilate`). `truth` carries whatever the caller knows about the scene (surface, tips per line,
+`copilot.sim.dilate`). `retrace_rows` {line: row} gives the contact heights on the way back for lines where
+they differ (the tip changed during the line, `copilot.samples.scan.TipBreak`). `truth` carries whatever the caller knows about the scene (surface, tips per line,
 onset) for scoring; estimators never see it.
 """
 from __future__ import annotations
@@ -26,12 +27,14 @@ class SimWorld:
 
     def __init__(self, ideal, *, pixel_size_nm: float, line_rate_hz: float = 1.0, loop: LoopParams | None = None,
                  noise: NoiseParams | None = None, scan_seed: int = 0, scan_id: str = "sim",
-                 turnaround_s: float = 0.005, meta: dict | None = None, truth: dict | None = None):
+                 turnaround_s: float = 0.005, meta: dict | None = None, truth: dict | None = None,
+                 retrace_rows: dict | None = None):
         self.ideal = np.ascontiguousarray(ideal, dtype=np.float64)
         if self.ideal.ndim != 2:
             raise ValueError("ideal must be 2D (n_lines, n_px)")
         self.sim = AFMSim(loop, noise, scan_seed=scan_seed, turnaround_s=turnaround_s)
         self.truth = dict(truth or {})
+        self._retrace_rows = dict(retrace_rows or {})
         self._rate = float(line_rate_hz)
         self._line = 0
         info = {"loop": asdict(self.sim.loop), "noise": asdict(self.sim.noise), "turnaround_s": float(turnaround_s)}
@@ -57,7 +60,7 @@ class SimWorld:
                 self._rate = float(action.line_rate_hz)
             speed, gains = action.speed, action.gains
         out = self.sim.scan_line(self.ideal[k], pixel_size_nm=self.header.pixel_size_nm, line_rate_hz=self._rate,
-                                 speed=speed, gains=gains)
+                                 speed=speed, gains=gains, h_retrace=self._retrace_rows.get(k))
         self._line = k + 1
         diag = {name: float(out[name]) for name in _DIAG}
         diag["line_rate_hz"] = self._rate
