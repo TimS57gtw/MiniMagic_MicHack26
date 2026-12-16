@@ -204,10 +204,10 @@ oracle_quality.name = "placeholder tip score on the oracle's tip"
 # ----------------------------------------------------------------------------------------------------------
 class _Session:
     def __init__(self, folder: Path, make_world, make_estimator, quality, planner, hold_s, default_action,
-                 speedup, say, blind):
+                 speedup, say, blind, tip_maps=None):
         self.folder, self.make_world, self.make_estimator = folder, make_world, make_estimator
         self.quality, self.planner, self.hold_s, self.default = quality, planner, hold_s, default_action
-        self.speedup, self.say, self.blind = speedup, say, blind
+        self.speedup, self.say, self.blind, self.tip_maps = speedup, say, blind, tip_maps
         self.file = CommandFile(folder / COMMAND_FILE)
         self.goal = {"text": "", "min_quality": DEFAULT_MIN_QUALITY}
         self.rate = None                                  # operator's line rate; None: world or planner decides
@@ -298,7 +298,7 @@ class _Session:
             "truth_access": not self.blind,
             "session": {"scan": self.scan, "hold_s": self.hold_s, "default": self.default}})
         seen = blind_header(h) if self.blind else header
-        parts = [p for p in (est, self.quality, self.planner) if p is not None]
+        parts = [p for p in (est, self.quality, self.planner, self.tip_maps) if p is not None]
         for part in parts:
             if hasattr(part, "reset"):
                 part.reset(seen)
@@ -324,7 +324,8 @@ class _Session:
                         if self.rate is None and hasattr(self.planner, "observe"):
                             self.planner.observe(tr)
                         said = [m for p in parts if hasattr(p, "pop_messages") for m in p.pop_messages()]
-                        for r in (action, rec, tr, *tr.events, q, *said):
+                        tip_map = self.tip_maps.step(seen) if self.tip_maps is not None else None
+                        for r in (action, rec, tr, *tr.events, tip_map, q, *said):
                             if r is not None:
                                 log.write(r)
                         reasons = [f"tip event: {e.kind}" for e in tr.events]
@@ -350,7 +351,7 @@ class _Session:
 def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Callable[..., c.Estimator],
                 quality: Callable = oracle_quality, planner=None, *, hold_s: float = 60.0,
                 default_action: str = "continue", speedup: float | None = 1.0, goal: dict | None = None,
-                say: Callable[[str], None] = lambda text: None, blind: bool = False) -> list[str]:
+                say: Callable[[str], None] = lambda text: None, blind: bool = False, tip_maps=None) -> list[str]:
     """Run scans until one ends with anything but a tip exchange. Returns the end reasons.
 
     make_world(i): the i-th scan of the same sample (0 = the tip as it is, 1, 2, ... = a fresh tip).
@@ -360,6 +361,8 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
         `pop_messages()` (logged) where they exist.
     blind: estimator, quality and planner get `blind_header` and `blind_record` only; make_estimator is then called
         with the blind header instead of the world.
+    tip_maps: optional, `reset(header)` and `step(record) -> TipMap or None` (track T's `LiveTipMap`); its maps go into the
+        log for the viewer and decide nothing.
     speedup: a line takes its instrument time divided by this; None: as fast as possible.
     goal: {"text", "min_quality"} in force from the start. say: progress lines for a person.
     """
@@ -372,7 +375,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
     if not (hold_s >= 0 and math.isfinite(hold_s)) or (speedup is not None and not speedup > 0):
         raise ValueError("hold_s must be finite and >= 0, speedup positive or None")
     s = _Session(folder, make_world, make_estimator, quality, planner, float(hold_s), default_action, speedup, say,
-                 blind)
+                 blind, tip_maps)
     if goal is not None:
         s.goal = check_command("set_goal", goal)
     reasons = []
@@ -445,7 +448,8 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
             write_truth(Path(session) / f"truth_{i:03d}.json", *make_world.truth(i))
             return make_world(i)
 
-        return run_session(session, with_truth_file, *real_parts(), blind=True, **options)
+        from copilot.learned.tip_map import LiveTipMap
+        return run_session(session, with_truth_file, *real_parts(), blind=True, tip_maps=LiveTipMap(), **options)
     scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                        change_line=args.change_line, seed=args.seed)
     return run_session(session, *scene, **options)
