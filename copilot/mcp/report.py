@@ -57,6 +57,17 @@ def _quality(records, as_delivered: bool = False) -> dict | None:
             "tip_error_nm": AS_DELIVERED if as_delivered else _num(p.get("tip_error_nm")), "feedback_lag_nm": _num(p.get("tracking_nm")), "noise_nm": _num(p.get("line_noise_nm"))}
 
 
+def _sources(view: ScanView) -> list[dict]:
+    """Where the tip shape on the operator's screen came from, and from which line on."""
+    out = [{"from_line": 0, "source": "as delivered"}]
+    second = next((e for e in view.events if e.source == SECOND_TIP), None)
+    for m in view.tip_maps:
+        what = "reconstruction from the recorded objects" if m.source == "blind reconstruction" else "neural network"
+        if what != out[-1]["source"] and (second is None or m.line < second.line):
+            out.append({"from_line": m.line, "source": what})
+    return out + ([] if second is None else [{"from_line": second.line, "source": "doubled objects (two tips)"}])
+
+
 def _scan(view: ScanView, number: int) -> dict:
     ranges = line_ranges(view)
     changed = ranges["after_tip_change"]
@@ -96,6 +107,7 @@ def _scan(view: ScanView, number: int) -> dict:
         **({"quality_after_tip_change": _quality([q for q in view.quality if q.line >= view.events[0].line])} if changed else {}),
         "tip_radius_nm_at_end": None if tip is None else _num(tip.effective_radius_nm, 1) if changed else
         f"{tip.effective_radius_nm:g} as delivered; no change was found, so it was not measured again",
+        "tip_shape_on_screen": _sources(view),
         "line_ranges": {k: None if r is None else {"first": r[0], "last": r[1], "count": r[1] - r[0] + 1} for k, r in ranges.items()},
         "lines_that_do_not_fit_their_neighbours": [m.line for m in view.messages if m.source == LINE_CHECK]}
 

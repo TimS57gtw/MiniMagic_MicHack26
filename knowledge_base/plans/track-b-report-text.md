@@ -27,6 +27,10 @@ taken from those in which the second tip is found before the agent has to decide
 "The same damaged tip, three different goals: the agent exchanges a blunt tip when we want to measure widths, and keeps it when we only need heights or a count. In 36 simulated
 runs it was right in at least 30, while a fixed quality threshold reached 24 under the same strict count, even with the best threshold picked afterwards."
 
+**Who does what, one sentence (accepted by the users, 19:00):** "Claude Code runs this session through our MCP server: it tunes, asks for evidence, decides and writes the report.
+The measuring and the alarms are our software. The microscope is simulated; an adapter for Nanosurf instruments is in the same server, complete but untested on hardware."
+Wording for the adapter everywhere: "complete, untested on hardware".
+
 ## Files for the public repo
 Not on the allowlist yet; that needs the users' yes. All paths are committed.
 
