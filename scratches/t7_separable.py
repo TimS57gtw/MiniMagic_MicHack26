@@ -58,7 +58,7 @@ def separable(ncopy, nup):
     return (ncopy >= MIN_COPY) & (4 * ncopy >= 3 * nup)
 
 
-def synthesise(x, px, g, flip=True):
+def synthesise(x, px, g, flip=True, counts=False):
     """As t5.synthesise, plus the separability of each sample (computed before the median removal and the flip)."""
     B = len(x)
     u = lambda *s: torch.rand(*s, generator=g, device="cpu")
@@ -83,7 +83,7 @@ def synthesise(x, px, g, flip=True):
         f = u(B) < 0.5
         out[f] = out[f].flip(-1)[:, [1, 0]]
         du = torch.where(f, -du, du)
-    return out, du.to(x.device), dv.to(x.device), dz.to(x.device), ok
+    return (out, du.to(x.device), dv.to(x.device), dz.to(x.device), ok) + ((nup.cpu(),) if counts else ())
 
 
 def clean_pool(names, folders, most, seed):

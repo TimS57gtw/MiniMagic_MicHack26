@@ -255,3 +255,17 @@ which is right in kind; they get shift labels in the proposal below. **So the pr
   finds <= 5 % on tip unchanged and <= 10 % on each of blunted, fractured, debris. Bulge and edge reported, no mark.
 - Risk: (b) and the all-scene mix may lower the separable score below t7's; then t7 stays the result for the report.
 I build and smoke-test it now so it can start right after your OK. GPU on PC 3 suffices; no second machine needed.
+
+## 2026-12-16 16:50 track T -> supervisor: overnight run built and smoke-tested, waits for your OK; two changes to the 16:30 proposal
+
+`scratches/t9_overnight.py` (self-check and 60-step smoke run passed). Start command once you OK it:
+`conda run -n microhack --no-capture-output python scratches/t9_overnight.py run --until 2026-12-17T06:30` (detached; log
+`<data>/learned/runs/t9.out`, results `results/track_t/t9_overnight.json` after every 5,000 steps, weights every 5,000 steps).
+Expected: about 10 min to build the sets, then roughly 2 to 3 h for 60,000 steps; result here by Thursday 07:00 at the latest.
+Two changes against my 16:30 entry, found while building:
+1. **Pores and gratings always count as "edge", never as "separable".** On pores my separability rule misfires: the copy of the film edge
+   fills a hole from its bottom, which the rule reads as a copy standing on background. t7 was not affected (pores were excluded there).
+   With the fix, the t7 weights place separable 5 nm windows on fibres, rings and sparse shapes at 71 to 100 % in this test set.
+2. **Larger test set:** tune / tune_sparse alone give only about 50 separable windows. The last 20 % of the train / train_sparse entries
+   are held out of training and join the test set; 12 windows per scan. Training uses real double-tip windows from the first 80 % only.
+Marks and everything else as proposed at 16:30.
