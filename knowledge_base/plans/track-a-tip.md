@@ -87,6 +87,9 @@ Done checks and times are in the milestone plan.
   - Cost of dropping the line number (smaller trees, `d11_ablation.py`): delay cost 236.8 without, 239.5 with: none; slightly more
     misses. The warm-up costs 0.2 lines.
   - Official val at 0.87430 (check): missed / premature 5 / 4 (model_v2 at 0.88835: 6 / 1), clean alarms 2 of 10, F1 0.696.
+- **N1 on the demo scene with a double tip** (`results/track_a/d17_demo_double.py`, seeds 500-547, 512 lines): found 47 of 48, median
+  delay 27 lines (model_v2 0, model_v1 4 of 48). But the KIND it names is not usable: it also calls 35 of 48 bluntings a double
+  tip. The kind of a demo event must come from the classical finder (`copilot/doubletip/`), not from the alarm.
 - **Tip estimates behind the real alarm (2026-12-16 12:09): track T's network is the best of the three**
   (`results/track_a/d16_tip_table.py`, `d2/d16_model_v3.md`, `d16_model_v2.md`; brackets 95 % from resampling scans). With N1 at 0.87430:
 
