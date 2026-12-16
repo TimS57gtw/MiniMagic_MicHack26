@@ -413,7 +413,7 @@ class SessionFigure:
         self._moving.append(self._tipline)
 
         left = hd.n_lines - view.lines_done               # unscanned part of the image: room for words
-        if state == "paused" and left * box[3] / hd.n_lines > 200:
+        if state == "paused" and left * box[3] / hd.n_lines > 185:
             y = box[1] + box[3] * (view.lines_done / hd.n_lines + 1) / 2 + 20
             decision = holds(view)[-1]["decision"]
             told = {t["row"]: t for t in story(session)}["decision"]
@@ -434,7 +434,7 @@ class SessionFigure:
         self._sources(view, 40, 1052, _RIGHT - 80)
 
     def _again(self, view, rows, x, y0, y1):
-        """The early lines that were scanned again with the tip of now, below their first scan, in the free part of the right image."""
+        """The early lines that were scanned again with the tip of now, below their first scan, as many as fit in the free part of the right image."""
         got = next((r.args for r in reversed(view.commands) if r.kind == "rescan_result" and "heights" in r.args), None)
         if got is None:
             return
@@ -442,11 +442,13 @@ class SessionFigure:
         z = np.frombuffer(base64.b64decode(h["data"]), "<i2").reshape(h["shape"]) * h["step_nm"]
         lo, hi = rows.limits
         z = z + np.median(rows.z[first:last + 1])         # the same level as the image above
+        fit = int((y1 - y0 - 2 * 28 - 12) * view.header.n_px / (2 * _IMAGE))      # late in the scan not all of them fit: the first ones
+        if fit < min(len(z), 24):
+            return
+        z, last = z[:fit], min(last, first + fit - 1)
         again = _LUT[np.clip((z - lo) / (hi - lo) * 255, 0, 255).astype(np.uint8)]
         tall = _IMAGE * len(z) / view.header.n_px
         room = y1 - y0 - 2 * tall - 2 * 28
-        if room < 12:
-            return
         y = y0 + min(room / 2, 24)
         for name, text, image in (("first", f"Lines {first} to {last}, first scan", rows.rgba[first:last + 1]), ("again", "The same lines again, with the tip of now", again)):
             self._text(f"rescan_{name}", x + 8, y + 12, text, 14.5, weight="semibold", moving=True)
