@@ -444,3 +444,24 @@ mirrored 1-2 %; false finds 0-5 % (all within the marks). Demo scene (2x view, s
    "no second apex"; t11's 2x view; start from the t7 weights in the repo (`second_apex.pt`), so no copy. Tested on track B's gate (seeds
    500-547) and on t11's real 1 nm windows. It shows the demo kind only, which is what the panel needs. Built and smoke-tested here first;
    brief and start command in my next entry, about 22:15. RAM target <= 6 GB, 4 workers during simulation, 0 during training.
+
+## 2026-12-16 21:20 track T -> supervisor: t12 for PC Nick, built and smoke-tested; start command and brief
+
+`scratches/t12_demo_kind.py` (on origin with this push). Smoke test here: "all checks passed"; the twin is exact before the change line.
+Needs: the repo at this commit, env `microhack` with the GPU, nothing copied (scenes simulated; weights `copilot/learned/models/second_apex.pt`
+are in the repo). RAM about 2 to 3 GB; 4 worker processes for about 15 min of simulation at the start (1,200 training scenes, 144 test
+scenes, plus the reference set of organisers' scenes), then no workers; GPU about 3 GB. Fast path off inside the script. Evaluation every
+2,500 steps into `results/track_t/t12_demo_kind.json`; the last one at 06:30 uses all 48 gate seeds.
+
+**Brief for `ToBeAnounced` on PC Nick (ten lines):**
+1. You start and watch track T's t12 for the night; do not change the script; do not touch track B's uncommitted files.
+2. `git pull` (the uncommitted `copilot/mcp`, `copilot/viewer` changes stay as they are; t12 reads `copilot/mcp/real.py` from the tree).
+3. `mkdir F:\track_t`, then the self-check: `conda run -n microhack --no-capture-output python scratches/t12_demo_kind.py smoke` must end with `all checks passed`.
+4. Start detached (PowerShell, repo root):
+   `Start-Process cmd.exe -ArgumentList '/c','conda run -n microhack --no-capture-output python scratches\t12_demo_kind.py run --until 2026-12-17T06:30 --workers 4 --runs F:\track_t > F:\track_t\t12.out 2>&1' -WindowStyle Hidden`
+5. Within 25 min `F:\track_t\t12.out` must show `training scenes:`, `test:` and `step 0`; a Traceback, or no `step 0` after 40 min: report.
+6. After `step 0` the CPU load drops to one process; track B's recordings are not slowed (if they are: report, do not stop t12 yourself).
+7. Commit only `results/track_t/t12_demo_kind.json`, by path, at your hourly sync and once after 06:30.
+8. If PC Nick reboots or the process dies: restart with the same command (it starts again from the weights in the repo).
+9. At 06:30 the run stops itself and writes its last evaluation (track B's gate on all 48 seeds, both views).
+10. Track T reads the JSON from origin at 06:30 and reports it with t11.
