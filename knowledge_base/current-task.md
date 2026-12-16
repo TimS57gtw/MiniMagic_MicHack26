@@ -2,7 +2,7 @@
 
 Updated: 2026-12-16T04:45:00+01:00
 
-## Morning briefing, Wednesday 2026-12-16 (supervisor, state 04:45)
+## Morning briefing, Wednesday 2026-12-16 (supervisor, state 06:20)
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
 [night log](plans/2026-12-16-night-log.md). Plan: [night plan](plans/2026-12-15-night-plan.md).
 
@@ -18,8 +18,10 @@ Full report with figures: `results/night_report_2026-12-16.html`. Times and deta
    our own loop. Numbers are the tracks' own; the adoption tables were rerun by the supervisor from stored scores.
 3. **Confirmation run on sparse samples in track B's loop** (1 to 2 h on PC Nick, small new script): recommended only if
    the retrained alarm is chosen in point 2.
-4. **Track T:** no commit on origin since about 23:00 on 2026-12-15; look at PC 3, let it sync; decide whether
-   `t3_doubletip` starts today.
+4. **Track T** (track's own, synced 06:15): `t1_run1` ended 02:37 (tip-shape error 2.69 nm against 4.88 nm for the fixed
+   blunt tip), `t2_dense1` ended about 05:15 (2.21 nm against 5.06 nm). Track T started `t3_doubletip` itself at 06:12; it
+   ends at 09:50 at the latest. Needed from a person from 08:00: the fair evaluation per damage kind
+   ([track T](plans/track-t-transformer.md)).
 5. Carried over from the grilling, untouched: SimuScan yes or no; forward/backward mid-line tip-break check; what leads
    in the 1.12 write-up and what makes the group order hold; graphite STM data for track Q; publishing including
    `copilot/quality/line_level.py`; tags `official-v1` and `night-model-v2` (keep or remove).
@@ -134,7 +136,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
 4. Track Q: report card write-up; say what makes the group order hold ([track Q](plans/track-q-quality.md)).
-5. Track T (PC 3): read `t1_run1` and `t2_dense1`, fair evaluation, sync ([track T](plans/track-t-transformer.md)).
+5. Track T (PC 3): fair evaluation of `t1_run1`, `t2_dense1` and later `t3_doubletip` ([track T](plans/track-t-transformer.md)).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state
@@ -144,7 +146,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 - `environment.yml` lists PyTorch since 2026-12-15 (installed on PC 3 and PC Nick).
 - Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
   first two pass on both PCs, last three on PC 1 only (2026-12-15).
-- Running processes (2026-12-16 04:45): none on PC Tim and PC Nick; PC 3 unknown (`t1_run1`, `t2_dense1` should have ended).
+- Running processes (2026-12-16 04:45): none on PC Tim and PC Nick; PC 3: `t3_doubletip` until 09:50 at the latest.
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint

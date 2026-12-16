@@ -40,7 +40,7 @@ ol.dec > li { margin-bottom: 14px; }
 <body>
 <main>
 <h1>Night report, 16 December 2026</h1>
-<p class="sub">Scan co-pilot, Microscopy Hackathon 3. Written by the supervisor session on PC Tim, state 04:45, for the
+<p class="sub">Scan co-pilot, Microscopy Hackathon 3. Written by the supervisor session on PC Tim, state 06:20, for the
 meeting at 08:00. Every number carries a mark:
 <span class="tag sup">rerun by supervisor</span> or <span class="tag own">track's own</span>.
 Things that did not finish are marked <span class="tag un">unfinished</span>.</p>
@@ -87,7 +87,7 @@ you choose the retrained alarm in point 2; otherwise skip. It needs a small new 
 <li><b>Carried over from the grilling</b> (unchanged, none was touched tonight):
 SimuScan yes or no; forward/backward mid-line tip-break check (small simulator change by track B); what leads in the
 quality-score write-up and what makes the group order hold; graphite STM data for track Q; publishing, including
-<code>copilot/quality/line_level.py</code>; whether track T's third run starts today; tags
+<code>copilot/quality/line_level.py</code>; tags
 <code>official-v1</code> and <code>night-model-v2</code> (keep or remove).</li>
 </ol>
 </div>
@@ -190,19 +190,24 @@ of the worst misses. The prediction is too pessimistic in 99.8 % of pairs, so it
 </ul>
 
 <h2>4. Tip network (track T, PC 3)</h2>
-<p><span class="tag un">unfinished</span> State unknown. Track T runs in a separate subscription and can be followed
-through git only. Its last commit on origin is from about 23:00 on 15 December (<code>57b9864</code>), although it
-should sync hourly. Its first run (<code>t1_run1</code>) should have ended about 02:40 and the second
-(<code>t2_dense1</code>) about 05:40. The third run (<code>t3_doubletip</code>) was <b>not</b> queued: memory on PC
-3 was nearly full (1.1 of 31.7 GB free) and its self-check stalled.</p>
-<p><b>You need to do:</b> look at PC 3 at 08:00 and let track T sync.</p>
-
+<p>Track T runs in a separate subscription and is followed through git only. It synced at 05:07 and 06:15.
+All numbers <span class="tag own">track's own</span>.</p>
+<ul>
+<li>First run (<code>t1_run1</code>, lobe model) ended at about 02:37: tip-shape error 2.69 nm against 4.88 nm for the
+fixed blunt tip.</li>
+<li>Second run (<code>t2_dense1</code>, dense model) ended at about 05:15: tip-shape error 2.21 nm against 5.06 nm,
+radius error 2.75 nm. Overfitting begins (training error 1.43 nm); the best state by test error is kept.</li>
+<li><span class="tag un">unfinished</span> Third run (<code>t3_doubletip</code>, more weight on double tips, starting
+from the second run) was started by track T itself at 06:12 once memory was free. It ends at 09:50 at the latest.</li>
+<li><span class="tag un">unfinished</span> The fair evaluation per damage kind, with double tips as their own row, is
+planned with a person from 08:00. Until then it is open whether the network beats the fixed blunt tip where it counts.</li>
+</ul>
 <h2>5. What did not happen</h2>
 <div class="tw"><table>
 <tr><th>Item</th><th>State</th><th>Why</th></tr>
 <tr><td>Sync of PC Nick</td><td><span class="tag un">unfinished</span></td><td>Blocked by track B's permission check; not worked around.</td></tr>
 <tr><td>Confirmation run on sparse samples in track B's loop</td><td><span class="tag un">not started</span></td><td>Needs a small new script; I had excluded new code for tonight.</td></tr>
-<tr><td>Track T's results</td><td><span class="tag un">unknown</span></td><td>No sync from PC 3 since about 23:00.</td></tr>
+<tr><td>Track T's fair evaluation and third run</td><td><span class="tag un">unfinished</span></td><td>Third run ends by 09:50; evaluation planned from 08:00.</td></tr>
 <tr><td>Independent rescoring of track A's fresh scans</td><td><span class="tag un">not done</span></td><td>I reran the comparison from stored scores only.</td></tr>
 </table></div>
 <p>One incident: at about 23:50 PC Tim had only 3.5 of 32 GB memory free. Windows stopped track A's waiting command,
@@ -213,7 +218,7 @@ not the job. After you closed the browser and PyCharm, 14.6 GB were free and the
 <tr><th>PC</th><th>Jobs</th><th>Git</th></tr>
 <tr><td>PC Tim</td><td>None running. Track A stopped for the night.</td><td>Synced at about 01:20 (<code>c03173b</code>): clean merge, tracker and end-to-end self-checks print "all checks passed" (<span class="tag sup">rerun by supervisor</span>). Later commits are local until the morning sync.</td></tr>
 <tr><td>PC Nick</td><td>None running. Tracks B and Q stopped for the night.</td><td>1 commit ahead, 16 behind origin. Sync waits for you.</td></tr>
-<tr><td>PC 3</td><td>Unknown.</td><td>Last push about 23:00.</td></tr>
+<tr><td>PC 3</td><td><code>t3_doubletip</code> running until 09:50 at the latest.</td><td>Last push 06:15.</td></tr>
 </table></div>
 <p>Details with times: <code>knowledge_base/plans/2026-12-16-night-log.md</code>. Track A's tables:
 <code>HackathonNSF_ext/copilot_data/d2/</code> (<code>d5_adoption.md</code>, <code>d6_loop_misses.md</code>,
