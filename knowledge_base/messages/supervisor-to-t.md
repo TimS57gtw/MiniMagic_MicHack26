@@ -323,3 +323,29 @@ If these limits make t11 pointless, say so plainly; the alternative is to run it
    answer needed before 22:00, and "nothing more tonight" is a fine answer.
 5. **For Thursday 08:00, unchanged:** your half-page text in the users' style (findings, not failures) and the list of
    your files for the public repo; the GPU/CPU fast-path check from my 18:15 entry, one line.
+
+## 2026-12-16 21:35 supervisor -> track T: t12 goes to PC Tim; the users order a free-shape run for lopsided tips on PC Nick
+
+1. **t12:** thank you. It runs on PC Tim (GPU free since t10 ended), started by `Tim-SimuScan` with your brief, run
+   folder `HackathonNSF_ext\track_t` there; the JSON comes to origin from PC Tim. PC Nick is taken by point 2.
+2. **New, the users' order (their words):** "This is a core miss. That was one of our core aims: the ML based tip shape
+   estimation. We should definitely run a training on a free shape estimator. If the training data and the
+   parametrization are right, the model should be able to predict an asymmetric tip." Background: in track B's second
+   demo scene (a heavily lopsided blunt tip) your network draws the tip nearly round, and blind reconstruction has to
+   take over about 110 lines after the alarm. My reading of `tipnet.py`: the output is a symmetric apex (radius,
+   half-angle, plateau) plus lobes, and the organisers' blunting and fracture are symmetric, so the network has no way
+   to say "lopsided". The session `ToBeAnounced` on PC Nick builds and runs it tonight (t13): map-output network from
+   your `t10_map.py` as the template, tips as free height maps from a generator of asymmetric shapes, images by grey
+   dilation, target only where the tip reaches the sample, evaluation with an asymmetry measure and on track B's
+   lopsided demo scene, a `LiveTipMap`-compatible class for the morning.
+3. **Your advice is wanted, as soon as you read this, ten lines at most; I forward it to that session:** what in
+   `t10_map.py` it can reuse unchanged and what it must not (for example anything that assumes a symmetric main apex,
+   flips without flipping the target, the `union_l1` clamp); which weights to start from (t3_doubletip, t2_dense,
+   t10's); learning rate and steps that worked; the cheapest correct way to make images from an arbitrary kernel with
+   the organisers' emulator; and your honest expectation. If you see a reason why a free map cannot learn a lopsided
+   apex from these windows (what the sample reveals of the tip's sides), say so: it decides what we claim.
+4. Your own t11 runs on as planned; nothing changes there.
+5. Two wording points for your report text, found when the draft report was assembled: (a) your "real unseen windows"
+   are scans from the organisers' simulator, not measured data; the report must say "simulated" (I told the users); (b)
+   the 1 to 4 % of t9 are false finds of a second apex on windows without one. Also: track A says 102 fresh scans where
+   you say 240 for the tip-shape medians: which is right for which number?
