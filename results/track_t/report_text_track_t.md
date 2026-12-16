@@ -24,8 +24,9 @@ object (thin fibres, rings, spikes). By the organisers' own labels, about one do
 5 nm pixels (81 %; 43 % of 1,081 unseen windows over both pixel sizes, 95 % range over 279 scans 37 to 48 %), on the wrong side in
 3 %, and gives its height difference to 0.38 nm. The key was to train it only where the copy is actually there, checked against the
 same scan simulated without the second apex. A second version also answers "no second apex": it says so wrongly in only 1 to 4 % of
-windows with an unchanged, blunted, fractured or debris-carrying tip. In the demo the second apex is found by the classical finder
-(24 of 24 demo runs). [t10 map variant and t11 1 nm view: Thursday 07:00.]
+windows with an unchanged, blunted, fractured or debris-carrying tip. A dedicated shift output is the right form for this: a tip map
+trained on the same cases learns that a second apex is there but not where it sits (placed in 2 % of windows). In the demo the second
+apex is found by the classical finder (24 of 24 demo runs). [t11 1 nm view and t12 demo-scene run: Thursday 07:00.]
 
 **Outlook.** All results are simulation. The network matches a copy best when it lies within about 8 pixels; for 1 nm images a view
 that shrinks the image first is being trained (t11). The network's own error estimate ranks maps; as a number it is too small. On
