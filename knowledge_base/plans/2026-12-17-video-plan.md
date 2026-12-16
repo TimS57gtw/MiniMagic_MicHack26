@@ -1,0 +1,106 @@
+# Submission video: plan
+
+Updated: 2026-12-16T22:45:00+01:00 (session `GrillMe_New`, PC Nick). Status: **in progress**, grilling with the users
+(Tim and Nick) not closed; decisions below were given by them on 2026-12-16 between 21:30 and 22:40 unless marked open.
+The users' own written plan (story and slide order) is the base; it replaces the earlier outline
+(introduction, concept slide, live demo, results slide).
+
+## Objective and done-check
+One video of 2:00 for both challenges (3.10 and 1.12), uploaded as an unlisted YouTube video and linked from the
+guided tour (`tour/index.html`) and the README. Done when: the cut is finished Thursday 2026-12-17 by 11:00, voice and
+webcam recorded by 12:00, every number on screen confirmed by the track that owns it.
+
+## Story and slide order (users' plan)
+Drawn story in flat 2D, **style A** (ink outlines on white, one blue accent `#2580e0`, Segoe UI). Sketches:
+`video/sketches/characters.html`, `video/sketches/corner_layouts.html`.
+
+| Part | Seconds | Content |
+| --- | --- | --- |
+| Hook | 12 | **Hector** (the operator, lab coat) at the AFM; the monitor shows a cut-out of a real Nanosurf scan (Clara_B_3); three question marks: Tip, Noise, Settings |
+| Agent | 6 | The agent figure (three knobs on its head) comes in. "Help me!" / "Say no more." |
+| MCP | 8 | Agent, line to the MCP logo with the word "MCP", line to a text box (the first tool); the text box becomes a wrench symbol; the group shrinks to a small chain at the side |
+| Quality (1.12) | 18 | One-page report of Clara_B_3: 15 nm smallest reliable detail, noise 0.07 nm, feedback lag 0.10 nm, "no sign of a blunt tip, radius at most 40 nm". Bubble: "Trust this down to 15 nm." |
+| Tuning | 12 | Tuning result, and variable speed as a second line (wording below). Bubble: "Same quality, faster." |
+| Scene (3.10) | 35 | Lopsided scene, scan view only (scan left, tip estimate right, quality and error budget below), then the truth comparison. One bubble at the decision: "I decide what to do." |
+| Overview and final | 22 | Agent back on the main stage with MCP and five wrenches; the tools move above Hector, the question marks go, Hector is happy. Final screen: five tools, one number each, "details: HTML guide" |
+| Transitions | 7 | |
+
+Time budget accepted for now, adjustable on Thursday. Animations other than the tip view stay short.
+
+## Decisions
+- **Scene:** the lopsided scene is the only moving scene; the double-tip scene goes to the tour. Showing the tip exchange:
+  only if time is left, decided later. 35.0 s = 31 s of scan view with a short hold + 4 s truth page; no tuning page, no
+  report page; playback 2.2 times instrument speed, shown on screen. Candidates (track B, CPU renders of 2026-12-16):
+  `h24`, `h21`, `h25`, `h29`, `h22`, `g1_lopsided`, each `video_scan35.mp4` in PC Nick's `mcp_agent_runs/<run>`; ranking
+  `results/track_b/lopsided_11_runs.txt`. The users pick on Thursday morning.
+- **Tip source:** both versions are made (tonight's: network up to the change, classical reconstruction after it; and,
+  if the free-shape network passes track B's gate at 06:30, a re-recorded version with it, about 07:45). The users choose
+  after seeing the network. The screen names the source either way. Voice line, two versions: "The tip shape you see is
+  estimated by our neural network, live from the scan lines." / "... is reconstructed live from the scan lines."
+- **Five wrenches:** Quality check, Tuning, Tip alarm, Tip shape, Report. They are shown as the agent's tools although the
+  MCP server has seven tools with other names (`set_goal`, `tune_settings`, `wait_for_event`, `get_status`, `act`,
+  `get_report_facts`, `save_report`); the voice never says "five MCP tools"; the tour carries the mapping.
+- **Agent figure:** stands for any autonomous AFM agent; "our contribution is the MCP server with the tools" (users). No
+  label on the figure. Claude Code is named in the voice (approved sentence, see track B's report text).
+- **Little text:** bubbles minimal; no numbers beside the tools during the slides; plots with clear labels; the viewer
+  must not need to pause. Badges on data slides: "REAL SCANS, Nanosurf" or "SIMULATED SCAN".
+- **On content slides** the agent is only its head, with the MCP logo (no word) and one wrench per tool so far; the
+  wrenches are added one by one, not bubbles. Place of this chain: **open**, three drafts (`corner_1..3.png`:
+  rail at the right, bar on top, bar below), content at 88 % size.
+- **Voice:** the users narrate, no role play; the speech bubbles carry the agent. About 245 words. Split: Nick hook, agent,
+  tuning; Tim MCP, quality; scene Tim then Nick; final both.
+- **Webcam:** both users in one shot from the Mac webcam during the voiceover, small inset bottom right.
+- **MCP logo:** the official one. Source: Model Context Protocol project, `github.com/modelcontextprotocol/docs`
+  (`favicon.svg`, MIT licence), taken from Wikimedia Commons, `File:Model_Context_Protocol_logo.svg`; trademark of its
+  owner. Name this source wherever the logo is used (video credits, tour, README).
+- **Tour and upload:** GitHub Pages for the tour; the video is named and linked there; unlisted YouTube video.
+- **Tools and machines:** 2D animation built in code (SVG in a browser, frames by headless Chrome, ffmpeg). Long renders
+  on PC Tim (session `Tim-SimuScan`), output to `F:\MicroHack_video` there, never onto G:. Scene renders on PC Nick's CPU.
+  A Blender version only after the 2D video is safe (users: "the 2D design is even better").
+
+## Wording that the tracks set (use as given)
+- Quality (track Q): "Its noise estimate was checked on 33 pairs of real repeat scans." Say it with the noise value, never
+  with the 15 nm (those include feedback lag, checked in simulation). Credit on the slide: "Scan from the data of
+  challenge 1.12, Nanosurf". The scan is real, the cross-section is a sketch.
+- Final screen, quality: "Noise estimate checked on 33 pairs of real repeat scans, gap 0.01 of 1" (median gap between the
+  prediction from one scan and a real repeat; pairs share scans, not independent).
+- Tuning: "same image error, 1.4 to 2.8 times faster (simulation)".
+- Variable speed (track B): "Variable speed: about half the scan time at equal error on structured samples (simulation)",
+  with "The recorded scene uses a constant, tuned speed." beside it; do not add this saving to the tuning's gain.
+- Tip alarm: "30 of 40 tip changes found, organisers' baseline 2" (organisers' counting, simulated validation scans).
+- Tip shape (track B, for `h24`): "Worn tip, shape error: 7.5 nm without estimate, 1.8 nm with it (chosen simulated scan)".
+  The number must match the truth page of the video used (h21 2.0, g1 2.1, h25 2.1, h29 2.5 with delivered tip 6.7,
+  h22 3.0 nm). Say "shows the lopsided side", not "the exact shape".
+- Agent's judgement: "right decision in 30 of 36 runs, fixed rule 24" (strict reading). Do not say the agent always decides
+  the same way in the lopsided scene: with the same goal it kept the tip in 7 of 11 recordings and exchanged it in 4.
+
+## Times inside the 35 s scene (track B, seconds from the start)
+| Run | Alarm | Hold | Decision | Lopsided shape from | Truth page |
+| --- | --- | --- | --- | --- | --- |
+| h24 | 10.2 | 13.1 | 16.1 to 19.6 | 22.9 | 31.0 |
+| h21 | 10.6 | 16.4 | 19.4 to 22.9 | 15.7 | 31.0 |
+| h25 | 10.6 | 13.5 | 16.5 to 20.0 | 21.9 | 31.0 |
+| h29 | 10.2 | 13.1 | 16.1 to 19.6 | 21.8 | 31.0 |
+| h22 | 10.0 | 15.8 | 18.8 to 22.3 | 15.4 | 31.0 |
+| g1_lopsided | 9.9 | 12.8 | 15.8 to 19.3 | 21.9 | 31.0 |
+
+A re-recorded network version will have other times.
+
+## Open
+1. Place of the chain beside the content (three drafts; recommendation: rail at the right).
+2. Variable-speed line on the tuning slide: users asked for it; wording above waits for their yes.
+3. Other wear shapes for the tour or report (all eleven recordings use one worn tip; recommendation: no new runs).
+4. Title, credits, closing frame (names, repository link, tour, MCP logo source, organisers of 3.10 and 1.12).
+5. Who joins animation, scene, webcam and voice into the final file, and the fallback if a recording fails.
+6. Final wording of the voice track per part (keypoints accepted).
+
+## Schedule (Thursday 2026-12-17)
+06:30 result of the free-shape network; about 07:45 network version of the scene if it passed; 08:00 final recordings;
+11:00 cut finished; until 12:00 voice and webcam (one user leaves at 12:00); afternoon report and public repository;
+evening submission (deadline Friday 05:59 German time).
+
+## Evidence
+`results/track_q/report_page_example.png`, `results/track_q/repeat_still.png`, `results/track_a/official_figure_slide.png`,
+`results/track_b/judgement_36_runs.txt`, `results/track_b/lopsided_11_runs.txt`, `results/track_q/tune_report.txt`,
+[track B's report text](track-b-report-text.md). Messages of tracks B and Q and of the supervisor to this session,
+2026-12-16 evening, are the source of the wording section.
