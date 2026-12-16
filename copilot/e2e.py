@@ -139,6 +139,8 @@ def main() -> int:
             if tr.events:
                 log.write(c.Message("tip event: double tip", level="warning", line=y, source="dummy"))
                 log.write(c.Command("set_goal", {"goal": "overview"}, line=y, source="e2e"))
+                log.write(c.TipMap(line=y, first_line=y - 9, pixel_size_nm=px, kernel=c.render_tip(double, px, (10, 14)),
+                                   valid_depth_nm=20.0, class_probs=(0, 0, 0, 1, 0), error_nm=0.5, source="dummy"))
             recs.append(rec)
             tracks.append(tr)
             live.update(follower.poll())
@@ -187,9 +189,30 @@ def main() -> int:
           and np.array_equal(c.render_tip(view.tip, px, 10), k)
           and int(np.nansum(view.quality_tip < 0.7)) == ny - change - 2 and view.quality[-1].alarm
           and view.messages[0].level == "warning" and view.commands[0].args == {"goal": "overview"})
+    from copilot.tip.villarrubia import dilate, erode
+    tm = view.tip_maps[0]
+    kern = c.render_tip(double, px, (10, 14))
+    lobe = double.lobes[0]
+    flat = np.zeros((41, 61))
+    flat[20, 30] = 15.0
+    low = tm.eroding_kernel()
+    ok &= (len(view.tip_maps) == 1 and not view.unknown and np.array_equal(tm.kernel, kern.astype(np.float32))
+           and (tm.line, tm.first_line, tm.class_probs, tm.error_nm) == (change + 2, change - 7, (0, 0, 0, 1, 0), 0.5)
+           and tm.kernel[10 + round(lobe.dv_nm), 14 + round(lobe.du_nm)] > -lobe.recess_nm - 0.5
+           and np.array_equal(low == -1000.0, kern < -20.0)
+           and np.abs(erode(dilate(flat, kern), low) - flat)[20, 30] < 0.01)
+    bad_kernel = kern.copy()
+    bad_kernel[0, 0] = -np.inf
+    for bad in (dict(kernel=bad_kernel), dict(kernel=kern[:-1]), dict(kernel=kern - 1), dict(first_line=99)):
+        try:
+            c.TipMap(**{**dict(line=9, first_line=0, pixel_size_nm=px, kernel=kern, valid_depth_nm=20.0), **bad})
+            ok = False
+        except ValueError:
+            pass
     report("c", ok, f"event at line {ev[0].line if ev else None} (onset {ev[0].onset_line if ev else None}) with "
                     f"tip before and after, p_event curve, class probabilities, quality with alarm, message and "
-                    f"command read back equal; the logged tip renders to the same kernel")
+                    f"command read back equal; the logged tip renders to the same kernel; "
+                    f"the tip map reads back equal, with its second apex in place, and bad maps are refused")
 
     # (d) the world is the simulator, and it is repeatable ------------------------------------------------------
     whole = scan_sample(surface, tips, pixel_size_nm=px, line_rate_hz=4.0, scan_seed=3, speed=speed,

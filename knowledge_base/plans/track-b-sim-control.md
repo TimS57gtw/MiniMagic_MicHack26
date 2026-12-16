@@ -77,6 +77,10 @@ Done checks and times are in the milestone plan.
 - Shared end-to-end test: `conda run -n microhack python -m copilot.e2e` from the repo root.
 - `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
 
+- Added 2026-12-16, agreed with tracks A and T: record `tip_map` (`contracts.TipMap`), a tip estimate as a height map with
+  `first_line`, `valid_depth_nm` and `eroding_kernel()`. The viewer's state keeps them (`ScanView.tip_maps`), nothing draws
+  them yet. Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
+
 ## State
 Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor of Nick-B-Sim).
 
@@ -85,7 +89,10 @@ Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor
    - Track A's next alarm: combined retraining without line-number inputs and without the fixed 103-line wait; the switch
      becomes constructor parameters (`model=`, `tau=`) instead of `COPILOT_TIP_MODEL`. Then adapt `false_alarms*.py`, rerun
      the 1000-scan and the sparse bench, and the demo seeds. Do not tune the demo scene to model_v2.
-   - The users' choice of alarm and scene for the recording. `python -m copilot.mcp.demo --selfcheck-real` fails with
+   - The users' go for the viewer's second image (scan eroded with the estimated tip) and error curve: new layout, about 1 to
+     1.5 h, true tip per line needed as a separate file. And their choice of showpiece: for a double tip the demo chain
+     shows nothing today (event in 1 of 24 with model_v1 and with model_v2, `damage_kinds.py 400 424`; tip always round).
+   - The users' choice of alarm and scene for the recording (Thursday morning). `python -m copilot.mcp.demo --selfcheck-real` fails with
      model_v2 (see "Demo with model_v2" below) and is expected to until then.
    - When the demo is touched next: say that seed 0 is a chosen example and show the 24-seed table beside it (users).
    - Moving the benches out of the package: later, before publishing (users).

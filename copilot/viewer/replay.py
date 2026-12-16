@@ -99,6 +99,7 @@ def view_at(view: ScanView, upto_line: int | None) -> ScanView:
     out.actions = [a for a in view.actions if a.line < n]
     out.commands = [r for r in view.commands if r.line is None or r.line < n]
     out.messages = [m for m in view.messages if m.line is None or m.line < n]
+    out.tip_maps = [m for m in view.tip_maps if m.line < n]
     out.unknown = list(view.unknown)
     return out
 
