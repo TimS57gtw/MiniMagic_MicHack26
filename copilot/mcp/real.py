@@ -78,21 +78,25 @@ def spike_surface(shape, pixel_size_nm: float, *key: int) -> np.ndarray:
 
 def real_scene(*, n_lines: int = 512, n_px: int = 512, pixel_size_nm: float = 1.0, line_rate_hz: float = 3.0,
                change_line: int = 200, seed: int = 0, radius_nm: float = RADIUS_AFTER_NM):
-    """make_world(i): scan 0 with the tip change, every later one with a fresh tip. The worlds carry no truth."""
+    """make_world(i): scan 0 with the tip change, every later one with a fresh tip. The worlds carry no truth;
+    `make_world.truth(i)` gives (tip per line, true surface) for the viewer's truth file."""
     from copilot.samples.scan import sample_world
 
     if not 0 < change_line < n_lines:
         raise ValueError("change_line must lie inside the scan")
     surface = spike_surface((n_lines, n_px), pixel_size_nm, seed, _SCENE)
 
-    def make_world(i: int):
+    def tips(i: int) -> list:
         blunt = c.TipParams(radius_nm=radius_nm)
-        tips = [c.NOMINAL_TIP] * n_lines if i else [c.NOMINAL_TIP] * change_line + [blunt] * (n_lines - change_line)
-        world = sample_world(surface, tips, pixel_size_nm=pixel_size_nm, line_rate_hz=line_rate_hz,
+        return [c.NOMINAL_TIP] * n_lines if i else [c.NOMINAL_TIP] * change_line + [blunt] * (n_lines - change_line)
+
+    def make_world(i: int):
+        world = sample_world(surface, tips(i), pixel_size_nm=pixel_size_nm, line_rate_hz=line_rate_hz,
                              scan_seed=1000 * i + seed, scan_id=f"real-{seed}-scan-{i}", meta={"sample": "spikes"})
         world.truth.clear()
         return world
 
+    make_world.truth = lambda i: (tips(i), surface)
     return make_world
 
 

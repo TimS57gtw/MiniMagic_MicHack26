@@ -89,10 +89,16 @@ Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor
    - Track A's next alarm: combined retraining without line-number inputs and without the fixed 103-line wait; the switch
      becomes constructor parameters (`model=`, `tau=`) instead of `COPILOT_TIP_MODEL`. Then adapt `false_alarms*.py`, rerun
      the 1000-scan and the sparse bench, and the demo seeds. Do not tune the demo scene to model_v2.
-   - The users' go for the viewer's second image (scan eroded with the estimated tip) and error curve: new layout, about 1 to
-     1.5 h, true tip per line needed as a separate file. And their choice of showpiece: for a double tip the demo chain
-     shows nothing today (event in 1 of 24 with model_v1 and with model_v2, `damage_kinds.py 400 424`; tip always round).
-   - The users' choice of alarm and scene for the recording (Thursday morning). `python -m copilot.mcp.demo --selfcheck-real` fails with
+   - Viewer, go from the users 2026-12-16 (relayed by Hack_Supervisor): live picture of the tip during the scan is the main idea
+     of the video; tip-removed image mostly agreed; tip error curve yes, with "nominal tip" as reference line. **Layout open**
+     (GrillMe_New confirms it with the users). Done without layout: `copilot/viewer/tip_compare.py` (truth file, error curve,
+     tip removal with each line's own tip; self-check passed), `truth_000.json` written beside the log by the real demo, for the
+     viewer only, tip picture draws a `TipMap` down to its valid depth. Left: place them in `session_figure.py`.
+   - Double tips are the wished centrepiece, but the demo chain shows nothing for one today (event in 1 of 24 with model_v1
+     and with model_v2, `damage_kinds.py 400 424`; tip always round). Track T works on it.
+   - Demo scene rule: track A's combined retraining (expected about 13:00); at least 45 of 48 found on the demo scene: 512
+     lines, else 1024 lines with the reason stated. Demo chain complete tonight, recording Thursday 08:00-10:00.
+   - `python -m copilot.mcp.demo --selfcheck-real` fails with
      model_v2 (see "Demo with model_v2" below) and is expected to until then.
    - When the demo is touched next: say that seed 0 is a chosen example and show the 24-seed table beside it (users).
    - Moving the benches out of the package: later, before publishing (users).
