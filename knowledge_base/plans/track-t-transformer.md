@@ -226,7 +226,24 @@ calls, fresh estimators and processes; causal).
   <runs>/<run>/best.pt 0 _<run>`), double tips as their own row; then decide on `t3_doubletip` (plan below).
   `environment.yml` update once no training runs. The `train.py` options for `t3` are still uncommitted, untested.
 
-**`t3_doubletip` NOT queued (2026-12-15 about 23:40; supervisor's request relayed by the user at about 22:00, with
+**Running: `t3_doubletip`** (started 2026-12-16 06:12, detached; started once both night runs had ended, memory
+was free and the new options passed their self-check; the wait-then-start script was no longer needed):
+`python -m copilot.learned.train t3_doubletip --model dense --union-train --data <data>/learned/windows,<data>/learned/windows_v2
+--double-share 0.33 --init <data>/learned/runs/t2_dense1/best.pt --lr 1e-4 --steps 120000 --eval-interval 5000
+--workers 4 --until 2026-12-16T09:50` (resumable with the same command; ends at 09:50 at the latest).
+- Data mix (`config.json` "mix"): 144,000 windows, 90,571 with a changed tip, 22,635 of them double tips (25.0 %),
+  15,828 with the second apex visible by the proxy (70 % of the double tips). Visible double-tip windows weighted
+  1.684, so double tips are 33.0 % of the changed-tip windows drawn (visible ones 26.3 %). Nothing dropped.
+- Start point: `t2_dense1/best.pt`; learning rate 1e-4 (a 300-step smoke run `smoke_t3` at 3e-4 rose from 2.21 to
+  2.34 nm bounded error, so a gentler rate for fine-tuning).
+- Smoke checks 2026-12-16 06:10: `python -m copilot.learned.train` "all checks passed" (with 24 GB RAM free it ran in
+  seconds; last night's stall was memory), smoke run 300 steps.
+- How to read: `runs/t3_doubletip/log.jsonl` (bounded error `union_nm`, class accuracy); the real test is the fair
+  evaluation per class with double tips as their own row, against `t2_dense1` and `t1_run1`:
+  `T2_NO_VILL=1 python results/track_t/t2_fair_eval.py <runs>/t3_doubletip/best.pt 0 _t3_doubletip`. The class head
+  sees more double tips than the real mix, so its double-tip probability is biased upward (note for detector use).
+
+**Earlier: `t3_doubletip` not queued (2026-12-15 about 23:40; supervisor's request relayed by the user at about 22:00, with
 "if this cannot be made safe in about an hour, do not queue it").** Why:
 - Memory: at 23:35 the PC had 1.1 of 31.7 GB RAM and 2.1 GB page file free with `t1_run1` and `t2_dense1` running;
   `t2_dense1`'s four loader workers hold 5.0-5.7 GB working set each, `t1_run1`'s six about 0.8 GB (cause of the
@@ -236,7 +253,7 @@ calls, fresh estimators and processes; causal).
 - No smoke test possible: the training self-check stalled for an hour under that memory pressure (stack dumps:
   inside the loss, with 15 s of CPU in 11 min, i.e. paging), so the new code could not be tested; untested code is
   not queued for an unattended night. The two trainings were not touched.
-Built but uncommitted and untested (`copilot/learned/train.py`, working copy on PC 3):
+Built (`copilot/learned/train.py`; tested and committed 2026-12-16 06:15):
 - `--double-share 0.33`: sampling weights that raise double tips to that share of the windows with a changed tip,
   by weighting double-tip windows whose second apex is visible (proxy `double_tip_visible`: newest stripe's relief
   above the second apex's recess + 0.3 nm, and lines since the onset x pixel size >= |dv|); nothing dropped; the mix

@@ -200,3 +200,8 @@ new options could not be smoke-tested under that memory pressure. Code built, un
 Night jobs of tracks A and B finished. Retrained alarm kept as candidate `model_v2.npz` (tag `night-model-v2`), stored
 alarm stays. Snapshot: [session](sessions/2026-12-16-044500-pc-tim-supervisor-night.md). Changed: [current task](current-task.md)
 (morning briefing), [night log](plans/2026-12-16-night-log.md), [plans index](plans/index.md); report `results/night_report_2026-12-16.html`.
+
+## [2026-12-16T06:15:00+01:00] build | Track T: night runs ended, t3_doubletip started, env updated (PC 3)
+`t1_run1` and `t2_dense1` ended; `train.py` options `--double-share`, `--init`, `--until` passed the self-check with
+free memory; `t3_doubletip` (double tips 25 % -> 33 % of changed-tip windows, from `t2_dense1`) runs until 09:50.
+scikit-learn and mcp installed. Details: [track T](plans/track-t-transformer.md).
