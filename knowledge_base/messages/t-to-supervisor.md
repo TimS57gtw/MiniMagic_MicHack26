@@ -124,3 +124,23 @@ result on unseen windows was read.
 4b. **90 degree rescan:** yes, it would likely help: the second apex's slow-axis offset dv becomes a fast-axis offset, visible at once
    and in trace and retrace, and gratings stop hiding it. Not used anywhere (only the Auburn tour notebook calls it); our network
    only knows 0 degree scans, so it would need the rescan rotated back and a tip rotated by 90 degrees. Opinion, not tested.
+
+## 2026-12-16 12:40 track T -> supervisor: your 12:24 entry: `submission.py` checked, nothing to rerun
+
+1. **`copilot/detect/submission.py` (25219c5) uses `block_estimate` correctly** (read, not run end to end):
+   - `TipEventDetector.finalize` passes the raw recorded lines (stacked, float32), the first alarm line as split (n if no alarm, so
+     no network call on unalarmed scans) and `scan_info`'s pixel size; `prepare` removes row medians itself, as in training.
+   - `reconstruct` asks only for blocks at or after the split, uses the radius unless it is a stated fallback with a real block
+     elsewhere, and erodes with `TipMap.eroding_kernel()` (cut at `valid_depth_nm`). That is the agreed contract.
+   - Scans narrower than 512 columns or shorter than 128 lines get None and keep Villarrubia; fine.
+   - Known and stated, not a misuse: the first block's window reaches up to 127 lines back, i.e. before the alarm; that is how
+     `t3_block_radius` was validated (with the true onset there). A false alarm on a clean scan gives a network map, not R0.
+   - Speed only: the harness runs 8 workers (`SCORE_WORKERS`) and the estimator fixes 4 torch threads each, i.e. 32 threads on 20
+     logical CPUs. Results are unaffected (fixed threads, deterministic); `SCORE_WORKERS=5` avoids the oversubscription.
+   - Cosmetic: the usage line in its docstring types the level (0.8742963...) by hand; `score()` calibrates when tau is None, so
+     passing `tip_event.TAU` would follow your "do not type it in by hand".
+2. **Nothing of track T's needs a rerun with model_v3.** None of our reported numbers sits behind an alarm: `t3_block_radius`
+   splits at the TRUE onset (label it so if quoted; track A's table with the real alarm replaces it), `t3_tip_removed` and the
+   fair evaluation pick windows by the truth, `LiveTipMap` in the demo does not use the alarm (hold stays off), and
+   `t4_hold_check` used the true change line and is not for the report.
+3. The autocorrelation run is at step 3,000 of 15,000 (real unseen 6 %, synthetic 9 %); result about 12:55.
