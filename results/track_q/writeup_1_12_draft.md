@@ -38,9 +38,9 @@ simulation only; the tip is only known to be no blunter than 40 nm on these file
 **Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
 each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
 
-## Short form, cut version (322 words, for the 2-page report; proposal, not yet approved by the users)
+## Short form, cut version (322 words, for the 2-page report; approved by the user on PC Nick, 2026-12-16 21:34)
 
-The approved short form above has 508 words and stays as it is. Same numbers here, sentences shortened. Left out: the four groups, the check of the lag grade
+The longer approved short form above has 508 words and stays as it is. Same numbers here, sentences shortened. Left out: the four groups, the check of the lag grade
 from the heights (panel B), the -3 dB bandwidth, the 40 nm bound on the tip, lost contact. Works with `report_page_example.png` or with `summary_1_12.png`.
 
 **Image quality without a reference (Nanosurf, 1.12).** *Score.* Nanosurf gave us 40 unlabelled scans of rough silicon, each spot

@@ -182,7 +182,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): agent packages done, run to show `p3_double`; users to confirm scene seed 6 and 55 s; rehearsal and recording Thursday
    ([track B](plans/track-b-sim-control.md)).
-4. Track Q: 1.12 text, page and contact rule done; report draft corrected. Waiting for the users: cut version of the 1.12 text, reward sentence, who cleared `line_level.py`.
+4. Track Q: 1.12 text, page and contact rule done; report draft corrected. Cut version of the 1.12 text (322 words) and reward sentence ("1.4 to 2.8") approved. Waiting for the users: who cleared `line_level.py`.
    ([track Q](plans/track-q-quality.md), "Handoff: start here").
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).

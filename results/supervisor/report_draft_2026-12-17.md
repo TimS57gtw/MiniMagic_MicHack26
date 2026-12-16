@@ -269,8 +269,8 @@ Body length, same count before and after: 1067 and 1120 words.
 - "typically within 0.01" is now "typically 0.01 apart, slightly too optimistic for the finest detail": 0.01 is the median, 90 % are below 0.056.
 - "5 to 6 nm": "depending on the group" added.
 - Scale paragraph: "the height error" is now "noise and lag together". The 5 to 6 nm count noise only, the 11 to 25 nm (group medians) count both.
-- Reward: back to the wording the users approved, with the sentence on the simpler reward. **For the users:** the single values are 1.40 (rough silicon),
-  2.78 (microstructure) and 2.29 (spikes), medians over 8 unused simulated surfaces each, against our own cautious default settings. Use them instead?
+- Reward: back to the wording the users approved, with the sentence on the simpler reward. **Decided by the user on PC Nick, 2026-12-16 21:34: keep "1.4 to 2.8".** For reference, the single values are 1.40 (rough silicon),
+  2.78 (microstructure) and 2.29 (spikes), medians over 8 unused simulated surfaces each, against our own cautious default settings.
 - Tip criterion: the criterion itself is now stated (grade below the operator's goal); the challenge asks for it.
 - Demo sample: now says that the tip is estimated, that the sample was chosen to show the tip well, and that the tip breaks from 2 to 15 nm. "Raises the alarm" is
   now "the grade falls below the goal", because this is not the alarm of section 2. Goal 0.75, grades 0.35 to 0.41 (`results/track_b/demo_seeds_500_547_model_v3.txt`).
