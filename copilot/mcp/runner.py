@@ -532,6 +532,9 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
                     help="real: what the tip becomes at the change: blunt (15 nm), with a second apex drawn from the seed, or worn heavily on one side")
     ap.add_argument("--tip-device", choices=("auto", "cuda", "cpu"), default="auto", help="real: where the network for the tip picture runs; "
                     "auto: on the GPU if there is one, then a new picture every line instead of every 16")
+    ap.add_argument("--tip-shape", choices=("classic", "free"), default="classic", help="real: the tip picture. classic: network, then blind reconstruction; "
+                    "free: track T's network for free shapes alone")
+    ap.add_argument("--tip-checkpoint", help="real, with --tip-shape free: weights file (default: the one in the repo)")
     ap.add_argument("--tip-model", help="real: model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
                     "for a decision, to measure the new tip first; up to twice as many if there is no quality number yet "
@@ -554,7 +557,7 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
                    decide_after=args.decide_after, wait_start=args.wait_start,
                    say=lambda text: print(text, flush=True))
     if args.brain == "real":
-        from copilot.mcp.live_tip import LiveShape, lopsided_tip
+        from copilot.mcp.live_tip import FreeShape, LiveShape, lopsided_tip
         from copilot.mcp.real import double_tip, real_parts, real_scene
 
         make_world = real_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
@@ -566,7 +569,9 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
             write_truth(Path(session) / f"truth_{i:03d}.json", *make_world.truth(i))
             return make_world(i)
 
-        return run_session(session, with_truth_file, *real_parts(args.tip_model), blind=True, tip_maps=LiveShape(None if args.tip_device == "auto" else args.tip_device), **options)
+        device = None if args.tip_device == "auto" else args.tip_device
+        shape = FreeShape(device, args.tip_checkpoint) if args.tip_shape == "free" else LiveShape(device)
+        return run_session(session, with_truth_file, *real_parts(args.tip_model), blind=True, tip_maps=shape, **options)
     scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                        change_line=args.change_line, seed=args.seed)
     return run_session(session, *scene, **options)

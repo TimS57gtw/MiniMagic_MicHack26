@@ -86,8 +86,18 @@ Updated 2026-12-16 21:50 (session Nick-B-Sim_Continue4, PC Nick; took over from 
 [Checkpoint](../sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md), before it [checkpoint](../sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md).
 
 ### Night of 2026-12-16 to 17: start here
-- **Recordings to use** (PC Nick, `F:/MicroHack_3_ext/mcp_agent_runs`): `g2_double/video.mp4` (55 s, replaces `g1_double`, no hand edit) and `g1_lopsided/video_2.mp4` (45 s, same run as `video.mp4`, new labels).
-  Both have the short page changes and name the source of the tip shape. Not yet seen by the users. Pages still stand as long as before: tuning 6 s, report 8 s, truth 6 s, pause and decision 10 s.
+- **Scene videos, final with the present display (01:00):** PC Nick, `F:/MicroHack_3_ext/mcp_agent_runs/<run>/video_scan35.mp4` for `h24`, `h21`, `h25`, `h29`, `h22`, `g1_lopsided` (35 s: 31 s scan view, 4 s truth page;
+  no tuning or report page, users' decision). `GrillMe_New` copies them to `video/scenes/`. Recommended: `h24` (tip error 1.8 nm, image error 2.9 -> 1.6 nm), then `h25`. `h21` shows "No number" for the quality most of the time.
+  `g2_double/video.mp4` (55 s, with all pages) is for the HTML tour only.
+- **Ten lopsided runs, seeds 20 to 29** (`h20` to `h29`, goal "I only want to count the features", CPU): ranking rule committed before the runs (`results/track_b/rank_lopsided.py`), result `lopsided_11_runs.txt`.
+  Six of ten qualify, tip error 1.76 to 3.23 nm. Wording: "chosen from 11 recorded scans, by how close the estimate came to the truth". **With `g1_lopsided` the agent kept the tip in 7 of 11 and exchanged it in 4**, so
+  "the same decision every time" holds only for the 36-run test. The script first rejected all ten because the transcripts are UTF-16; the rule was not changed.
+- Render again: `python -m copilot.viewer --session <run>/session --agent <run>/agent.jsonl --out <file> --seconds 35 --times setup_s=0 paused_s=1 evidence_s=2 decided_s=3.5 report_s=0 truth_s=4`; no GPU needed; 14 min per
+  video while the training runs. Times of alarm, hold, decision: `results/track_b/video_times.py` with the same options.
+- **Switch for the new network is ready, off by default:** `--tip-shape free` (runner), `agent_run3.ps1 ... -TipShape free`. Tried with intermediate weights: works; one picture showed a separate second piece beside the tip.
+- **If the gate is passed at 06:30:** record seeds 24, 21, 25, 29, 22, 6 again with `-TipShape free` (about 2.5 min each), rank, render as `video_net35.mp4`, send times and words to `GrillMe_New`. Users choose between both versions.
+- Open: `copilot.viewer --selfcheck` failed one check at 23:49 (live window drawn 8 times, more than 8 wanted) while the training loaded the PC; repeat after 06:30.
+- Second-apex network (t12) in the double-tip recording: users decide in the morning; about 45 min, only for the HTML tour, after the lopsided videos.
 - **Users, 2026-12-16 evening:** 3D look yes; the moving tip stays; all other changes on screen short. The lopsided scene is in the video in any case. All further video decisions come from `GrillMe_New` or the
   users (copy to Hack_Supervisor). Adapter wording everywhere: "complete, untested on hardware".
 - **The GPU belongs to ToBeAnounced's training (t13, free tip shape) until 06:30.** Until then every run and self-check on the CPU: `agent_run3.ps1 ... -TipDevice cpu` (one map every 16 lines), and

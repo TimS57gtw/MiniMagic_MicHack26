@@ -17,6 +17,7 @@ Two sources, both from the recorded heights alone:
 from __future__ import annotations
 
 from collections import deque
+from dataclasses import replace
 
 import numpy as np
 from scipy import ndimage
@@ -24,7 +25,7 @@ from scipy import ndimage
 from copilot.contracts import TipMap
 from copilot.learned.data import CONTEXT, WIDTH, prepare
 
-__all__ = ["LiveShape", "BLIND"]
+__all__ = ["LiveShape", "FreeShape", "BLIND"]
 
 BLIND = "blind reconstruction"           # source of its maps
 BLIND_EVERY = 8
@@ -129,6 +130,32 @@ class LiveShape:
         parts, _ = ndimage.label(k >= -depth)             # places the objects have not bounded yet, apart from the tip: no part of it
         k = np.where((parts == parts[HALF_PX, HALF_PX]) | (k < -depth), np.minimum(k, 0.0), -2 * DEPTH_NM[1])
         return TipMap(line=line, first_line=self._first, pixel_size_nm=px, kernel=k.astype(np.float32), valid_depth_nm=depth, source=BLIND)
+
+
+class FreeShape:
+    """Track T's network for free tip shapes (`copilot.learned.free_shape`) alone, without the reconstruction; every line on a GPU, every 16 on the CPU.
+    After the tip alarm the maps carry no radius: the viewer then shows how wide the shape is, as for a reconstruction. Used only if it
+    has passed `results/track_b/tip_gate.py`."""
+
+    def __init__(self, device: str | None = None, checkpoint=None):
+        import torch
+        from copilot.learned.free_shape import LiveFreeShape
+
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.name = f"free shape by our neural network ({'GPU' if self.device == 'cuda' else 'CPU'})"
+        self.live = LiveFreeShape(checkpoint, every=1 if self.device == "cuda" else 16, device=self.device)
+        self.reset()
+
+    def reset(self, header=None) -> None:
+        self.live.reset(header)
+        self._changed = False
+
+    def alarm(self, line: int) -> None:
+        self._changed = True
+
+    def step(self, record) -> TipMap | None:
+        m = self.live.step(record)
+        return m if m is None or not self._changed else replace(m, radius_nm=None)
 
 
 # ----------------------------------------------------------------------------------------------------------
