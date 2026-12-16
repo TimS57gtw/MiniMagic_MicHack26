@@ -289,3 +289,6 @@ Changed: [track A](plans/track-a-tip.md). Files: `results/track_a/d18_second_ape
 
 ## [2026-12-16T16:49:31+01:00] update | Public copy with history: script, dry run, ADR-0004 proposed (PC Tim)
 New: [ADR-0004](decisions/0004-public-repo-filtered-copy-with-history.md) (users confirm), `publish/make_public_copy.py`. Nothing published.
+
+## [2026-12-16T17:07:27+01:00] update | Track Q: contact rule tested on 90 simulated scanners, needs adjusting per scanner (PC Nick)
+Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/scanner_check.txt`.

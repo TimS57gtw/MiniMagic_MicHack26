@@ -75,7 +75,7 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 
 - **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout: the users did not understand the two sliders; variant c shows structure and errors in nm on one axis. They choose between c and d (d: budget in lateral size).
 - **Two variants of the loop: done** (section below). Users, 16:00: accepted numbers stay, staged search in one clause only, the sentence on
-  lost contact is in the text. Running: the contact rule on other simulated scanners (`results/track_q/scanner_check.py`). `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
+  lost contact is in the text. The contact rule on other simulated scanners: done, needs adjusting per scanner. `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -322,6 +322,21 @@ run on 911-918. 8 surfaces per sample type.
   the 96 searches with this rule. Without the strip (development seeds) 2 of 4 searches from the bad start chose a setting that loses contact.
 - False alarms on the 40 real files: none (statistic 2.47 to 2.51, limit 2.41; line 1.1 to 1.2, limit 40; scans alone, no strip). They are WaveMode scans without known contact loss: no proof.
 - Limits: simulated contact mode only. The strip speed suits a resonance of 10 kHz and 400 px per line (16 Hz worked less well), not tested for other scanners.
+
+**On other scanners (`results/track_q/scanner_check.py`, `.txt`, 17:05): the rule does not carry over unchanged.** 90 simulated scanners (resonance 3 to 30 kHz, damping 0.05 to 0.3, 256 to
+1024 px per line, sensor noise x 1 and x 3), 25,920 scans. Numbers for the seeds for checking (921, 922), scan and test strip at 8 Hz:
+
+| Sample | Missed, usual noise | Missed, 3 x noise | False alarm, usual noise |
+|---|---|---|---|
+| silicon | 16 % | 46 % | 1 % |
+| microstructure | 2 % | 4 % | 17 % |
+| spikes | 0.4 % | 2 % | 4 % |
+
+- Missed more often at high resonance: 2 % at 3 and 5 kHz, 5 % at 10 kHz, 24 % at 30 kHz (all samples, both noise levels).
+- **Better strip speed:** pixels per second = 1.8 x resonance (chosen on seeds 1 and 2): missed 5.2 % instead of 9.8 % overall, silicon with usual noise 4 % instead of 16 %. At 10 kHz and 400 px
+  that is 22.5 Hz, above the 20 Hz of track B. Not built in.
+- **False alarms on microstructure at 1024 px: 42 %** of the good scans, from the rule for the scan itself, not from the strip. Cause not investigated (guess: the limit for the spectral line). The loop would
+  then reject good settings, not accept bad ones.
 
 **Staged search** (gain and speed first, then P gain and setpoint), times faster than the default:
 
