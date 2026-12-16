@@ -74,12 +74,17 @@ Each point: what was done, the issue, the options, the recommendation.
 - Recommendation: track B names the mode; the recording shows the alarm, the forward/backward point and the planner.
 
 ### 7. SimuScan
-- What it would give: a false-alarm number on scans from a simulator that neither we nor the organisers built. It
-  answers "does the alarm also stay quiet on someone else's images".
-- Issue: an outside program to install and learn; a few hours; no must-have depends on it.
-- Options: yes today; yes Thursday morning if all must-haves are done; no.
-- Recommendation: no for now; decide again Thursday 09:00. Mention it as outlook.
-
+Corrected 2026-12-16 about 09:40 (the first version wrongly called it a simulator the organisers did not use).
+- What it is: the outside program behind the organisers' image-based scenes (bacteria, DNA, geometric, mixed): 8 of
+  150 official training scans and 6 of 50 validation scans. The two clean bacteria scans among them cause both
+  official false alarms (false-alarm rate 0.20 = 2 of 10 clean scans).
+- What it would give: many real scenes of exactly the type behind our official false alarms, to measure and perhaps
+  lower them. So far track A used 1000 imitation bacteria scans as a stand-in.
+- Issue: whether SimuScan can be downloaded is not verified; an outside program to install; a few hours.
+- Options: check availability first (minutes); if available, generate clean scenes and measure false alarms only;
+  also train on them; no.
+- Recommendation: check availability today (a person or a track with the users' consent). If it installs within an
+  hour: measure false alarms on a few hundred clean scenes; train on them only if the measurement shows a clear gap.
 ### 8. Graphite data
 - Done: another session listed the existing graphite scans: many atomic-scale STM scans, no atomic-scale AFM, no
   set with both a parameter sweep on clean graphite and a confirmed lattice.
