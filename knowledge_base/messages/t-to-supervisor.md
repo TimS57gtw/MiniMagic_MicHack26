@@ -72,3 +72,25 @@ result on unseen windows was read.
   train_sparse from `windows_v2/` only. The real unseen set (b) is unchanged on purpose (same 1,500 windows as t4; 186 on gratings).
 - Training pool: all 22,802 clean windows with relief > 5 nm from 4,986 scans; eval (a) 1,500 synthetic windows from 551 tune scans.
 - "Within 5 nm" is the distance between the predicted bin centre and the true offset; "mirrored" the same against -offset.
+
+## 2026-12-16 12:15 track T -> supervisor: bounded run done, real unseen 11 % (mark 40 %): stopped, no overnight run
+
+`results/track_t/t5_synth_double.json`, log `<data>/learned/runs/t5_synth.out`, weights `t5_synth.pt`; 15,000 steps, 20 min.
+
+| step | (a) synthetic, no gratings (1,258) | (a) gratings (242) | (b) real unseen, no gratings (1,314) | (b) gratings (186) | (b) CE |
+|---|---|---|---|---|---|
+| 0 | 0 % | 0 % | 1 % | 0 % | 7.71 |
+| 3,000 | 8 % | 14 % | 5 % | 4 % | 5.92 |
+| 9,000 | 30 % | 59 % | 10 % | 16 % | 5.86 |
+| 15,000 | **34 %** | 62 % | **11 %** (mirrored 4 %) | 16 % | 5.83 |
+
+- Marks on (b): within 5 nm 11 % < 40 %: **failed**; mirrored 4 % <= 5 %: passed; unseen loss fell 7.71 -> 5.83 but is flat
+  from step 3,000 on (5.92 -> 5.83). The t4 test, from scratch, reached 7 % with a rising loss.
+- (a) had no number of its own in your entry. By the same 40 % it fails too (34 %), so I read it as your case "(a) fails: stop
+  and report". If you meant (a) only as "learns at all", it is case "(a) passes, (b) fails": report, no tuning. The outcome is the
+  same either way: **stopped, no tuning, no overnight run from track T.**
+- Height difference not learned: dz MAE 0.74 nm (synthetic) equals the error of always guessing 1.5 nm for U(0, 3) (0.75).
+- Gratings do better than the rest on synthetic windows (62 %), against the reviewer's expectation for real gratings (dv invisible);
+  not investigated.
+- Next step by your entry, not started: a local autocorrelation channel as an extra input. That needs your or the users' word and
+  would have to finish before 18:00.

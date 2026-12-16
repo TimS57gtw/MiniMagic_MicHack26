@@ -15,7 +15,7 @@
 > "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
 > running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
 
-Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off. Updated: 2026-12-16 11:00 (first written by the
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) also failed on real windows (11 % vs 40 %), stopped, no track T overnight run. Updated: 2026-12-16 12:15 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -346,6 +346,15 @@ Decision by rule 1 below (< 15 %): **stop**; pilot not started, no track T overn
 same test from the trained `t3_doubletip` backbone. Double tips stay with the classical route (Tim-SimuScan) or the illustration.
 Moot since about 11:30: the classical route passed (24 of 24 on seeds 400-423, reported by Hack_Supervisor, recorded on the
 [track B page](track-b-sim-control.md) `7c581cc`) and goes into the demo; track B has the hold-off and network-stopped notes.
+
+**Bounded synthetic run (supervisor's 11:50 entry on the users' request; 2026-12-16 11:48 to 12:10, `scratches/t5_synth_double.py`,
+`results/track_t/t5_synth_double.json`, weights `<data>/learned/runs/t5_synth.pt`):** double tips synthesised on the fly from all
+22,802 clean windows (relief > 5 nm, 4,986 scans; train_sparse once, from `windows_v2/`), offset U(5, 40) nm, dz U(0, 3), x-flip;
+`t3_doubletip` backbone, 15,000 steps. Sign checked first against the simulator (`scratches/t5_sign_check.py`): image
+x(p) = max(S(p), S(p - d) - dz). Result at the end: synthetic tune windows 34 % within 5 nm (gratings 62 %); **real unseen windows
+without gratings 11 %** (mark 40 %), mirrored 4 %, loss 7.71 -> 5.83 but flat from step 3,000; dz not learned (MAE 0.74 = constant
+guess). Stopped, no tuning, no overnight run. Next step named by the supervisor, not started: a local autocorrelation input channel.
+Confirmed for the supervisor: `union=True` over `windows,windows_v2` counts `train_sparse` twice (t4 tests were affected).
 
 **Hold option result (2026-12-16 10:55, `results/track_t/t4_hold_check.json`):** demo scene new seeds 10-21 (12): 4.88 -> 3.86 nm,
 difference -1.02 (-1.45 to -0.62); gradual blunting (24): 2.89 -> 12.49, +9.61 (6.05 to 13.28), hold better in 4 of 24;
