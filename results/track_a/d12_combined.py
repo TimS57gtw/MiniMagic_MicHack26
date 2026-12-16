@@ -24,6 +24,8 @@ Fixed before any result:
              demo scene (72 seeds, 512 lines): against model_v1 at 0.886 at most 2 fewer found, median delay not longer,
              not more alarms on the undamaged twins.
              "Fewer misses on sparse scans, p < 0.05" is reported as its own line, not needed for adoption.
+  Reported beside it, no condition: the same table and demo row against S3, the winner of d7_sparse.py (added 2026-12-16 11:12,
+  after that round's verdict and before any fit of this one).
   Official val is a check only. Output: <data>/d2/combined/ (verdict.md, verdict.json, model files). The repo is not touched.
 """
 from __future__ import annotations
@@ -297,11 +299,17 @@ def chain(a: argparse.Namespace, tag: str, start: float) -> None:
         d.n1.save(d.OUT / "model_chosen.npz", **{**dict(z), "tau": level[chosen]})
     final = tag + "mix_final4"
     sets = {final: d.load_set(final), "val": d.n1.official("val", a.workers)}
-    P = {m: d.score_sets("final", m, sets, a.workers) for m in ("v1", "C", chosen)}
-    tau = {"v1": 0.886, "C": 0.88835, chosen: level[chosen]}
+    if not a.smoke:
+        d.MODELS["S3"] = d.OUT.parent / "sparse" / "model_S3.npz"
+    sparse_tau = {} if a.smoke else {"S3": json.loads((d.OUT.parent / "sparse" / "verdict.json").read_text())["levels"]["S3"]["pooled"]}
+    P = {m: d.score_sets("final", m, sets, a.workers) for m in ("v1", "C", *sparse_tau, chosen)}
+    tau = {"v1": 0.886, "C": 0.88835, **sparse_tau, chosen: level[chosen]}
     lines, q = s7.compare(("model_v2", P["C"][final]["p"], tau["C"]), (chosen, P[chosen][final]["p"], tau[chosen]), sets[final][1])
-    show = demo({"v1": (d.MODELS["v1"], tau["v1"]), "C": (d.MODELS["C"], tau["C"]), chosen: (d.OUT / f"model_{chosen}.npz", tau[chosen])},
+    show = demo({**{m: (d.MODELS[m], tau[m]) for m in ("v1", "C", *sparse_tau)}, chosen: (d.OUT / f"model_{chosen}.npz", tau[chosen])},
                 a.workers, [300, 301] if a.smoke else [*range(300, 324), *range(500, 548)])
+    if not a.smoke:  # the users' rule for the demo scene counts these 48
+        only = demo({chosen: (d.OUT / f"model_{chosen}.npz", tau[chosen])}, a.workers, list(range(500, 548)))
+        show |= {f"{k} lines, seeds 500-547 only": v for k, v in only.items()}
     new, old = show[f"{chosen}, 512"], show["v1, 512"]
     up = lambda g, w: q[g][w]["hi"] <= s7.MARGIN
     rule = {f"{g}: {w} up by at most 3 points": up(g, w) for g in ("dense", "sparse", "organisers") for w in ("missed", "failed")}
@@ -318,6 +326,8 @@ def chain(a: argparse.Namespace, tag: str, start: float) -> None:
            f"fewer missed {'yes' if sparse['missed'] else 'no'}, fewer missed or premature {'yes' if sparse['failed'] else 'no'} (p < 0.05).", "",
            *(f"- {'holds' if v else 'FAILS'}: {k}" for k, v in rule.items()), "", *lines, "", "Against model_v1:", "",
            *s7.compare(("model_v1", P["v1"][final]["p"], 0.886), (chosen, P[chosen][final]["p"], tau[chosen]), sets[final][1])[0], "",
+           *(x for m in sparse_tau for x in ["Against S3, the winner of the sparse round (reported, no condition):", "",
+             *s7.compare((m, P[m][final]["p"], tau[m]), (chosen, P[chosen][final]["p"], tau[chosen]), sets[final][1])[0], ""]),
            "| Demo scene: model, lines | found | too early | median delay | alarms without a change |", "|---|---|---|---|---|",
            *(f"| {k} | {v['found']} of {v['n']} | {v['early']} | {v['delay']} | {v['clean']} of {v['n']} |" for k, v in show.items()), "",
            "Official val, check only, each model at this one level: " + json.dumps(val)]
