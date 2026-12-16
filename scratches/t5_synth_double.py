@@ -177,7 +177,7 @@ def self_check():
     print("synthesis and bins: ok", flush=True)
 
 
-def main(steps, most_train, most_eval, tag):
+def main(steps, most_train, most_eval, tag, make=None):
     torch.manual_seed(0)
     t0 = time.time()
     xs, ps, cats, n_scans = clean_pool(["train", "train_sparse"], [W, V], most_train, 0)
@@ -192,9 +192,11 @@ def main(steps, most_train, most_eval, tag):
     print(f"eval: synthetic {len(ex)} windows from {en} tune scans; real unseen {len(real['x'])}, "
           f"{sum('grating' in c for c in real['cat'])} on gratings; outside the grid "
           f"{int((~target(real['du'], real['dv'])[1]).sum())}; {time.time()-t0:.0f}s", flush=True)
-    net = Net().to(DEV)
+    net = (make or Net)().to(DEV)
     sd = torch.load(ROOT / "copilot/learned/models/t3_doubletip.pt", weights_only=True)
     sd = sd.get("model", sd)
+    if hasattr(net, "adapt"):
+        sd = net.adapt(sd)
     missing = net.load_state_dict(sd, strict=False).missing_keys
     assert sorted(missing) == ["dz.bias", "dz.weight", "pos.bias", "pos.weight"], missing
     params = [p for p in net.parameters() if p.requires_grad]
