@@ -445,6 +445,7 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
                     help="what happens when the hold time runs out (default continue)")
     ap.add_argument("--tip-after", choices=("blunt", "double"), default="blunt",
                     help="real: what the tip becomes at the change: blunt (15 nm) or with a second apex, drawn from the seed")
+    ap.add_argument("--tip-model", help="real: model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
                     "for a decision, to measure the new tip first (default 0: hold at once; the quality needs 64)")
     ap.add_argument("--seed", type=int, help="sample and noise (default 0)")
@@ -475,7 +476,7 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
             return make_world(i)
 
         from copilot.learned.tip_map import LiveTipMap
-        return run_session(session, with_truth_file, *real_parts(), blind=True, tip_maps=LiveTipMap(), **options)
+        return run_session(session, with_truth_file, *real_parts(args.tip_model), blind=True, tip_maps=LiveTipMap(), **options)
     scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                        change_line=args.change_line, seed=args.seed)
     return run_session(session, *scene, **options)

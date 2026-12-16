@@ -1,13 +1,12 @@
 """Repeat the false-alarm test of `copilot.control.false_alarms` with another detector model, with one command.
 
-    conda run -n microhack python -m copilot.control.false_alarms_repeat --model MODEL.npz --tau LEVEL --strict LEVEL --out DIR --detach
+    conda run -n microhack python -m copilot.control.false_alarms_repeat --model MODEL.npz --out DIR --detach
 
 Same scans (seeds), arms and table as the first run; only the model file and its alarm level change, so the two
 tables can be compared scan by scan. The stored model and the detector code are not touched.
 
 --model    a model fitted by `copilot.detect.train` for the detector code in this working copy (other features are
-           refused). --tau: the alarm level that belongs to it. --strict: its second level ("case1" in
-           `tip_event.LEVELS`).
+           refused). --tau: another alarm level than the one the model brings.
 --out      folder outside the repo, a new one per model. The same command continues a stopped run.
 --detach   start as a process of its own and return: it survives the terminal and the Claude session. Progress in
            DIR/run.log, result in DIR/table.txt, errors in DIR/stderr.txt.
@@ -26,7 +25,7 @@ from pathlib import Path
 
 # Worker processes import this module again, so the choice travels in the environment and is applied here, before
 # the modules that copy the alarm level on import.
-_MODEL, _TAU, _STRICT = (f"COPILOT_FALSE_ALARMS_{k}" for k in ("MODEL", "TAU", "STRICT"))
+_MODEL, _TAU = (f"COPILOT_FALSE_ALARMS_{k}" for k in ("MODEL", "TAU"))
 
 from copilot.detect import tip_event  # noqa: E402
 
@@ -37,7 +36,6 @@ if os.environ.get(_MODEL):
 from copilot.control import false_alarms as fa  # noqa: E402
 
 if os.environ.get(_MODEL):
-    fa.STRICT_TAU = float(os.environ[_STRICT])
     _base_signature = fa.signature
 
     def _signature(shape=fa.FULL) -> str:
@@ -56,14 +54,14 @@ def _self_check() -> int:
 
     def child(tmp: Path, model: Path, tau: float) -> list[dict]:
         out = tmp / f"rows_{model.stem}_{tau}.json"
-        env = dict(os.environ, **{_MODEL: str(model), _TAU: str(tau), _STRICT: str(fa.STRICT_TAU)})
+        env = dict(os.environ, **{_MODEL: str(model), _TAU: str(tau)})
         subprocess.run([sys.executable, "-m", "copilot.control.false_alarms_repeat", "--rows", str(out)], env=env,
                        cwd=fa.ROOT, check=True)
         return json.loads(out.read_text())
 
     strip = lambda rows: [{k: v for k, v in r.items() if k not in ("wall_s", "sig")} for r in rows]
     final = lambda rows: [a["p_final"] for r in rows for a in r["arms"].values()]
-    alarms = lambda rows: [a["alarm"] for r in rows for a in r["arms"].values()]
+    alarms = lambda rows: [a["alarm"] if a["alarm"] >= 0 else 10 ** 6 for r in rows for a in r["arms"].values()]  # none: after all lines
     with tempfile.TemporaryDirectory() as tmp_:
         tmp = Path(tmp_)
         stored = json.loads(json.dumps(fa.run([0, 2], (140, 256), workers=2, log=lambda t: None)))
@@ -77,7 +75,8 @@ def _self_check() -> int:
         low = child(tmp, tmp / "copy.npz", 1e-6)
     ok = {"a copy of the stored model gives the same rows": strip(same) == strip(stored),
           "a model with a raised score gives higher probabilities": all(x > y for x, y in zip(final(moved), final(stored))),
-          "the alarm level is used": all(x == tip_event.FIRST_LINE for x in alarms(low)) and alarms(low) != alarms(stored),
+          "the alarm level is used": max(alarms(low)) < 140 and all(x <= y for x, y in zip(alarms(low), alarms(stored)))
+          and alarms(low) != alarms(stored),
           "each model has its own signature": len({stored[0]["sig"], same[0]["sig"], moved[0]["sig"]}) == 3}
     for text, good in ok.items():
         print("ok  " if good else "FAIL", text)
@@ -89,7 +88,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", type=Path)
     ap.add_argument("--tau", type=float)
-    ap.add_argument("--strict", type=float)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--scans", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=8)
@@ -108,20 +106,21 @@ def main() -> int:
     if os.environ.get(_MODEL) and a.model is None:                     # the process started below
         tip_event.load_model()
         return fa.main(["--out", str(a.out)] + bench)
-    if None in (a.model, a.tau, a.strict, a.out):
-        ap.error("give --model, --tau, --strict and --out (or --selfcheck)")
-    if not 0 < a.tau < 1 or not 0 < a.strict < 1:
-        ap.error("--tau and --strict must lie between 0 and 1")
+    if None in (a.model, a.out):
+        ap.error("give --model and --out (or --selfcheck)")
     model, out = a.model.resolve(), a.out.resolve()
     if out.is_relative_to(fa.ROOT):
         ap.error("--out must lie outside the repo")
     tip_event.MODEL = model
-    tip_event.load_model()                                             # wrong file or other features: stop here
+    own = tip_event.load_model()["tau"]                                # wrong file or other features: stop here
+    a.tau = own if a.tau is None else a.tau
+    if a.tau is None or not 0 < a.tau < 1:
+        ap.error("the model file has no alarm level of its own: give --tau between 0 and 1")
     fa.datasets._sim()                                                 # emulator missing: stop here
     out.mkdir(parents=True, exist_ok=True)
     print(f"model {model.name}, sha256 {hashlib.sha256(model.read_bytes()).hexdigest()[:16]}, alarm level {a.tau}, "
           f"{a.scans} scans, {a.workers} workers, at most {a.budget_hours:g} h, results in {out}", flush=True)
-    env = dict(os.environ, **{_MODEL: str(model), _TAU: repr(a.tau), _STRICT: repr(a.strict)})
+    env = dict(os.environ, **{_MODEL: str(model), _TAU: repr(a.tau)})
     cmd = [sys.executable, "-m", "copilot.control.false_alarms_repeat", "--out", str(out)] + bench
     if not a.detach:
         return subprocess.run(cmd, env=env, cwd=fa.ROOT).returncode

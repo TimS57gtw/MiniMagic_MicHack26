@@ -271,8 +271,9 @@ class EventPlanner:
 
 
 # ----------------------------------------------------------------------------------------------------------
-def real_parts():
-    """(make_estimator, quality, planner) for `run_session(..., blind=True)`."""
+def real_parts(tip_model: str | None = None):
+    """(make_estimator, quality, planner) for `run_session(..., blind=True)`. tip_model: model file of track A's alarm, for
+    example "model_v1.npz" (None: the one in use)."""
     import copilot.official.scoring  # noqa: F401  (sets the BLAS DLL folder on Windows)
     from copilot.doubletip.doubletip import DoubleTip
     from copilot.tracker.tracker import TipTracker
@@ -294,14 +295,14 @@ def real_parts():
             new = () if told else (c.TipEvent(rec.line, f.first_line, "double_tip", f.share, tr.tip, f.tip, SECOND_TIP),)
             return dataclasses.replace(tr, tip=f.tip, tip_confidence=f.share, segment=tr.segment + 1, events=tr.events + new)
 
-    return lambda header: Tracker(), SegmentQuality(), EventPlanner()
+    return lambda header: Tracker(model=tip_model), SegmentQuality(), EventPlanner()
 
 
 # ----------------------------------------------------------------------------------------------------------
 # behaviour over seeds (here, and only here, the true change line is used: for the delay)
 # ----------------------------------------------------------------------------------------------------------
 def _seed_row(job) -> dict:
-    seed, change, min_quality = job
+    seed, change, min_quality, model = job
     from copilot.mcp.runner import run_session
     from copilot.viewer.scan_view import ScanView
 
@@ -309,7 +310,7 @@ def _seed_row(job) -> dict:
     with tempfile.TemporaryDirectory(prefix="copilot_seed_", ignore_cleanup_errors=True) as tmp:
         scene = real_scene(seed=seed, change_line=change)
         for tag, make_world in (("changed", scene), ("fresh", lambda i: scene(1))):
-            run_session(Path(tmp) / tag, make_world, *real_parts(), blind=True, hold_s=0.0, speedup=None,
+            run_session(Path(tmp) / tag, make_world, *real_parts(model), blind=True, hold_s=0.0, speedup=None,
                         goal={"text": "seed table", "min_quality": min_quality})
             v = ScanView.from_log(Path(tmp) / tag / "scan_000.jsonl")
             alarms = [q for i, q in enumerate(v.quality) if q.alarm and not (i and v.quality[i - 1].alarm)]
@@ -338,12 +339,13 @@ def main(argv=None) -> int:
     ap.add_argument("--change-line", type=int, default=200)
     ap.add_argument("--min-quality", type=float, default=0.75)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--tip-model", help="model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     args = ap.parse_args(argv)
     rows = []
     print("seed | first event after the change: line, delay, kind | false events | alarm: line, limited by, grade | tip "
           "at the end nm | fresh tip: events, alarms | lines without number | scan s")
     with ProcessPoolExecutor(args.workers) as pool:
-        for r in pool.map(_seed_row, [(s, args.change_line, args.min_quality) for s in _seeds(args.seeds)]):
+        for r in pool.map(_seed_row, [(s, args.change_line, args.min_quality, args.tip_model) for s in _seeds(args.seeds)]):
             rows.append(r)
             a, f = r["changed"], r["fresh"]
             hit = next((e for e in a["events"] if e[0] >= args.change_line), None)

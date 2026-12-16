@@ -9,7 +9,7 @@
 Needs the Auburn emulator (env AUBURN_ROOT). DIR: outside the repo; `scans.jsonl` (one row per scan, flushed),
 `run.log`, `table.txt`. A restart skips finished scans; rows of other code or settings (the signature) are ignored.
 
-Detector: track A's `TipEventEstimator`, unchanged, at its own alarm level; `STRICT_TAU` is track A's second level.
+Detector: track A's `TipEventEstimator`, unchanged, at the model's one alarm level.
 Every scan is one Auburn surface and one Auburn tip schedule (1024 x 1024, 1 or 5 nm/px), recorded in these arms:
 
   official   the emulator's own output (its descent limit, offsets, tilt, bow, drift, white noise)   (a)
@@ -53,7 +53,6 @@ SEED0, N_MAX = 7_000_000, 100_000
 LIST = "control_false_alarms"
 datasets.LISTS.setdefault(LIST, {"base": SEED0, "n": N_MAX, "classes": (0, 1, 0, 2, 0, 3, 0, 4)})
 FREEZE_LINE = 96
-STRICT_TAU = tip_event.LEVELS[tip_event.MODEL_NAME]["case1"]
 ARMS = ("official", "const", "fixed", "target", "const+", "fixed+", "target+")
 PAIRS = (("official", "const"), ("official", "const+"), ("const", "fixed"), ("const", "target"), ("const+", "fixed+"),
          ("const+", "target+"))
@@ -76,8 +75,7 @@ def detect(trace, retrace, px: float, onset: int) -> dict:
         sigma[y] = est._det._x[4]                         # the detector's own noise estimate of this line
         if rec.events:
             alarm = rec.events[0].line
-    strict = np.flatnonzero(p >= STRICT_TAU)
-    return {"alarm": int(alarm), "alarm_strict": int(strict[0]) if strict.size else -1, "p_final": float(p[-1]),
+    return {"alarm": int(alarm), "p_final": float(p[-1]),
             "p_before_onset": float(p[onset - 1]) if onset > 0 else None, "sigma_nm": float(np.median(sigma)),
             "class": int(np.argmax(rec.class_probs))}
 
@@ -187,7 +185,7 @@ def table(rows, arms=ARMS, pairs=PAIRS) -> str:
     rows = sorted(rows, key=lambda r: r["i"])
     clean, dam = [r for r in rows if r["class"] == 0], [r for r in rows if r["class"]]
     out = []
-    for key, tau in (("alarm", TAU), ("alarm_strict", STRICT_TAU)):
+    for key, tau in (("alarm", TAU),):
         out.append(f"\nalarm level {tau}: {len(clean)} clean scans, {len(dam)} damaged scans")
         out.append(f"{'arm':<10}{'false alarms [95 %]':<26}{'1 nm/px':>9}{'5 nm/px':>9} |{'missed':>7}{'premat.':>8}"
                    f"{'delay':>7}{'cost':>6} |{'p_end clean':>12}{'sigma pm':>10}{'err nm':>8}{'time':>6}")
@@ -265,7 +263,7 @@ def table(rows, arms=ARMS, pairs=PAIRS) -> str:
 def signature(shape=FULL) -> str:
     """Changes with everything a row depends on: this file's recording part, planner, simulator, detector, model."""
     import inspect
-    h = hashlib.sha256(json.dumps([list(shape), SEED0, STRICT_TAU, TAU, list(datasets.LISTS[LIST]["classes"])]).encode())
+    h = hashlib.sha256(json.dumps([list(shape), SEED0, TAU, list(datasets.LISTS[LIST]["classes"])]).encode())
     for f in (detect, record, confounders_of, recordings, run_scan):
         h.update(inspect.getsource(f).encode())
     for name in ("control/speed.py", "sim/afm_sim.py", "sim/world.py", "detect/tip_event.py", "detect/estimator.py",
@@ -397,7 +395,8 @@ def why(n: int, workers: int) -> str:
 
 
 class FrozenPlanner(SpeedPlanner):
-    """Fixed-time planner that holds its plan from line FREEZE_LINE on, before the detector may first alarm (103)."""
+    """Fixed-time planner that holds its plan from line FREEZE_LINE on, before the detector may first alarm (103 for model_v1 and
+    model_v2; a model with a soft warm-up can alarm earlier, so there this no longer holds)."""
 
     def plan(self, line, last):
         if line == FREEZE_LINE:
@@ -483,11 +482,11 @@ def self_check(workers: int) -> int:
     s = datasets.generate(lab)
     det = TipEventDetector({"pixel_size_nm": lab["pixel_size_nm"], "n_columns": s["ideal"].shape[1]})
     p = np.array([det.step(y, s["height_trace"][y], s["height_retrace"][y])[0] for y in range(s["ideal"].shape[0])])
-    first = [int(np.flatnonzero(p >= t)[0]) if (p >= t).any() else -1 for t in (TAU, STRICT_TAU)]
+    first = int(np.flatnonzero(p >= TAU)[0]) if (p >= TAU).any() else -1
     d = detect(s["height_trace"], s["height_retrace"], lab["pixel_size_nm"], lab["onset_line"])
-    report("d", [d["alarm"], d["alarm_strict"]] == first and d["p_final"] == p[-1],
-           f"alarm lines equal the bare detector's on a full official scan (class {lab['degradation_class']}, onset "
-           f"{lab['onset_line']}, alarms {first})")
+    report("d", d["alarm"] == first and d["p_final"] == p[-1],
+           f"the alarm line equals the bare detector's on a full official scan (class {lab['degradation_class']}, onset "
+           f"{lab['onset_line']}, alarm {first})")
 
     # (e) determinism and resume
     whole = run(scans, shape, workers=workers, log=quiet)

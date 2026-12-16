@@ -28,7 +28,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 
 from copilot.contracts import TipMap, TipParams, render_tip
 from copilot.viewer.replay import _font, _levelled
-from copilot.viewer.scan_view import SECOND_TIP
+from copilot.viewer.scan_view import SECOND_TIP, second_tip_event
 from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story,
                                     tip_radius, tip_shown, truth_known)
 from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
@@ -42,7 +42,7 @@ _ALERT, _WARN, _GOOD, _BLUE, _GREY = "#dc3c3d", "#fbb315", "#0a8a1c", "#257de0",
 _HEIGHT = LinearSegmentedColormap.from_list("height", ["#20140b", "#55310f", "#9a5f16", "#d9982f", "#f6d27d", "#fffbe9"])
 _LUT = (_HEIGHT(np.linspace(0, 1, 256)) * 255).astype(np.uint8)
 _TIP_HALF_NM, _TIP_DEPTH_NM = 25.0, 30.0                  # what both tip panels show
-_TWO_TIPS_HALF_NM = 45.0                                  # the same with a second apex: it can lie 36 nm away
+_TWO_TIPS_HALF_NM = 36.0                                  # the same with a second apex, which can lie 36 nm away: centred on both
 _SECOND = "#f08a1d"
 _IMAGE = 590                                             # side of the two scan images
 _RIGHT = 1290                                             # left edge of the right column: tip, quality
@@ -155,7 +155,8 @@ def _tip_picture(tip: TipParams | TipMap, colour: str, w: int, h: int) -> np.nda
     over the main tip: its place and height are measured, its form is not."""
     lobes = [b for b in getattr(tip, "lobes", ()) if b.kind == "apex"]
     half, step = (_TWO_TIPS_HALF_NM, 0.75) if lobes else (_TIP_HALF_NM, 0.5)
-    n = int(half / step)
+    reach = max([max(abs(b.du_nm), abs(b.dv_nm)) for b in lobes], default=0.0)
+    n = int((half + reach / 2) / step)                    # the drawn piece is centred between the apexes
     u = np.arange(-n, n + 1) * step
     uu, vv = np.meshgrid(u, u)
     shapes = [(_tip_shape(replace(tip, lobes=tuple(b for b in tip.lobes if b.kind != "apex")) if lobes else tip, step, n), colour, 1.0)]
@@ -184,8 +185,9 @@ def _tip_picture(tip: TipParams | TipMap, colour: str, w: int, h: int) -> np.nda
             cell = known[:-1, :-1] & known[1:, :-1] & known[:-1, 1:] & known[1:, 1:]
         face[:-1, :-1, 3] = cell * alpha
         ax.plot_surface(uu, vv, z, facecolors=face, rstride=1, cstride=1, linewidth=0, antialiased=False, shade=False, zorder=order + 1)
-    ax.set_xlim(-half, half)
-    ax.set_ylim(-half, half)
+    cx, cy = (-lobes[0].du_nm / 2, -lobes[0].dv_nm / 2) if lobes else (0.0, 0.0)
+    ax.set_xlim(cx - half, cx + half)
+    ax.set_ylim(cy - half, cy + half)
     ax.set_zlim(0, _TIP_DEPTH_NM)
     ax.set_box_aspect((2 * half, 2 * half, _TIP_DEPTH_NM), zoom=1.3)
     ax.view_init(elev=-14, azim=-60)
@@ -399,7 +401,7 @@ class SessionFigure:
         else:
             text = ("Scan simulated. " if is_simulated(view) else "") + "Tip and quality are estimates from the recorded lines"
             if meta.get("tip_picture"):
-                text += f"; tip picture: {meta['tip_picture']}"
+                text += f"; tip picture: {meta['tip_picture']}" if second_tip_event(view) is None else "; two tips: read from the doubled objects"
             text += "; the true tip is not used." if meta.get("truth_access") is False else "."
         lines = self._wrap(text, 13.5, width, 2)
         for k, line in enumerate(lines):
@@ -662,7 +664,8 @@ class SessionFigure:
         zoom = self._zoom_box(a, b, self._rows[0].z, self._rows[last].z)
         for view, k, x in ((a, 0, 40), (b, last, 980)):
             changed = bool(view.events)
-            title = f"Scan {k + 1}: " + (f"tip change detected at line {view.events[-1].line}" if changed else
+            title = f"Scan {k + 1}: " + (("second tip found" if view.events[-1].source == SECOND_TIP else "tip change detected")
+                                          + f" at line {view.events[-1].line}" if changed else
                                          "fresh tip, no tip change detected" if k else "first tip")
             self._text(f"compare_title_{k}", x, 166, title, 20, weight="semibold")
             ax, box = self._image_axes(view, x, 194, 590, 590)
@@ -749,6 +752,9 @@ def truth_frame(session: Session, truth, *, scan: int = 0, limits=None) -> Sessi
                    "removed_nm": image_error_nm(removed.z, truth.surface, first, n)}
         curve = error_curve(view, truth)
         est, nominal = curve["estimate"][first:n], curve["nominal"][first:n]
+        second = second_tip_event(view)                   # before it nothing is claimed: count the estimate from there on
+        if second is not None:
+            est = curve["estimate"][second.line:n]
         numbers |= {"tip_nm": float(np.nanmedian(est)) if np.isfinite(est).any() else math.nan, "tip_nominal_nm": float(np.nanmedian(nominal))}
         pic._text("title", 40, 50, "Check against the truth", 29, weight="bold")
         x = pic._chip("truth", W - 40, 50, "TRUE TIP KNOWN IN SIMULATION ONLY", fill=("white", _ALERT), ink=_INK) - 14
@@ -784,16 +790,17 @@ def truth_frame(session: Session, truth, *, scan: int = 0, limits=None) -> Sessi
         ax.set_axisbelow(True)
         for s in ("top", "right", "left"):
             ax.spines[s].set_visible(False)
-        for k, (name, colour, text, value) in enumerate((("tip_nm", _BLUE, "estimated tip", numbers["tip_nm"]),
-                                                        ("tip_nominal_nm", _GREY, "fresh tip assumed", numbers["tip_nominal_nm"]))):
+        for k, (name, colour, text, value) in enumerate((("tip_nm", _BLUE, "estimated tip, median after the change" if second is None else f"estimated tip, from line {second.line} on", numbers["tip_nm"]),
+                                                        ("tip_nominal_nm", _GREY, "fresh tip assumed, median after the change", numbers["tip_nominal_nm"]))):
             y = 846 + 84 * k
             pic._rule(1450, 1490, y, colour=colour, lw=3.2)
             pic._text(name, 1504, y, "no estimate" if math.isnan(value) else f"{value:.1f} nm", 24, weight="semibold")
-            pic._text("", 1504, y + 32, f"{text}, median after the change", 14.5, colour=_INK2)
+            pic._text("", 1504, y + 32, text, 14.5, colour=_INK2)
         if view.events:
             pic._rule(1450, 1490, 1008, colour=_ALERT, lw=2.2)
-            pic._text("event_note", 1504, 1008, "tip change detected", 14.5, colour=_INK2)
-        pic._text("sources", 40, 1054, "One simulated scan. The scan process, the estimates and the agent never read the true tip or surface.", 13.5,
+            pic._text("event_note", 1504, 1008, "tip change detected" if second is None else "second tip found", 14.5, colour=_INK2)
+        pic._text("sources", 40, 1054, "One simulated scan. The scan process, the estimates and the agent never read the true tip or surface."
+                  + ("" if second is None else " The true second tip has the sharp shape that the check assumes; with a blunter one the error is larger."), 13.5,
                   colour=_INK2)
         pic.fig.canvas.draw()
     pic.numbers = numbers

@@ -256,7 +256,7 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
             rows["noticed"].update(scan=i, line=ev.line, main="Tip change detected", alert=True,
                                    detail=f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}")
             if ev.source == SECOND_TIP:
-                rows["noticed"].update(main="Second tip found", detail=f"Every object appears twice, from about line {ev.onset_line} on. "
+                rows["noticed"].update(main="Second tip found", detail=f"Objects appear twice, from about line {ev.onset_line} on. "
                                        + second_tip_words(ev.tip_after).capitalize())
             rows["decision"].update(scan=None, line=None, main="", detail="", quote="")
         for r in v.commands:                              # replaced below as soon as its hold has begun

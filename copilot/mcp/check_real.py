@@ -28,6 +28,7 @@ from copilot.mcp.runner import RUNNER, SCAN_DEFAULTS, blind_header, blind_record
 CHANGE = SCAN_DEFAULTS["real"]["change_line"]
 MAX_DELAY = 60                          # lines; the demo seed needs 20
 SPEEDUP = 60
+TIP_MODEL: list = [None]                 # model file of the tip alarm (`--tip-model`); None: the one in use
 
 
 async def _scenario(name: str, session: Path, children: list, errlog) -> dict:
@@ -50,7 +51,8 @@ async def _scenario(name: str, session: Path, children: list, errlog) -> dict:
                 return json.loads(texts[0])
 
             await call("set_goal", **GOALS[name])
-            children.append(subprocess.Popen(scan_command(session, "--brain", "real", "--speedup", SPEEDUP, "--hold", 30),
+            children.append(subprocess.Popen(scan_command(session, "--brain", "real", "--speedup", SPEEDUP, "--hold", 30,
+                                                          *(("--tip-model", TIP_MODEL[0]) if TIP_MODEL[0] else ())),
                                              cwd=REPO, stdout=errlog, stderr=errlog))
             with anyio.fail_after(100):
                 while True:
@@ -84,7 +86,7 @@ def _replay(path: Path) -> tuple[dict, int]:
     header = next(r for r in records if isinstance(r, c.ScanHeader))
     by = {kind: {r.line: r for r in records if isinstance(r, kind)}
           for kind in (c.LineRecord, c.TrackerRecord, c.QualityRecord, c.Action)}
-    make_estimator, quality, planner = real_parts()
+    make_estimator, quality, planner = real_parts(TIP_MODEL[0])
     seen = blind_header(header)
     est = make_estimator(seen)
     for part in (est, quality, planner):
@@ -150,7 +152,7 @@ def _trap(folder: Path) -> tuple[dict, str]:
         world.truth = Trap(surface="truth")
         return world
 
-    make_estimator, quality, planner = real_parts()
+    make_estimator, quality, planner = real_parts(TIP_MODEL[0])
 
     def watched_estimator(seen):
         handed.append(seen)
@@ -170,6 +172,54 @@ def _trap(folder: Path) -> tuple[dict, str]:
                 and set(h.meta.get("loop", {})) <= {"setpoint_nm"} for h in headers),
             "no simulator diagnostics": all(set(r.diag) <= {"setpoint_nm"} for r in lines)}, \
         f"80 lines: {len(handed)} objects handed over, of types {', '.join(sorted(k.__name__ for k in kinds))}"
+
+
+def _check_second_tip(check: _Check, folder: Path) -> None:
+    """The scene with a double tip: one report, nothing on the fresh tip, and what follows from it."""
+    from copilot.mcp.real import double_tip, real_parts, real_scene
+    from copilot.viewer.check_session import text_problems
+    from copilot.viewer.scan_view import SECOND_TIP, ScanView
+    from copilot.viewer.session import Session as Shown
+    from copilot.viewer.session_figure import SessionFigure, truth_frame
+    from copilot.viewer.tip_compare import TipRemover, image_error_nm, tip_error_nm, write_truth
+
+    make = real_scene(seed=0, tip_after=double_tip(0))
+    for i, name in ((0, "double"), (1, "fresh")):
+        run_session(folder / name, lambda _: make(i), *real_parts(TIP_MODEL[0]), blind=True, hold_s=0.0, speedup=None, decide_after=64,
+                    goal={"text": "self-check", "min_quality": 0.75})
+    v, fresh = (ScanView.from_log(folder / name / "scan_000.jsonl") for name in ("double", "fresh"))
+    tips, surface = make.truth(0)
+    truth = write_truth(folder / "double" / "truth_000.json", tips, surface)
+    ours = [e for e in v.events if e.source == SECOND_TIP]
+    line, first = (ours[0].line, ours[0].onset_line) if ours else (511, 511)
+    held = [r for r in v.commands if r.kind == "hold" and any("double_tip" in x for x in r.args["reasons"])]
+    graded = next((q for q in v.quality if q.line >= line and q.tip is not None), None)
+    error, nominal = (tip_error_nm(t, tips[-1], 1.0, truth.depth_nm) for t in (v.tips[-1], c.NOMINAL_TIP))
+    remover, grown = TipRemover(), ScanView()             # as the viewer does it: line by line
+    from copilot.log import read_log
+    for r in read_log(folder / "double" / "scan_000.jsonl"):
+        grown.update([r])
+        if isinstance(r, c.QualityRecord) and r.line % 8 == 7:
+            image = remover.update(grown)
+    ok = np.allclose(image, TipRemover().update(v), equal_nan=True)
+    bare = ScanView()
+    bare.update([v.header])
+    bare.height_trace[:], bare.lines_done, bare.tips = v.height_trace, v.lines_done, [c.NOMINAL_TIP] * v.lines_done
+    got, without = (image_error_nm(z, surface, CHANGE, 512) for z in (image, TipRemover().update(bare)))
+    shown, pic = Shown.load(folder / "double"), SessionFigure()
+    pic.draw(shown)
+    page = truth_frame(shown, truth)
+    problems = text_problems(pic) + text_problems(page)
+    replayed, n = _replay(folder / "double" / "scan_000.jsonl")
+    check("second tip", {
+        "reported once, after the change": len(ours) == 1 and line > CHANGE, "dated back": CHANGE <= first <= line,
+        "nothing on the fresh tip": not any(e.source == SECOND_TIP for e in fresh.events), "the scan holds for it": len(held) == 1,
+        "tip better than the fresh one": error < 0.2 * nominal, "graded": graded is not None and graded.tip < 0.75,
+        "image better than with the fresh tip": got < 0.8 * without, "line by line as all at once": ok,
+        "on screen": "tip_second" in pic.texts and pic.texts["noticed_main"] == "Second tip found", "layout": not problems,
+        **{f"{k} repeated from the log": x for k, x in replayed.items()}},
+        f"change at line {CHANGE}, reported at {line}, dated {first}, held before line {held[0].line if held else None}; tip error {error:.2f} nm, fresh tip "
+        f"{nominal:.2f}; image error {got:.2f} nm, fresh tip removed {without:.2f}" + (f" ({problems[0]})" if problems else ""))
 
 
 def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
@@ -269,8 +319,10 @@ def _check_withheld(check: _Check) -> None:
         f"{k} {'none' if q.tip is None else format(q.tip, '.2f')}" for k, q in seen.items()))
 
 
-def selfcheck_real() -> int:
+def selfcheck_real(tip_model: str | None = None) -> int:
     import anyio
+
+    TIP_MODEL[0] = tip_model
 
     import copilot.official.scoring  # noqa: F401  (sets the BLAS DLL folder on Windows)
 
@@ -283,6 +335,7 @@ def selfcheck_real() -> int:
             try:
                 check("trap", *_trap(Path(tmp) / "trap"))
                 _check_withheld(check)
+                _check_second_tip(check, Path(tmp) / "second")
                 for name in GOALS:
                     session = Path(tmp) / name
                     session.mkdir()

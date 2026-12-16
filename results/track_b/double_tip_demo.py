@@ -1,12 +1,12 @@
 """The second-tip check inside the whole demo chain (tracker, speed planner, quality, live tip maps), no agent.
 
-    conda run -n microhack python results/track_b/double_tip_demo.py 400 424 > results/track_b/double_tip_demo_400_423.txt
+    conda run -n microhack python results/track_b/double_tip_demo.py 400 424 model_v1.npz > results/track_b/double_tip_demo_400_423.txt
 
 Three scans per seed on the demo surface, change at line 200 of 512: second apex (`real.double_tip`), blunt tip (15 nm), no change.
 Image error after the change: `tip_compare.image_error_nm`, lines 200-511, nm, by the viewer's rule (`TipRemover`): as recorded,
 fresh tip removed from all lines, network maps removed (as before the check existed), tip of the second-tip check removed
 from its first doubled line on (what the viewer shows), true tip removed. Tip error: `tip_error_nm` at the last line.
-Grade: track Q's tip grade at the end, with the estimated and with the true tip. The alarm is that of COPILOT_TIP_MODEL.
+Grade: track Q's tip grade at the end, with the estimated and with the true tip. Third argument: model file of track A's tip alarm.
 Simulation only. Medians [quartiles]. Seeds 400-423 are the final test seeds of the check; nothing was tuned on them here.
 """
 import sys
@@ -20,7 +20,7 @@ KINDS, CHANGE, N = ("double", "blunt", "none"), 200, 512
 
 
 def job(a):
-    kind, seed = a
+    kind, seed, model = a
     import torch; torch.set_num_threads(2)
     from copilot.learned.tip_map import LiveTipMap
     from copilot.mcp.real import _REFERENCE, double_tip, real_parts, real_scene, spike_surface
@@ -33,7 +33,7 @@ def job(a):
     i = 1 if kind == "none" else 0
     tips, s = make.truth(i)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        run_session(tmp, lambda _: make(i), *real_parts(), blind=True, hold_s=0.0, speedup=None, tip_maps=LiveTipMap(),
+        run_session(tmp, lambda _: make(i), *real_parts(model), blind=True, hold_s=0.0, speedup=None, tip_maps=LiveTipMap(),
                     goal={"text": "bench", "min_quality": 0.75})
         v = ScanView.from_log(Path(tmp) / "scan_000.jsonl")
     ev = second_tip_event(v)
@@ -57,12 +57,11 @@ def job(a):
 
 
 if __name__ == "__main__":
-    from copilot.detect.tip_event import MODEL_NAME
     seeds = range(int(sys.argv[1]), int(sys.argv[2]))
-    with ProcessPoolExecutor(6) as p: rows = list(p.map(job, [(k, s) for k in KINDS for s in seeds]))
+    with ProcessPoolExecutor(6) as p: rows = list(p.map(job, [(k, s, sys.argv[3]) for k in KINDS for s in seeds]))
     q = lambda x: "{1:.2f} [{0:.2f}, {2:.2f}]".format(*np.percentile(x, [25, 50, 75])) if len(x) else "-"
     m = lambda x: f"{np.median(x):g} ({min(x)} to {max(x)})" if len(x) else "-"
-    print(f"tip alarm: {MODEL_NAME}")
+    print(f"tip alarm: {sys.argv[3]}")
     for k in KINDS:
         z = [r for r in rows if r["kind"] == k]; hit = [r for r in z if r["found"] is not None]
         print(f"\n{k}, {len(z)} scans: second tip reported in {len(hit)}, before line {CHANGE} in {sum(r['found'] < CHANGE for r in hit)}; tip alarm of track A "
