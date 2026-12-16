@@ -75,8 +75,8 @@ short form in step with wording changes of the users. Their decisions: repeat sc
 **3. Answered by the user on PC Nick, 2026-12-16** ("yes to all 3", read as the first three open questions of this list):
 wording of the short form approved; images and file names of the Nanosurf data may be shown publicly; `line_level.py` may be
 published. This replaces the older "leave out" and "open" remarks on these points further down this page. Nothing is on the
-allowlist yet. **Still open:** whether graphite gets a sentence (clearance for images and numbers is given, the result is
-weak); the user wants it revisited with `Hack_Supervisor`, asked 2026-12-16. Do not add it until the user decides.
+allowlist yet. **Graphite is left out of the text** (user, 2026-12-16, after the supervisor's view): the existing scans show no
+reliable link between noise grade and scan speed, and the lag grade is not usable on lattice scans.
 
 **4. Do not:** publish anything (the users do it at the end, as a copy with fresh history); add graphite; move the benches
 out of the package (later, before publishing); change the band edges in `repeat.py` (would change reported numbers).
