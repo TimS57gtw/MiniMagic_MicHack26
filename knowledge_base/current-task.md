@@ -1,11 +1,32 @@
 # Current task
 
-Updated: 2026-12-16T14:45:00+01:00
+Updated: 2026-12-16T21:15:00+01:00
 
-## State at 12:50 on Wednesday 2026-12-16: supervisor handoff, consolidation pending
-**Start here:** [supervisor handoff before clearing](sessions/2026-12-16-125000-pc-tim-supervisor-before-clear.md)
-(initial command for the successor, state of the must-haves, users' decisions, open questions). The sections below this
-block are older (morning) and partly superseded.
+## State at 21:15 on Wednesday 2026-12-16: consolidation done, development until Thursday 08:00
+**Start here:** [supervisor checkpoint of the evening](sessions/2026-12-16-211500-pc-tim-supervisor-consolidation-evening.md)
+(all decisions of the users' grilling, results per track, publishing, handoff). Everything below this block is older.
+
+- **No freeze:** development and runs until Thursday 2026-12-17 08:00. Thursday: final recordings by 08:00, video cut by
+  11:00, voiceover until 12:00, report and public repository in the afternoon, submission in the evening. One repository,
+  two submission forms (3.10 and 1.12).
+- **Style (users):** show what works; limits are phrased as findings; nothing negative in the video.
+- **3.10:** alarm safe against the organisers' default level, official val table rerun by the supervisor, unchanged;
+  organisers' command `python -m copilot.detect.blind` ([guide](../copilot/detect/README.md)).
+- **1.12:** texts approved in `results/track_q/writeup_1_12_draft.md`; tuning loop with the score as reward (1.40 / 2.78 /
+  2.29 times faster at equal error, rerun by the supervisor); one-file report page; contact rule from recorded signals.
+- **Double tip:** physics agreed (maximum rule); network places the second apex where it is observable (t7: 43 %, 81 % at
+  5 nm pixels); map route failed the fair test (t10: 2 %); t11 (1 nm view) runs on PC 3 until Thursday 06:30.
+- **Agent:** five upgrades built; judgement test 30 / 36 of 36 against 24 to 30 for a fixed rule; recordings `g1_double`,
+  `g1_lopsided` on PC Nick; video decisions in session `GrillMe_New` (plan to come as
+  `plans/2026-12-17-video-plan.md`).
+- **Publishing:** filtered copy with history, [ADR-0004](decisions/0004-public-repo-filtered-copy-with-history.md);
+  script `publish/make_public_copy.py`, README draft `publish/README_public.md`; the push is the users'.
+- **Next concrete action:** Thursday 06:30 track T's t11 result against track B's gate; by 08:00 the tracks' half-page
+  texts and public file lists; the supervisor assembles the first draft of the 2-page report.
+
+## State at 12:50 on Wednesday 2026-12-16 (superseded by the block above)
+**Then:** [supervisor handoff before clearing](sessions/2026-12-16-125000-pc-tim-supervisor-before-clear.md)
+(initial command for the successor, state of the must-haves, users' decisions, open questions).
 
 - **Final tip alarm:** `copilot/detect/model_v3.npz` (N1, one level 0.8743 in the file), accepted by the users. Official
   table done and rerun by the supervisor (`python -m copilot.detect.submission`: missed 5, premature 4, F1 0.696, radius
