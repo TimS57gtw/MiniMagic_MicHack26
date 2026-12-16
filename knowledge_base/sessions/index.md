@@ -17,3 +17,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-15-214500 PC 3, track T: fair evaluation, dense tip model, two overnight runs](2026-12-15-214500-pc3-track-t-fair-eval-dense.md)
 - [2026-12-15-224724 PC Nick, track Q: quality score, structure against noise, handover](2026-12-15-224724-pc-nick-track-q-handover.md)
 - [2026-12-15-231500 PC Nick, track B: all packages but B4, 1000-scan result, handover](2026-12-15-231500-pc-nick-track-b-handover.md)
+- [2026-12-16-044500 PC Tim, supervisor: autonomous night, retrained alarm not adopted, night report](2026-12-16-044500-pc-tim-supervisor-night.md)

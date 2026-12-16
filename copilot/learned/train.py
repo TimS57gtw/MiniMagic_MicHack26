@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, Dataset, RandomSampler
+from torch.utils.data import DataLoader, Dataset, RandomSampler, WeightedRandomSampler
 
 from copilot.contracts import NOMINAL_TIP
 from copilot.learned import data
@@ -74,6 +74,54 @@ class Windows(Dataset):
         state = dict(self.__dict__)
         state["_maps"] = {}
         return state
+
+
+DOUBLE = 3                  # Auburn class index of the double tip
+
+
+def double_tip_visible(meta: dict) -> np.ndarray:
+    """Proxy: can the second apex of a double-tip window be seen in its newest stripe? It must reach the surface
+    (reachable relief above its recess + 0.3 nm) and enough lines must have passed since the onset to cover its
+    slow-axis offset |dv| (a lobe pointing at rows not yet scanned shows only |dv| lines later; critique)."""
+    lobe = meta["tip"][:, 4:12]                       # first packed lobe: present, du, dv, recess, ...
+    since = (meta["line"] - meta["onset"]) * meta["pixel"]
+    return ((meta["cls"] == DOUBLE) & (lobe[:, 0] > 0.5) & (meta["relief"] > lobe[:, 3] + 0.3)
+            & (since >= np.abs(lobe[:, 2])))
+
+
+def mix_weights(meta: dict, double_share: float | None):
+    """Per-window sampling weights so that double tips make up `double_share` of the windows with a changed tip,
+    by raising the weight of the double-tip windows whose second apex is visible (proxy above); all other windows
+    keep weight 1, nothing is dropped. Returns (weights or None, mix summary)."""
+    changed = meta["cls"] > 0
+    dbl = meta["cls"] == DOUBLE
+    vis = double_tip_visible(meta)
+    n_other, n_vis, n_hid = int((changed & ~dbl).sum()), int(vis.sum()), int((dbl & ~vis).sum())
+    before = float((n_vis + n_hid) / max(changed.sum(), 1))
+    summary = {"windows": int(len(changed)), "changed": int(changed.sum()), "double": n_vis + n_hid,
+               "double_visible": n_vis, "double_share_before": round(before, 4)}
+    if not double_share:
+        return None, summary
+    a = max(1.0, (double_share * n_other / (1 - double_share) - n_hid) / max(n_vis, 1))
+    w = np.ones(len(changed))
+    w[vis] = a
+    after = (a * n_vis + n_hid) / (a * n_vis + n_hid + n_other)
+    summary.update(weight_visible_double=round(a, 3), double_share_after=round(after, 4),
+                   visible_double_share_after=round(a * n_vis / (a * n_vis + n_hid + n_other), 4))
+    return w, summary
+
+
+def load_init(path, dev, tries: int = 20, wait_s: float = 30.0):
+    """Model weights of another run's checkpoint as a start point. Retries: a checkpoint another run is writing
+    (torch.save is not atomic) can fail to load for a moment."""
+    for k in range(tries):
+        try:
+            return torch.load(path, map_location=dev, weights_only=False)["model"]
+        except Exception as e:                          # noqa: BLE001 - any read failure: wait and retry
+            if k == tries - 1:
+                raise
+            print(f"init checkpoint not readable yet ({type(e).__name__}); retry in {wait_s:.0f} s", flush=True)
+            time.sleep(wait_s)
 
 
 def losses(out, tip, relief, pixel, cls, radius, tau):
@@ -137,12 +185,13 @@ def evaluate(net, loader, dev) -> dict:
 
 def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 32, lr: float = 3e-4,
           eval_interval: int = 2000, workers: int = 6, folder=None, runs: Path | None = None,
-          seed: int = 0, quiet: bool = False, model: str = "lobes", union_train: bool = False) -> dict:
+          seed: int = 0, quiet: bool = False, model: str = "lobes", union_train: bool = False,
+          double_share: float | None = None, init=None) -> dict:
     """Train or resume run `name`; return the last evaluation record."""
     run = Path(runs or RUNS) / name
     run.mkdir(parents=True, exist_ok=True)
     cfg = {"steps": steps, "batch": batch, "lr": lr, "eval_interval": eval_interval, "seed": seed, "model": model,
-           "union_train": union_train,
+           "union_train": union_train, "double_share": double_share, "init": str(init) if init else None,
            "train_lists": TRAIN_LISTS, "eval_lists": EVAL_LISTS, "data": str(folder or data.OUT)}
     cfg["shards"] = {n: sorted({str(p.parent) for p in data.shards([n], folder, union=union_train and n in TRAIN_LISTS)})
                      for n in (*TRAIN_LISTS, *EVAL_LISTS)}
@@ -164,6 +213,10 @@ def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 3
         step, best = ck["step"], ck["best"]
         if not quiet:
             print(f"resumed {name} at step {step}", flush=True)
+    elif init:
+        net.load_state_dict(load_init(init, dev))
+        if not quiet:
+            print(f"{name}: model weights from {init}", flush=True)
     eval_paths = data.shards(EVAL_LISTS, folder)
     if not eval_paths:
         raise FileNotFoundError("no tune shards; build them first: python -m copilot.learned.data tune")
@@ -179,8 +232,13 @@ def train(name: str, *, hours: float = 8.0, steps: int = 200_000, batch: int = 3
             raise FileNotFoundError("no train shards; build them first: python -m copilot.learned.data train")
         train_set = Windows(train_paths)
         n = min(eval_interval, steps - step)
-        loader = DataLoader(train_set, batch_size=batch, num_workers=workers, drop_last=True,
-                            sampler=RandomSampler(train_set, replacement=True, num_samples=n * batch, generator=gen),
+        weights, mix = mix_weights(train_set.meta, double_share)
+        if "mix" not in cfg:
+            cfg["mix"] = mix
+            (run / "config.json").write_text(json.dumps(cfg, indent=1))
+        sampler = (RandomSampler(train_set, replacement=True, num_samples=n * batch, generator=gen) if weights is None
+                   else WeightedRandomSampler(weights, num_samples=n * batch, replacement=True, generator=gen))
+        loader = DataLoader(train_set, batch_size=batch, num_workers=workers, drop_last=True, sampler=sampler,
                             pin_memory=dev.type == "cuda", persistent_workers=False)
         t0, sums, count = time.time(), {}, 0
         for x, tip, relief, pixel, cls, radius in loader:
@@ -262,6 +320,17 @@ def _self_check() -> None:
         assert [p.parent.name for p in data.shards(["tune"], f"{tmp / 'w'},{tmp / 'w2'}", union=True)] == ["w", "w2"]
         assert data.shards(["tune"], [tmp / "w2", tmp / "w"])[0].parent.name == "w"
         print("ok   several data folders: each list comes from the last folder that has it")
+        # double-tip weighting and a warm start from another run's weights
+        m = data.load_meta(data.shards(["train"], tmp / "w"))
+        w, mix = mix_weights(m, 0.33)
+        if mix["double_visible"]:
+            assert abs(mix["double_share_after"] - 0.33) < 0.02 or mix["weight_visible_double"] == 1.0, mix
+        r4 = train("d2", steps=60, batch=8, lr=1e-3, eval_interval=60, workers=0, folder=tmp / "w", runs=tmp / "runs",
+                   quiet=True, model="dense", double_share=0.33, init=tmp / "runs" / "d" / "best.pt")
+        cfg4 = json.loads((tmp / "runs" / "d2" / "config.json").read_text())
+        assert cfg4["mix"]["double_share_before"] == mix["double_share_before"] and cfg4["init"]
+        print(f"ok   double-tip weighting: {mix}; warm start from another run's best.pt trains "
+              f"(eval {r4['eval']['union_nm']:.2f} nm)")
     print("all checks passed")
 
 
@@ -278,10 +347,19 @@ if __name__ == "__main__":
         ap.add_argument("--model", default="lobes", choices=("lobes", "dense"))
         ap.add_argument("--union-train", action="store_true", help="train lists from every --data folder that has "
                         "them (e.g. both versions of the sparse scenes); evaluation lists still from the last one")
+        ap.add_argument("--double-share", type=float, default=None, help="share of double tips among the windows "
+                        "with a changed tip, reached by weighting visible double-tip windows (e.g. 0.33)")
+        ap.add_argument("--init", default=None, help="checkpoint whose model weights start a new run")
+        ap.add_argument("--until", default=None, help="end time YYYY-MM-DDTHH:MM (local); overrides --hours")
         ap.add_argument("--data", default=None, help="window folders, comma-separated; per list the last folder "
                         "that has it wins (default <data>/learned/windows)")
         a = ap.parse_args()
+        if a.until:
+            import datetime as _dt
+            a.hours = max(0.05, (_dt.datetime.fromisoformat(a.until) - _dt.datetime.now()).total_seconds() / 3600)
+            print(f"time budget {a.hours:.2f} h (until {a.until})", flush=True)
         train(a.name, hours=a.hours, steps=a.steps, batch=a.batch, lr=a.lr, workers=a.workers,
-              eval_interval=a.eval_interval, folder=a.data, model=a.model, union_train=a.union_train)
+              eval_interval=a.eval_interval, folder=a.data, model=a.model, union_train=a.union_train,
+              double_share=a.double_share, init=a.init)
     else:
         _self_check()

@@ -526,9 +526,136 @@ request).
   fix: average, do not read single lines. Seeds 400-423, 24 scans per damage, 512 lines, change at 200: fracture event
   22, debris 24, **double tip 1**. Cause not checked by track B. Ours for comparison (tau 0.886, valid alarms): val 5 of
   10, `tune` 80 of 120, `tune_sparse` 16 of 120, so double tips on sparse scenes are weak in the official simulator too.
-- **Waiting for the user (evening of 2026-12-15):** robustness retraining tonight (varied noise, track B's loop; the
-  supervisor recommends a quick check of the two suspected causes first); tracker fixes (kind read later, validity
-  limit, gradual blunting). Nothing started.
+- **User decisions 2026-12-15 22:00** (via `Hack_Supervisor`): retrain the detector tonight on PC Tim on mixed scans
+  (varied noise, track B's loop, double tips more frequent), official numbers as the check; `model_v1.npz` stays the
+  answer under the organisers' constraints. Cheap test: recognise the scene type first and treat it accordingly.
+  Use abruptness and trace against retrace; classical ghost check for double tips. Cut from the scope: naming the kind
+  (track T's task; delayed kind not built), separating two close changes, rescans, rebuilding the fresh tip from the
+  first 100 lines. Seeds reserved by track B, never for training or tuning: 7,000,000-7,099,999 and 400-423 of
+  `results/track_b/damage_kinds.py`.
+- **Night job running since 2026-12-15 22:30 on PC Tim** (detached process 79120, commit 0084f37; log and results in
+  `../HackathonNSF_ext/copilot_data/d2/`: `d2.log`, `verdict1.json`, `verdict1.md`, `summary.md`). Restart or resume:
+  `F:/Anaconda/envs/microhack/python.exe results/track_a/d2_mixed.py --detach --hours 6 --second-hours 2.5 --workers 8`.
+  24,800 new scans (16,000 fitting, 3,200 choosing, 2,400 clean for the level, 3,200 final) from four recorders: official, official
+  with wider noise, track B's loop, loop with official confounders. Candidates: A mixed, B double tips weighted x2, C 600
+  trees. Rule fixed before any result: mean latency cost on `tune` and on `tune_sparse` at most 5 % worse than
+  model_v1's, at the pooled level and at the level from official clean scans only; among those the lowest mean cost on
+  the mixed choosing list; otherwise keep model_v1. Val once, as a check. A winner is copied to
+  `copilot/detect/model_v2.npz`; the session commits it. Track B uses the pooled level. Expected verdict about 01:00-01:30 (estimate).
+  Second stage `results/track_a/d4_second.py` (being written) follows by itself. Until the chain ends, do not change or
+  pull changes to `copilot/detect`, `features`, `official`, `sim`, `control` or the `d2`/`n1`/`e1` scripts.
+- **Rules for the night from the users' grilling** (via `Hack_Supervisor`, 2026-12-15 late evening): a second retraining with
+  extra inputs (sudden jump, scene numbers, double image if its test passes) is approved, but only after the verdict
+  of the first is on this page; the chain runs detached, with time limit and restart; tag `official-v1` on 9acf10e,
+  `model_v1.npz` never overwritten; first verdict wanted about 05:00, then track B repeats its false-alarm test only if
+  there is a winner. Trace against retrace: no further work unless told. Code freeze Thu 2026-12-17 12:00, submission Fri
+  2026-12-18 05:59 German time; the official tip-alarm table is must-have number one.
+- **Adoption rule of the users for "our best"** (2026-12-15 night, applied by `Hack_Supervisor`): on fresh scans the new alarm
+  misses no more than the stored one beyond chance, false alarms on our own simulator clearly lower (about 29 % now,
+  target below 10 %), delay not worse; unclear = the stored one stays; val never chooses. The chain's own selection
+  rule differs, so after the verdict run `F:/Anaconda/envs/microhack/python.exe results/track_a/d5_adoption.py` (seconds; writes
+  `d5_adoption.md` and `.png` into `d2/`; criteria fixed before any result).
+- **Verdict of the first retraining** (inserted below by the night job; empty = not finished)
+  <!-- d2-verdict-1 -->
+  **Winner model C** (retraining 1 of the night job, 2026-12-16 00:15, PC Tim; `results/track_a/d2_mixed.py`, tables
+  `../HackathonNSF_ext/copilot_data/d2/summary.md`, numbers `../HackathonNSF_ext/copilot_data/d2/verdict1.json`).
+  Model file `copilot/detect/model_v2.npz`, sha256
+  `e54ffa7a55652f8a74082848b5ec4a610a4698190374c412f9b05bbd90552ed4`, 715372 bytes, commit: 3ee8626.
+  Alarm levels to use: track B's loop (common level: official and mixed clean scans, one half each): **0.88835**;
+  official scans, case 1: **0.937**; official scans, case 2: **0.87**.
+  Settings: double-tip weight 1, 600 detection trees, features v1.
+  Mean latency cost on `tune` / `tune_sparse` / mixed choosing list, each model at its own common level (5 % false
+  alarms, official and mixed clean scans one half each): model_v1 153.7 / 304.6 / 267.7; model A 134.5 / 287.5 /
+  241.9; model B 146.5 / 302.9 / 255.4; model C 123.6 / 272.9 / 224.2. Qualifying at both levels: A, C (common
+  level: A, B, C; level from official clean scans: A, C). Rule changed on 2026-12-15, before any result existed: the
+  5 % cost condition on `tune` and on `tune_sparse` must hold at both levels, the common one and the one set from
+  official clean scans only.
+  Official val as a check, offline path: case 1 not worse, case 2 not worse ("worse" = missed or mean latency above
+  the range of the six refits of n1).
+
+  | Number | model_v1 | model C |
+  | --- | --- | --- |
+  | common level: level | 0.94185 | 0.88835 |
+  | common level: mixed final list, false alarms % (official, official_wide, loop, loop_conf) | 2.0 / 3.8 / 14.4 / 6.5 | 5.0 / 3.4 / 5.6 / 5.0 |
+  | common level: mixed final list, missed of damaged; of double tips | 817 of 2000; 509 of 800 | 670 of 2000; 456 of 800 |
+  | case 1: level | 0.971 | 0.937 |
+  | case 1: val FAR; missed / premature of 40 | 0.20; 11 / 1 | 0.20; 8 / 1 |
+  | case 1: val latency median / mean; macro-F1 | 53.0 / 152.2; 0.626 | 36.5 / 130.9; 0.635 |
+  | case 1: mixed final list, false alarms % (official, official_wide, loop, loop_conf) | 1.0 / 2.1 / 8.8 / 3.1 | 1.7 / 1.0 / 1.4 / 2.2 |
+  | case 1: mixed final list, missed of damaged; of double tips | 964 of 2000; 569 of 800 | 786 of 2000; 507 of 800 |
+  | case 2: level | 0.886 | 0.87 |
+  | case 2: val FAR; missed / premature of 40 | 0.20; 7 / 2 | 0.20; 6 / 2 |
+  | case 2: val latency median / mean; macro-F1 | 35.0 / 138.1; 0.639 | 22.5 / 121.9; 0.631 |
+  | case 2: mixed final list, false alarms % (official, official_wide, loop, loop_conf) | 6.0 / 10.3 / 26.0 / 14.6 | 6.3 / 5.1 / 7.7 / 6.2 |
+  | case 2: mixed final list, missed of damaged; of double tips | 654 of 2000; 430 of 800 | 621 of 2000; 425 of 800 |
+- **Users' adoption rule applied (2026-12-16 01:15): not adopted, the stored alarm (0.886) stays "our best".**
+  Model C at 0.88835 against the stored alarm at 0.886, 3200 fresh scans (`d2/d5_adoption.md`, `.png`): false alarms
+  on track B's loop 26.0 -> 5.6 %, mean delay cost there 286 -> 256 lines, but missed there 33.9 -> 39.5 %
+  (p = 0.001), so the condition on misses fails. Organisers' simulator: no difference beyond chance (false alarms
+  6.0 / 5.0 %, missed 30.1 / 29.5 %). The second fresh list (14 million seeds, `results/track_a/d5_second_list.py`,
+  written after the verdict) confirms it: loop missed 24.7 -> 32.4 %, false alarms 28.7 -> 7.7 %.
+  - Lower level 0.87 for model C (exploratory): passes on the first list (loop missed 35.2 %, false alarms 7.7 %), not
+    on the second (missed 24.7 -> 29.5 %, p = 0.009; false alarms 10.8 %). No way round the rule.
+  - Detector alone, both at their own pooled level (stored 0.94185): model C is better. Loop false alarms 14.4 -> 5.6 %
+    and delay 303 -> 256; misses on the other three recorders lower by 5 to 15 points, on the loop not beyond chance;
+    worse only in false alarms on official scans (2.0 -> 5.0 %).
+  - The open choice is a trade for the users: about 20 fewer false alarms per 100 clean loop scans for about 6 to 8 more
+    missed per 100 damaged ones.
+  - Why track B's run shows no extra misses (exploratory split, `results/track_a/d6_loop_misses.py`, `d2/d6_loop_misses.md`,
+    996 damaged loop scans): 56 of the net 66 extra misses lie on sparse samples (177 -> 233 of 397, p < 0.001), which track B's
+    run does not contain; on dense ones 116 -> 126 of 599 (p 0.32), nearest to its settings 35 -> 32 of 160. Of the 109 scans
+    only model C misses, 44 had a false alarm of the stored detector before the damage, which counts as "not missed".
+- **Second retraining (sudden-jump and scene inputs), 2026-12-16 00:37: rejected.** No candidate met the selection
+  rule; best was C2 with mean cost 129.6 / 276.7 / 232.6 against 123.6 / 272.9 / 224.2 of model C (`d2/verdict2.md`).
+  The night job has ended (code 0, 2.1 h).
+- **Real SimuScan scenes cannot be generated with what we have:** the organisers' package holds neither the images nor
+  the loader. SimuScan.exe is on Zenodo (doi 10.5281/zenodo.17957102, 139 MB, non-commercial academic use), not downloaded,
+  users' decision; the authors' image set (10.5281/zenodo.17037229) is deleted. Substitute: `results/track_a/f1_clean_blobs.py`,
+  fresh clean scans of our `sparse_blobs` through the official simulator, seeds 8,000,000+ (reserved).
+  Result for `model_v1` on 1000 scans (2026-12-15, PC Tim): tau 0.886: 63 alarm = 6.3 % [5.0, 8.0] (1 nm/px 2.6 %,
+  5 nm/px 10.0 %); tau 0.971: 6 = 0.6 % [0.3, 1.3] (0.2 % / 1.0 %). Limit: the two official clean bacteria scans of val alarm
+  at both levels, so the imitation is easier than the real scenes; this is not a proof of 5 % on them.
+- **Why clean scans of track B's loop alarm: both suspected causes hold** (2026-12-15 about 22:20, PC Tim;
+  `python -m copilot.control.false_alarms --why --scans 192`, log `../HackathonNSF_ext/copilot_data/d1_why.log`; 96
+  clean scans, tau 0.886, alarms at 1 / 5 nm/px of 48 each): official 2 / 0; official motion with the loop's low noise
+  12 / 4; loop with its own noise 11 / 17; loop with the official noise and background 2 / 10. So low noise explains
+  the 1 nm/px alarms, and at 5 nm/px the loop itself (not only its noise) adds most.
+- **Line number as a prior: real, but removing it does not help** (2026-12-15, PC Tim; `results/track_a/e1_flat_prior.py`,
+  log `../HackathonNSF_ext/copilot_data/e1.log`). Idea from the advisor round: the label "damaged so far" gets more frequent
+  with the line number, so the trees score late lines higher (clean scans: median final p about 0.5, about 0.04 with y
+  held at 110). Refits on row phases 0 / 3, level at 5 % false alarms over 2250 held-back clean scans, missed of 480:
+
+  | variant | `tune` | `tune_sparse` | mean cost `tune` | mean cost `tune_sparse` |
+  |---|---|---|---|---|
+  | as stored | 60 / 63 | 203 / 208 | 133 / 137 | 285 / 287 |
+  | labels balanced per 64 lines | 78 / 71 | 217 / 210 | 136 / 132 | 281 / 277 |
+  | y and n_info hidden | 71 / 69 | 208 / 208 | 138 / 137 | 278 / 279 |
+  | both | 73 / 73 | 221 / 213 | 131 / 132 | 284 / 287 |
+
+  Pass mark set beforehand (missed <= 53 and <= 188 in both phases) not reached: not built. Val not looked at.
+- **Scene type first, with its own alarm level: no gain, not built** (2026-12-15, PC Tim;
+  `results/track_a/e2_scene_level.py`, stored scores, val not looked at). Scenes described by 11 numbers from lines
+  1-102, grouped into 2, 4 or 8 groups by a shallow tree on held-back clean scans, one level per group at 5 % false
+  alarms in total. One level: missed 60 (`tune`) / 204 (`tune_sparse`); 2 to 8 levels: 66-67 / 203-213. Even when the
+  share of false alarms per group is chosen on the tune lists themselves: 62-70 / 202-205. Pass mark (more than 8
+  fewer misses on `tune`) not reached. The three clean image-based scans of official train land in the strict group
+  (level 0.91-0.93), but the one at 0.970 still alarms. Reading (inference): clean and missed damaged scans overlap
+  within the same kind of scene, so the level is not what limits us; the evidence is. Tested: a different level per
+  scene type. Not tested: separate trees per scene type.
+- **Classical double-tip check ("the image appears twice"): rejected** (2026-12-15, PC Tim; `results/track_a/e3_twin_tops.py eval`,
+  cache `../HackathonNSF_ext/copilot_data/e3/`). Second top at a constant lag per object crossing (3 variants) and
+  lag-stable autocorrelation peak (3 variants), causal, level at 2.3 % of 300 held-back clean scans. Found of the double
+  tips the stored detector misses: `tune_sparse` at most 5 of 104 (2-3 expected by chance; pass mark 40), `tune` at most
+  7 of 38; AUC on sparse scenes 0.48-0.56. Not a lack of objects: 102 of 104 have an object crossing after the onset,
+  83 a visible image change. Even with the true lag given, double tips rank at chance on the development scans. Reading
+  (inference): new objects in clean sparse scenes give equally strong repeated lags. Not tested: agreement of several
+  distinct objects. So no double-image input in the second retraining.
+- **Trace against retrace and abruptness** (`results/track_a/d3_trace_retrace.py`, 600 `tune` + 600 `tune_sparse`, from the
+  true onset against clean scans, AUC, 0.5 = chance). In the official simulator both passes of a line share one tip
+  and a change starts at a line boundary (`twin.py`, `tips.py`), so they never straddle a change. Trace-retrace
+  residual: `tune` 0.35-0.41 over 128 lines (it falls after damage), `tune_sparse` 0.45-0.49. Line-to-line rise on the
+  onset line: fracture 0.88 / 0.79, double tip 0.77 / 0.59, debris 0.89 / 0.75 (`tune` / `tune_sparse`), blunting
+  0.46 / 0.49; gone within 8 lines. Both are already among the detector's measurements.
 - **Order agreed by the user 2026-12-15 19:20:** (a) tip benchmark per class and whether a tip estimate separates
   "scene softer" from "tip blunter" (tip rules out geometry: features narrower than the tip allows, ghosts at the
   lobe offset); done, see above; (b) then the two-event tracker false events: done, see above;
