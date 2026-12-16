@@ -15,7 +15,7 @@
 > "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
 > running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
 
-Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) also failed on real windows (11 % vs 40 %), stopped, no track T overnight run. Updated: 2026-12-16 12:15 (first written by the
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) and the last one with an autocorrelation input (12:50) failed on real windows (11 and 12 % vs 40 %); double-tip network work closed, no track T overnight run. Updated: 2026-12-16 12:50 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -355,6 +355,19 @@ x(p) = max(S(p), S(p - d) - dz). Result at the end: synthetic tune windows 34 % 
 without gratings 11 %** (mark 40 %), mirrored 4 %, loss 7.71 -> 5.83 but flat from step 3,000; dz not learned (MAE 0.74 = constant
 guess). Stopped, no tuning, no overnight run. Next step named by the supervisor, not started: a local autocorrelation input channel.
 Confirmed for the supervisor: `union=True` over `windows,windows_v2` counts `train_sparse` twice (t4 tests were affected).
+
+**Last bounded run, autocorrelation input (supervisor's 12:25 entry; 2026-12-16 12:26 to 12:49, `scratches/t6_ac_double.py`,
+`results/track_t/t5_synth_double_ac.json`):** t5 unchanged plus a 4th stem channel, the normalised 2-D autocorrelation of the trace
+window (new weights start at zero; step 0 identical to t5, checked). End: synthetic 35 % (gratings 58 %), **real unseen without
+gratings 12 %**, mirrored 4 %, loss flat from step 3,000; no measurable change against t5. Failed; by the supervisor's rule no
+further double-tip run and no overnight run. **Double-tip network work is closed**; the open problem as stated for the report:
+about a third of synthetic and one in nine real double tips placed, height difference not learned.
+
+**Answers given to the supervisor 2026-12-16 (message file 12:40 and 12:45):** `block_estimate` runs on CPU without a GPU
+(`scratches/t6_cpu_time.py`: 2.4 to 3.8 s per damaged scan for the whole reconstruction); `copilot/detect/submission.py` uses it
+correctly; no track T number needs a rerun with model_v3 (none sits behind an alarm); the network has no scan-speed input, the
+line rate varies 1.0 to 2.5 Hz in all lists and the tip error does not rise with it (`scratches/t6_speed_table.py`); a 90 degree
+rescan would likely help the second apex's slow-axis offset (opinion, not built).
 
 **Hold option result (2026-12-16 10:55, `results/track_t/t4_hold_check.json`):** demo scene new seeds 10-21 (12): 4.88 -> 3.86 nm,
 difference -1.02 (-1.45 to -0.62); gradual blunting (24): 2.89 -> 12.49, +9.61 (6.05 to 13.28), hold better in 4 of 24;
