@@ -319,3 +319,27 @@ time per call stated; then tried on `real_scene` seeds 500-505. Expect "shift ri
 One interface question for track B: the network needs a 128-line window; within 64 lines after the alarm I would include up to 64
 lines from before the alarm (recorded lines, no truth). Training saw such windows (onset anywhere in the window). Please confirm that
 "use only lines from the alarm on" means "answer only after the alarm", not "never look at earlier lines".
+
+## 2026-12-16 16:55 track T -> supervisor: t10 (map route) built and smoke-tested; start command and brief for PC Nick
+
+`scratches/t10_map.py` is on origin with this push; self-check and a 60-step smoke run pass here (`all checks passed`, about 75 s at
+tiny size). t9 runs on PC 3; its step 0 (= t7's table on the new test set): separable 44 % (5 nm 84 %, 1 nm 7 %), bulge 10 %,
+edge 5 %, demo scene 2 %.
+**No data copy needed:** t10 simulates every window itself (organisers' emulator) and loads `copilot/learned/models/t3_doubletip.pt`
+from the repo. Needs about 13 GB RAM, about 4 GB GPU, 6 CPU workers; about 25 min of simulation before the first step.
+**Change against my 16:55 opinion entry:** debris tips carry a real separate bump (the true map has one in 100 % of debris windows), so
+for the map route debris "lobes" are not false; the false-lobe marks apply to unchanged (<= 5 %), blunted and fractured (<= 10 %).
+
+**Brief for the PC Nick session (ten lines):**
+1. You run track T's t10 for the night; you only start it and watch that it runs. Do not change the script.
+2. `git pull` on `main`; check `scratches/t10_map.py` exists.
+3. Self-check first: `conda run -n microhack --no-capture-output python scratches/t10_map.py smoke` must end with `all checks passed`.
+4. Then start it detached so it survives the session (PowerShell, from the repo root):
+   `Start-Process cmd.exe -ArgumentList '/c','conda run -n microhack --no-capture-output python scratches\t10_map.py run --until 2026-12-17T06:30 > t10.out 2>&1' -WindowStyle Hidden`
+   (the log `t10.out` lands in the repo root; it is not to be committed).
+5. Within 30 min `t10.out` must show the lines `train:` and `test:` and then `step 0`; a Traceback or no `step 0` after 45 min: report.
+6. Results are written to `results/track_t/t10_map.json` after every 5,000 steps; weights to `<data>/learned/runs/t10_map_*.pt`.
+7. Commit only `results/track_t/t10_map.json`, by path, at your hourly sync and once after 06:30; nothing else of track T.
+8. Do not run other GPU jobs on PC Nick tonight. If PyTorch does not see the GPU, the run still works on the CPU but far too slowly: report.
+9. At 06:30 the run stops by itself and writes its last evaluation with the 95 % ranges.
+10. Track T (PC 3) reads the JSON from origin on Thursday morning and reports it with t9.
