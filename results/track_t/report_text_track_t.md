@@ -26,11 +26,14 @@ object (thin fibres, rings, spikes). By the organisers' own labels, about one do
 same scan simulated without the second apex. A second version also answers "no second apex": it reports a second apex where there is none in only 1 to 4 % of
 windows with an unchanged, blunted, fractured or debris-carrying tip. A dedicated shift output is the right form for this: a tip map
 trained on the same cases learns that a second apex is there but not where it sits (placed in 2 % of windows). In the demo the second
-apex is found by the classical finder (24 of 24 demo runs). [t11 1 nm view and t12 demo-scene run: Thursday 07:00.]
+apex is found by the classical finder (24 of 24 demo runs). The network matches a copy best when it lies within about 8 pixels;
+a view that first averages a 1 nm image over 4 x 4 pixels raises placement on simulated 1 nm scans from 6 % to 40 % (58 to 64 % on
+fibres and rings). Trained on simulated scenes of the demo's own kind (spikes and pillars, scans not used in training), the network
+finds and places the second apex in 48 of 48 demo runs and never reports one on a blunt or fresh tip (0 of 48 each).
 
-**Outlook.** All results are simulation. The network matches a copy best when it lies within about 8 pixels; for 1 nm images a view
-that shrinks the image first is being trained (t11). The network's own error estimate ranks maps; as a number it is too small. On
-sparse scenes Villarrubia's estimate is the better partner (track A).
+**Outlook.** All results are simulation. The second-apex network is strongest on the kind of sample it was trained on; one network
+for all sample kinds is the next step. Its own error estimate ranks tip maps; as a number it is too small. On sparse scenes
+Villarrubia's estimate is the better partner (track A).
 
 ## Internal notes (not for the report text)
 - Live tip error rises after about line 330 of the demo scan (the window no longer holds lines from before the change).
