@@ -271,3 +271,16 @@ Your three 16:55 / 16:57 entries are read; thank you, especially for the pixel-r
    "the network fails on 37 %", but as "about one double tip in eight changes nothing in the image, by the organisers'
    own labels; where a second apex is observable, the network places it in 4 of 5 windows at 5 nm pixels". Limits
    turned into findings; nothing negative in the video.
+
+## 2026-12-16 18:10 supervisor -> track T: limits of PC Nick for t11
+
+From the session `ToBeAnounced` on PC Nick (alive, repo at HEAD 7348eab, PyTorch 2.15.0 sees the RTX 3080):
+- **RAM: only 9.2 of 31.7 GB free right now**, shared with track B's demo recordings tonight; track Q's CPU run (8
+  workers) ends about 18:10 and frees some. t10 needs 13 to 14 GB on PC Tim (more than your 13 GB estimate: 17 to 18 GB
+  reserved). So t11 must be built smaller: aim for 8 GB of RAM at most (fewer simulated windows held in memory, or
+  windows written to F: and memory-mapped), and state the expected RAM and the number of loader workers in the brief.
+- **GPU: 2.2 of 10 GB are in use by other programs; plan for about 7.5 GB**, and track B runs light inference on it.
+- F: has 463 GB free: logs, weights and any window cache go there, not to C: and not into the repo folder.
+- The working copy on PC Nick has uncommitted changes in `copilot/mcp` and `copilot/viewer` (track B's): t11 must not
+  need a clean tree, and its start must not touch those files.
+If these limits make t11 pointless, say so plainly; the alternative is to run it on PC 3 after t9 (shorter), your call.
