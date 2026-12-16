@@ -737,6 +737,170 @@
      "shift_within_5nm_in_first_4": null
     }
    }
+  },
+  {
+   "step": 45000,
+   "s": 15792,
+   "separable_share": 0.02131374237917715,
+   "real 1 nm separable, view 2x": {
+    "n": 559,
+    "found": 0.5420393559928444,
+    "found_within_5nm": 0.35778175313059035,
+    "mirrored": 0.03398926654740608,
+    "per_scene": {
+     "circular_fibers": 0.6857142857142857,
+     "linear_fibers": 0.4782608695652174,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.028985507246376812,
+     "sparse_shapes": 0.013157894736842105,
+     "sparse_strands": 0.09090909090909091
+    }
+   },
+   "real 1 nm separable, view 4x": {
+    "n": 559,
+    "found": 0.5259391771019678,
+    "found_within_5nm": 0.3631484794275492,
+    "mirrored": 0.014311270125223614,
+    "per_scene": {
+     "circular_fibers": 0.6214285714285714,
+     "linear_fibers": 0.4975845410628019,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.09210526315789473,
+     "sparse_strands": 0.2727272727272727
+    }
+   },
+   "false finds: tip unchanged, view 2x": {
+    "n": 240,
+    "found": 0.029166666666666667
+   },
+   "false finds: tip unchanged, view 4x": {
+    "n": 240,
+    "found": 0.016666666666666666
+   },
+   "false finds: blunted, view 2x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: blunted, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: fractured, view 2x": {
+    "n": 240,
+    "found": 0.004166666666666667
+   },
+   "false finds: fractured, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: debris, view 2x": {
+    "n": 240,
+    "found": 0.041666666666666664
+   },
+   "false finds: debris, view 4x": {
+    "n": 240,
+    "found": 0.03333333333333333
+   },
+   "demo": {
+    "double": {
+     "scans": 12,
+     "present_in_first_4": 6,
+     "shift_within_5nm_in_first_4": 1
+    },
+    "blunt": {
+     "scans": 12,
+     "present_in_first_4": 1,
+     "shift_within_5nm_in_first_4": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present_in_first_4": 7,
+     "shift_within_5nm_in_first_4": null
+    }
+   }
+  },
+  {
+   "step": 50000,
+   "s": 17460,
+   "separable_share": 0.021309672794430336,
+   "real 1 nm separable, view 2x": {
+    "n": 559,
+    "found": 0.5438282647584973,
+    "found_within_5nm": 0.34525939177101966,
+    "mirrored": 0.028622540250447227,
+    "per_scene": {
+     "circular_fibers": 0.6857142857142857,
+     "linear_fibers": 0.45410628019323673,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.013157894736842105,
+     "sparse_strands": 0.09090909090909091
+    }
+   },
+   "real 1 nm separable, view 4x": {
+    "n": 559,
+    "found": 0.5456171735241503,
+    "found_within_5nm": 0.36493738819320215,
+    "mirrored": 0.016100178890876567,
+    "per_scene": {
+     "circular_fibers": 0.5785714285714286,
+     "linear_fibers": 0.5410628019323671,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.05263157894736842,
+     "sparse_strands": 0.3181818181818182
+    }
+   },
+   "false finds: tip unchanged, view 2x": {
+    "n": 240,
+    "found": 0.025
+   },
+   "false finds: tip unchanged, view 4x": {
+    "n": 240,
+    "found": 0.016666666666666666
+   },
+   "false finds: blunted, view 2x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: blunted, view 4x": {
+    "n": 240,
+    "found": 0.004166666666666667
+   },
+   "false finds: fractured, view 2x": {
+    "n": 240,
+    "found": 0.004166666666666667
+   },
+   "false finds: fractured, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: debris, view 2x": {
+    "n": 240,
+    "found": 0.05
+   },
+   "false finds: debris, view 4x": {
+    "n": 240,
+    "found": 0.05
+   },
+   "demo": {
+    "double": {
+     "scans": 12,
+     "present_in_first_4": 7,
+     "shift_within_5nm_in_first_4": 0
+    },
+    "blunt": {
+     "scans": 12,
+     "present_in_first_4": 0,
+     "shift_within_5nm_in_first_4": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present_in_first_4": 8,
+     "shift_within_5nm_in_first_4": null
+    }
+   }
   }
  ]
 }
