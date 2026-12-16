@@ -90,6 +90,7 @@ const RAIL = { x: 1805, head: [1805, 118, 56], logo: [1805, 354, 78], wrench: i 
 const STAGE_A = { ground: 930, hector: 850, agent: 1210, logo: [1520, 600, 150], wrench: [1740, 424, 124] };
 const STAGE_B = { ground: 930, hector: 420, agent: 860, logo: [1180, 600, 150], wrench: i => [1340 + 92 * i, 600, 76],
                   fly: i => [420 + [-184, -92, 0, 92, 184][i], 930 + [-500, -560, -590, -560, -500][i], 76] };
+const SCENE_FADE = { in: 0.3, out: 0.5 };     // seconds; the same two numbers are the defaults of join.ps1
 const BODY_TO_HEAD = 0.567;                   // scale at which the agent's body is as wide as the head on the rail
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -102,7 +103,9 @@ const back = p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2
 const pop = (t, at, d = 0.4) => (t < at ? 0 : back(lin(t, at, at + d)));
 const win = (t, from, to, d = 0.3) => Math.min(lin(t, from, from + d), 1 - lin(t, to - d, to));
 const f = x => Math.round(x * 100) / 100;
-const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Everything that is put into markup goes through esc(); values from the address are either numbers, or keys that are
+// looked up in CONFIG (run, tip), or go through esc() (scenedir).
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 const G = (inner, o = {}) => {
   const { x = 0, y = 0, s = 1, a = 1, r = 0 } = o;
@@ -152,27 +155,32 @@ function questionMarks(t, scales, fade) {     // above Hector's head; origin as 
   return s;
 }
 
-function agentBody() {                        // origin: between the feet
-  let s = `<ellipse cx="-40" cy="-9" rx="31" ry="14" ${st("#ffffff")}/><ellipse cx="40" cy="-9" rx="31" ry="14" ${st("#ffffff")}/>`;
-  s += limb("M-82,-170 Q-138,-190 -130,-252", "#ffffff", 24) + `<circle cx="-130" cy="-258" r="15" ${st("#ffffff")}/>`;
-  s += limb("M82,-170 Q132,-176 152,-206", "#ffffff", 24) + `<circle cx="154" cy="-211" r="15" ${st("#ffffff")}/>`;
-  for (const [x0, y0, x1, y1] of [[-45, -268, -72, -338], [0, -286, 0, -366], [45, -268, 72, -338]])
-    s += path(`M${x0},${y0} L${x1},${y1}`, INK, 7) + `<circle cx="${x1}" cy="${y1}" r="18" ${st(BLUE)}/>`;
-  s += `<path d="M0,-292 C70,-292 102,-222 102,-142 C102,-62 62,-20 0,-20 C-62,-20 -102,-62 -102,-142 C-102,-222 -70,-292 0,-292 Z" ${st("#ffffff")}/>`;
-  s += `<ellipse cx="-34" cy="-192" rx="24" ry="30" ${st("#ffffff")}/><ellipse cx="34" cy="-192" rx="24" ry="30" ${st("#ffffff")}/>`;
-  s += `<circle cx="-27" cy="-187" r="10" fill="${INK}"/><circle cx="41" cy="-187" r="10" fill="${INK}"/>`;
-  return s + path("M-30,-138 q30,26 60,0", INK, 5);
-}
+const HEAD_Y = 179;                           // height of the centre of the agent's face above its feet
 
-function agentHead() {                        // origin: centre of the head; 62 wide at scale 1
+// The agent as ONE figure. m = 0: whole body as on a stage; m = 1: only the round head as on the rail (drawn at
+// BODY_TO_HEAD it is the head of the layout sketch). extras = opacity of arms and feet. Origin: between the feet.
+function agentFigure(m = 0, extras = 1) {
+  const top = lerp(-292, -271, m), wide = lerp(-142, -179, m), low = lerp(-20, -87, m);
+  const c1 = lerp(70, 56, m), up = lerp(70, 41, m), dn = lerp(80, 51, m), c2 = lerp(62, 56, m);
+  const sw = lerp(W, 8.2, m), se = lerp(W, 7.4, m), sa = lerp(7, 8.2, m);      // lines grow as the figure gets small
   let s = "";
-  for (const [x0, y0, x1, y1] of [[-30, -44, -46, -84], [0, -54, 0, -98], [30, -44, 46, -84]])
-    s += path(`M${x0},${y0} L${x1},${y1}`, INK, 5) + `<circle cx="${x1}" cy="${y1}" r="11" ${st(BLUE, INK, 4.5)}/>`;
-  s += `<ellipse cx="0" cy="0" rx="62" ry="56" ${st("#ffffff")}/>`;
-  s += `<ellipse cx="-22" cy="-8" rx="15" ry="19" ${st("#ffffff", INK, 4.5)}/><ellipse cx="22" cy="-8" rx="15" ry="19" ${st("#ffffff", INK, 4.5)}/>`;
-  s += `<circle cx="-18" cy="-5" r="6.5" fill="${INK}"/><circle cx="26" cy="-5" r="6.5" fill="${INK}"/>`;
-  return s + path("M-19,27 q19,16 38,0", INK, 4.5);
+  if (extras > 0.003) {
+    let x = `<ellipse cx="-40" cy="-9" rx="31" ry="14" ${st("#ffffff")}/><ellipse cx="40" cy="-9" rx="31" ry="14" ${st("#ffffff")}/>`;
+    x += limb("M-82,-170 Q-138,-190 -130,-252", "#ffffff", 24) + `<circle cx="-130" cy="-258" r="15" ${st("#ffffff")}/>`;
+    x += limb("M82,-170 Q132,-176 152,-206", "#ffffff", 24) + `<circle cx="154" cy="-211" r="15" ${st("#ffffff")}/>`;
+    s += G(x, { a: extras });
+  }
+  const stalks = [[-45, lerp(-268, -251, m), lerp(-72, -76, m), lerp(-338, -317, m)], [0, lerp(-286, -268, m), 0, lerp(-366, -340, m)],
+                  [45, lerp(-268, -251, m), lerp(72, 76, m), lerp(-338, -317, m)]];
+  for (const [x0, y0, x1, y1] of stalks)
+    s += path(`M${f(x0)},${f(y0)} L${f(x1)},${f(y1)}`, INK, f(sa)) + `<circle cx="${f(x1)}" cy="${f(y1)}" r="18" ${st(BLUE, INK, f(sw))}/>`;
+  s += `<path d="M0,${f(top)} C${f(c1)},${f(top)} 102,${f(top + up)} 102,${f(wide)} C102,${f(wide + dn)} ${f(c2)},${f(low)} 0,${f(low)} `
+    + `C${f(-c2)},${f(low)} -102,${f(wide + dn)} -102,${f(wide)} C-102,${f(top + up)} ${f(-c1)},${f(top)} 0,${f(top)} Z" ${st("#ffffff", INK, f(sw))}/>`;
+  s += `<ellipse cx="-34" cy="-192" rx="24" ry="30" ${st("#ffffff", INK, f(se))}/><ellipse cx="34" cy="-192" rx="24" ry="30" ${st("#ffffff", INK, f(se))}/>`;
+  s += `<circle cx="-27" cy="-187" r="${f(lerp(10, 10.7, m))}" fill="${INK}"/><circle cx="41" cy="-187" r="${f(lerp(10, 10.7, m))}" fill="${INK}"/>`;
+  return s + path("M-30,-138 q30,26 60,0", INK, f(se));
 }
+const agentBody = () => agentFigure(0, 1);
 
 function mcpLogo() {                          // origin: centre; 180 wide at scale 1
   return `<g transform="translate(-90,-90)" stroke="${INK}" stroke-width="13" stroke-linecap="round" fill="none">`
@@ -181,13 +189,16 @@ function mcpLogo() {                          // origin: centre; 180 wide at sca
     + `<path d="M102.853 33.9411L52.6482 84.1457C43.2756 93.5183 43.2756 108.714 52.6482 118.087V118.087C62.0208 127.459 77.2167 127.459 86.5893 118.087L136.794 67.8822"/></g>`;
 }
 
-function wrenchTile(active) {                 // origin: centre; 124 wide at scale 1
-  const ink = active ? BLUE : INK;
-  let s = `<rect x="-62" y="-62" width="124" height="124" rx="28" ${st("#ffffff", ink, active ? 7 : W)}/>`;
-  s += `<g transform="translate(-4,4) rotate(-45)" ${st("#ffffff", ink)}>`;
+function wrenchGlyph(ink) {                   // the wrench alone, for a tile 124 wide; origin: centre of the tile
+  let s = `<g transform="translate(-4,4) rotate(-45)" ${st("#ffffff", ink)}>`;
   s += `<rect x="-62" y="-11" width="80" height="22" rx="11"/><circle cx="34" cy="0" r="28"/>`;
   s += `<rect x="-2" y="-8.5" width="18" height="17" stroke="none"/><rect x="34" y="-11" width="36" height="22" stroke="none"/>`;
   return s + `<path d="M60,-11 L34,-11 L34,11 L60,11" fill="none"/></g>`;
+}
+
+function wrenchTile(active) {                 // origin: centre; 124 wide at scale 1
+  const ink = active ? BLUE : INK;
+  return `<rect x="-62" y="-62" width="124" height="124" rx="28" ${st("#ffffff", ink, active ? 7 : W)}/>` + wrenchGlyph(ink);
 }
 
 function bubble(x, y, w, h, lines, size, tail) {          // tail = point the bubble speaks from; above, below or left of the box
@@ -255,8 +266,8 @@ function stageA(t) {
 }
 
 function stageB(t) {
-  if (t < P.final) return "";
-  const a = ramp(t, P.final, P.final + 1.0) * stageBOut(t);
+  if (t < P.final - SCENE_FADE.out) return "";
+  const a = ramp(t, P.final - SCENE_FADE.out, P.final + 0.5) * stageBOut(t);   // already there under the fading scene
   if (a <= 0.003) return "";
   const h = ramp(t, P.final + CONFIG.final.happyAt, P.final + CONFIG.final.happyAt + 0.5);
   const marks = 1 - ramp(t, P.final + CONFIG.final.fly[0], P.final + CONFIG.final.fly[0] + 0.9);
@@ -303,11 +314,15 @@ function content(t) {
     q += G(`<rect x="${hl.box[0]}" y="${hl.box[1]}" width="${hl.box[2]}" height="${hl.box[3]}" rx="16" fill="none" stroke="${BLUE}" stroke-width="6"/>`, { a: ha });
     s += G(q, { a: qa });
   }
-  const ta = ramp(t, P.tuning - 0.5, P.tuning + 0.5) * (t < P.scene ? 1 : 0);
+  // The scene fades in over the tuning slide and fades out over the last stage (join.ps1 fades the scene video the same
+  // way), so the tuning slide stays until the scene is fully there, and the picture is never plain white.
+  const ta = ramp(t, P.tuning - 0.5, P.tuning + 0.5) * (t < P.scene + SCENE_FADE.in ? 1 : 0);
   if (ta > 0.003) s += G(tuningContent(t), { a: ta });
   if (t >= P.scene && t < sceneEnd()) {
-    if (SCENEDIR) s += `<image href="${esc(sceneUrl(t))}" x="0" y="0" width="${CONTENT.w}" height="${CONTENT.h}" preserveAspectRatio="none"/>`;
-    else s += `<rect width="${CONTENT.w}" height="${CONTENT.h}" fill="#eeeeee"/>`
+    const u = t - P.scene, len = CONFIG.scene.length;
+    if (SCENEDIR) s += G(`<image href="${esc(sceneUrl(t))}" x="0" y="0" width="${CONTENT.w}" height="${CONTENT.h}" preserveAspectRatio="none"/>`,
+      { a: Math.min(lin(u, 0, SCENE_FADE.in), 1 - lin(u, len - SCENE_FADE.out, len)) });
+    else if (u >= SCENE_FADE.in && u < len - SCENE_FADE.out) s += `<rect width="${CONTENT.w}" height="${CONTENT.h}" fill="#eeeeee"/>`
       + text(CONTENT.w / 2, CONTENT.h / 2, `Scene ${CONFIG.scene.run}, ${CONFIG.scene.length} s: laid over by join.ps1`, 40, 600, SOFT, "middle");
   }
   return s;
@@ -329,62 +344,89 @@ function freeLine(t) {                        // the line below the content: act
   return G(row(0, CONFIG.quality.line), { a: qa }) + G(row(1, CONFIG.tuning.line), { a: ta });
 }
 
-function chain(t) {                           // agent or its head, MCP logo, wrenches and the lines between them
-  const A = CONFIG.agent, M = CONFIG.mcp, Fn = CONFIG.final;
+// From a to b along a slight curve: bend = how far (px) the middle bulges to the upper left of a line going right and up.
+function arc(a, b, p, bend) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, k = 4 * p * (1 - p) * bend;
+  return [lerp(a[0], b[0], p) + (dy / d) * k, lerp(a[1], b[1], p) - (dx / d) * k];
+}
+
+// How far agent, logo and wrenches are on the rail (0 = on a stage, 1 = on the rail). They start one after the other,
+// so that on the way nothing lies on anything else.
+function moves(t) {
+  if (t >= P.final) {
+    const r = lin(t, P.final + CONFIG.final.grow[0], P.final + CONFIG.final.grow[1]);
+    return { agent: 1 - ease(clamp(r / 0.85)), logo: 1 - ease(clamp((r - 0.05) / 0.85)), wrench: 1 - ease(clamp((r - 0.2) / 0.8)) };
+  }
+  const r = lin(t, P.mcp + CONFIG.mcp.shrink[0], P.mcp + CONFIG.mcp.shrink[1]);
+  return { agent: ease(clamp(r / 0.9)), logo: ease(clamp((r - 0.15) / 0.85)), wrench: ease(clamp(r / 0.7)) };
+}
+
+function chain(t) {                           // the agent, the MCP logo, the wrenches and the lines between them
+  const A = CONFIG.agent, M = CONFIG.mcp;
   if (t < P.agent + A.enter[0]) return "";
-  const p = shrink(t), q = t >= P.final ? grow(t) : 0, u = fly(t), a = railness(t), out = t >= P.final ? stageBOut(t) : 1;
+  const mv = moves(t), u = fly(t), out = t >= P.final ? stageBOut(t) : 1, late = t >= P.final;
+  const onRail = Math.min(mv.agent, mv.logo, mv.wrench), onStage = 1 - Math.max(mv.agent, mv.logo, mv.wrench);
   const times = toolTimes(), shown = times.filter(x => t >= x).length;
   let s = "";
 
   // lines first, so that everything else lies on them
-  if (a > 0.02 && shown > 0) {
+  if (onRail > 0.85 && shown > 0) {
     const last = RAIL.wrench(shown - 1)[1], prev = shown > 1 ? RAIL.wrench(shown - 2)[1] : RAIL.logo[1];
     const yEnd = lerp(prev, last, lin(t, times[shown - 1], times[shown - 1] + 0.4));
-    s += G(path(`M${RAIL.x},150 V${f(yEnd)}`, BLUE, 5), { a: a * a });
+    s += G(path(`M${RAIL.x},150 V${f(yEnd)}`, BLUE, 5), { a: lin(onRail, 0.85, 1) });      // only once all three have arrived
   }
   const L = P.mcp + M.logoAt, B = P.mcp + M.boxAt, Wt = P.mcp + M.wrenchAt;
   if (t < P.quality) {
-    const la = 1 - ramp(t, P.mcp + M.shrink[0], P.mcp + M.shrink[0] + 0.6);
+    const la = 1 - lin(t, P.mcp + M.shrink[0], P.mcp + M.shrink[0] + 0.25);
     s += G(partLine([1364, 719], [1462, 645], lin(t, L - 0.5, L + 0.1), BLUE, 6) + partLine([1578, 540], [1688, 472], lin(t, B - 0.5, B + 0.1), BLUE, 6), { a: la });
   }
-  if (q > 0) {
+  if (late) {
     const xLast = lerp(STAGE_B.wrench(0)[0], STAGE_B.wrench(shown - 1)[0], shown < 5 ? 1 : lin(t, times[4], times[4] + 0.4) * 0.25 + 0.75);
-    s += G(path("M1014,719 L1118,642", BLUE, 6), { a: lin(q, 0.7, 1) * out });
-    s += G(path(`M1256,600 H${f(xLast)}`, BLUE, 6), { a: lin(q, 0.7, 1) * (1 - lin(u, 0, 0.3)) * out });
+    const la = lin(onStage, 0.97, 1) * out;
+    s += G(path("M1014,719 L1118,642", BLUE, 6), { a: la });
+    s += G(path(`M1256,600 H${f(xLast)}`, BLUE, 6), { a: la * (1 - lin(u, 0, 0.3)) });
   }
 
-  // agent: whole figure on a stage, head on the rail
+  // agent: one figure; on the way to the rail its arms and feet go first, then the body draws up into the head
   const e = ramp(t, P.agent + A.enter[0], P.agent + A.enter[1]), walking = t < P.agent + A.enter[1];
-  const stageX = t >= P.final ? STAGE_B.agent : lerp(2150, STAGE_A.agent, e);
+  const stageX = late ? STAGE_B.agent : lerp(2150, STAGE_A.agent, e);
   const hop = walking ? -22 * Math.abs(Math.sin(Math.PI * 4 * lin(t, P.agent + A.enter[0], P.agent + A.enter[1]))) : 0;
-  const sc = lerp(1, BODY_TO_HEAD, a), ax = lerp(stageX, RAIL.head[0], a), ay = lerp(930 + hop, RAIL.head[1] + 190 * BODY_TO_HEAD, a);
-  const headA = ramp(a, 0.35, 0.85);
-  s += G(agentBody(), { x: ax, y: ay, s: sc, a: (1 - headA) * out });
-  s += G(agentHead(), { x: ax, y: ay - 190 * sc, s: lerp(98.7, RAIL.head[2], a) / 60, a: headA });
+  const hp = arc([stageX, 930 + hop - HEAD_Y], [RAIL.head[0], RAIL.head[1]], mv.agent, 90), sc = lerp(1, BODY_TO_HEAD, mv.agent);
+  s += G(agentFigure(ramp(mv.agent, 0.15, 0.5), 1 - lin(mv.agent, 0, 0.15)), { x: hp[0], y: hp[1] + HEAD_Y * sc, s: sc, a: out });   // 0.15 of the way = first third of the time
 
   // MCP logo and the word below it
   if (t >= L) {
-    const g = lerp3(t >= P.final ? STAGE_B.logo : STAGE_A.logo, RAIL.logo, a), k = t < L + 0.5 ? pop(t, L) : 1;
-    if (a > 0.5) s += `<rect x="${RAIL.logo[0] - 48}" y="${RAIL.logo[1] - 48}" width="96" height="96" rx="20" fill="#ffffff" opacity="${f(lin(a, 0.5, 1))}"/>`;
-    s += G(mcpLogo(), { x: g[0], y: g[1], s: (g[2] / 180) * k, a: out });
-    if (t < P.quality) s += G(text(0, 0, M.word, 46, 700, INK, "middle"), { x: STAGE_A.logo[0], y: STAGE_A.logo[1] + 128, a: lin(t, L + 0.2, L + 0.6) * (1 - lin(p, 0, 0.4)) });
+    const from = late ? STAGE_B.logo : STAGE_A.logo, lp = arc(from, RAIL.logo, mv.logo, late ? 40 : 60);
+    const size = lerp(from[2], RAIL.logo[2], mv.logo), k = t < L + 0.5 ? pop(t, L) : 1;
+    if (mv.logo > 0.5) s += `<rect x="${f(lp[0] - size * 0.62)}" y="${f(lp[1] - size * 0.62)}" width="${f(size * 1.24)}" height="${f(size * 1.24)}" rx="20" fill="#ffffff" opacity="${f(lin(mv.logo, 0.5, 1))}"/>`;
+    s += G(mcpLogo(), { x: lp[0], y: lp[1], s: (size / 180) * k, a: out });
+    if (t < P.quality) s += G(text(0, 0, M.word, 46, 700, INK, "middle"),
+      { x: STAGE_A.logo[0], y: STAGE_A.logo[1] + 128, a: lin(t, L + 0.2, L + 0.6) * (1 - lin(t, P.mcp + M.shrink[0], P.mcp + M.shrink[0] + 0.25)) });
   }
 
-  // the first tool as a text box, which becomes the first wrench
-  if (t >= B - 0.1 && t < Wt + 0.6) {
-    const box = `<rect x="-130" y="-44" width="260" height="88" rx="14" ${st("#ffffff")}/>` + text(0, 11, CONFIG.tools[0], 32, 600, INK, "middle");
-    s += G(box, { x: STAGE_A.wrench[0], y: STAGE_A.wrench[1], s: pop(t, B), a: 1 - lin(t, Wt, Wt + 0.5) });
+  // the first tool as a text box; the box draws itself together into the wrench tile
+  if (t >= B && t < Wt + 0.5) {
+    const k = ease(lin(t, Wt, Wt + 0.5)), bw = lerp(260, 124, k), bh = lerp(88, 124, k);
+    let box = `<rect x="${f(-bw / 2)}" y="${f(-bh / 2)}" width="${f(bw)}" height="${f(bh)}" rx="${f(lerp(14, 28, k))}" ${st("#ffffff")}/>`;
+    box += G(text(0, 11, CONFIG.tools[0], 32, 600, INK, "middle"), { a: 1 - lin(k, 0, 0.35) });
+    box += G(wrenchGlyph(INK), { a: lin(k, 0.4, 1), s: lerp(0.7, 1, k) });
+    s += G(box, { x: STAGE_A.wrench[0], y: STAGE_A.wrench[1], s: pop(t, B) });
   }
 
-  // wrenches
+  // wrenches; between rail and second stage they keep their distance and swing from a column into a row
   for (let i = 0; i < 5; i++) {
-    if (t < times[i]) continue;
-    let g, k = 1, alpha = out;
-    if (t >= P.final) g = lerp3(lerp3(RAIL.wrench(i), STAGE_B.wrench(i), q), STAGE_B.fly(i), u);
-    else g = i === 0 ? lerp3(STAGE_A.wrench, RAIL.wrench(0), p) : RAIL.wrench(i);
-    if (i === 0) alpha *= lin(t, Wt, Wt + 0.5); else k = t < times[i] + 0.5 ? pop(t, times[i]) : 1;
-    const active = t < P.final && a > 0.5 && i === shown - 1 && !(t >= P.scene && i < 2);   // in the scene only its own tools light up
-    s += G(wrenchTile(active), { x: g[0], y: g[1], s: (g[2] / 124) * k, a: alpha });
+    if (t < times[i] || (i === 0 && t < Wt + 0.5)) continue;
+    let g, k = 1;
+    if (late) {
+      const w = mv.wrench, th = (Math.PI / 2) * w, x0 = lerp(STAGE_B.wrench(0)[0], RAIL.wrench(0)[0], w), y0 = lerp(STAGE_B.wrench(0)[1], RAIL.wrench(0)[1], w);
+      g = lerp3([x0 + 92 * i * Math.cos(th), y0 + 92 * i * Math.sin(th), 76], STAGE_B.fly(i), u);
+    } else if (i === 0) {
+      const wp = arc(STAGE_A.wrench, RAIL.wrench(0), mv.wrench, 0);
+      g = [wp[0], wp[1], lerp(STAGE_A.wrench[2], RAIL.wrench(0)[2], mv.wrench)];
+    } else g = RAIL.wrench(i);
+    if (i > 0) k = t < times[i] + 0.5 ? pop(t, times[i]) : 1;
+    const active = !late && mv.wrench > 0.5 && i === shown - 1 && !(t >= P.scene && i < 2);   // in the scene only its own tools light up
+    s += G(wrenchTile(active), { x: g[0], y: g[1], s: (g[2] / 124) * k, a: out });
   }
   return s;
 }
@@ -392,7 +434,7 @@ function chain(t) {                           // agent or its head, MCP logo, wr
 function bubbles(t) {
   const A = CONFIG.agent, Fn = CONFIG.final, S = CONFIG.scene;
   let s = "";
-  s += bubbleAt(win(t, P.agent + A.hector.from, P.agent + A.hector.to), 962, 474, 230, 84, A.hector.lines, 36, [912, 548]);
+  s += bubbleAt(win(t, P.agent + A.hector.from, P.agent + A.hector.to), 1000, 474, 190, 80, A.hector.lines, 32, [962, 524]);
   s += bubbleAt(win(t, P.agent + A.reply.from, P.agent + A.reply.to), 1050, 400, 330, 92, A.reply.lines, 36, [1165, 532]);
   for (const b of CONFIG.quality.bubbles) s += railBubble(win(t, P.quality + b.from, P.quality + b.to), b.lines, b.size || 24);
   for (const b of CONFIG.tuning.bubbles) s += railBubble(win(t, P.tuning + b.from, P.tuning + b.to), b.lines, b.size || 24);
@@ -430,8 +472,9 @@ function build(t) {
 
 // ---------------------------------------------------------------------------------------------- page
 const QUERY = new URLSearchParams(location.search);
-if (QUERY.get("run") && CONFIG.scene.runs[QUERY.get("run")]) CONFIG.scene.run = QUERY.get("run");
-if (QUERY.get("tip") && CONFIG.scene.tipSourceText[QUERY.get("tip")]) CONFIG.scene.tipSource = QUERY.get("tip");
+const known = (table, key) => key !== null && Object.prototype.hasOwnProperty.call(table, key);     // only keys we wrote ourselves
+if (known(CONFIG.scene.runs, QUERY.get("run"))) CONFIG.scene.run = QUERY.get("run");
+if (known(CONFIG.scene.tipSourceText, QUERY.get("tip"))) CONFIG.scene.tipSource = QUERY.get("tip");
 const SCENEDIR = QUERY.get("scenedir") || "";
 const frameEl = document.getElementById("frame");
 const loaded = new Map();
