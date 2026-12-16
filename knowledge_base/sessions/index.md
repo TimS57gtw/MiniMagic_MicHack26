@@ -27,3 +27,5 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-16-125000 PC Tim, supervisor: handoff before clearing, final alarm in, consolidation pending](2026-12-16-125000-pc-tim-supervisor-before-clear.md)
 - [2026-12-16-124641 PC Nick, track Q: final alarm table, paused for regrouping](2026-12-16-124641-pc-nick-track-q-final-alarm.md)
 - [2026-12-16-125130 PC Nick, track B: demo chain complete with model_v3 and double tip, paused](2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md)
+- [2026-12-16-141525 PC Nick, track B: error panel, line warning, agent packages designed, handoff before clearing](2026-12-16-141525-pc-nick-track-b-agent-packages-before-clear.md)
+- [2026-12-16-141851 PC Nick, track Q: line warning, video still, optimisation loop in work](2026-12-16-141851-pc-nick-track-q-optimisation-loop.md)

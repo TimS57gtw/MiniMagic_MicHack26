@@ -264,3 +264,8 @@ Changed: [track A](plans/track-a-tip.md). Code: `copilot/detect/blind.py`, `copi
 
 ## [2026-12-16T14:19:04+01:00] update | Track A: submission detector rescaled so that the organisers' default level 0.5 is ours (PC Tim)
 Changed: [track A](plans/track-a-tip.md). Code: `copilot/detect/submission.py`, `copilot/detect/blind.py`, `copilot/detect/README.md`.
+## [2026-12-16T14:15:25+01:00] checkpoint | Track B: error panel and line warning done, agent packages designed, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-141525-pc-nick-track-b-agent-packages-before-clear.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
+
+## [2026-12-16T14:18:51+01:00] checkpoint | Track Q: optimisation loop in work, final report still to run (PC Nick)
+Changed: [track Q](plans/track-q-quality.md), [session](sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md).

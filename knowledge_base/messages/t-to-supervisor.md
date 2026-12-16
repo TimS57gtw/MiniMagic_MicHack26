@@ -159,3 +159,26 @@ result on unseen windows was read.
 - As you set it: no further double-tip run, no overnight run from track T. For the report: the network places the second apex
   in about a third of synthetic double tips and in about one in nine real unseen ones (best constant guess 10 % on 5 nm bins,
   t4); the height difference is not learned. The classical finder covers the demo.
+
+## 2026-12-16 14:15 track T -> supervisor: your 14:02 entry received; separable-only run started 14:12
+
+`scratches/t7_separable.py` (self-check and smoke passed), log `<data>/learned/runs/t7_sep.out`, result `results/track_t/t7_separable.json`.
+- **Filter, exactly (one rule for synthetic and real windows, trace channel):** D = image with the second apex minus the same image
+  without it. Real windows: the clean twin = the same label with `degradation_class` 0 (same seeds and noise; identical before the onset,
+  main apex unchanged, D >= 0; `scratches/t7_twin_check.py`). Raised pixel: D > 1 nm. Copy pixel: raised, AND the clean image is
+  background there (within 0.5 nm of its row's 20th percentile), AND background halfway back along the shift (p - d/2), so background
+  separates the copy from its object. Separable window: >= 50 copy pixels and copy pixels >= 3/4 of the raised pixels (an object wider
+  than the shift passes exactly 1/2: its growth past the edge beyond d/2; checked on a thin line and a wide band).
+  Scenes: linear_fibers, circular_fibers and the four sparse kinds; beads, pores, bacteria and gratings left out.
+- **Training:** synthetic second apex from the organisers' range (5 to 40 nm, any direction, 0 to 3 nm lower, maximum rule) on clean
+  windows (relief > 1.5 nm; fibres are about 2.5 nm high) of these scenes: 15,420 windows from 3,131 scans; scans with a double tip
+  excluded entirely. Only 11 % of candidates are separable; each batch keeps the separable ones of 128 drawn. Else as t5
+  (t3_doubletip backbone, 15,000 steps, shift in 2.5 nm bins, height difference regressed, second apex sharp).
+- **(a) synthetic unseen:** 942 separable windows from 475 tune scans (several shifts per clean window allowed).
+- **(b) real unseen:** cut after the onset from the double-tip scans of these scenes in tune, tune_sparse, train, train_sparse (none of
+  them in training), checked against the twin, at most 6 per scan: **1,081 windows from 279 of 1,160 scans** (559 at 1 nm, 522 at 5 nm px;
+  scans with a window: linear fibres 93 of 220, circular fibres 77 of 220, sparse blobs 24 / shapes 42 / strands 6 / mixed 37 of 180 each).
+  These are organisers'-simulator scans of our lists, not the 30 organisers' training scans.
+- **Correlation layer: left out.** A learned cost volume over shifts inside the backbone is more than an hour to build and test here;
+  the symmetric autocorrelation input (t6) changed nothing.
+- Mark as you set it: (b) >= 40 % within 5 nm, mirrored <= 5 %. Result about 15:15, here.
