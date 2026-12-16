@@ -8,7 +8,7 @@ how much 50 scans can say; they hold no refit noise (known for model_v1 only, n1
 import d2_mixed as d
 from d2_mixed import n1, np
 
-LEVELS = d.te.LEVELS
+LEVELS = {"v1": {"case1": 0.971, "case2": 0.886}, "v2": {"case1": 0.937, "case2": 0.87}}  # the two settings used until 2026-12-16
 METRICS = (("far", "false alarms"), ("missed", "missed"), ("premature", "premature"), ("lat_med", "delay median"), ("lat_mean", "delay mean"),
            ("f1", "macro-F1"))
 

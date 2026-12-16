@@ -28,11 +28,9 @@ import numpy as np
 
 from copilot.features.lines import FEATURES, LAGS, LineMeasurer
 
-MODEL_NAME = "v2"
-MODEL = Path(__file__).with_name(f"model_{MODEL_NAME}.npz")
-# Levels of the two older files, which do not carry their own (results/track_a/n1_refit_ci.py, d2_mixed.py). "loop" is the
-# one in use; "case1" and "case2" are earlier official settings that track B's benches and old tables still name.
-LEVELS = {"v1": {"case1": 0.971, "case2": 0.886, "loop": 0.886}, "v2": {"case1": 0.937, "case2": 0.87, "loop": 0.88835}}
+MODEL = Path(__file__).with_name("model_v2.npz")
+# Levels of the two older files, which do not carry their own (results/track_a/n1_refit_ci.py, d2_mixed.py).
+OLD_LEVELS = {"model_v1.npz": 0.886, "model_v2.npz": 0.88835}
 FIRST_LINE = 103  # older files only: p_deg is 0 before it (earliest onset the organisers' generator draws)
 N_DROP = 2 * len(LAGS)  # measured drops (drop2_h, drop1_h)
 N_ALL = 3 * len(LAGS)   # plus asym_h = log(drop2_h / rise2_h): top against valley sharpness
@@ -268,7 +266,7 @@ def load_model(path: Path | str | None = None) -> dict:
             if not set(names) <= set(NAMES):
                 raise ValueError(f"{path.name} was fitted on other features; rerun its fit")
             _models[path] = {"smooth": int(a["smooth"]), "use": np.array([NAMES.index(n) for n in names]),
-                             "tau": float(a["tau"]) if "tau" in a else LEVELS.get(path.stem.removeprefix("model_"), {}).get("loop"), "warm_up": "warm_up" in a,
+                             "tau": float(a["tau"]) if "tau" in a else OLD_LEVELS.get(path.name), "warm_up": "warm_up" in a,
                              **{part: tuple(np.ascontiguousarray(a[f"{part}_{key}"]) for key in
                                             ("feat", "thr", "left", "right", "value", "roots", "base"))
                                 for part in ("det", "cls")}}
@@ -276,7 +274,6 @@ def load_model(path: Path | str | None = None) -> dict:
 
 
 TAU = load_model()["tau"]  # level of the default model
-LEVELS.setdefault(MODEL_NAME, dict.fromkeys(("case1", "case2", "loop"), TAU))  # newer files have one level for all
 
 
 class TipEventDetector:
@@ -287,14 +284,11 @@ class TipEventDetector:
     (track T) plugs in here and returns the same dict.
     """
 
-    model_path: Path | None = None  # a subclass may name its model file here instead
-
     def __init__(self, scan_info: dict, model: Path | str | None = None, tau: float | None = None,
                  reconstruct: Callable[..., dict] | None = None) -> None:
         self._px = float(scan_info["pixel_size_nm"])
         self._measurer = LineMeasurer(int(scan_info["n_columns"]), self._px)
         self._S, self._g, self._x = new_state()
-        model = model if model is not None else self.model_path
         fitted = load_model(model)
         self.tau = float(tau if tau is not None else TAU if model is None else fitted["tau"])
         self._reconstruct = reconstruct

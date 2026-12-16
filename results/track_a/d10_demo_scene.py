@@ -14,7 +14,7 @@ from d2_mixed import np, te
 from copilot import contracts as c
 from copilot.mcp.real import real_scene
 
-MODELS = {m: (te.MODEL.with_name(f"model_{m}.npz"), te.LEVELS[m]["loop"]) for m in ("v1", "v2")}
+MODELS = {m: (te.MODEL.with_name(f"model_{m}.npz"), te.OLD_LEVELS[f"model_{m}.npz"]) for m in ("v1", "v2")}
 for _arg in sys.argv[1:]:  # workers get the same arguments
     _name, _rest = _arg.split("=", 1)
     MODELS[_name] = (d.Path(_rest.rsplit(":", 1)[0]), float(_rest.rsplit(":", 1)[1]))
