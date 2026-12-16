@@ -28,8 +28,8 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 
 from copilot.contracts import TipMap, TipParams, render_tip
 from copilot.viewer.replay import _font, _levelled
-from copilot.viewer.scan_view import SECOND_TIP, second_tip_event
-from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story, suggestion,
+from copilot.viewer.scan_view import LINE_CHECK, SECOND_TIP, second_tip_event
+from copilot.viewer.session import (Session, error_budget, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story, suggestion,
                                     tip_radius, tip_shown, truth_known)
 from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
 
@@ -58,6 +58,10 @@ def _px(x, y, w, h):
 # ----------------------------------------------------------------------------------------------------------
 # height image, kept line by line
 # ----------------------------------------------------------------------------------------------------------
+def _odd_lines(view) -> tuple[int, ...]:
+    return tuple(m.line for m in view.messages if m.source == LINE_CHECK)
+
+
 class _Rows:
     """Levelled height image of one scan and its colours, extended as lines arrive. Same levelling as
     `replay._levelled`: causal, so finished rows never change."""
@@ -241,9 +245,9 @@ class SessionFigure:
                 tip, label = tip_shown(view)
                 q = quality_now(view)
                 told = tuple(tuple(r.items()) for r in story(session, self.words))
-                key = ("scan", i, phase, scan_state(view), bool(note), told, tip, label, len(view.events), len(view.commands), rows.limits,
+                key = ("scan", i, phase, scan_state(view), bool(note), told, tip, label, len(view.events), len(view.commands), _odd_lines(view), rows.limits,
                        view.lines_done == 0, None if q is None else (q.alarm, q.goal, quality_value(q) is None,
-                       q.parts.get("tip_state"), q.parts.get("limited_by")))
+                       q.parts.get("tip_state"), q.parts.get("limited_by")), tuple((error_budget(view) or {}).values()))
                 build, move = self._build_scan, self._move_scan
             if key != self._key:
                 self.fig.clear()
@@ -433,6 +437,8 @@ class SessionFigure:
             self._mark_event(ax, ev, hd.n_px, moving=True)
         for ev in view.events:                            # label beside the line, on the side with more room; the newest on the right
             below, newest = ev.line < 0.5 * hd.n_lines, ev is view.events[-1]
+            if not newest and view.events[-1].line - ev.line < 0.25 * hd.n_lines < ev.line:
+                below = False                             # keep clear of the newer label
             would = {"exchange_tip": "the agent would exchange the tip here", "continue": "the agent would continue here",
                      "stop": "the agent would stop here"}.get(suggestion(view, ev))
             right = newest or would is not None and len(view.events) > 1 and abs(view.events[-1].line - ev.line) > 0.12 * hd.n_lines
@@ -445,6 +451,17 @@ class SessionFigure:
             t.set_visible(False)
             self._moving.append(t)
             self.texts["event_label" if newest else f"event_label_{view.events.index(ev)}"] = t.get_text()
+        odd = _odd_lines(view)                            # single lines that do not fit: a mark at both edges, the line stays visible
+        for k in odd:
+            for a, b in ((0.0, 0.03), (0.97, 1.0)):
+                mark, = ax.plot([a * hd.n_px, b * hd.n_px], [k + 0.5] * 2, color=_WARN, lw=4, zorder=4, gid="odd_line", scalex=False, scaley=False)
+                mark.set_visible(False)
+                self._moving.append(mark)
+        if odd:
+            self._text("odd_lines", 64 + 2 * _IMAGE, top + _IMAGE + 28, (f"Line {odd[0]} does not fit its neighbours" if len(odd) == 1 else
+                       f"{len(odd)} lines do not fit their neighbours"), 14.5, ha="right")
+            self._rule(64 + 2 * _IMAGE - self._width(self.texts["odd_lines"], 14.5) - 40, 64 + 2 * _IMAGE - self._width(self.texts["odd_lines"], 14.5) - 14,
+                       top + _IMAGE + 28, colour=_WARN, lw=4)
         self._tipline, = ax.plot([0, hd.n_px], [0, 0], color=_BLUE, lw=3, zorder=5, scalex=False, scaley=False)
         self._tipline.set_visible(False)
         self._moving.append(self._tipline)
@@ -575,6 +592,7 @@ class SessionFigure:
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.set_xticks([0, n // 2, n], ["0", str(n // 2), f"line {n}"])
+        ax.get_xticklabels()[-1].set_ha("right")
         if i:                                             # the first scan stays visible behind the new one
             old = np.array([self._value_at(session.views[0], k) for k in range(session.views[0].header.n_lines)])
             ax.plot(np.arange(old.size), old, color=_AXIS, lw=2.5, zorder=2)
@@ -609,6 +627,25 @@ class SessionFigure:
             self._text("quality_why", x1, y + 92, why, 14.5, colour=_INK2)
         if q is not None and q.goal is not None:
             self._text("quality_minimum", x1, y + 120, f"- -  minimum {q.goal:.2f}", 14.5)
+        self._budget(view, x1, y + 162)
+
+    def _budget(self, view, x, y):
+        """How large each error is, in nm. Bars on one fixed scale, so they compare and hold still."""
+        sizes = error_budget(view)
+        if sizes is None:
+            return
+        wide, full = W - 40 - x, 2.5
+        self._text("budget_title", x, y, "Size of each error", 15, weight="semibold")
+        self._text("", x, y + 23, "nm rms, estimates", 13.5, colour=_INK2)
+        for k, (name, label, colour) in enumerate((("tip", "Tip *", _BLUE), ("lag", "Feedback lag", _SECOND), ("noise", "Noise", _GREY))):
+            row, value = y + 52 + 34 * k, sizes[name]
+            self._text("", x, row, label, 14.5)
+            self._text(f"budget_{name}", x + wide, row, "not known" if value is None else f"{value:.2f}", 14.5, weight="semibold", ha="right")
+            self.fig.add_artist(Rectangle(_px(x, row + 13, wide, 5)[:2], wide / W, 5 / H, fc=_LINE, ec="none", transform=self.fig.transFigure))
+            if value:
+                bar = max(wide * min(value / full, 1.0), 2.0)
+                self.fig.add_artist(Rectangle(_px(x, row + 13, bar, 5)[:2], bar / W, 5 / H, fc=colour, ec="none", transform=self.fig.transFigure))
+        self._text("", x, y + 160, "* on similar surfaces", 13.5, colour=_INK2)
 
     @staticmethod
     def _value_at(view, k) -> float:

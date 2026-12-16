@@ -13,8 +13,9 @@ from copilot.contracts import (CLASSES, Action, Command, LineRecord, Message, Qu
                                TipEvent, TipMap, TipParams, TrackerRecord)
 from copilot.log import LogFollower
 
-__all__ = ["ScanView", "SECOND_TIP", "second_tip_event"]
+__all__ = ["ScanView", "LINE_CHECK", "SECOND_TIP", "second_tip_event"]
 
+LINE_CHECK = "line check"                # source of the messages about single lines (`copilot.quality.line_check`)
 SECOND_TIP = "second-tip check"          # source of the event raised by `copilot.doubletip` in the scan process
 
 _CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")

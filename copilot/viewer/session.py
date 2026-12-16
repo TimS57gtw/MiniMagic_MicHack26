@@ -167,6 +167,15 @@ def quality_now(view: ScanView):
     return q
 
 
+def error_budget(view) -> dict | None:
+    """{"tip", "lag", "noise"}: nm rms, estimates on the lines since the last tip event, None for one that is not known; None
+    without a score. Three sizes, not shares: they do not add up."""
+    q = quality_now(view)
+    if q is None or q.parts.get("state") != "scored" or "line_noise_nm" not in q.parts:
+        return None
+    return {"tip": q.parts.get("tip_error_nm"), "lag": q.parts.get("tracking_nm"), "noise": q.parts["line_noise_nm"]}
+
+
 def goal_now(session: Session) -> Command | None:
     """The goal in force. The runner repeats it at the start of a scan; the record of who set it is kept."""
     goal = None

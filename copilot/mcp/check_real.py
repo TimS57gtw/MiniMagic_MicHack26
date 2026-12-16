@@ -216,11 +216,48 @@ def _check_second_tip(check: _Check, folder: Path) -> None:
         "reported once, after the change": len(ours) == 1 and line > CHANGE, "dated back": CHANGE <= first <= line,
         "nothing on the fresh tip": not any(e.source == SECOND_TIP for e in fresh.events), "one hold, with the finding": len(held) == 1 and sum(r.kind == "hold" for r in v.commands) == 1,
         "tip better than the fresh one": error < 0.2 * nominal, "graded": graded is not None and graded.tip < 0.75,
+        "error sizes": all(f"budget_{k}" in pic.texts for k in ("tip", "lag", "noise")) and v.quality[-1].parts["tip_error_nm"] > 0.5
+        and 0 < v.quality[-1].parts["line_noise_nm"] < 0.06,
         "image better than with the fresh tip": got < 0.8 * without, "line by line as all at once": ok,
         "on screen": "tip_second" in pic.texts and pic.texts["noticed_main"] == "Second tip found", "layout": not problems,
         **{f"{k} repeated from the log": x for k, x in replayed.items()}},
         f"change at line {CHANGE}, reported at {line}, dated {first}, held before line {held[0].line if held else None}; tip error {error:.2f} nm, fresh tip "
         f"{nominal:.2f}; image error {got:.2f} nm, fresh tip removed {without:.2f}" + (f" ({problems[0]})" if problems else ""))
+
+
+def _check_odd_line(check: _Check, folder: Path) -> None:
+    """2 nm added to both passes of one line: one warning, the grades stay as they are; without the fault no warning."""
+    from copilot.mcp.real import real_parts, real_scene
+    from copilot.viewer.check_session import text_problems
+    from copilot.viewer.scan_view import LINE_CHECK
+    from copilot.viewer.session import Session as Shown
+    from copilot.viewer.session_figure import SessionFigure
+
+    class Faulty:
+        def __init__(self, world, line):
+            self.world, self.header, self.line = world, world.header, line
+
+        def step(self, action=None):
+            rec = self.world.step(action)
+            if rec is None or rec.line != self.line:
+                return rec
+            return dataclasses.replace(rec, height_trace=rec.height_trace + 2.0, height_retrace=rec.height_retrace + 2.0)
+
+    views, texts, problems = {}, {}, []
+    for name, line in (("fault", 120), ("none", -1)):
+        run_session(folder / name, lambda _: Faulty(real_scene(seed=3)(1), line), *real_parts(),
+                    blind=True, hold_s=0.0, speedup=None, goal={"text": "self-check", "min_quality": 0.75})
+        shown, pic = Shown.load(folder / name), SessionFigure()
+        pic.draw(shown)
+        views[name], texts[name] = shown.views[0], dict(pic.texts)
+        problems += text_problems(pic)
+    told = {k: [m.line for m in v.messages if m.source == LINE_CHECK] for k, v in views.items()}
+    grades = [v.quality[-1].parts["combined"] for v in views.values()]
+    check("odd line", {"the line is named": told["fault"] == [120], "no warning without a fault": told["none"] == [],
+                       "grade hardly changed": abs(grades[0] - grades[1]) < 0.02, "on screen": "odd_lines" in texts["fault"] and "odd_lines" not in texts["none"],
+                       "no tip event": not views["fault"].events, "layout": not problems},
+          f"2 nm added to line 120: warnings {told['fault']}, without it {told['none']}; quality {grades[0]:.3f} against {grades[1]:.3f}"
+          + (f" ({problems[0]})" if problems else ""))
 
 
 def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
@@ -347,6 +384,7 @@ def selfcheck_real(tip_model: str | None = None) -> int:
                 check("trap", *_trap(Path(tmp) / "trap"))
                 _check_withheld(check)
                 _check_second_tip(check, Path(tmp) / "second")
+                _check_odd_line(check, Path(tmp) / "odd")
                 for name in GOALS:
                     session = Path(tmp) / name
                     session.mkdir()
