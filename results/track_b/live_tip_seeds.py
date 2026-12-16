@@ -3,8 +3,10 @@
     conda run -n microhack python results/track_b/live_tip_seeds.py 300 324 > results/track_b/live_tip_seeds_300_323.txt
 
 Per damage type, medians over the seeds [quartiles] of the tip error (`tip_compare.tip_error_nm`, nm) at lines after the
-change: track T's `LiveTipMap` beside "the tip is still as delivered". And the height error of the lines 260-480 against the
-true surface (standard deviation, nm): as recorded, with track T's maps removed, with the true tip removed.
+change: track T's `LiveTipMap` beside "the tip is still as delivered". And the image error of the lines from the change to the
+end against the true surface (`tip_compare.image_error_nm`, nm, as on the viewer's page "check against the truth"): as recorded,
+with the fresh tip
+removed from all lines (what one gets without any tip estimate), with track T's maps removed as the viewer does it (`TipRemover`: each 16-line block with its own map), with the true tip removed.
 Simulation only. `fracture` is the demo's own damage (radius 2 -> 15 nm); double tips and debris as in damage_kinds.py.
 """
 import sys
@@ -22,7 +24,7 @@ def job(a):
     from copilot.samples.scan import sample_world
     from copilot.viewer.replay import _levelled
     from copilot.viewer.scan_view import ScanView
-    from copilot.viewer.tip_compare import Truth, TipRemover, tip_error_nm
+    from copilot.viewer.tip_compare import TipRemover, image_error_nm, tip_error_nm
     from damage_kinds import TIPS
     new = {"fracture": lambda r: c.TipParams(radius_nm=15.0), "none": lambda r: c.NOMINAL_TIP}.get(kind) or TIPS[kind]
     new = new(np.random.default_rng([seed, 9]))
@@ -35,14 +37,12 @@ def job(a):
         view.update([r for r in (rec, live.step(rec)) if r is not None])
     maps = {m.line: m for m in view.tip_maps}
     err = [(tip_error_nm(maps[k], tips[k], 1.0, depth), tip_error_nm(c.NOMINAL_TIP, tips[k], 1.0, depth)) for k in LINES]
-    part = slice(260, 480), slice(80, -80)
-    sd = lambda z: float(np.std((z - s)[part]))
-    def removed(records, events=()):
+    error = lambda z: image_error_nm(z, s, CHANGE, 512)
+    def removed(tip_of_line, events=()):
         v = ScanView(); v.update([w.header]); v.height_trace[:] = view.height_trace; v.lines_done = 512
-        v.events = list(events); v.tips = records; return TipRemover().update(v)
-    est = ScanView(); est.update([w.header]); est.height_trace[:] = view.height_trace; est.lines_done = 512
-    est.tip_maps = [maps[255], maps[495]]; est.events = [c.TipEvent(line=CHANGE)]
-    return kind, seed, err, (sd(_levelled(view.height_trace)), sd(TipRemover().update(est)), sd(removed(tips, [c.TipEvent(line=CHANGE)])))
+        v.events, v.tips = list(events), tip_of_line; return error(TipRemover().update(v))
+    return kind, seed, err, (error(_levelled(view.height_trace)), removed([c.NOMINAL_TIP] * 512), error(TipRemover().update(view)),
+                             removed(tips, [c.TipEvent(line=CHANGE)]))
 if __name__ == "__main__":
     a, b = int(sys.argv[1]), int(sys.argv[2])
     with ProcessPoolExecutor(6) as p: rows = list(p.map(job, [(k, s) for k in KINDS for s in range(a, b)]))
@@ -52,4 +52,4 @@ if __name__ == "__main__":
         print(f"{k}, {len(z)} scans: tip error in nm, network map | as delivered | scans where the map is closer")
         for i, line in enumerate(LINES):
             print(f"  line {line}: {q(e[:, i, 0])} | {q(e[:, i, 1])} | {int((e[:, i, 0] < e[:, i, 1]).sum())}")
-        print(f"  height error, lines 260-480, nm: recorded {q(h[:, 0])} | maps removed {q(h[:, 1])} (better in {int((h[:, 1] < h[:, 0]).sum())}) | true tip removed {q(h[:, 2])}")
+        print(f"  image error, lines {CHANGE}-511, nm: recorded {q(h[:, 0])} | fresh tip removed {q(h[:, 1])} | maps removed {q(h[:, 2])} (better than the fresh tip in {int((h[:, 2] < h[:, 1]).sum())}) | true tip removed {q(h[:, 3])}")
