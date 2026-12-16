@@ -10,8 +10,8 @@ val set where stated). The second-apex paragraph gets the overnight results (t9,
 and retrace and draws the tip as a height map, live during the scan (a new map every 16 lines) and after it for the repaired image.
 In the organisers' official reconstruction it fills the tip radius and the repaired image after the tip alarm. On the official
 validation scans its radius error (RMSE) is 7.83 nm, against 9.65 nm for the constant 18 nm tip and 9.96 nm for Villarrubia's blind
-estimate, and its tip-shape error (median rms height difference, apexes aligned) is 1.71 nm against 6.95 and 6.38 nm. On 240 fresh
-scans: radius 7.79 nm (10.27, 11.99), tip shape 3.44 nm (7.32, 4.27). Numbers: track A, with the final alarm; 2.4 to 3.8 s of CPU
+estimate, and its tip-shape error (median rms height difference, apexes aligned) is 1.71 nm against 6.95 and 6.38 nm. On fresh
+simulated scans: radius 7.79 nm (10.27, 11.99; 240 scans), tip shape 3.44 nm (7.32, 4.27; 102 scans). Numbers: track A, with the final alarm; 2.4 to 3.8 s of CPU
 per damaged scan. Where the tip change is visible in the image, the drawn tip lies within 1.1 to 1.8 nm of the true one for blunting,
 fracture and debris (nominal tip: 12 to 14 nm), and removing it from the image brings the image error from 0.99 / 1.41 / 2.08 nm to
 0.71 / 0.69 / 0.99 nm, close to removing the true tip (0.60 / 0.56 / 0.77 nm; `results/track_t/t3_tip_removed.json`, 182 to 195
@@ -21,9 +21,9 @@ scans per kind, medians).
 the two apexes; under the organisers' maximum rule that copy stands apart from its object only when the shift is larger than the
 object (thin fibres, rings, spikes). By the organisers' own labels, about one double tip in eight changes nothing in the image
 (5 of 40 in their train and val sets). Where a second apex is observable, the network places it within 5 nm in 4 of 5 windows at
-5 nm pixels (81 %; 43 % of 1,081 unseen windows over both pixel sizes, 95 % range over 279 scans 37 to 48 %), on the wrong side in
+5 nm pixels (81 %; 43 % of 1,081 simulated unseen windows over both pixel sizes, 95 % range over 279 scans 37 to 48 %), on the wrong side in
 3 %, and gives its height difference to 0.38 nm. The key was to train it only where the copy is actually there, checked against the
-same scan simulated without the second apex. A second version also answers "no second apex": it says so wrongly in only 1 to 4 % of
+same scan simulated without the second apex. A second version also answers "no second apex": it reports a second apex where there is none in only 1 to 4 % of
 windows with an unchanged, blunted, fractured or debris-carrying tip. A dedicated shift output is the right form for this: a tip map
 trained on the same cases learns that a second apex is there but not where it sits (placed in 2 % of windows). In the demo the second
 apex is found by the classical finder (24 of 24 demo runs). [t11 1 nm view and t12 demo-scene run: Thursday 07:00.]
