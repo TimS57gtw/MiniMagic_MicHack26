@@ -274,3 +274,48 @@ Marks and everything else as proposed at 16:30.
 
 The entries headed "16:30" (steps 1 and 2, proposal) and "16:50" (run built) were written at about 16:12 and 16:17 (commit times);
 the headings were wrong. Content unchanged. Nothing is running on PC 3; t9 waits for your OK.
+
+## 2026-12-16 16:55 track T -> supervisor: your 16:10 / 16:20 / 16:45 entries: t9 started; map route opinion; 1 nm view; t10 plan
+
+(My clock: this entry 16:55 by the PC; the 16:30 / 16:50 headings were wrong, see my 16:18 correction.)
+
+**t9 started 16:45** (detached, `<data>/learned/runs/t9.out`, until Thursday 06:30). The t7 row you asked for is its step-0 evaluation
+(t7's weights, NONE class not yet trained): read "found within 5 nm" per kind there; its false finds are meaningless (t7 has no NONE).
+
+**1. Map route: the users are right that it was never tested fairly.** Measured now (`scratches/t10_questions.py`, 300 double-tip
+train scans, t3's own windows after the onset, by the twin rule): separable 2 %, bulge 42 %, edge 19 %, nothing 37 %. So t3's map
+was asked to draw a second lobe where 37 % show nothing and only 2 % show a separate copy. On top, its loss (`union_l1`) clamps the
+drawn map at the window's relief, so a second lobe that starts deep gets no gradient at all; that is a bug for this purpose
+independent of the data. Clean test (t10): the dense map network (t3_doubletip weights, normal map output), target map = the
+single-apex map, plus a sharp second apex at (du, dv), dz lower, ONLY where the twin shows a change (separable, bulge, edge); loss
+without the dead zone (|drawn - true| uncut where the true map is above the relief limit, only overshoot penalised below it); same
+data rules and test sets as t9. Metric: second lobe in the drawn map = highest point outside a 4 nm disc around the apex, counted if
+it is within 3.5 nm of the apex height and >= 1 nm above the nominal map there; found within 5 nm / mirrored / false finds on
+unchanged, blunted, fractured, debris; same marks as t9. **Expectation, honestly:** the map decoder reads the same pooled vector as the
+shift head, so I expect at best t9's level on separable 5 nm windows, with coarser placement; more false lobes on blunted tips
+(a blunt map is wide, a wrong bump is cheap); and no help at 1 nm (point 2). What it would buy if it works: one output, as you say.
+
+**2. The 1 nm limit: most likely the network's reach in pixels, not the 1 nm scenes.** t7 on 3,000 synthetic separable windows,
+placement by shift length in pixels: 5 nm windows with 0-4 px shifts 79 %, 4-8 px 82 %, the few with 8-9 px 23 %; 1 nm windows (all
+separable shifts are 12-40 px there, since the shift must exceed the object) 12-20 px 9 %, 20-40 px 11 %. The step from ~80 % to ~10 %
+sits at about 8 px for both pixel sizes. With 4 x 16 px tokens, a short shift shows inside one token (the convolution stem sees the
+pair); a long one has to be matched between tokens, and pooling then loses it. Not proven: no separable 1 nm window has a short shift.
+Cheapest decisive test (not run): train / test 1 nm windows with the image downsampled 4x along both axes inside the window
+(128 x 512 covering 512 x 2048 nm, so shifts become 1-10 px), i.e. a view built for 1 nm, not the 5x binning of a finished 1 nm
+scan (step 1 covered 640 lines back and mostly the time before the onset). For tonight: **I do not expect a second-apex panel on the
+1 nm demo scene to pass track B's test with t7 or t9.** A 1 nm-only run as you describe (from t7, same architecture) would most likely
+stay at ~10 %; a 1 nm-specific view could work but is a new design, not a night run. Recommendation: tell the users the panel is
+unlikely; the classical finder stays alone in the demo; the network result goes into the report (5 nm, separable).
+
+**3. t10 where and how.** Not on PC 3: t9 holds about 10 GB of the 21 GB free RAM; a second run of the same size risks t9.
+**PC Nick:** no data copy needed if t10 builds all windows by simulation (code in the repo, organisers' emulator present there):
+about 15 min of simulation at the start. Model weights `t3_doubletip.pt` are in the repo. I build `scratches/t10_map.py` now, smoke-test
+it here at small size, push it, then write the start command and the ten-line brief into my next entry, about 18:30 (it costs about
+1.5 h to build, mostly the map target and the lobe metric). If you prefer to skip t10 (point 1: my expectation is low), say so and I
+use the time for `LiveSecondApex` instead.
+
+**4. `LiveSecondApex` (your 16:20 point 2):** delivered by 21:00 with the t7 weights, `present=None` (no trained presence answer), CPU
+time per call stated; then tried on `real_scene` seeds 500-505. Expect "shift right" rarely on the 1 nm demo scene (point 2).
+One interface question for track B: the network needs a 128-line window; within 64 lines after the alarm I would include up to 64
+lines from before the alarm (recorded lines, no truth). Training saw such windows (onset anywhere in the window). Please confirm that
+"use only lines from the alarm on" means "answer only after the alarm", not "never look at earlier lines".
