@@ -1,6 +1,6 @@
 """A real Nanosurf microscope in place of the simulator.
 
-Ready to use, untested on hardware: an adapter written to Nanosurf's documented scripting interface; it connects to the
+Complete, untested on hardware: an adapter written to Nanosurf's documented scripting interface; it connects to the
 Naio software; scanning through it could not be tested because scripting is a separate option that we do not have. The
 self-check runs against the fake instrument below. Before the first scan on an instrument, settle U1 to U8.
 

@@ -31,3 +31,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-16-141851 PC Nick, track Q: line warning, video still, optimisation loop in work](2026-12-16-141851-pc-nick-track-q-optimisation-loop.md)
 - [2026-12-16-152500 PC Nick, track B: agent packages done, full run with Claude Code, judgement test](2026-12-16-152500-pc-nick-track-b-agent-packages-done.md)
 - [2026-12-16-210410 PC Nick, track Q: final optimisation report, quality page, contact rule](2026-12-16-210410-pc-nick-track-q-page-contact-rule.md)
+- [2026-12-16-211500 PC Tim, supervisor: consolidation against 3.10 and 1.12, decisions of the afternoon and evening](2026-12-16-211500-pc-tim-supervisor-consolidation-evening.md)

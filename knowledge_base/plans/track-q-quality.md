@@ -73,9 +73,9 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Approved by the users
   as a whole (15:00).** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
 
-- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout: the users did not understand the two sliders; variant c shows structure and errors in nm on one axis. Superseded: one layout, see "Page since 21:05".
+- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). One layout, see "Page since 21:05"; layouts named a to e further down are gone from the code.
 - **Two variants of the loop: done** (section below). Users, 16:00: accepted numbers stay, staged search in one clause only, the sentence on
-  lost contact is in the text. The contact rule on other simulated scanners: done, needs adjusting per scanner. `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
+  lost contact is in the text. The contact rule with the strip matched to the resonance replaces the fixed strip (section below). `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a

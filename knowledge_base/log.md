@@ -301,3 +301,6 @@ Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/matched
 
 ## [2026-12-16T21:04:20+01:00] checkpoint | Track Q: final optimisation report, quality page, contact rule, lateral error budget (PC Nick)
 Snapshot: [session](sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md). Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md).
+
+## [2026-12-16T21:15:00+01:00] checkpoint | Supervisor: users' consolidation (no freeze, style rule, double-tip physics, publishing as filtered copy), results of t7/t9/t10 (PC Tim)
+Snapshot: [session](sessions/2026-12-16-211500-pc-tim-supervisor-consolidation-evening.md). Changed: [current task](current-task.md).
