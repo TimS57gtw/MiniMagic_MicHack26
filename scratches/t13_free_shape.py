@@ -10,6 +10,9 @@ Data: `t13_sim.windows`, made by low-priority workers during the whole run; POOL
 Loss: t10's (|drawn - true| uncut where the true map is above -reach, below that only overshoot), after the best sideways shift of the
 drawn map (up to 8 nm, 0.03 nm cost per nm): an image cannot tell where the apex sits sideways, and without this freedom doubt about
 the position blurs the map towards round. Reach = height range of the surface under the lines of the newest tip, at most 30 nm.
+From step 5,000 on half of the weight is the same error WITHOUT the shift (highest point on highest point), plus the error of the top 2 nm
+and the depth of the drawn map where the true highest point is: with the free shift alone the body came out right but its highest point
+too close to the middle, so the lopsidedness was drawn too small (side right 79 %, at least half the size 24 %, 240 windows).
 Augmentation: mirrored columns, with trace and retrace exchanged and the target mirrored.
 Evaluation (own random streams, tips and surfaces never trained): map error after the best shift, both maps cut at the reach, for the network, "tip unchanged"
 (delivered tip), the BEST round tip (cap radius, cone angle, plateau fitted to the truth: no round answer can do better) and t3 (the
@@ -197,6 +200,13 @@ def aligned_error(pred, true, relief, px, cost=0.03, bounded=False):
         e = torch.stack([plain_error(shifted(pred, S[:, k]), true, relief, bounded) + cost * S[:, k].float().norm(dim=1) * px for k in range(S.shape[1])], 1)
         best = S[torch.arange(len(S), device=S.device), e.argmin(1)]
     return plain_error(shifted(pred, best), true, relief, bounded)
+
+
+def apex_error(pred, true, relief):
+    """No shift: whole map, the top 2 nm, and how far the drawn map is below its own top at the true highest point (the centre)."""
+    top = (true > -2).float()
+    near = ((pred - true).abs() * top).flatten(1).sum(1) / top.flatten(1).sum(1)
+    return 0.5 * plain_error(pred, true, relief) + near - 0.5 * pred[:, HY, HX]
 
 
 # ---------------------------------------------------------------- evaluation
@@ -443,7 +453,7 @@ def train(until, smoke, plain, workers, folder, resume=False):
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=DEV == "cuda"):
             o = net(x, px)
         e = aligned_error(o["kernel"].float(), true, relief, px)
-        loss = (e + 0.05 * (o["log_err"].float() - torch.log(e.detach() + 0.05)).abs()).mean()
+        loss = (0.5 * e + apex_error(o["kernel"].float(), true, relief) + 0.05 * (o["log_err"].float() - torch.log(e.detach() + 0.05)).abs()).mean()
         opt.zero_grad(); loss.backward()
         g = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
         if torch.isfinite(g):
@@ -454,6 +464,9 @@ def train(until, smoke, plain, workers, folder, resume=False):
             torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), 1 - m)
         if s % 50 == 0:
             run.append(e.mean().item())
+            if not smoke and len(run) % 4 == 0:                      # every 200 steps, for the status page (t13_status.py)
+                with open(folder / "loss.csv", "a") as f:
+                    f.write(f"{s},{np.mean(run[-4:]):.4f},{datetime.now().isoformat(timespec='seconds')}\n")
         if s - s0 in (20, 200, 1000):
             print(f"  step {s}: {(time.time() - started) / (s - s0) * 1000:.0f} ms per step, loss {e.mean().item():.2f} nm", flush=True)
     reader.shutdown()
