@@ -275,3 +275,6 @@ Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md). E
 
 ## [2026-12-16T14:48:00+01:00] update | Track Q: one command makes a quality page from a single .nhf file (PC Nick)
 Changed: [track Q](plans/track-q-quality.md). Code: `copilot/quality/report_page.py`; example: `results/track_q/report_page_example.png`.
+
+## [2026-12-16T15:25:00+01:00] checkpoint | Track B: agent tunes, gives reasons, rescans, reports; judgement test with 36 runs (PC Nick)
+Snapshot: [session](sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).

@@ -48,6 +48,7 @@ In the log a hold is a `Command` of kind "hold"
 from __future__ import annotations
 
 import argparse
+import base64
 import dataclasses
 import json
 import math
@@ -72,6 +73,7 @@ DECISIONS = ("continue", "stop", "exchange_tip")
 START = "start"                         # reason of the hold before the first line
 MAX_REASON = 240                        # characters
 RESCAN_LINES = 48
+RESCAN_STEP_NM = 0.01                   # heights of the rescanned lines in the log: int16 in these steps, median of each line removed
 RATE_HZ = (0.1, 20.0)
 _DWELL_MIN_S = 25e-6                    # fastest pixel (the simulator's controller needs 20 us)
 _STAMPS = ("id", "scan", "hold")
@@ -261,9 +263,19 @@ class _Session:
             raise ValueError("only while the scan holds after a tip event, or while that hold is planned")
         if self.rescanned:
             raise ValueError("already done for this decision")
-        result = rescan(self.world, self.records, self.changed_line, n_lines)
+        seen, world = [], self.world
+
+        class Kept:                                       # keeps the rescanned heights for the viewer
+            if hasattr(world, "rescan"):
+                def rescan(self, first, last):
+                    seen.extend(world.rescan(first, last))
+                    return seen
+
+        result = rescan(Kept(), self.records, self.changed_line, n_lines)
         self.rescanned = True
-        return result
+        z = np.array([rec.height_trace for rec in seen])
+        z = np.clip(np.round((z - np.median(z, axis=1, keepdims=True)) / RESCAN_STEP_NM), -32767, 32767).astype("<i2")
+        return {**result, "heights": {"step_nm": RESCAN_STEP_NM, "shape": list(z.shape), "data": base64.b64encode(z.tobytes()).decode()}}
 
     def obey(self, log: LogWriter, header, line: int, hold: int | None) -> str | None:
         """Read the command file, apply what is new; returns the first decision. Commands after a decision that

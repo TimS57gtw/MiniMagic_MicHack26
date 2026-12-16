@@ -114,7 +114,7 @@ class Session:
                     if r.args["reasons"] == [START]:
                         self.news.append({"type": "ready_to_start", "scan": i})
                 elif r.source == RUNNER and r.kind == "rescan_result":
-                    self.rescan = r.args
+                    self.rescan = {k: a for k, a in r.args.items() if k != "heights"}
                 elif r.source == RUNNER and r.kind == "hold_end":
                     self.last_hold = {**(self.holding or {}), "ended_by": r.args.get("by")}
                     self.holding = None
@@ -211,7 +211,7 @@ class Session:
         out["commands_in_this_scan"] = [
             {"line": r.line, "kind": r.kind, "by": r.source,
              "args": {k: a for k, a in r.args.items() if k not in ("id", "scan", "hold")}}
-            for r in v.commands if r.kind not in ("hold", "hold_planned", "hold_end")][-8:]
+            for r in v.commands if r.kind not in ("hold", "hold_planned", "hold_end", "rescan_result")][-8:]
         out["messages"] = [{"line": m.line, "level": m.level, "text": m.text} for m in v.messages[-4:]]
         return out
 
@@ -388,7 +388,8 @@ def build_server(session: Session) -> FastMCP:
 
     @server.tool(structured_output=False)
     async def set_goal(
-            text: Annotated[str, Field(description="the operator's goal in words, at most 500 characters")],
+            text: Annotated[str, Field(description="the operator's goal in words, with everything that matters for decisions; about "
+                                          "80 characters fit on the operator's screen")],
             min_quality: Annotated[float, Field(description="lowest acceptable quality, 0 to 1")]) -> str:
         """Set what this scan is for, and the quality below which the alarm is raised. May be called before the scan
         starts and at any time during it; the latest goal counts and carries over to the scan after a tip exchange.

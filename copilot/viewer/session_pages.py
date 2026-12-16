@@ -166,7 +166,7 @@ def report_frame(session: Session, folder) -> SessionFigure | None:
             if py <= bottom:
                 pic._text("", px, py, line, s, weight=weight)
         pic.texts["report"], pic.texts["report_cut"] = text, "yes" if y > bottom + step else ""
-        check = (f"All {n} numbers in the text are in the scan logs." if n and not odd else f"Not found in the scan logs: {', '.join(odd)}." if odd else "")
+        check = (f"All {n} numbers in the text are in the records of the session." if n and not odd else f"Not found in the records of the session: {', '.join(odd)}." if odd else "")
         pic._text("numbers", 40, 1048, check, 14.5, colour=_ALERT if odd else _INK2)
 
         limits, last = height_limits(session), len(session.views) - 1

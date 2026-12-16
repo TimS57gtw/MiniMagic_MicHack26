@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 14:15 (written by the planning session on PC Nick as
+Status: all packages done except B4; demo chain with the agent packages complete. Updated: 2026-12-16 15:25 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -82,44 +82,28 @@ Done checks and times are in the milestone plan.
   (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 14:15 (session Nick-B-Sim_Continue2, PC Nick; cleared after this, Nick-B-Sim_Continue3 continues here).
-[Checkpoint](../sessions/2026-12-16-141525-pc-nick-track-b-agent-packages-before-clear.md).
+Updated 2026-12-16 15:25 (session Nick-B-Sim_Continue3, PC Nick).
+[Checkpoint](../sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md).
 
-### Next: the agent packages (users' order of 14:20, relayed by Hack_Supervisor)
-Aim: Anthropic's agent award. Today a simple rule decides the same as the agent; the users want that changed. Wanted chain for the video: free-text
-goal, agent tunes, supervises, decides at the alarm, writes the report. Order: (a) tune, (b) report, (c) judgement. (d) and (e) are with Tim-SimuScan.
-**Nothing of (a) to (c) is in the code yet**; what follows is track B's design, not yet agreed with anyone. Told the supervisor: 2 to 3 hours in all, no extra session
-needed; say so early if that changes.
-
-**(a) Agent tunes before the scan.** Track Q's `copilot/quality/tune_settings.py` (untracked on PC Nick until track Q commits it; do not edit or commit it):
-`optimise(surface, tip, *, pixel_size_nm, loop, line_rate_hz, noise=None, params=None, target_nm=None, max_scans=60, seed=0)` -> dict with best, start (settings,
-error_nm, s_per_line, lost, rejected), target_nm, met, tried. If `met` is False, do not apply `best`. Give the agent only best, start, target, met, number of scans.
-- Tried already: 26 to 29 scans, about 4 s on a 256 x 256 patch. **Pass `params` with the limits of `act`**: Ki at most 10,000 (the loop would choose 12,338, above
-  the 10,053 that `act` allows), Kp 0.2, 20 Hz. Tune on a **test patch of the same kind of sample** (`spike_surface((256, 256), 1.0, seed, 3)`, fresh tip), never on the
-  surface that is scanned or its truth file; say so in the tool's text.
-- **The chain works at the tuned settings** (`results/track_b/tuned_chain_check.txt`, 8 seeds per case, constant speed): targets 0.06 to 0.2 nm (3 to 11 Hz, Ki 10,000): alarm 8 of 8
-  and second tip 8 of 8 as at 3 Hz, no line marked invalid, final grades the same. At 0.4 nm (20 Hz) 144 lines are marked invalid on blunt tips: do not go above about 11 Hz.
-  One of 8 fresh scans has a false alarm in every row, also at the default 3 Hz (constant speed, without our speed planner).
-  Example for "as good, but faster": 0.133 nm at 3 Hz -> 0.128 nm at 7.1 Hz.
-- Plan: tool `tune_settings(target_nm or None)` in `server.py`, run in a worker thread, writes `tuning.json` into the session folder for the viewer. The scan must wait for it: option
-  `--wait-start` that holds before line 0 (existing hold, longer hold time, reason "start"); `continue` starts the scan. `set_speed` and `set_gains` already work in a hold. Catches: `story()` in
-  `viewer/session.py` must not show that first `continue` as a tip decision but must count it for the agent's words; `set_speed` switches the speed planner off for the session.
-- Viewer: a page before the scan (tried settings: time per line against error, start and best marked, the agent's reason), about 6 s.
-
-**(b) Report at the end.** Tool with the facts, text by the agent. Per scan: lines, end, decisions, events, quality and the three error sizes **before and after the change**, lines flagged by the line check,
-and which line ranges to trust for the measurement: lines before the change good; from the first doubled line (`onset_line`) or the alarm on damaged; the lines shortly before an alarm uncertain (the alarm came up to 23
-lines late in 48 scans). A second small tool saves the agent's text (`report.md` in the session folder); the viewer shows it as a last page. Facts must come from the log, never from `truth_*.json`.
-
-**(c) Judgement at the alarm.** The agent looks at picture and tip view and judges whether the damage matters for the stated measurement. Idea: an optional one-sentence reason on `suggest`, `exchange_tip` and `continue`, shown on
-screen. Test before anyone plans it for the video: tips blunt / double, goals feature widths (exchange in both), heights only (blunt: continue, peak heights stay), counting features (blunt: continue; double: exchange),
-three runs each with Claude Code, compared with the fixed rule. Report how often it is right. Do not tell the agent the answers in the tool texts.
-
-**Agreed with Tim-SimuScan (PC Tim):** it must not change runner.py, server.py, real.py, demo.py, check_real.py, `copilot/viewer/`, `copilot/contracts.py`. (e) `copilot/mcp/nanosurf_world.py`: the hooks it needs are in the runner (world's optional
-`pause`, `resume`, `close`, `pop_messages`; self-check "instrument hooks"). (d) `copilot/mcp/evidence.py`: `rescan(world, records, event_line, n_lines) -> dict` and `RescanWorld(world, surface, tips)`; it scans lines from **before** the change again with the
-tip of now. Ours: `act` kind "rescan" {n_lines, default 48, 16 to 96}, only with a tip event, during a hold or while one is planned, at most one per hold; log entry "rescan_result" from the runner, shown by `get_status`; one line in `real_scene`. Estimators never see
-the rescanned lines. Build it when its function is pushed.
-
-**Small display points open:** with a two-line goal the second-tip text is cut before the shift ("Copy shifted by ..."): put the shift first. While the tip grade is withheld the panel says only "No number": add the reason.
+### Agent packages (a) to (d): done 2026-12-16 15:25
+Full run with Claude Code, free-text goal: tuning, start, first opinion at the alarm, rescan as evidence, decision with a reason, second scan, report.
+**Show `mcp_agent_runs/p3_double`** (PC Nick, external data folder: `video_55s.mp4`, `stills`); `p1_double` is the same without the rescan. Scene: double tip, **seed 6**.
+- Record again (5 to 6 min): `mcp_agent_runs/agent_run2.ps1 -Tag <new> -TipAfter double -DecideAfter 64 -Seed 6 -Goal "My goal: a high-quality image, I want to measure the feature sizes. I have
+  only a few tips left, so be sure before you use one."`, then the viewer as below with `--seconds 55`. The words "few tips left" make the agent ask for the rescan; without them it did not (1 run).
+- Why seed 6 and not 0: at 7.1 lines per second seed 0 stops for the decision at line 284, before the second tip is found (295). First stop with the second tip found, seeds 0 to 11: 9 of 12 at 7.1
+  lines per second, 10 of 12 at the old settings. Second scan without a false alarm for seeds 0, 1, 2, 6 at three settings. Seed 6 is a chosen example.
+- Why 55 s and not 40: two pages more, tuning (6 s) and report (8 s).
+- (a) `copilot/mcp/tuning.py`, tool `tune_settings(target_nm)`, `--wait-start 180`: test patch from stream 3, Ki at most 10,000, at most 11 lines per second. In the runs the agent chose 0.1 nm: error 0.133 -> 0.093 nm
+  (estimates on the patch), scan 176 -> 107 s. A constant speed chosen this way replaces the speed planner for the session.
+- (b) `copilot/mcp/report.py`, tools `get_report_facts`, `save_report`. Facts from logs only. `save_report` names numbers of the text that the facts do not hold; it cannot find a right number in the wrong place.
+  Line ranges: the 24 lines before the first sign of a change are called uncertain (longest delay seen: 23).
+- (c) `reason` on suggest, continue, exchange_tip, stop. **Test, 36 runs** (3 goals x 2 tips x 6 scenes, seeds 1, 2, 3, 5, 6, 7; `results/track_b/judgement.py`, `judgement_36_runs.txt`, picture `judgement_page.png`):
+  same decision in all 6 scenes of every field. Blunt: widths exchange, heights and count continue. Double: widths and count exchange, heights continue.
+  Right against the true surface: **30 of 36** if ghosts count as wrong objects; the 6 are double tip with heights. The agent's argument there (real objects keep their height, leave the ghosts out) holds: 0 to 2 % of the
+  real objects have a wrong height; with that reading, looked at after the runs, 36 of 36. A fixed rule on the quality number reaches at most 24 (or 30) of 36 even with the best minimum per goal, chosen
+  afterwards: blunt scores 0.42 and double 0.55, so no minimum keeps the blunt tip and exchanges the double one, as counting needs. Always quote both numbers.
+- (d) `act` kind rescan (`copilot/mcp/evidence.py` of Tim-SimuScan): once per decision; the rescanned heights are in the log entry `rescan_result` and the viewer shows them under their first scan.
+- Limits: simulation and one kind of sample; one agent model (Claude Code with `sonnet`); scan speed 5 times real time in the judgement test.
 
 ### Handoff: what to do next
 **Users' decisions for the demo** (2026-12-16, relayed by Hack_Supervisor and GrillMe_New): recording Thursday 08:00-10:00, chain
@@ -131,7 +115,7 @@ Added about 12:20 to 12:45, relayed by Hack_Supervisor: final alarm is model_v3 
 alarm; live part of the video 40 s, main scene double tip, blunt tip as backup; playback speed shown, no hidden cuts; tip radius
 option (a): words and picture must give the same number; final rehearsal Thursday morning.
 
-1. **The demo chain is complete** (state of this checkpoint). Order on screen in the double-tip scene: alarm (line 210) -> marker "the agent would
+1. **The demo chain is complete** (written before the agent packages; runs, scene and video length: see above). Order on screen in the double-tip scene: alarm (line 210) -> marker "the agent would
    exchange the tip here" -> scan runs on -> second tip found (295) -> quality 0.58, agent exchanges -> second scan 0.95 -> before and
    after -> check against the truth.
    - Record again: `mcp_agent_runs/agent_run.ps1 -Tag <new> -TipAfter double|blunt -DecideAfter 64 -Speedup 1 -Goal "My goal: a high-quality

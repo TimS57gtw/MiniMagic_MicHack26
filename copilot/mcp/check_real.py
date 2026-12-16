@@ -325,12 +325,20 @@ def _check_whole_session(check: _Check, session: Path, children: list, errlog) -
     problems = [x for page in pages for x in text_problems(page)]
     playback = Playback(session, **Playback.SHORT, seconds=45)
     phases = [m.phase for m, _ in _frames(playback, SessionFigure(limits=height_limits(playback.full)), 2)]
+    playback, pic = Playback(session, **Playback.SHORT, seconds=45), SessionFigure(limits=height_limits(shown))
+    for m in playback.moments(2):
+        if m.phase == "decided":
+            pic.draw(playback.session, scan=m.scan, phase=m.phase)
+            held = dict(pic.texts)
+            problems += text_problems(pic)
+            break
     ranges = facts["scans"][0]["line_ranges"]
     check("whole session", {
         "told that it can start": got["start"]["events"][0]["type"] == "ready_to_start" and got["start"]["hold"]["reasons"] == ["start"],
         "settings from line 0": first.actions[0].line == 0 and first.actions[0].line_rate_hz == tuned["line_rate_hz"] and first.actions[0].gains["Ki"] == tuned["Ki"],
         "kept after the exchange": last.actions[0].line_rate_hz == tuned["line_rate_hz"], "faster": got["tuned"]["times_faster"] > 1.5,
-        "rescan finds the second tip": got["rescan"]["result"]["verdict"] == "doubled", "only once": got["twice"],
+        "rescan finds the second tip": got["rescan"]["result"]["verdict"] == "doubled", "only once": got["twice"], "heights only in the log": "heights" not in got["rescan"]["result"] and "heights" not in json.dumps(facts),
+        "rescanned lines on screen": "rescan_again" in held,
         "second tip still found": any(e["what"] == "second tip found" for e in facts["scans"][0]["events"]),
         "good lines end before the change": ranges["before_tip_change"]["last"] < CHANGE and ranges["after_tip_change"]["first"] <= CHANGE + MAX_DELAY,
         "fresh scan clean": facts["scans"][1]["line_ranges"]["after_tip_change"] is None and facts["scans"][1]["quality"]["quality"] > 0.75,

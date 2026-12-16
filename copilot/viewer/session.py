@@ -290,8 +290,7 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
                                    detail=(f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}" if ev.kind != "unknown"
                                            else sure.removeprefix(", ").capitalize()))
             if ev.source == SECOND_TIP:
-                rows["noticed"].update(main="Second tip found", detail=f"{second_tip_words(ev.tip_after).capitalize()}. "
-                                       f"Objects appear twice from about line {ev.onset_line} on")
+                rows["noticed"].update(main="Second tip found", detail=f"{second_tip_words(ev.tip_after).capitalize()}, from about line {ev.onset_line} on")
             rows["decision"].update(scan=None, line=None, main="", detail="", quote="")
         for r in v.commands:                              # replaced below as soon as its hold has begun
             if r.kind == "hold_planned":
@@ -299,7 +298,8 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
             elif r.kind == "suggest" and r.args.get("reason") and rows["decision"]["detail"]:
                 rows["decision"].update(quote=r.args["reason"])
             elif r.kind == "rescan_result":
-                rows["noticed"].update(detail=f"Lines {r.args['lines'][0]} to {r.args['lines'][1]} scanned again: {r.args['text']}")
+                rows["noticed"].update(detail="Early lines scanned again: " + {"doubled": "objects now doubled", "wider": "objects now wider", "as before": "objects as before",
+                                                                                               "unclear": "nothing to judge by"}.get(r.args["verdict"], "objects changed"))
         for h in holds(v):
             hold, decision = h["hold"], h["decision"]
             if _before_start(h):
@@ -313,7 +313,7 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
                     low = None if q is None else quality_value(q)
                     number = "" if low is None or q.goal is None else f"Quality {low:.2f} is below the minimum {q.goal:.2f}"
                     if any(ev.line == hold.line - 1 or ev.source == SECOND_TIP and ev.line < hold.line for ev in v.events):
-                        rows["noticed"]["detail"] += f". {number}" if number else ""
+                        rows["noticed"]["detail"] += f". {number}" if number and v.events[-1].source != SECOND_TIP else ""
                     else:
                         rows["noticed"].update(scan=i, line=hold.line - 1, main="Quality alarm", alert=True, detail=number)
                 rows["decision"].update(scan=i, line=hold.line, main="", quote="", detail="Scan paused, waiting for a decision")

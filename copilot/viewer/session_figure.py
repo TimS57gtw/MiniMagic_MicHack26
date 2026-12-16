@@ -13,6 +13,7 @@ Without an estimate the panel says so; an old value is never shown.
 """
 from __future__ import annotations
 
+import base64
 import math
 from dataclasses import replace
 from functools import lru_cache
@@ -439,7 +440,7 @@ class SessionFigure:
             below, newest = ev.line < 0.5 * hd.n_lines, ev is view.events[-1]
             if not newest and view.events[-1].line - ev.line < 0.25 * hd.n_lines < ev.line:
                 below = False                             # keep clear of the newer label
-            would = {"exchange_tip": "the agent would exchange the tip here", "continue": "the agent would continue here",
+            would = {"exchange_tip": "the agent would exchange the tip here", "continue": "the agent would not exchange it yet",
                      "stop": "the agent would stop here"}.get(suggestion(view, ev))
             right = newest or would is not None and len(view.events) > 1 and abs(view.events[-1].line - ev.line) > 0.12 * hd.n_lines
             t = ax.text((0.985 if right else 0.015) * hd.n_px, ev.line + 0.5, ("Second tip found" if ev.source == SECOND_TIP else "Tip change detected") + f", line {ev.line}" + (f":\n{would}" if would else ""), fontsize=14.5,
@@ -478,6 +479,7 @@ class SessionFigure:
             self._text("banner_detail", box[0] + box[2] / 2, y + 24, small, 17, ha="center", moving=True)
             if note:
                 self._note = self._text("note", box[0] + box[2] / 2, y + 64, note, 13.5, ha="center", colour=_INK2, moving=True)
+            self._again(view, rows, 64 + _IMAGE, top + _IMAGE * view.lines_done / hd.n_lines, top + _IMAGE)
         self._scale_strip(view, rows.limits, box[0], top + _IMAGE + 28, box[2] / hd.n_px)
 
         self._still = state == "paused"
@@ -485,6 +487,30 @@ class SessionFigure:
         self._tips(view, 120)
         self._quality(session, i)
         self._sources(view, 40, 1052, _RIGHT - 80)
+
+    def _again(self, view, rows, x, y0, y1):
+        """The early lines that were scanned again with the tip of now, below their first scan, in the free part of the right image."""
+        got = next((r.args for r in reversed(view.commands) if r.kind == "rescan_result" and "heights" in r.args), None)
+        if got is None:
+            return
+        (first, last), h = got["lines"], got["heights"]
+        z = np.frombuffer(base64.b64decode(h["data"]), "<i2").reshape(h["shape"]) * h["step_nm"]
+        lo, hi = rows.limits
+        z = z + np.median(rows.z[first:last + 1])         # the same level as the image above
+        again = _LUT[np.clip((z - lo) / (hi - lo) * 255, 0, 255).astype(np.uint8)]
+        tall = _IMAGE * len(z) / view.header.n_px
+        room = y1 - y0 - 2 * tall - 2 * 28
+        if room < 12:
+            return
+        y = y0 + min(room / 2, 24)
+        for name, text, image in (("first", f"Lines {first} to {last}, first scan", rows.rgba[first:last + 1]), ("again", "The same lines again, with the tip of now", again)):
+            self._text(f"rescan_{name}", x + 8, y + 12, text, 14.5, weight="semibold", moving=True)
+            ax = self.fig.add_axes(_px(x, y + 28, _IMAGE, tall), label=f"rescan_{name}", zorder=8)
+            ax.imshow(image, aspect="auto", interpolation="auto")
+            ax.set(xticks=[], yticks=[])
+            ax.set_visible(False)
+            self._moving.append(ax)
+            y += tall + 28 + min(room / 3, 10)
 
     def _story(self, session):
         """Goal and what was noticed on the left; decision with the agent's words, at the end also the result, on the right."""
