@@ -439,7 +439,13 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
 
         make_world = real_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                                 change_line=args.change_line, seed=args.seed)
-        return run_session(session, make_world, *real_parts(), blind=True, **options)
+
+        def with_truth_file(i: int):                      # for the viewer only; nothing in the scan process reads it
+            from copilot.viewer.tip_compare import write_truth
+            write_truth(Path(session) / f"truth_{i:03d}.json", *make_world.truth(i))
+            return make_world(i)
+
+        return run_session(session, with_truth_file, *real_parts(), blind=True, **options)
     scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                        change_line=args.change_line, seed=args.seed)
     return run_session(session, *scene, **options)

@@ -24,7 +24,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
-from copilot.contracts import TipParams, render_tip
+from copilot.contracts import TipMap, TipParams, render_tip
 from copilot.viewer.replay import _font, _levelled
 from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, story, tip_now,
                                     truth_known)
@@ -109,12 +109,24 @@ def height_limits(session: Session) -> tuple[float, float]:
 # ----------------------------------------------------------------------------------------------------------
 # tip as a picture
 # ----------------------------------------------------------------------------------------------------------
+def _tip_shape(tip: TipParams | TipMap, step: float, n: int) -> np.ndarray:
+    """Kernel on a (2n + 1)^2 grid of `step` nm. A map is interpolated; outside it: very low."""
+    if isinstance(tip, TipParams):
+        return render_tip(tip, step, n)
+    from scipy.ndimage import map_coordinates
+
+    u = np.arange(-n, n + 1) * step / tip.pixel_size_nm
+    hy, hx = (s // 2 for s in tip.kernel.shape)
+    at = np.meshgrid(u + hy, u + hx, indexing="ij")
+    return map_coordinates(tip.kernel.astype(float), at, order=1, cval=-1000.0)
+
+
 @lru_cache(maxsize=64)
-def _tip_picture(tip: TipParams, colour: str, w: int, h: int) -> np.ndarray:
+def _tip_picture(tip: TipParams | TipMap, colour: str, w: int, h: int) -> np.ndarray:
     """The tip itself, apex down, seen from slightly below. The kernel is the tip mirrored at the apex, hence the
     double flip. Every tip is drawn with the same box and view."""
     step, n = 0.5, int(_TIP_HALF_NM / 0.5)
-    z = np.maximum(render_tip(tip, step, n), -_TIP_DEPTH_NM - 1e-6)
+    z = np.maximum(_tip_shape(tip, step, n), -_TIP_DEPTH_NM - 1e-6)
     z = -z[::-1, ::-1]
     u = np.arange(-n, n + 1) * step
     uu, vv = np.meshgrid(u, u)
@@ -130,6 +142,9 @@ def _tip_picture(tip: TipParams, colour: str, w: int, h: int) -> np.ndarray:
     face = np.dstack([np.clip(rgb, 0, 1), np.ones_like(z)])
     low = z < _TIP_DEPTH_NM                               # a cell is drawn if any of its corners is inside the box
     cell = low[:-1, :-1] | low[1:, :-1] | low[:-1, 1:] | low[1:, 1:]
+    if isinstance(tip, TipMap):                           # nothing is drawn that the map does not know
+        known = z <= min(tip.valid_depth_nm, _TIP_DEPTH_NM)
+        cell = known[:-1, :-1] & known[1:, :-1] & known[:-1, 1:] & known[1:, 1:]
     face[:-1, :-1, 3] = cell
     ax.plot_surface(uu, vv, z, facecolors=face, rstride=1, cstride=1, linewidth=0, antialiased=False, shade=False)
     ax.set_xlim(-_TIP_HALF_NM, _TIP_HALF_NM)

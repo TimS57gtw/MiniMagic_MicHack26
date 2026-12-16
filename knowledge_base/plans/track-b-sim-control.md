@@ -89,10 +89,16 @@ Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor
    - Track A's next alarm: combined retraining without line-number inputs and without the fixed 103-line wait; the switch
      becomes constructor parameters (`model=`, `tau=`) instead of `COPILOT_TIP_MODEL`. Then adapt `false_alarms*.py`, rerun
      the 1000-scan and the sparse bench, and the demo seeds. Do not tune the demo scene to model_v2.
-   - The users' go for the viewer's second image (scan eroded with the estimated tip) and error curve: new layout, about 1 to
-     1.5 h, true tip per line needed as a separate file. And their choice of showpiece: for a double tip the demo chain
-     shows nothing today (event in 1 of 24 with model_v1 and with model_v2, `damage_kinds.py 400 424`; tip always round).
-   - The users' choice of alarm and scene for the recording (Thursday morning). `python -m copilot.mcp.demo --selfcheck-real` fails with
+   - Viewer, go from the users 2026-12-16 (relayed by Hack_Supervisor): live picture of the tip during the scan is the main idea
+     of the video; tip-removed image mostly agreed; tip error curve yes, with "nominal tip" as reference line. **Layout open**
+     (GrillMe_New confirms it with the users). Done without layout: `copilot/viewer/tip_compare.py` (truth file, error curve,
+     tip removal with each line's own tip; self-check passed), `truth_000.json` written beside the log by the real demo, for the
+     viewer only, tip picture draws a `TipMap` down to its valid depth. Left: place them in `session_figure.py`.
+   - Double tips are the wished centrepiece, but the demo chain shows nothing for one today (event in 1 of 24 with model_v1
+     and with model_v2, `damage_kinds.py 400 424`; tip always round). Track T works on it.
+   - Demo scene rule: track A's combined retraining (expected about 13:00); at least 45 of 48 found on the demo scene: 512
+     lines, else 1024 lines with the reason stated. Demo chain complete tonight, recording Thursday 08:00-10:00.
+   - `python -m copilot.mcp.demo --selfcheck-real` fails with
      model_v2 (see "Demo with model_v2" below) and is expected to until then.
    - When the demo is touched next: say that seed 0 is a chosen example and show the 24-seed table beside it (users).
    - Moving the benches out of the package: later, before publishing (users).
@@ -106,8 +112,14 @@ Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor
    `copilot/sim/`, `copilot/samples/` and `copilot/contracts.py` unchanged.
 3. **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
    misses than the stored model beyond chance, delay not worse.
-4. **Wednesday:** demo recording in the evening; the mid-line tip break as a point in the demo once track A reads it.
-   B4 is the first thing cut.
+4. **Mid-line tip break in the demo** (users want it as a point; recording Thursday morning). Track A's check:
+   `copilot/detect/midline.py` (commit 44d3be2, on PC Tim until pushed), one `MidLineCheck` per scan, `score, pixel =
+   check.step(height_trace, height_retrace)`, alarm at score >= `midline.LEVEL` (70), no score in the first 80 lines. Track A's
+   numbers, not rerun here, fresh entries 20-59, level fixed on 0-19: found 14 of 19 breaks with visible_px >= 20, 0 of 5 with
+   1-19, 0 of 16 with 0 (no sign on that line); 0 of 40 undamaged twins flagged. Candidates to show: entries 36 (fracture), 32 (double tip),
+   48 (fracture). Rules: say it is a chosen example with the numbers beside it; do not claim the pixel (4 of 14 marks are 100
+   to 800 px off); say "our loop simulator, not part of the official result".
+5. B4 is the first thing cut.
 
 ### Done
 - P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both

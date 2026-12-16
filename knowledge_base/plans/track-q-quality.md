@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T09:42:32+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T10:20:48+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
@@ -240,6 +240,24 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 - Noise and lag are shown separately since 2026-12-15 (`noise_grade`, `lag_grade` in `quality_score`; `within` is
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
+
+### Tip grade for other damage, own scan list (2026-12-16; old alarm `model_v1`, baseline for the final alarm)
+**Why a new list:** track A uses the list `tune` to choose between alarms (reading of `Hack_Supervisor`, track A may correct it),
+so the table below is no independent test of a retrained alarm. `results/track_q/tip_damage.py` now uses 100 scans made by
+the same rule with seeds from 40 million on, found nowhere else in the code. Same content as the table below, simulation:
+
+| Damage | True tip grade, median | Noticed | Delay, median lines | Shown | Too good by more than 0.1, of those shown | Grade off, median |
+|---|---|---|---|---|---|---|
+| none | 1.00 | 0 of 20 | - | 16 | 0 | 0.00 |
+| gradual blunting | 0.64 | 19 | 103 | 14 | 4 | 0.09 |
+| fracture | 0.58 | 19 | 15 | 11 | 7 | 0.16 |
+| double tip | 0.78 | 11 | 26 | 14 | 7 | 0.15 |
+| debris | 0.51 | 20 | 5 | 9 | 8 | 0.23 |
+
+- One false event in the 20 undamaged scans. Same conclusion as below: the grade with the tracker's tip is often too good.
+- Check of the changed script: with the option `tune` and `model_v1` it reproduces the stored table file exactly.
+- Open: the same with track A's final alarm (about 2 minutes), then old against new side by side. The 12 two-change
+  scans (`two_change_scans.py`) come from the tracker's own test function, so they are no independent test either.
 
 ### Tip grade for other damage (100 simulated scans of track A's `tune` list, 20 per class)
 Rerun with track A's changed tracker (4107cb6). "Shown": a grade was given; in the other scans it was withheld.
