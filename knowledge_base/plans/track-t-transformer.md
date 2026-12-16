@@ -15,7 +15,7 @@
 > "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
 > running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
 
-Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed, plan OKed, pilot waits for the test on unseen windows. Updated: 2026-12-16 10:44 (first written by the
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off. Updated: 2026-12-16 11:00 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -336,7 +336,19 @@ Why double tips are not learned (Fable advisor plus track T's tests):
 - It fits the memorise test: 400 windows, same backbone, 2500 steps each: height map 18 % right, position map 100 %.
 - A loss without the dead zone alone does not place the apex (advisor, only the map head trained: 1 %, error 6.61 nm
   against nominal 7.20).
-- Open: does the position answer work on unseen scans?
+- Open: does the position answer work on unseen scans? **Answered 2026-12-16 10:55: no.**
+
+**Position test on unseen windows (2026-12-16 10:43 to 10:55, `scratches/t4_position_head.py all`, log
+`<data>/learned/runs/t4_position.out`, weights `t4_position.pt`):** 11,385 visible double-tip windows (train lists, both data
+versions), 1,500 unseen (tune lists), backbone trained from scratch, 10,000 steps. Within one 5 nm bin: training 84 %, unseen
+**7 %** (best constant guess 10 %), mirrored place 9 %; unseen cross-entropy rose 6.4 -> 17.6 throughout (memorising only).
+Decision by rule 1 below (< 15 %): **stop**; pilot not started, no track T overnight run. Not tried, outside the marks: the
+same test from the trained `t3_doubletip` backbone. Double tips stay with the classical route (Tim-SimuScan) or the illustration.
+
+**Hold option result (2026-12-16 10:55, `results/track_t/t4_hold_check.json`):** demo scene new seeds 10-21 (12): 4.88 -> 3.86 nm,
+difference -1.02 (-1.45 to -0.62); gradual blunting (24): 2.89 -> 12.49, +9.61 (6.05 to 13.28), hold better in 4 of 24;
+fracture (24): 5.60 -> 6.04, +0.44 (-3.46 to 3.90). Fails the users' rule (must help on >= 24 non-demo scans incl. gradual
+blunting): **default stays off**. Told track B via [messages](../messages/t-to-supervisor.md) (11:00 entry; no direct route to PC Nick).
 
 Plan (OKed by the supervisor 2026-12-16 about 10:45, with the marks below; they were written and fixed before any
 result on unseen windows was read; nothing started):
