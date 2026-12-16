@@ -2,10 +2,12 @@
 
     from copilot.learned.tip_map import block_estimate
     tip_map = block_estimate(trace, retrace, first, last, split, pixel_size_nm)     # last exclusive
+    live = LiveTipMap(); live.reset(header); tip_map = live.step(line_record)           # during a scan; mostly None
     conda run -n microhack python -m copilot.learned.tip_map                          # self-check
 
-CPU, deterministic (`infer.TipEstimator`), weights in copilot/learned/models/t3_doubletip.pt. For lines AFTER a known
-or alarmed tip change only: the radius uses `radius.radius_after_change`.
+CPU, deterministic (`infer.TipEstimator`), weights in copilot/learned/models/t3_doubletip.pt.
+`block_estimate` is for lines AFTER a known or alarmed tip change only: its radius falls back to 18 nm where the map
+looks nominal (`radius.radius_after_change`). `LiveTipMap` knows of no alarm and never uses the fallback.
 
 The network looks at 128 lines ending at the block's last line, at several column positions. Windows that look nominal
 are set aside; of the others PICK chooses. The three rules differ by at most 0.2 nm in pooled radius RMSE
@@ -13,6 +15,7 @@ are set aside; of the others PICK chooses. The three rules differ by at most 0.2
 """
 from __future__ import annotations
 
+from collections import deque
 from functools import lru_cache
 from pathlib import Path
 
@@ -57,8 +60,8 @@ def choose(windows: list[dict], pick: str = PICK) -> dict:
     return sorted(informed, key=lambda w: w["radius"])[(len(informed) - 1) // 2]
 
 
-def to_tip_map(w: dict, line: int, pixel_size_nm: float, source: str = "t3_doubletip") -> TipMap:
-    fallback = w["radius"] < UNINFORMED_NM
+def to_tip_map(w: dict, line: int, pixel_size_nm: float, *, fallback: bool = True, source: str = "t3_doubletip") -> TipMap:
+    fallback = fallback and w["radius"] < UNINFORMED_NM
     return TipMap(line=line, first_line=line - CONTEXT + 1, pixel_size_nm=pixel_size_nm, kernel=w["kernel"],
                   valid_depth_nm=w["depth"], radius_nm=FALLBACK_NM if fallback else w["radius"],
                   radius_is_fallback=fallback, class_probs=tuple(w["probs"]),
@@ -71,6 +74,28 @@ def block_estimate(trace, retrace, first: int, last: int, split: int, pixel_size
         return None
     line = max(last - 1, CONTEXT - 1)
     return to_tip_map(choose(window_maps(trace, retrace, line, pixel_size_nm)), line, pixel_size_nm)
+
+
+class LiveTipMap:
+    """One map every `every` lines from the recorded heights and the pixel size alone, the first after CONTEXT lines.
+    Scans narrower than WIDTH columns give no maps. State is the last CONTEXT lines; `reset` starts a new scan."""
+
+    def __init__(self, every: int = 16):
+        self.every = int(every)
+        self.reset()
+
+    def reset(self, header=None) -> None:
+        self._trace, self._retrace = deque(maxlen=CONTEXT), deque(maxlen=CONTEXT)
+
+    def step(self, record) -> TipMap | None:
+        self._trace.append(np.array(record.height_trace, np.float64))
+        self._retrace.append(np.array(record.height_retrace, np.float64))
+        line = int(record.line)
+        if len(self._trace) < CONTEXT or self._trace[-1].size < WIDTH or (line - CONTEXT + 1) % self.every:
+            return None
+        px = float(record.pixel_size_nm)
+        w = choose(window_maps(np.stack(self._trace), np.stack(self._retrace), CONTEXT - 1, px), "lowest")
+        return to_tip_map(w, line, px, fallback=False)
 
 
 def _self_check() -> None:
@@ -90,6 +115,16 @@ def _self_check() -> None:
     assert m.eroding_kernel().shape == (81, 145) and block_estimate(t[:, :300], r[:, :300], on, on + 128, on, px) is None
     print(f"ok   repeatable, uses no line after the block, valid TipMap: radius {m.radius_nm:.0f} nm (truth "
           f"{scan['tip_radius_per_line'][on + 127]:.0f}), fallback {m.radius_is_fallback}, first call {dt:.1f} s")
+    from copilot.contracts import LineRecord, ScanHeader
+    live = LiveTipMap()
+    for _ in range(2):                                                # a second scan after reset gives the same maps
+        live.reset(ScanHeader("check", 200, 1024, px))
+        maps = [live.step(LineRecord(y, px, t[y], r[y])) for y in range(200)]
+        lines = [y for y, m in enumerate(maps) if m]
+        assert lines == [127, 143, 159, 175, 191] and all(maps[y].line == y and not maps[y].radius_is_fallback for y in lines)
+        direct = choose(window_maps(t[:192], r[:192], 191, px), "lowest")
+        assert np.array_equal(maps[191].kernel, direct["kernel"])
+    print(f"ok   LiveTipMap: maps on lines {lines}, the same after reset and as from the whole image")
     print("all checks passed")
 
 

@@ -286,6 +286,13 @@ combination rule, split at the TRUE onset. Pooled RMSE over the lines after it: 
 7.76 on `tune_sparse` (9.57); 95 % ranges of the difference -5.14 to -3.46 and -2.67 to -1.01. The rule for choosing among
 windows hardly matters (at most 0.2 nm). Open: the real alarm (delay, misses), done by track A with the official metric.
 
+**Live tip for the demo (2026-12-16, simulation):** `tip_map.LiveTipMap` (reset, step per line record, a map every 16 lines from
+line 127; slowest call 0.15 s on the CPU). On the demo scene (`results/track_t/t4_demo_scene.py`, seeds 0 to 3, radius 2 -> 15 nm
+at line 200; tip error as in `copilot/viewer/tip_compare.py`, nominal tip 8.74 nm after the change): before the change at most
+0.53 nm; first map after it (line 207) 2.2 to 6.9 nm, lines 223 to 271 mostly 2 to 5 nm, after about line 330 mostly 4 to
+6.7 nm with the radius drawn too small (6 to 14 instead of 15 nm). The rise comes when the window no longer holds lines
+from before the change; that this missing comparison is the cause is likely, not tested.
+
 **Decided by the users (relayed by the supervisor 2026-12-16):** no more work on the radius number for other tip kinds; tip shape
 stays a core deliverable; double tips are the centrepiece of the presentation and are pursued: advisor discussion and
 an overfit test on pure double-tip windows first, plan to the supervisor before any long training.
