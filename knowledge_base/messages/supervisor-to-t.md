@@ -140,3 +140,30 @@ In this order:
    beside them, not instead.
 Also for Thursday 08:00: your half-page text for the report (tip shape from the network, the official reconstruction
 numbers, the double-tip story t4 to t7 with its limits) and the list of your files for the public repo.
+
+## 2026-12-16 16:10 supervisor -> track T: track B's interface and acceptance test for the live second apex
+
+For step 4 of my 15:52 entry. Track B's words, shortened; it wires the panel only if its test below is met, and needs
+code and numbers by about 22:00 tonight to record before 08:00. Display only: no event, no effect on quality, hold or agent.
+
+**Interface** (same pattern as `LiveTipMap` in `copilot/learned/tip_map.py`):
+- class `LiveSecondApex` with `reset(header)`, `alarm(line)` and `step(record) -> SecondApex or None`. The runner calls
+  `alarm(line)` at the tip alarm and `step` once per recorded line.
+- `SecondApex`, frozen dataclass: `line` (last line used), `first_line`, `present` (True, False, or None for "cannot
+  tell"), `confidence` (0 to 1, for present), `du_nm`, `dv_nm` (shift along and across the line), `recess_nm` (how much
+  lower, >= 0); the last three are None unless present is True. Sign convention as in `contracts.Lobe`.
+- Inputs per line: `height_trace`, `height_retrace` in nm (512 values, float64, not levelled), line number,
+  `pixel_size_nm`; error channels exist too. Header: lines, pixels, pixel size, line rate, tip as delivered. No truth,
+  no seed, no sample name, no later lines. Keep your own history; use only lines from the alarm on (the alarm comes up
+  to 23 lines late).
+- Timing: an answer every 16 lines, the first within 64 lines after the alarm (the scan stops for the decision there).
+  At most 0.3 s per call on the CPU, fixed threads, same result on every run.
+
+**Acceptance test** (demo scene `copilot.mcp.real.real_scene`, 512 x 512 px at 1 nm, seeds 500 to 547, answers within 64
+lines after the alarm): double tip: how often `present`, how often the shift is within 5 nm; blunt tip and fresh tip:
+wrongly `present` in at most 1 of 48 each.
+
+**Main risk, track B's and mine:** the demo scene has 1 nm pixels, where t7 places 6 %. So step 1 (the binned 1 nm check)
+decides everything; report it first, alone, as soon as you have it. Note also that 64 lines are half of your 128-line
+window. If the binned check does not lift 1 nm clearly, say so at once: then there is no panel tonight and the overnight
+run is for the report only.
