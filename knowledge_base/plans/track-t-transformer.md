@@ -525,6 +525,6 @@ needs invalid examples; the windows hold no DNA-like low-relief scenes (track A'
   `copilot/learned/models/second_apex.pt` (users' OK). Committing t12's weights needs the users' OK.
 - Report text `results/track_t/report_text_track_t.md` in the users' style; architecture answer in the 18:10 entry.
 - **Done at 00:35:** t11 final 39.9 % (4x view; 33-47 %; t7 6 %), fast path off identical; t12 final passes the gate on 48 seeds
-  (00:00 entry); report text updated. **Morning (06:30):** read t13 (origin, PC Nick) and track B's all-answers numbers for t12 (command
+  (23:55 entry); report text updated. **Morning (06:30):** read t13 (origin, PC Nick) and track B's all-answers numbers for t12 (command
   for PC Tim in the 23:55 entry); weights of t12 into the repo only with the users' OK;
   the panel switch is track B's and the users' call.
