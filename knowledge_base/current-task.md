@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-16T09:45:30+01:00
+Updated: 2026-12-16T12:46:41+01:00
 
 ## Morning briefing, Wednesday 2026-12-16 (supervisor, state 07:10)
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
@@ -142,8 +142,8 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
-4. Track Q: write-up material done (short form waits for the users' wording); next the damage table with track A's
-   final alarm ([track Q](plans/track-q-quality.md)).
+4. Track Q: write-up done, short form approved; damage table with the final alarm done; paused, next work after the users'
+   regrouping ([track Q](plans/track-q-quality.md)).
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
@@ -161,5 +161,5 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-044500-pc-tim-supervisor-night.md](sessions/2026-12-16-044500-pc-tim-supervisor-night.md) (supervisor, PC Tim, night); before that:
 [sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md)
 (track T, PC 3, double-tip diagnosis, handoff); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
-track Q's latest: [sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md](sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md);
+track Q's latest: [sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md](sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md);
 track B's latest: [sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md](sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md)
