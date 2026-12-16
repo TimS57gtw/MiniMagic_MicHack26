@@ -23,9 +23,9 @@ from pathlib import Path
 
 import numpy as np
 
-from copilot.learned.data import CONTEXT, DATA, WIDTH, prepare
+from copilot.learned.data import CONTEXT, WIDTH, prepare
 
-CHECKPOINT = DATA / "learned" / "runs" / "t3_doubletip" / "best.pt"      # outside git
+CHECKPOINT = Path(__file__).with_name("models") / "t3_doubletip.pt"
 EVERY = 16
 SMOOTH = 3
 _ESTIMATORS: dict = {}

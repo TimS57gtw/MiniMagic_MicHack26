@@ -279,8 +279,16 @@ apex at `kernel[40 + dv/px, 72 + du/px]` (tested, `scratches/t3_map_facts.py`).
   None, once per 128-line block after the alarm. Track A compares per scan with the official metric (constant 18 nm, its
   present method, ours); it needs the model file, which is only on PC 3.
 
-**Next:** radius per scan after the real alarm (script to prepare against `model_v2`, final run after track A's verdict about
-12:30); official val score with `t3_doubletip/best.pt`.
+**Hook for track A and per-scan radius (2026-12-16):** `copilot/learned/tip_map.py`, `block_estimate(...)` -> `TipMap`; model in
+the repo, `copilot/learned/models/t3_doubletip.pt` (36 MB, weights only, identical answers; user approved the push).
+`results/track_t/t3_block_radius.py`: 240 blunting and fracture scans per list, track A's 128-line blocks and its
+combination rule, split at the TRUE onset. Pooled RMSE over the lines after it: 5.46 nm on `tune` (constant 18 nm: 9.75) and
+7.76 on `tune_sparse` (9.57); 95 % ranges of the difference -5.14 to -3.46 and -2.67 to -1.01. The rule for choosing among
+windows hardly matters (at most 0.2 nm). Open: the real alarm (delay, misses), done by track A with the official metric.
+
+**Decided by the users (relayed by the supervisor 2026-12-16):** no more work on the radius number for other tip kinds; tip shape
+stays a core deliverable; double tips are the centrepiece of the presentation and are pursued: advisor discussion and
+an overfit test on pure double-tip windows first, plan to the supervisor before any long training.
 
 **Call time:** one call (both 512-column halves) 105 ms on the CPU (4 threads), 6 ms on the GPU.
 
