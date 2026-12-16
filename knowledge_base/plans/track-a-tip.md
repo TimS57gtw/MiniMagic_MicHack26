@@ -75,8 +75,10 @@ Done checks and times are in the milestone plan.
   fresh scans (-2.5 nm [-3.2, -1.8]) but not settled on the 20 val scans (-1.8 [-4.1, +0.4]). (5) Both clean alarms on val are
   bacteria scenes made with an outside program (SimuScan); the 5 % target cannot be shown on 10 clean scans. On 3000 fresh
   clean scans of the organisers' simulator the rate is 4.7 % [4.0, 5.5].
-  Rerun: `SCORE_WORKERS=8 NUMBA_NUM_THREADS=1 conda run -n microhack python -m copilot.official.scoring
-  copilot.detect.submission:SubmissionDetector val 0.8742963088588617` (without the number: the organisers' convention). Logs
+  (6) The network looks at 128 lines: its estimate for the first block after the alarm also sees up to 127 lines from before it. A false
+  alarm on a clean scan gives the network's tip for the rest of that scan, not 2 nm.
+  Rerun: `conda run -n microhack python -m copilot.detect.submission` (own level, read from the model file); organisers' convention:
+  `SCORE_WORKERS=5 conda run -n microhack python -m copilot.official.scoring copilot.detect.submission:SubmissionDetector val`. Logs
   `d2/official_v3.log`, `d2/official_v3_practice.log`; rows for constant and Villarrubia from `results/track_a/d16_tip_table.py`.
 - **How the alarm works now.** 28 measurements per line (`copilot/features/lines.py`) -> 165 inputs with memory of the scan (no line
   number) -> boosted trees, 1200 for the alarm -> probability times a warm-up 1 - exp(-(lines - 48) / 32) -> running maximum. One
