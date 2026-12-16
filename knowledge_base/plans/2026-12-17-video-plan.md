@@ -1,7 +1,7 @@
 # Submission video: plan
 
-Updated: 2026-12-16T22:45:00+01:00 (session `GrillMe_New`, PC Nick). Status: **in progress**, grilling with the users
-(Tim and Nick) not closed; decisions below were given by them on 2026-12-16 between 21:30 and 22:40 unless marked open.
+Updated: 2026-12-16T22:35:00+01:00 (session `GrillMe_New`, PC Nick). Status: **in progress**, grilling with the users
+(Tim and Nick) not closed; decisions below were given by them on 2026-12-16 between 21:30 and 22:35 unless marked open.
 The users' own written plan (story and slide order) is the base; it replaces the earlier outline
 (introduction, concept slide, live demo, results slide).
 
@@ -40,13 +40,16 @@ Time budget accepted for now, adjustable on Thursday. Animations other than the 
 - **Five wrenches:** Quality check, Tuning, Tip alarm, Tip shape, Report. They are shown as the agent's tools although the
   MCP server has seven tools with other names (`set_goal`, `tune_settings`, `wait_for_event`, `get_status`, `act`,
   `get_report_facts`, `save_report`); the voice never says "five MCP tools"; the tour carries the mapping.
+- **Hector:** the operator figure carries his name "Hector" as a label below his feet (users, 2026-12-16 about 22:25,
+  after the supervisor's note that Hector Corte-Leon is the Nanosurf organiser of 1.12).
 - **Agent figure:** stands for any autonomous AFM agent; "our contribution is the MCP server with the tools" (users). No
   label on the figure. Claude Code is named in the voice (approved sentence, see track B's report text).
 - **Little text:** bubbles minimal; no numbers beside the tools during the slides; plots with clear labels; the viewer
   must not need to pause. Badges on data slides: "REAL SCANS, Nanosurf" or "SIMULATED SCAN".
 - **On content slides** the agent is only its head, with the MCP logo (no word) and one wrench per tool so far; the
-  wrenches are added one by one, not bubbles. Place of this chain: **open**, three drafts (`corner_1..3.png`:
-  rail at the right, bar on top, bar below), content at 88 % size.
+  wrenches are added one by one, not bubbles. Place of this chain: **a rail at the right** (users, about 22:15; draft 1 of
+  `video/sketches/corner_layouts.html`), content at 88 % size top left (1690 x 950), webcam bottom right, one free line
+  below the content for the tool's name and the source of the tip picture.
 - **Voice:** the users narrate, no role play; the speech bubbles carry the agent. About 245 words. Split: Nick hook, agent,
   tuning; Tim MCP, quality; scene Tim then Nick; final both.
 - **Webcam:** both users in one shot from the Mac webcam during the voiceover, small inset bottom right.
@@ -86,13 +89,41 @@ Time budget accepted for now, adjustable on Thursday. Animations other than the 
 
 A re-recorded network version will have other times.
 
+## Decided in round 3 (users, 2026-12-16 about 22:30)
+- Variable-speed line and its note go on the tuning slide, wording as in the section above.
+- No new runs with other wear shapes; tour and report use track B's existing five-shape test.
+- Closing frame: "Tim Seifert, Niclas Tim Przibylla"; credits to the organisers of 3.10 (Mohtadin Hashemi, Auburn University)
+  and 1.12 (Hector Corte-Leon and Hans Gunstheimer, Nanosurf); MCP logo source; repository address; "guided tour in the
+  repository". No affiliation unless the users give one.
+- Final join by one script on PC Tim (animation, scene, webcam, voice). The six scene videos travel through the private
+  repository under `video/scenes/` (about 24 MB).
+
 ## Open
-1. Place of the chain beside the content (three drafts; recommendation: rail at the right).
-2. Variable-speed line on the tuning slide: users asked for it; wording above waits for their yes.
-3. Other wear shapes for the tour or report (all eleven recordings use one worn tip; recommendation: no new runs).
-4. Title, credits, closing frame (names, repository link, tour, MCP logo source, organisers of 3.10 and 1.12).
-5. Who joins animation, scene, webcam and voice into the final file, and the fallback if a recording fails.
-6. Final wording of the voice track per part (keypoints accepted).
+1. GitHub account and name of the public repository for the closing frame: from the users by Thursday 08:00.
+2. Final wording of the voice track per part (keypoints accepted; draft 1 below waits for the users).
+3. Which of the six scenes, and classical or network version: users, Thursday morning.
+4. Fallback if a recording fails: `g1_lopsided` (classical version) is the fallback scene; animation version 1 with simple
+   moves is the fallback cut.
+
+## Voice track, draft 1 (written by the session in the night, NOT yet read by the users)
+About 250 words, about 100 s of speech in 120 s. Times are those of animation version 1.
+
+| Part | From, s | Who | Text | Words |
+| --- | --- | --- | --- | --- |
+| Hook | 0 | Nick | "An AFM image looks off. Is it the tip? The noise? The settings? From the picture alone, nobody can tell." | 21 |
+| Agent | 13 | Nick | "So Hector asks an AI agent. And we give that agent the right tools." | 14 |
+| MCP | 20 | Tim | "Our part is an MCP server. Through it, any agent that speaks MCP gets five tools for the microscope." | 19 |
+| Quality | 29 | Tim | "Tool one, the quality check. From one real Nanosurf scan, without a reference, it separates noise from feedback lag and gives the smallest detail you can trust. The noise estimate was checked on 33 pairs of real repeat scans." | 39 |
+| Tuning | 48 | Nick | "Tool two: tuning. Quality is now a number, so the agent can tune speed and gains against it. In simulation: the same image error, 1.4 to 2.8 times faster." | 29 |
+| Scene, start | 61 | Tim | "Now a live scan, simulated. Claude Code runs it through our MCP server: it tunes, asks for evidence, decides and writes the report." | 22 |
+| Scene, alarm (about 71) | 71 | Nick | "The tip alarm fires. The agent has early lines scanned again. The goal was only to count, so it keeps the tip." | 22 |
+| Scene, tip view (about 84) | 84 | Nick | "The tip view, reconstructed live from the scan lines, shows the lopsided side." (network version: "... estimated live by our neural network, shows ...") | 13 |
+| Scene, truth page | 92 | Tim | "The measuring and the alarms are our software. An adapter for Nanosurf instruments is in the same server, complete but untested on hardware." | 23 |
+| Final | 100 | both | Tim: "Five tools, one server. Our tip alarm finds 30 of 40 tip changes, the organisers' baseline 2." Nick: "With another goal the agent decides differently: right in at least 30 of 36 test runs, a fixed threshold in 24. Every tool also runs without the agent. Code and a guided tour are in the repository." | 53 |
+
+Notes for the users: (1) the approved who-does-what sentence is split in two (scene start and truth page) so that the words
+fit the pictures; its content is unchanged. (2) "it keeps the tip" is true for the chosen scene only; in 4 of 11 recordings
+the agent exchanged it. (3) The variable-speed result is on the tuning slide but not spoken; speaking it costs about 5 s.
 
 ## Schedule (Thursday 2026-12-17)
 06:30 result of the free-shape network; about 07:45 network version of the scene if it passed; 08:00 final recordings;
