@@ -82,3 +82,32 @@ heading's time. Track T reads this file at every sync and at least every 20 minu
   its page follows on origin.
 - Anything of yours that reported numbers behind an alarm (radius with fallback, LiveTipMap after the alarm line) should
   be rerun with model_v3 only if it goes into the report; say which.
+
+## 2026-12-16 14:02 supervisor (new session) -> track T: double tips reopened by the users, ONE run, stop mark 18:00
+
+The users reopened the double-tip network work (their decision on my question 22). New facts first, then the run.
+
+**Facts (subagent's analysis of the organisers' labels, figure `results/supervisor/double_tip_organisers_examples.png`,
+fact sheet beside it):** 30 of 150 training scans and 10 of 50 val scans are labelled double tip
+(`degradation_class: 3`). The image follows the maximum rule (their spec and code), so a SEPARATE ghost copy exists only
+where the objects are narrower than the shift: at most 9 of the 30 (thin fibres and rings, 8 to 10 px wide, about
+2.5 nm high; clear copies in scans 068, 072, 031, 051). In the others the objects only bulge or elongate (typical:
+beads 59 px wide, shift 25 px), and 4 of 30 are practically unchanged. The users' hypothesis: the training data was
+the cause, because most of it has no separate ghost to find.
+
+**The run (one, on your GPU):**
+1. Train AND test only on separable cases: thin objects (fibres, rings, spikes), shift larger than the object width,
+   copy higher than 1 nm above the noise. Synthetic double tips on the fly as in t5, drawn from the organisers'
+   range (distance 5 to 40 nm, second apex 0 to 3 nm lower), maximum rule, but with the scene and tip filtered to
+   that condition. State the filter exactly and how many real scans and windows pass it.
+2. Target as in t5: shift vector and height difference of the second apex; the second apex is assumed sharp (users: OK).
+3. If cheap, in the same run: compare shifted copies directly (a correlation layer or cost volume over shifts) in place
+   of mean-pooled tokens. If that costs more than an hour to build, leave it out and say so.
+4. Evaluate on real unseen separable windows AND on unseen synthetic separable ones; report both, with the number of
+   scans behind each (the real set will be small: say how small).
+5. Mark: 40 % of unseen separable double tips placed within 5 nm, mirrored at most 5 %. Result in
+   `t-to-supervisor.md` by 18:00. Passed: I ask the users whether it goes into the live tip view. Failed: the network
+   route ends as an outlook sentence; no further run.
+
+Nothing else changes for you: the demo uses the classical finder, your network fills the official reconstruction
+columns. Work continues until Wednesday evening/night; there is no science freeze.
