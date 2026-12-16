@@ -1,7 +1,7 @@
 """Show a session folder: window, video, stills, live.
 
     export(folder, "session.mp4", words=read_agent_words("agent.jsonl"))    # or .gif, .png, or a folder for PNGs
-    stills(folder, "slides")                                                # five PNG files
+    stills(folder, "slides")                                                # PNG files
     play(folder)                                                            # window
     follow_session(folder)                                                  # window beside a running scan
 
@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +27,7 @@ __all__ = ["export", "stills", "play", "follow_session", "find_ffmpeg", "count_f
 
 STILLS = ("1_before", "2_paused", "3_decided", "4_after", "5_end")
 _GIF_FPS, _GIF_SIZE = 10, (960, 540)
+TRUTH_S = 8.0                                             # how long the page "check against the truth" stays
 
 
 def find_ffmpeg() -> str | None:
@@ -57,6 +59,21 @@ def _frames(playback: Playback, pic: SessionFigure, fps: float):
         if now != last or image is None:
             image, last = _frame(pic, playback.session, m), now
         yield m, image
+    page = truth_page(playback)
+    if page is not None:
+        for k in range(1, int(round(TRUTH_S * fps)) + 1):
+            yield replace(m, t_video=m.t_video + k / fps, phase="truth", speed=None), page
+
+
+def truth_page(playback: Playback) -> np.ndarray | None:
+    """The page "check against the truth" of the first scan, if a truth file lies beside its log (simulation only)."""
+    from copilot.viewer.session_figure import truth_frame
+    from copilot.viewer.tip_compare import read_truth
+
+    truth = read_truth(playback.folder / "truth_000.json")
+    if truth is None:
+        return None
+    return np.asarray(truth_frame(playback.full, truth, limits=height_limits(playback.full)).fig.canvas.buffer_rgba())
 
 
 def _video_args(fps: float) -> list[str]:
@@ -160,7 +177,7 @@ def count_frames(path, ffmpeg: str | None = None) -> tuple[int, tuple[int, int]]
 
 
 def stills(folder, out, *, words: AgentWords | None = None, **timing) -> list[Path]:
-    """Five PNG files 1920 x 1080 (`STILLS`): shortly before the first event, paused, decided, well after it, end (the
+    """Five PNG files 1920 x 1080 (`STILLS`), and `6_truth.png` if there is a truth file: shortly before the first event, paused, decided, well after it, end (the
     comparison if there are two scans). Without a pause: five moments spread over the session."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -181,6 +198,10 @@ def stills(folder, out, *, words: AgentWords | None = None, **timing) -> list[Pa
         for name in (name for name, pick in zip(STILLS, picks) if pick == k):
             paths.append(out / f"{name}.png")
             _save_png(paths[-1], _frame(pic, playback.session, m))
+    page = truth_page(playback)
+    if page is not None:
+        paths.append(out / "6_truth.png")
+        _save_png(paths[-1], page)
     return paths
 
 

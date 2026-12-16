@@ -161,4 +161,4 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md)
 (track T, PC 3, t3 evaluated); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
 track Q's latest: [sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md](sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md);
-track B's latest: [sessions/2026-12-15-231500-pc-nick-track-b-handover.md](sessions/2026-12-15-231500-pc-nick-track-b-handover.md)
+track B's latest: [sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md](sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md)

@@ -296,6 +296,7 @@ class _Session:
             "quality": getattr(self.quality, "name", getattr(self.quality, "__name__", "?")),
             "speed": speed if self.rate is None else "constant line rate set by command",
             "truth_access": not self.blind,
+            **({} if self.tip_maps is None else {"tip_picture": getattr(self.tip_maps, "name", "height maps by track T's network")}),
             "session": {"scan": self.scan, "hold_s": self.hold_s, "default": self.default}})
         seen = blind_header(h) if self.blind else header
         parts = [p for p in (est, self.quality, self.planner, self.tip_maps) if p is not None]
