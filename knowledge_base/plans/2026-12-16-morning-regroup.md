@@ -111,3 +111,25 @@ Corrected 2026-12-16 about 09:40 (the first version wrongly called it a simulato
   tip-network radius until 18:00, demo recording in the evening.
 - Thursday until 12:00: numbers with ranges, figures, clean-up from the critic's list, allowlist. Then write-up and
   video. Submission Friday 05:59.
+
+## Decisions of the users after two grilling rounds (2026-12-16, relayed by `GrillMe_New`, passed to the tracks)
+- Order for today: 1 alarm fixed (track A's combined retraining), 2 demo chain (tip-removed image, error curve, double
+  tip), 3 quality-score material, 4 critic's fixes, 5 graphite. Demo chain complete tonight; recording Thursday 08:00
+  to 10:00; numbers and clean-up until 12:00. Submission form: team information, video link, 2-page report, public repo.
+- Alarm: design level 5 in 100, measured values reported; new alarm for both official cases with the old one's table
+  beside it; line-number inputs dropped with a soft warm-up and the cost stated; no lower level on empty scans; no
+  second sparse round. Demo scene: the combined round's alarm is used if it finds at least 45 of 48 at 512 lines,
+  else the demo is recorded with 1024 lines and the reason stated.
+- Tip shape stays a core deliverable; the users doubt the radius as a metric: no more work on the radius number.
+  Viewer: error curve (rms height difference of estimated and true tip, apexes aligned, nominal tip as reference
+  line) and the tip-removed image; `contracts.TipMap` agreed between tracks A, B, T.
+- Double tips: the users insist on them as the centrepiece. Track T is asked to discuss with a Fable advisor why the
+  network does not learn them (representation, slow training, data with only double tips). A classical route is
+  being proposed to the users (hard stop 18:00).
+- Quality score: both checks shown (repeat scans first, lag from the two scan directions second), groups in two tiers.
+- Graphite: yes, 2 hours at most, by session `Tim-SimuScan` on PC Tim, scans in a local folder outside git; nothing
+  of it into anything public until clearance.
+- SimuScan: not run; one sentence in the write-up. Feedback-loop idea: outlook sentence only.
+- Blind test: no message to the organisers; the table on the 40 + 10 scans is handed in.
+- Publishing: a copy of the cleaned state with fresh history, started by the users themselves at the end; no
+  publishing work by any session before.
