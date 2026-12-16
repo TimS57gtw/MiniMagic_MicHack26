@@ -9,6 +9,8 @@ staged     first integral gain and speed alone, then P gain and setpoint from th
 contact    "simulator": a scan is rejected by the simulator's own record of lost contact, as in `tune_settings`.
            "signals": by `signal_lost`, from the recorded error signal and the known setpoint only, as it would have to be on an instrument; each scan is
            followed by a strip of 100 lines at 8 Hz (13 s) with the same gains.
+           "matched": as "signals", with the speed of the strip and the place of the vibration in its spectrum taken from the resonance of the scanner
+           (`matched_lost`). Fewer misses on other scanners, and a regular pattern on the sample is no longer taken for a vibration.
 
 Report on unused seeds: `results/track_q/variants_report.py`. Self-check: conda run -n microhack python -m copilot.quality.tune_variants"""
 from __future__ import annotations
@@ -21,7 +23,7 @@ import numpy as np
 from copilot.quality import tune_settings as ts
 from copilot.quality.score import quality_score
 
-__all__ = ["optimise_variant", "contact_alarm", "strip_alarm", "signal_lost"]
+__all__ = ["optimise_variant", "contact_alarm", "strip_alarm", "signal_lost", "matched_rate_hz", "matched_lost"]
 
 
 FLIGHT = 0.9                                # the recorded error reaches this part of -setpoint: the tip is off the surface during most of the pixel
@@ -70,14 +72,42 @@ def signal_lost(scan: dict, scan_strip, settings: dict) -> float:
     return max(a["lost"], b["lost"] if b["ringing"] else 0.0)
 
 
+MATCH = {"ratio": 1.8, "band": (0.36, 0.5), "line_min": 10.0, "size_min": 0.1}
+
+
+def matched_rate_hz(resonance_hz: float, nx: int) -> float:
+    """Line rate of the strip at which 1.8 pixels are recorded per period of the resonance (22.5 Hz for 10 kHz and 400 px)."""
+    return MATCH["ratio"] * resonance_hz / (2 * nx)
+
+
+def matched_lost(scan: dict, scan_strip, settings: dict, resonance_hz: float, *, edge_px: int = 8) -> float:
+    """Value for `tune_settings.search`, as `signal_lost`, for a scanner of known resonance. Flights are read from the scan itself. Ringing is read from the strip:
+    at this speed a vibration at the resonance appears at 0.44 cycles per pixel, far from any structure of the sample. It counts if it stands out there
+    (line_min times the median of the band) and is large enough to matter (size_min of the setpoint, rms), or if the second differences have the
+    statistic of a vibration. Limits set on seeds 3 and 4 with 90 simulated scanners."""
+    nx = np.asarray(scan["error_trace"]).shape[1]
+    s = scan_strip(dict(settings, line_rate_hz=matched_rate_hz(resonance_hz, nx)))
+    sp = settings["setpoint_nm"]
+    flight, b = contact_alarm(scan["error_trace"], scan["error_retrace"], sp)["flight"], contact_alarm(s["error_trace"], s["error_retrace"], sp)
+    e = np.concatenate([np.asarray(s[k], dtype=float) for k in ("error_trace", "error_retrace")])[:, edge_px:-edge_px]
+    window = np.hanning(e.shape[1])
+    power = np.mean(np.abs(np.fft.rfft((e - e.mean(axis=1, keepdims=True)) * window, axis=1)) ** 2, axis=0)
+    f = np.arange(power.size) / e.shape[1]
+    band = power[(f >= MATCH["band"][0]) & (f <= MATCH["band"][1])]
+    size = float(np.sqrt(2 * power[(f >= 0.36) & (f <= 0.48)].sum() / (window ** 2).sum() / e.shape[1])) / sp
+    line = float(band.max() / max(float(np.median(band)), 1e-30))
+    ringing = b["tail"] < STRIP["tail_min"] or (line > MATCH["line_min"] and size > MATCH["size_min"])
+    return max(flight, 0.05 + min(size, 0.4) if ringing else 0.0)
+
+
 def optimise_variant(surface, tip, *, pixel_size_nm: float, loop, line_rate_hz: float, noise=None, target_nm: float | None = None, max_scans: int = 80,
                      seed: int = 0, staged: bool = True, contact: str = "simulator") -> dict:
     """Same inputs and result as `tune_settings.optimise`; `tried` holds the scans of both stages, each also with `lost_true` (the simulator's
     record, for the report only) and `stage`."""
     from copilot.sim.dilate import dilate_tips
 
-    if contact not in ("simulator", "signals"):
-        raise ValueError("contact must be 'simulator' or 'signals'")
+    if contact not in ("simulator", "signals", "matched"):
+        raise ValueError("contact must be 'simulator', 'signals' or 'matched'")
     ideal = dilate_tips(np.asarray(surface, dtype=float), tip, pixel_size_nm)
     done, mid = 0, max(0, (ideal.shape[0] - STRIP["lines"]) // 2)
 
@@ -90,7 +120,7 @@ def optimise_variant(surface, tip, *, pixel_size_nm: float, loop, line_rate_hz: 
         done += 1
         q = quality_score(s["height_trace"], s["height_retrace"], s["error_trace"], s["error_retrace"], pixel_size_nm=pixel_size_nm)
         true = ts.lost_fraction(s)
-        lost = true if contact == "simulator" else signal_lost(s, strip, settings)
+        lost = (true if contact == "simulator" else signal_lost(s, strip, settings) if contact == "signals" else matched_lost(s, strip, settings, loop.f0_hz))
         return {"error_nm": float(q["within_error_nm"]), "s_per_line": 1.0 / settings["line_rate_hz"] + 2 * ts.TURNAROUND_S, "lost": lost, "lost_true": true}
 
     start = {k: float(line_rate_hz if k == "line_rate_hz" else getattr(loop, k)) for k in ts.PARAMS}
@@ -143,9 +173,10 @@ def _self_check() -> int:
     for kp in (0.0, 0.45):
         settings = {"Ki": 1400.0, "line_rate_hz": 2.0, "Kp": kp, "setpoint_nm": 5.0}
         s = scan(settings)
-        value, true = signal_lost(s, lambda x: scan(x, slice(150, 250)), settings), ts.lost_fraction(s)
-        report(f"hidden ringing, Kp {kp}, with strip", (value > ts.MAX_LOST) == (true > ts.MAX_LOST) == (kp > 0), f"truly lost {true:.3f}, value {value:.3f}")
-    for contact in ("simulator", "signals"):
+        true, part = ts.lost_fraction(s), lambda x: scan(x, slice(150, 250))                    # noqa: E731
+        for name, value in (("strip", signal_lost(s, part, settings)), ("matched strip", matched_lost(s, part, settings, given["loop"].f0_hz))):
+            report(f"hidden ringing, Kp {kp}, with {name}", (value > ts.MAX_LOST) == (true > ts.MAX_LOST) == (kp > 0), f"truly lost {true:.3f}, value {value:.3f}")
+    for contact in ("simulator", "signals", "matched"):
         out = optimise_variant(**ts.sample("spikes", 1), seed=1, contact=contact)
         one = [m for m in out["tried"] if m["stage"] <= 1 and not m["rejected"] and m["error_nm"] <= out["target_nm"]]
         report(f"two stages, contact from {contact}", out["met"] and out["best"]["s_per_line"] <= min(m["s_per_line"] for m in one) and out["best"]["lost_true"] <= ts.MAX_LOST,

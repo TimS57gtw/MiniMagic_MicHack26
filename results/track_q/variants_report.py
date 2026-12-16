@@ -1,5 +1,5 @@
 """Two variants of the optimisation loop (`copilot.quality.tune_variants`) beside the loop as reported. Simulation. Run from the repo root:
-conda run -n microhack python results/track_q/variants_report.py <first seed> <number of seeds> <out folder> [--no-best]
+conda run -n microhack python results/track_q/variants_report.py <first seed> <number of seeds> <out folder> [--no-best] [--matched]
 
 Part 1, contact: scans with random settings (150 per sample type and seed), alarm from the recorded signals against the simulator's record.
 Part 2, loop: per sample type and seed, from the default settings and from the bad start of `tune_report.py`,
@@ -9,6 +9,7 @@ Part 2, loop: per sample type and seed, from the default settings and from the b
     staged, signals  both
 For the chosen setting the truth is added afterwards from 3 new scans: true error over that of the default setting, part of the pixels that lost contact.
 Best possible setting: as in `tune_report.py` (left out with --no-best).
+With --matched: as reported, signals and matched (test strip matched to the scanner's resonance) instead of the staged versions; writes matched_loop.csv and .txt.
 Writes variants_report.csv and variants_report.txt."""
 import csv
 import dataclasses
@@ -20,6 +21,8 @@ import numpy as np
 
 SAME = 1.02
 VERSIONS = {"as reported": (False, "simulator"), "staged": (True, "simulator"), "signals": (False, "signals"), "staged, signals": (True, "signals")}
+if "--matched" in sys.argv:
+    VERSIONS = {"as reported": (False, "simulator"), "signals": (False, "signals"), "matched": (False, "matched")}
 
 
 def setup(kind, seed):
@@ -32,7 +35,7 @@ def setup(kind, seed):
 
 
 def contact(task):
-    from copilot.quality.tune_variants import contact_alarm, signal_lost
+    from copilot.quality.tune_variants import contact_alarm, matched_lost, signal_lost
     kind, seed = task
     ts, given, ideal, scan = setup(kind, seed)
     rng, rows = np.random.default_rng((seed, 77)), []
@@ -41,7 +44,7 @@ def contact(task):
              "Kp": float(rng.choice([0.0, rng.uniform(0, 0.5)])), "setpoint_nm": float(rng.choice([5.0, 2 ** rng.uniform(0, np.log2(10))]))}
         d = scan(s, (seed, 40_000 + i))
         strip = lambda x: ts.simulated_scan(ideal[150:250], x, pixel_size_nm=given["pixel_size_nm"], loop=given["loop"], noise=given.get("noise"), scan_seed=(seed, 50_000 + i))
-        rows.append((kind, ts.lost_fraction(d), contact_alarm(d["error_trace"], d["error_retrace"], s["setpoint_nm"])["lost"], signal_lost(d, strip, s)))
+        rows.append((kind, ts.lost_fraction(d), contact_alarm(d["error_trace"], d["error_retrace"], s["setpoint_nm"])["lost"], signal_lost(d, strip, s), matched_lost(d, strip, s, given["loop"].f0_hz)))
     return rows
 
 
@@ -99,12 +102,13 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(7) as pool:
         alarm = [r for x in pool.map(contact, tasks) for r in x]
         rows = [r for x in pool.map(loops, [(*t, "--no-best" not in sys.argv) for t in tasks]) for r in x]
-    with open(out / "variants_report.csv", "w", newline="", encoding="utf-8") as f:
+    stem = "matched_loop" if "--matched" in sys.argv else "variants_report"
+    with open(out / f"{stem}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows({k: f"{v:.5g}" if isinstance(v, float) else v for k, v in r.items()} for r in rows)
     text = [f"Seeds {first}-{first + n - 1}, simulation, {n} surfaces per sample type.", "", "Contact from the recorded signals against the simulator (limit 1 % of the pixels), random settings:"]
-    for j, how in ((0, "scan alone"), (1, "scan and test strip")):
+    for j, how in ((0, "scan alone"), (1, "scan and test strip"), (2, "scan and matched test strip")):
         text.append(f"  {how}")
         for kind in (*SAMPLES, "all"):
             q = np.array([(t > 0.01, a[j] > 0.01, t > 0.05) for k, t, *a in alarm if kind in (k, "all")])
@@ -120,4 +124,4 @@ if __name__ == "__main__":
                 text.append(f"  {begin:9s} {v:16s} met {sum(r['met'] for r in q)}/{n} | faster {m('times_faster')} | error {m('true_error_ratio')} | lost over 1 % in {sum(r['true_lost'] > 0.01 for r in q)}, "
                             f"most {max(r['true_lost'] for r in q):.3f} | scans {m('scans', 0)} | Ki {m('Ki', 0)}, Hz {m('line_rate_hz')}, Kp {m('Kp')}, setpoint {m('setpoint_nm', 1)} | wrong contact calls {sum(r['wrong_contact'] for r in q)} of {sum(r['scans'] for r in q)}")
     print("\n".join(text))
-    (out / "variants_report.txt").write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
+    (out / f"{stem}.txt").write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
