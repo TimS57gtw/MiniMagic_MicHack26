@@ -43,7 +43,42 @@ Done checks and times are in the milestone plan.
 
 ## State
 
-- **Main alarm since 2026-12-16 09:10: `model_v2.npz`** (users' decision about 09:00, over the adoption rule of the night;
+- **FINAL ALARM since 2026-12-16 12:20: `model_v3.npz` (candidate N1), one level 0.8743** (users' decision, relayed by
+  `Hack_Supervisor`; commit `25219c5`, sha256 `97c1e08a...8963dfc`; the exact level 0.8742963088588617 is stored in the file). Other
+  files by argument: `TipEventDetector(info, model="model_v2.npz")`. Track T's network fills radius and surface of the official
+  table (users' decision): `copilot/detect/submission.py`. **This table replaces all earlier official tables on this page.**
+  Harness, 50 val scans, causality audit passed; brackets 95 % from resampling the scans, no refit noise:
+
+  | Alarm, level | clean alarms of 10 | missed / premature of 40 | latency median / mean | macro-F1 |
+  |---|---|---|---|---|
+  | **model_v3, 0.8743 (final)** | 2 [0, 5] | 5 [1, 10] / 4 [1, 8] | 22.5 [5, 115] / 135.7 [77, 202] | 0.696 [0.55, 0.81] |
+  | model_v2, 0.8884 | 2 [0, 5] | 6 [2, 11] / 1 [0, 3] | 24 [6, 94] / 115.1 [64, 172] | 0.631 [0.49, 0.75] |
+  | model_v1, 0.886 | 2 [0, 5] | 7 [3, 12] / 2 [0, 5] | 35 [13, 142] / 138.1 [87, 198] | 0.639 [0.49, 0.76] |
+  | *Organisers' convention: level from val's clean scans* | | | | |
+  | **model_v3, 0.9730** | 0 | 10 / 0 | 51 / 149.2 | 0.701 |
+  | model_v2, 0.9911 | 0 | 14 / 0 | 77 / 172.4 | 0.611 |
+  | model_v1, 0.9771 | 0 | 12 / 0 | 55 / 153.7 | 0.658 |
+  | organisers' baseline, 0.8555 | 0 | 38 / 0 | 357.5 / 408.8 | 0.102 |
+
+  | Tip behind the final alarm (nm, mean / median) | radius RMSE classes 1-2 (n 20) | surface RMSE (n 34) |
+  |---|---|---|
+  | **track T's network (official columns)** | 7.83 / 5.32 | 2.67 / 1.38 |
+  | constant 18 nm | 9.65 / 8.08 | 3.18 / 1.43 |
+  | Villarrubia | 9.96 / 7.79 | 3.48 / 1.80 |
+  | no correction (nominal tip) | - | 4.40 / 2.48 |
+  | organisers' baseline (its own alarm) | 12.07 / 9.58 | 3.64 / 2.58 |
+
+  **State with it:** (1) model_v3 first failed one of 14 conditions fixed beforehand (false alarms on the organisers' scans, 455
+  scans); a check on 3000 fresh scans, written down before it ran, cleared it (4.3 -> 4.7 %). (2) On val it alarms too early in 4
+  damaged scans instead of 1, so its mean latency there is not better than model_v2's (change -20 to +74). (3) No gain shown on
+  sparse scans; about half of the damage there stays unseen. (4) The radius gain of the network over the constant is clear on 102
+  fresh scans (-2.5 nm [-3.2, -1.8]) but not settled on the 20 val scans (-1.8 [-4.1, +0.4]). (5) Both clean alarms on val are
+  bacteria scenes made with an outside program (SimuScan); the 5 % target cannot be shown on 10 clean scans. On 3000 fresh
+  clean scans of the organisers' simulator the rate is 4.7 % [4.0, 5.5].
+  Rerun: `SCORE_WORKERS=8 NUMBA_NUM_THREADS=1 conda run -n microhack python -m copilot.official.scoring
+  copilot.detect.submission:SubmissionDetector val 0.8742963088588617` (without the number: the organisers' convention). Logs
+  `d2/official_v3.log`, `d2/official_v3_practice.log`; rows for constant and Villarrubia from `results/track_a/d16_tip_table.py`.
+- **Superseded (morning of 2026-12-16): main alarm `model_v2.npz`** (users' decision about 09:00, over the adoption rule of the night;
   relayed by `Hack_Supervisor`). Levels in `copilot/detect/tip_event.py`, `LEVELS`: case 1 0.937, case 2 0.87, own loop
   0.88835 (= `TAU`). Backup `model_v1.npz` with its levels (0.971 / 0.886): environment variable `COPILOT_TIP_MODEL=v1`;
   scripts from before this date need it to reproduce their numbers. `train.py` refuses to overwrite a model file. The
