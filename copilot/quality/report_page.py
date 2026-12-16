@@ -2,8 +2,11 @@
 
     conda run -n microhack python -I copilot/quality/report_page.py scan.nhf [page.png]        # default: scan_quality.png in the current folder
 
-On the page: the image, the noise grade and the lag grade (1 = perfect, 0.5 = error as high as the structure), the smallest detail a
-repeat scan is expected to show again, the check for smoothed heights, and one sentence on what limits the scan. The same values are printed.
+In an Anaconda Prompt: conda activate microhack, then python -I copilot\\quality\\report_page.py scan.nhf
+
+On the page, for readers who do not know the method: the image, noise grade and lag grade as 0 to 100 ("low noise", "tip follows the surface";
+100 = perfect, 50 = error as high as the structure), the smallest detail a repeat scan is expected to show again, and one sentence on what to
+change. No limit between good and poor is drawn, because no labels support one. The full numbers are printed in the terminal.
 
 Error scale. The error signal is not in nm of height; `fit_error_scale` finds the factor from the scan itself. The report card of the 40
 Nanosurf files (`results/track_q/report_card.py`) takes the median factor of a run of 8 files, a single file has only its own, so lag and noise
@@ -91,93 +94,118 @@ def assess(scan: dict, error_scale: float | None = None) -> dict:
 
 
 def _verdict(q: dict) -> str:
+    """One sentence for a reader who does not know the method."""
     if q["raw_ok"] is False:
-        return "The heights look smoothed after the scan, so the grades do not count. Use the raw data."
+        return "This image was smoothed after the scan: use the original file."
     if math.isnan(q["noise_grade"]):
-        return "The scan cannot be graded."
+        return "This scan cannot be judged."
     if q["mostly_noise"]:
-        return "Mostly noise: the noise is at least as high as the structure."
+        return "Mostly noise: the noise is at least as strong as the structure."
     if not q["lag_assessed"]:
-        return "Feedback lag could not be measured here. The noise grade is only half of the answer."
+        return "Only the noise could be judged in this scan."
     gap = q["noise_grade"] - q["lag_grade"]
     if abs(gap) < CLOSE:
-        return "Feedback lag and noise cost about the same."
-    if gap > 0:
-        return "Feedback lag costs more than noise: a slower scan or a higher gain is expected to help more than averaging."
-    return "Noise costs more than feedback lag: averaging or a quieter setup is expected to help more than a higher gain."
+        return "Noise and slow feedback limit this scan about equally."
+    return "To improve this scan: scan slower or raise the gain." if gap > 0 else "To improve this scan: reduce the noise, for example by averaging."
 
 
-def page(scan: dict, q: dict, path) -> None:
+INK, GREY, BLUE, LIGHT = "#191919", "#5a5a5a", "#257de0", "#d9d9d9"
+
+
+def _nice(length: float) -> float:
+    """Largest of 1, 2, 5 x 10^n that is not longer."""
+    ten = 10.0 ** math.floor(math.log10(length))
+    return max(m * ten for m in (1, 2, 5) if m * ten <= length * (1 + 1e-9))
+
+
+def _length(nm: float) -> str:
+    return f"{nm / 1000:g} \u00b5m" if nm >= 1000 else f"{nm:g} nm"
+
+
+def _image(ax, z, px: float, py: float, limits) -> None:
+    """Image with a scale bar, no axes."""
+    ny, nx = z.shape
+    ax.imshow(z, cmap="gray", vmin=limits[0], vmax=limits[1], origin="lower", extent=(0, nx * px, 0, ny * py), interpolation="nearest")
+    ax.set_axis_off()
+    w, h = nx * px, ny * py
+    bar = _nice(w / 4)
+    from matplotlib.patches import Rectangle
+    ax.add_patch(Rectangle((0.03 * w, 0.03 * h), bar + 0.04 * w, 0.105 * h, color="white", lw=0))
+    ax.add_patch(Rectangle((0.05 * w, 0.05 * h), bar, 0.014 * h, color=INK, lw=0))
+    ax.text(0.05 * w + bar / 2, 0.075 * h, _length(bar), ha="center", va="bottom", fontsize=13, color=INK)
+
+
+def _scales(fig, box, q: dict) -> None:
+    """Two sliders from poor to perfect."""
+    ax = fig.add_axes(box)
+    ax.set(xlim=(0, 1), ylim=(-0.75, 1.55))
+    ax.set_axis_off()
+    for y, name, key in ((1, "Low noise", "noise_grade"), (0, "Tip follows the surface", "lag_grade")):
+        v = q[key]
+        void = math.isnan(v) or q["raw_ok"] is False
+        ax.text(0, y + 0.2, name, fontsize=14, color=INK, va="bottom")
+        ax.plot([0, 1], [y, y], color=LIGHT, lw=11, solid_capstyle="butt")
+        if void:
+            ax.text(1, y + 0.2, "not judged", fontsize=14, color=GREY, va="bottom", ha="right")
+            continue
+        ax.plot([0, v], [y, y], color=BLUE, lw=11, solid_capstyle="butt")
+        ax.text(1, y + 0.2, f"{100 * v:.0f} / 100", fontsize=16, weight="bold", color=INK, va="bottom", ha="right")
+    ax.text(0, -0.3, "poor", fontsize=11.5, color=GREY, va="center")
+    ax.text(1, -0.3, "perfect", fontsize=11.5, color=GREY, va="center", ha="right")
+
+
+def _detail_number(q: dict) -> str:
+    return "none" if math.isinf(q["detail_nm"]) else "?" if math.isnan(q["detail_nm"]) else ("\u2264 " if q["detail_at_limit"] else "") + f"{q['detail_nm']:.1f} nm"
+
+
+def page(scan: dict, q: dict, path, variant: str = "a") -> None:
+    """variant a: image, two sliders, the detail size as a number. b: as a, with a magnified part of the image that shows this size."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    ink, grey, blue, orange = "#191919", "#5a5a5a", "#257de0", "#f47230"
-    with plt.rc_context({"font.size": 10.5, "text.color": ink, "axes.labelcolor": grey, "xtick.color": grey, "ytick.color": grey}):
-        fig = plt.figure(figsize=(11.7, 8.3), facecolor="white")
-        fig.text(0.05, 0.935, f"Scan quality: {scan.get('name', 'scan')}", fontsize=18, weight="bold")
-        fig.text(0.05, 0.89, q["verdict"], fontsize=12.5)
-
-        a = fig.add_axes((0.085, 0.27, 0.38, 0.56))
-        z = level(plane_level(np.asarray(scan["height_trace"], float)))
-        ny, nx = z.shape
-        px, py = scan["pixel_size_nm"], scan.get("pixel_size_y_nm") or scan["pixel_size_nm"]
-        lo, hi = np.percentile(z, (0.5, 99.5))
-        im = a.imshow(z, cmap="gray", vmin=lo, vmax=hi, origin="lower", extent=(0, nx * px, 0, ny * py), interpolation="nearest")
-        a.set(xlabel="nm (forward pass, tilt and line offsets removed)", ylabel="nm")
-        bar = fig.colorbar(im, ax=a, fraction=0.046, pad=0.03)
-        bar.set_label("height, nm")
-        bar.outline.set_visible(False)
-
-        b = fig.add_axes((0.585, 0.635, 0.365, 0.175))
-        for y, key, color in ((1, "noise_grade", blue), (0, "lag_grade", orange)):
-            v = q[key]
-            color = "#c2c2c2" if q["raw_ok"] is False else color
-            if math.isnan(v):
-                b.text(0.02, y, "not measurable", va="center", color=grey)
-                continue
-            b.barh(y, v, height=0.42, color=color)
-            b.text(v + 0.015, y, f"{v:.2f}", va="center", fontsize=13, weight="bold")
-        b.set(xlim=(0, 1.0), ylim=(-0.5, 1.5), yticks=(0, 1), yticklabels=("feedback lag", "noise"), xlabel="1 = perfect, 0.5 = error as high as the structure")
-        b.set_title("Grades" if q["raw_ok"] is not False else "Grades (do not count: smoothed heights)", loc="left", fontsize=12, color=ink)
-
-        c = fig.add_axes((0.585, 0.27, 0.365, 0.235))
-        ok = np.isfinite(q["curve"])
-        c.axhline(THRESHOLD, color=grey, lw=1, ls=(0, (4, 3)))
-        if ok.any():
-            c.plot(SIZE_NM[ok], q["curve"][ok], color=blue, lw=2, marker="o", ms=5.5)
-        if math.isfinite(q["detail_nm"]):
-            c.axvline(q["detail_nm"], color=ink, lw=1.2)
-        c.set(xscale="log", xlim=(130, 4), ylim=(0, 1.05), xticks=(100, 50, 20, 10, 5), xticklabels=("100", "50", "20", "10", "5"), xlabel="detail size, nm (right = finer)",
-              ylabel="expected agreement")
-        c.minorticks_off()
-        c.set_title(f"Smallest repeatable detail: {q['detail_text']}", loc="left", fontsize=12, color=ink)
-        for p, axis in ((b, "x"), (c, "y")):
-            p.spines[["top", "right"]].set_visible(False)
-            p.spines[["left", "bottom"]].set_color("#c2c2c2")
-            p.grid(axis=axis, color="#ececec", lw=0.8)
-            p.set_axisbelow(True)
-            p.tick_params(length=0)
-        b.tick_params(axis="y", labelcolor=ink)
-
-        rate = scan.get("line_rate_hz")
-        raw = {True: "passed (it misses light smoothing and smoothing across the lines only)", False: "FAILED, height and error signal do not fit together",
-               None: "not possible"}[q["raw_ok"]]
-        lag = "not measurable" if math.isnan(q["tracking_nm"]) else f"{q['tracking_nm']:.3f} nm"
-        source = "heights alone: " + q["note"] if q["error_scale"] is None else f"error signal, factor {q['error_scale']:.2f}"
-        text = [f"Noise {q['noise_nm']:.3f} nm, feedback lag {lag}, structure {q['signal_nm']:.3f} nm (rms). Line wander {q['wander_nm']:.2f} nm, not graded.",
-                f"Scan: {nx} x {ny} px, {px:.3g} nm per pixel" + (f", {rate:g} lines per second" if rate else "") + f". Lag from the {source}.",
-                f"Check for smoothing after the scan: {raw}.",
-                "Repeatable is not the same as true: a blunt tip or a slow feedback loop repeats its error. The tip is not assessed."]
-        for i, t in enumerate(text):
-            fig.text(0.05, 0.165 - 0.034 * i, t, fontsize=9.8, color=grey)
+    from matplotlib.patches import Rectangle
+    z = level(plane_level(np.asarray(scan["height_trace"], float)))
+    ny, nx = z.shape
+    px, py = scan["pixel_size_nm"], scan.get("pixel_size_y_nm") or scan["pixel_size_nm"]
+    limits = np.percentile(z, (0.5, 99.5))
+    known = math.isfinite(q["detail_nm"]) and q["raw_ok"] is not False
+    with plt.rc_context({"font.size": 12, "text.color": INK}):
+        fig = plt.figure(figsize=(12, 7.2), facecolor="white")
+        fig.text(0.04, 0.955, f"Scan quality: {scan.get('name', 'scan')}", fontsize=12.5, color=GREY)
+        fig.text(0.04, 0.9, q["verdict"], fontsize=20, weight="bold")
+        fig.text(0.04, 0.045, "Judged from this one scan, without a reference. Wear of the tip is not judged.", fontsize=11, color=GREY)
+        a = fig.add_axes((0.04, 0.1, 0.465, 0.765))
+        _image(a, z, px, py, limits)
+        a.set_anchor("W")
+        _scales(fig, (0.565, 0.53, 0.395, 0.335), q)
+        fig.text(0.565, 0.425, "Smallest detail that a second scan shows again", fontsize=14)
+        number = _detail_number(q) if q["raw_ok"] is not False else "not judged"
+        if variant == "a" or not known:
+            fig.text(0.565, 0.285, number, fontsize=46, weight="bold", color=BLUE if known else GREY)
+        else:
+            fig.text(0.565, 0.325, number, fontsize=32, weight="bold", color=BLUE)
+            n = int(np.clip(round(16 * q["detail_nm"] / px), 24, min(nx, ny) // 3))
+            i, j = (ny - n) // 2, (nx - n) // 2
+            c = fig.add_axes((0.785, 0.1, 0.175, 0.29))
+            c.imshow(z[i:i + n, j:j + n], cmap="gray", vmin=limits[0], vmax=limits[1], origin="lower", extent=(0, n * px, 0, n * py), interpolation="nearest")
+            c.set(xticks=(), yticks=())
+            c.spines[:].set(color=BLUE, linewidth=2)
+            w = n * px
+            c.add_patch(Rectangle((0.05 * w, 0.05 * w), q["detail_nm"] + 0.06 * w, 0.09 * w, color="white", lw=0))
+            c.add_patch(Rectangle((0.08 * w, 0.08 * w), q["detail_nm"], 0.03 * w, color=BLUE, lw=0))
+            a.add_patch(Rectangle((j * px, i * py), n * px, n * py, fill=False, ec=BLUE, lw=2))
+            fig.text(0.565, 0.155, f"Blue bar: this size, in the\nmagnified blue square\n({_length(float(f'{w:.0f}'))} wide)", fontsize=12, color=GREY, linespacing=1.45)
         fig.savefig(path, dpi=150)
         plt.close(fig)
 
 
 def show(name: str, q: dict) -> str:
+    """The numbers behind the page, for the terminal."""
+    lag = "lag not measurable" if math.isnan(q["tracking_nm"]) else f"feedback lag {q['tracking_nm']:.3f} nm"
     scale = "heights alone, " + q["note"] if q["error_scale"] is None else f"error factor {q['error_scale']:.3f}"
-    return (f"{name}: noise grade {q['noise_grade']:.2f}, lag grade {q['lag_grade']:.2f}, smallest repeatable detail {q['detail_text']}, raw-data check "
-            f"{ {True: 'passed', False: 'FAILED', None: 'not possible'}[q['raw_ok']]} ({scale})\n{q['verdict']}")
+    return (f"{name}: noise grade {q['noise_grade']:.2f}, lag grade {q['lag_grade']:.2f}, smallest repeatable detail {q['detail_text']}\n"
+            f"  rms: structure {q['signal_nm']:.3f} nm, noise {q['noise_nm']:.3f} nm, {lag}; line wander {q['wander_nm']:.2f} nm, not graded\n"
+            f"  check for smoothing { {True: 'passed', False: 'FAILED', None: 'not possible'}[q['raw_ok']]} ({scale})\n{q['verdict']}")
 
 
 def _against_card(folder, report) -> None:
@@ -238,8 +266,9 @@ def _self_check(folder=None) -> int:
     report("coarse pixels", math.isfinite(w["detail_nm"]) and w["detail_nm"] > 15, f"10 nm per pixel: detail {w['detail_text']}")
     with tempfile.TemporaryDirectory() as tmp:
         for i, (x, y) in enumerate(((scan, q), (scan, f), (scan, r), ({k: v for k, v in scan.items() if not k.startswith("error")}, h))):
-            page(x, y, Path(tmp) / f"{i}.png")
-        report("pages", all((Path(tmp) / f"{i}.png").stat().st_size > 20_000 for i in range(4)), "4 pages written")
+            for v in "ab":
+                page(x, y, Path(tmp) / f"{i}{v}.png", v)
+        report("pages", all((Path(tmp) / f"{i}{v}.png").stat().st_size > 20_000 for i in range(4) for v in "ab"), "8 pages written")
     if folder:
         _against_card(folder, report)
     print(f"FAILED: {', '.join(fails)}" if fails else "all checks passed")
@@ -251,6 +280,7 @@ def main(argv=None) -> int:
     ap.add_argument("scan", nargs="?", help="the .nhf file; with --check: folder with the 40 files (optional)")
     ap.add_argument("out", nargs="?", help="picture to write (.png or .pdf); default <scan>_quality.png in the current folder")
     ap.add_argument("--error-scale", type=float, help="nm of height per nm of the error signal; default: fitted from the scan")
+    ap.add_argument("--variant", choices=("a", "b"), default="a", help="layout of the page")
     ap.add_argument("--check", action="store_true", help="self-check")
     args = ap.parse_args(argv)
     if args.check:
@@ -266,8 +296,8 @@ def main(argv=None) -> int:
     if "error_note" in scan:
         q["note"] = "no usable error signal"
     out = Path(args.out or f"{scan['name']}_quality.png")
-    page(scan, q, out)
-    print(show(scan["name"], q) + f"\npage: {out}")
+    page(scan, q, out, args.variant)
+    print(show(scan["name"], q) + f"\npage: {out.resolve()}")
     return 0
 
 

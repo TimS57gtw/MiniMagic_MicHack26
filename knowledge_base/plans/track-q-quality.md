@@ -287,7 +287,8 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 
 ### One page for a single `.nhf` file (2026-12-16, asked for by the supervisor)
 `conda run -n microhack python -I copilot/quality/report_page.py scan.nhf [page.png]`, 2 to 3 s; example `results/track_q/report_page_example.png`
-(Clara_B_3). Shows the image, both grades, the smallest repeatable detail, the check for smoothing and one sentence on what limits the scan. Needs no
+(Clara_B_3). **Redesigned for outsiders (users, 15:00):** image with scale bar, two sliders from poor to perfect, the smallest repeatable detail as one number, one
+sentence on what to change; all other numbers only in the terminal. `--variant b` (`report_page_example_b.png`) also magnifies a square that shows the detail size. Values unchanged. Needs no
 other file: the error factor is fitted from the scan itself, where the report card takes the median of a run.
 - **Shift against the report card, 40 files:** lag grade median 0.0025, 95 % below 0.007, largest +0.014 (Diana_C_7, 0.713). Noise grade at most 0.002. Detail
   equal, smoothing check equal, lag is named as the limit in all 40. The two tiers stay apart: Diana and Clara 0.681 to 0.713, Albert and Bob 0.600 to 0.648.
