@@ -19,7 +19,7 @@ history. Decision: [ADR-0004](../decisions/0004-public-repo-filtered-copy-with-h
 2. **Lists.** Go through `publish/public_checklist.md` with the user. In `publish/make_public_copy.py`, `STRIP` holds the paths
    removed from every commit and `REPLACE` the texts replaced in every file version and commit message. The text for public
    readers is `publish/README_public.md`. Commit the changes.
-3. **Copy.** `<python with git-filter-repo> publish/make_public_copy.py`. It makes a new folder outside this repo, filters it,
+3. **Copy.** `<python with git-filter-repo> publish/make_public_copy.py --line-level keep` or `strip` (question 1 of the checklist; without it the result is only a dry run). It makes a new folder outside this repo, filters it,
    puts the public README on top in one commit and checks the result. About a minute.
    Done when the last line is "all checks passed". On a FAIL: do not publish; fix the list or the source, commit, run again.
 4. **Look.** Read the README in the new folder, open a few pages and figures, run the README's commands from there. The script

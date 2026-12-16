@@ -524,5 +524,7 @@ needs invalid examples; the windows hold no DNA-like low-relief scenes (track A'
 - **`LiveSecondApex`** (`copilot/learned/second_apex.py`): track B's interface; `view=2` for t11 / t12 weights; t7 weights committed as
   `copilot/learned/models/second_apex.pt` (users' OK). Committing t12's weights needs the users' OK.
 - Report text `results/track_t/report_text_track_t.md` in the users' style; architecture answer in the 18:10 entry.
-- **Morning (06:30):** read t11 (here), t12 (origin, PC Tim), t13 (origin, PC Nick); full table to the supervisor; t12 gate on 48 seeds
-  decides track B's panel switch; update the report text's bracket.
+- **Done at 00:35:** t11 final 39.9 % (4x view; 33-47 %; t7 6 %), fast path off identical; t12 final passes the gate on 48 seeds
+  (23:55 entry); report text updated. **Morning (06:30):** read t13 (origin, PC Nick) and track B's all-answers numbers for t12 (command
+  for PC Tim in the 23:55 entry); weights of t12 into the repo only with the users' OK;
+  the panel switch is track B's and the users' call.
