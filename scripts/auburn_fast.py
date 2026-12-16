@@ -17,6 +17,10 @@ Usage:
     import auburn_fast; auburn_fast.patch()   # after sys.path holds the emulator's code/ dir
     # simulator.twin.simulate_scan and evaluation.baseline.BaselineDetector now use the fast paths.
 
+Credit: the emulator is the starter package of challenge 3.10, SPM tip degradation detection, Microscopy Hackathon 3
+(Mohtadin Hashemi, Auburn University). The functions here follow the structure of its functions named above and
+replace them at run time; the package itself is not part of this repository.
+
 Emulator location: env var AUBURN_ROOT, else ../HackathonNSF_ext/auburn/src next to this repo.
 Needs numpy and numba only (plus the emulator for `patch()` and the self-check).
 """

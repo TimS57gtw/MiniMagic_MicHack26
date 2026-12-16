@@ -31,6 +31,10 @@ Constants were chosen on our generated `tune` list (scans 0-119, classes 1-4, no
 handover note of work package A "Villarrubia per segment in finalize". Levelling, channel merge and the isotonic
 fit are the organisers' baseline functions (evaluation/baseline.py), copied so the detector does not need the
 emulator on the path.
+
+Credit: `combine_channels`, `level_image` and `isotonic_increasing` come from the starter package of challenge 3.10, SPM tip
+degradation detection, Microscopy Hackathon 3 (Mohtadin Hashemi, Auburn University). They are not covered by the
+licence of this repository.
 """
 from __future__ import annotations
 
