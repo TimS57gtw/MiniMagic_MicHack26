@@ -11,7 +11,9 @@ Per line: the measurements of `copilot.features.lines.LineMeasurer` -> temporal 
 levels of the log drops over 2/8/32/128 informative lines against references from earlier in the same scan,
 a CUSUM per drop, spikes, ghost) -> boosted trees for "the tip has changed and it shows" -> p_deg = running
 maximum of the smoothed tree score (0 before line FIRST_LINE). Class probabilities come from a second set of
-trees. The trees are fitted by `copilot.detect.train` and stored as node arrays in `model_v1.npz`; inference
+trees. The trees are stored as node arrays: `model_v2.npz` (main alarm since 2026-12-16, fitted by
+`results/track_a/d2_mixed.py`) and `model_v1.npz` (backup, fitted by `copilot.detect.train`). The backup is selected
+with the environment variable COPILOT_TIP_MODEL=v1, which also selects its alarm levels (LEVELS). Inference
 is numpy/numba only, deterministic, single-threaded, and keeps all state in the detector object.
 finalize (val only; never called in the blind test) splits the scan at the first alarm line and runs Villarrubia
 blind tip estimation per segment (`copilot.detect.segment_tip`); step keeps float32 copies of the rows for it.
@@ -19,6 +21,7 @@ blind tip estimation per segment (`copilot.detect.segment_tip`); step keeps floa
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 
 import numba
@@ -26,12 +29,20 @@ import numpy as np
 
 from copilot.features.lines import FEATURES, LAGS, LineMeasurer
 
-MODEL = Path(__file__).with_name("model_v1.npz")
+MODEL_NAME = os.environ.get("COPILOT_TIP_MODEL", "v2")
+# Alarm levels of each model. case1: at most 5 % false alarms on the official mix of clean scans (organisers'
+# constraints); case2: "our best" on official scans, median over 300 draws of the highest final p_deg of 10 of our
+# held-back clean scans (results/track_a/n1_refit_ci.py); loop: our own scan loop (v2: 5 % over official and loop
+# clean scans, one half each). Levels belong to one model file: never mix them, recompute after every refit.
+LEVELS = {"v1": {"case1": 0.971, "case2": 0.886, "loop": 0.886},
+          "v2": {"case1": 0.937, "case2": 0.87, "loop": 0.88835}}
+if MODEL_NAME not in LEVELS:
+    raise ValueError(f"COPILOT_TIP_MODEL={MODEL_NAME!r}: use one of {sorted(LEVELS)}")
+MODEL = Path(__file__).with_name(f"model_{MODEL_NAME}.npz")
 FIRST_LINE = 103  # earliest onset the generator draws; p_deg is 0 before it
-# Alarm level for submissions (blind_submit.py --tau): median over 300 draws of the highest final p_deg of 10 of
-# our held-back clean scans (7 analytic + 3 sparse), stored model, no gate (results/track_a/c3_full_measure.py).
-# Accepted with it: the two clean SimuScan bacteria val scans alarm. Recompute after every refit.
-TAU = 0.886
+# Level of the co-pilot's own alarm, and where `finalize` splits the scan. Submissions pass LEVELS[...]["case1"] or
+# ["case2"] as --tau (blind_submit.py). The two clean SimuScan bacteria val scans alarm at every level here.
+TAU = LEVELS[MODEL_NAME]["loop"]
 N_DROP = 2 * len(LAGS)  # measured drops (drop2_h, drop1_h)
 N_ALL = 3 * len(LAGS)   # plus asym_h = log(drop2_h / rise2_h): top against valley sharpness
 _RISE = FEATURES.index("rise2_1")
@@ -232,31 +243,33 @@ def accumulate(score: np.ndarray, smooth: int) -> np.ndarray:
     return p
 
 
-_model: dict | None = None
+_models: dict[Path, dict] = {}
 
 
-def load_model() -> dict:
-    """The fitted model, read once per process: tree arrays for detection ("det") and class ("cls")."""
-    global _model
-    if _model is None:
-        with np.load(MODEL) as a:
+def load_model(path: Path | None = None) -> dict:
+    """A fitted model (default MODEL), read once per process: tree arrays for detection ("det") and class ("cls")."""
+    path = Path(path or MODEL)
+    if path not in _models:
+        with np.load(path) as a:
             if tuple(str(a["names"]).split("|")) != NAMES:
-                raise ValueError(f"{MODEL.name} was fitted on other features; rerun copilot.detect.train")
-            _model = {"smooth": int(a["smooth"]),
-                      **{part: tuple(np.ascontiguousarray(a[f"{part}_{key}"]) for key in
-                                     ("feat", "thr", "left", "right", "value", "roots", "base"))
-                         for part in ("det", "cls")}}
-    return _model
+                raise ValueError(f"{path.name} was fitted on other features; rerun its fit")
+            _models[path] = {"smooth": int(a["smooth"]),
+                             **{part: tuple(np.ascontiguousarray(a[f"{part}_{key}"]) for key in
+                                            ("feat", "thr", "left", "right", "value", "roots", "base"))
+                                for part in ("det", "cls")}}
+    return _models[path]
 
 
 class TipEventDetector:
     """Streaming detector of the challenge protocol. Make a fresh object for every scan."""
 
+    model_path: Path | None = None  # None: the default MODEL
+
     def __init__(self, scan_info: dict) -> None:
         self._px = float(scan_info["pixel_size_nm"])
         self._measurer = LineMeasurer(int(scan_info["n_columns"]), self._px)
         self._S, self._g, self._x = new_state()
-        model = load_model()
+        model = load_model(self.model_path)
         self._det, self._cls, self._smooth = model["det"], model["cls"], model["smooth"]
         self._ring = np.zeros(self._smooth)
         self._total = 0.0

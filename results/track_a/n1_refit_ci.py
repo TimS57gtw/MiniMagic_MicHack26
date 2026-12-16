@@ -210,7 +210,7 @@ def read_report(path: Path) -> dict:
 def run_stored(workers: int) -> None:
     """Score `model_v1.npz` once, the same way as the refits."""
     t0 = time.time()
-    res = score_all(te.load_model(), workers)
+    res = score_all(te.load_model(te.MODEL.with_name("model_v1.npz")), workers)
     rep = report(res) | {"seconds": time.time() - t0}
     write_result(OUT / "stored.npz", res, rep)
     log(f"stored model: {rep['seconds']:.0f} s, taus {rep['taus']}")
@@ -220,7 +220,7 @@ def run_phase(k: int, workers: int) -> None:
     """Refit at row phase k, write the model, score it, write phase_k.npz."""
     t0 = time.time()
     log(f"phase {k}: start, {psutil.virtual_memory().available / 2**30:.1f} GB RAM free")
-    stored = te.load_model()
+    stored = te.load_model(te.MODEL.with_name("model_v1.npz"))
     F, vis, labels, _, _ = train._data()
     model = train.fit(F, vis, labels, phase=k)
     del F, vis

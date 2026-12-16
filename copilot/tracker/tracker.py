@@ -75,11 +75,13 @@ from __future__ import annotations
 
 import dataclasses
 import math
+from pathlib import Path
 
 import numpy as np
 
 from copilot import contracts as c
 from copilot.detect import segment_tip as st
+from copilot.detect import tip_event
 from copilot.detect.tip_event import FIRST_LINE, TAU, TipEventDetector, class_probs
 from copilot.tip import villarrubia
 
@@ -100,7 +102,10 @@ class _SegmentDetector(TipEventDetector):
 
     step returns (p, class_probs) with p = sigmoid(score - baseline - REARM_LEVEL + logit(TAU)) of the current line
     (no running maximum), 0 before FIRST_LINE: p >= TAU exactly when the score is REARM_LEVEL above the baseline.
+    Keeps the trees of model_v1: REARM_LEVEL was measured on their score scale (`results/track_a/b1_rearm.py`).
     """
+
+    model_path = Path(tip_event.__file__).with_name("model_v1.npz")
 
     def __init__(self, scan_info: dict) -> None:
         super().__init__(scan_info)

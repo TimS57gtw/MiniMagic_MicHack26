@@ -1,6 +1,6 @@
 # Code critique: overcomplicated or data-fitted parts (2026-12-16)
 
-Status: Proposed. Condensed by the supervisor from the report of an Opus critic subagent (read-only, HEAD `616bb4c`,
+Status: Active (users decided per finding 2026-12-16, see the end). Condensed by the supervisor from the report of an Opus critic subagent (read-only, HEAD `616bb4c`,
 nothing run). The users asked for it: the hackathon rewards good design and good ideas. Claims are the critic's
 reading of code and KB; check a finding in the code before acting on it. Owners decide per finding.
 
@@ -67,3 +67,16 @@ reading of code and KB; check a finding in the code before acting on it. Owners 
 `copilot/sim/afm_sim.py`, `copilot/contracts.py`, `copilot/log`, `copilot/official/scoring.py` and `datasets.py`
 (organisers' code unchanged, replay audit, disjoint seeds), `copilot/control/bench.py` (separate tune and test seeds),
 and the evaluation discipline (rules fixed before results, refit and bootstrap ranges, negative probes recorded).
+
+## Users' decisions (2026-12-16, late morning; relayed to tracks A, B, Q by the supervisor)
+- H1 agreed: one level by one written rule, stored with the model, constructor arguments.
+- H2 agreed: drop the line-number inputs; replace the fixed 103 lines by a soft warm-up; state what was chosen.
+- H3 not as proposed: tip-shape estimation and reconstruction is a must-have and the core of track T. Keep the
+  reconstruction path, show the constant as baseline, prepare for track T's estimate.
+- H4 agreed.
+- M2 agreed (no switching by environment variables). M3: move the test benches later, before publishing.
+  M4, M5: fine to do. M6: demo is fine as it is. M8: mentioning the knowledge base is fine (adjust the publish
+  denylist before publishing). Dates in code: 12 date stamps in 10 files under `copilot/` (comments and docstrings).
+- M10 / levelling file: "You can use that file" (use in the project; whether it may be published is being confirmed).
+- SimuScan: availability and installation are checked on PC Tim by session `Tim-SimuScan` (separate conda env,
+  outside the repo).
