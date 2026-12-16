@@ -66,6 +66,7 @@ noticed sooner, the tip grade is as often too good as before. Commands (need `AU
 model name the default alarm is used): `conda run -n microhack python results/track_q/tip_damage.py . <out.csv> [model_v1.npz]` and
 `two_change_scans.py . [model_v1.npz]`. **Waiting for the users' yes, build nothing before:** a warning for lines that do not fit
 their neighbours (no effect on the grade); an error budget as three nm values; a sentence on double tips in the 1.12 limits.
+
 **2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
 (Diana and Clara / Albert and Bob) and no ranking, half a page in the 2-page report.
@@ -278,8 +279,8 @@ differences come from the alarm alone. 20 scans per kind; cells are `model_v1` /
 - **Faster:** in the 69 damaged scans noticed by both v1 and v3 the median delay falls from 26 to 10 lines (v2 to v3: 13 to 10).
 - **Not shown to find more:** 2 more scans than v1 (p 0.5). False events in the 20 undamaged scans: 1 with each alarm; with v3 that
   scan also gets a tip grade more than 0.1 too low.
-- **The tip grade is not better:** too good in 26 of 49 shown cases. The limit is the round radius of the tracker, not the
-  alarm. The rule stays: tip grade claimed with the true tip only.
+- **The tip grade is not better:** too good in 26 of 49 shown cases. A better alarm does not change
+  that; the likely limit (inference) is the tracker's round radius. The rule stays: tip grade claimed with the true tip only.
 
 **12 scans with two changes** (track A's own test function, so no independent test), v1 -> v3:
 - First change (line 300) found within 11 lines: 6 -> 8 scans. The other four: 27, 99, 202 and 424 lines late (v1: 48 to 462).
@@ -287,6 +288,7 @@ differences come from the alarm alone. 20 scans per kind; cells are `model_v1` /
 - Last grade within 0.05 of the true one: 11 of 12 -> 12 of 12. Extra events: 1 scan with each.
 
 Tables on PC Nick: `tip_damage_own_final_v1.csv`, `_v2`, `_v3` in the `q_bench` folder.
+
 ### Tip grade for other damage, own scan list (2026-12-16; old alarm `model_v1`, baseline for the final alarm)
 **Why a new list:** track A uses the list `tune` to choose between alarms (reading of `Hack_Supervisor`, track A may correct it),
 so the table below is no independent test of a retrained alarm. `results/track_q/tip_damage.py` now uses 100 scans made by
