@@ -142,7 +142,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
 4. Track Q: report card write-up; say what makes the group order hold ([track Q](plans/track-q-quality.md)).
-5. Track T (PC 3): radius from the dense map of `t3_doubletip/best.pt` until 18:00 (all three night runs evaluated) ([track T](plans/track-t-transformer.md)).
+5. Track T (PC 3): radius from the dense map done 09:56, beats the constant 18 nm on both lists (6.52 / 8.38 against 9.88 / 9.47, with a stated fallback); next: official val score, height-map tip field with tracks A and B ([track T](plans/track-t-transformer.md)).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state

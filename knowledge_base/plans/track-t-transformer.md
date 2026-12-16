@@ -1,6 +1,6 @@
 # Track T: transformer tip estimator
 
-Status: all three night runs done and fairly evaluated; next: radius from the dense map (until 18:00, per the morning regroup). Updated: 2026-12-16 09:45 (first written by the
+Status: all three night runs done and fairly evaluated; radius from the dense map beats the constant 18 nm tip on both lists, with a stated fallback. Updated: 2026-12-16 09:56 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -215,6 +215,74 @@ budget stops it about 02:40 near step 160,000; `t2_dense1` runs 6.2 steps/s (ste
 Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/best.pt>` passes (bit-identical across
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
+
+**Radius from the dense map (2026-12-16 09:56, simulation; regroup point 4):** `copilot/learned/radius.py`, numbers in
+`results/track_t/t2_radius_rmse.json` (per window, blunting and fracture after the change, RMSE in nm):
+
+| `t3_doubletip/best.pt` | tune | tune_sparse |
+|---|---|---|
+| constant 18 nm | 9.88 | 9.47 |
+| apex head (before) | 8.06 | 13.19 |
+| map, closest cap or plateau tip | 6.88 | 11.68 |
+| the same, 18 nm where the map says < 4 nm | **6.52** | **8.38** |
+| 95 % range (over scans) of the last row minus the constant | -4.02 to -2.72 | -1.56 to -0.64 |
+
+- Curvature at the apex was tried and rejected: even on the TRUE tips it is 24 / 25 nm off, because a fractured tip is flat
+  on top and its official radius is the plateau's. The closest-tip reader is 2.0 / 2.3 nm off on the true tips.
+- The map alone still loses on `tune_sparse`. The win there needs the fallback: 17 % (`tune`) and 35 % (`tune_sparse`) of
+  the windows look nominal to the network and get the constant. The fallback may only be used after an alarm or known
+  change; the constant 18 nm is told the same. So on sparse samples the estimate is "network where it sees something,
+  else 18 nm", and must be described that way.
+- Choice of settings: 15 nm depth is the best depth on the true tips; the 4 nm limit is the best one on `tune`. Chosen on
+  `tune_sparse` instead (18 nm) it gives 7.20 on `tune`, still better than the constant. `t2_dense1`, not used while
+  choosing, gives 6.69 / 8.52. Not checked: per scan as in track A's bar (9.93 / 11.54), with the real alarm's delay
+  and false alarms, and on the official val scans.
+
+**Image with the tip removed (2026-12-16 09:56, simulation):** `results/track_t/t3_tip_removed.py` / `.json`, 960 damaged
+scans, 717 where the change alters the image by > 0.3 nm. RMS difference to the true surface, median over scans, nm:
+
+| class | n | raw image | nominal tip removed | network's tip removed | true tip removed (limit) |
+|---|---|---|---|---|---|
+| blunting | 182 | 0.99 | 0.96 | **0.71** | 0.60 |
+| fracture | 195 | 1.41 | 1.38 | **0.69** | 0.56 |
+| debris | 191 | 2.08 | 2.08 | **0.99** | 0.77 |
+| double tip | 149 | 1.44 | 1.44 | 1.44 | 0.60 |
+
+The network's version beats the raw image in 91 to 94 % of the scans for the first three. Uses 40 rows after the estimate's
+line (finished image, not the live edge) and windows at least 60 lines after the onset.
+
+**Double tips (same script):** no gain on any sample kind, also not on beads (9.83 against nominal 9.75, n 18) and sparse
+blobs (8.18 against 7.80, n 21), where separate features should show the ghost. So a hidden second apex is not the whole
+explanation; likely (not verified) the averaging loss prefers "no second apex" while its position is uncertain.
+
+**Figures (10:01):** `t3_tip_removed.png` (one typical scan per class, chosen by rule, `t3_tip_removed_figure.py`) and
+`t3_double_tip_maps.png`. In 20 random visible double tips the map shows nothing at the second apex in 15; in 2 it is
+raised there and not at the mirrored place (offsets mostly along the fast axis; too few to conclude); in the other 3 the
+map is a blunt round tip that covers both places. So the network mostly draws one round tip, not a blurred second apex: this does
+not support the blur explanation as it stood. No route to a visible double-tip result by Thursday 10:00 (supervisor agreed).
+
+**`copilot/learned/detector.py` (users' decision of 2026-12-16, H2 and M2):** the fixed 103-line onset is gone; the only
+warm-up is the 128 lines the network needs, so the output did not change (old and new identical line by line on 3 tune
+scans, `scratches/t3_detector_same.py`; replay audit passes). Environment variables replaced by the constructor arguments
+`checkpoint` (default `t3_doubletip/best.pt`) and `every`; other variants are scored through a subclass.
+
+**Shared record `TipMap` (agreed in substance with tracks A and B 2026-12-16; track B adds it to `copilot/contracts.py`):**
+`TipMap(line, first_line, pixel_size_nm, kernel, valid_depth_nm, radius_nm, radius_is_fallback, class_probs, error_nm, source)`,
+a log record type of its own, proposed every 16 lines. Kernel odd-sized (ours 81 x 145), finite, <= 0, 0 at the centre, second
+apex at `kernel[40 + dv/px, 72 + du/px]` (tested, `scratches/t3_map_facts.py`).
+- `valid_depth_nm`: below the scene's relief the map is untrained. The true relief is unknown in use; stand-in: 0.1 to
+  99.9 % height range of the input window. 80 % of windows within 0.8 to 1.3 of the true relief on `tune` and 0.5 to 1.5 on
+  `tune_sparse` where the relief is > 10 nm; often far too large on nearly flat scenes.
+- `error_nm` = exp(log_err) - 0.05, cut at 0: good for ranking only (rank correlation 0.6), far too small as a number
+  (blunting / fracture after the change: mean 0.68 / 0.50 nm estimated, 2.74 / 2.61 nm real on `tune` / `tune_sparse`).
+- Track A's hook: `segment_tip.reconstruct(..., estimate=f)`, `f(trace, retrace, first, last, split, pixel_size_nm)` -> tip map or
+  None, once per 128-line block after the alarm. Track A compares per scan with the official metric (constant 18 nm, its
+  present method, ours); it needs the model file, which is only on PC 3.
+
+**Next:** radius per scan after the real alarm (script to prepare against `model_v2`, final run after track A's verdict about
+12:30); official val score with `t3_doubletip/best.pt`.
+
+**Call time:** one call (both 512-column halves) 105 ms on the CPU (4 threads), 6 ms on the GPU.
 
 **`t3_doubletip` result (2026-12-16 09:45):** ended 09:20 after all 120,000 steps; `best.pt` = step 100,000 (bounded
 2.11 nm, nominal 5.06). Fair evaluation (`results/track_t/t2_fair_eval_t3_doubletip.json`): double tips 6.31 / 7.09 nm

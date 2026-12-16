@@ -222,3 +222,7 @@ visible-change error 3.83 nm; radius 8.06 / 13.19 vs 9.88 / 9.47 (constant 18 nm
 
 ## [2026-12-16T09:45:30+01:00] checkpoint | Track T: t3 evaluated, handoff before clearing (PC 3)
 Snapshot: [session](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md). Next: radius from the dense map until 18:00.
+
+## [2026-12-16T09:56:00+01:00] result | Track T: radius from the dense map, tip-removed image
+Radius beats the constant 18 nm on both lists with a stated fallback; apex curvature rejected; tip-removed image better for
+blunting, fracture, debris, not for double tips. [Track T](plans/track-t-transformer.md)

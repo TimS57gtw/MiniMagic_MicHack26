@@ -52,7 +52,8 @@ Track A's bar: radius RMSE for blunting and fracture after the change, constant 
 | `t3_doubletip` final (`best.pt`, 100,000) | **8.06** | 13.19 |
 
 So: beaten on `tune`, not on `tune_sparse`. The dense map is good, but the radius comes from the separate apex head;
-reading the radius from the dense map itself is the obvious next step (not built).
+reading the radius from the dense map itself is the obvious next step (built 09:56: 6.52 / 8.38 with a fallback, see
+[track T](track-t-transformer.md)).
 
 ## Open, in order (proposals)
 1. ~~Fair evaluation and radius RMSE of the final `t3_doubletip`~~ Done 09:45: the double-tip row does not move.
