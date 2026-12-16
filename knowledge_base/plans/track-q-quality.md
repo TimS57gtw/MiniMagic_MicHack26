@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T09:10:36+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T09:13:11+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
@@ -74,7 +74,8 @@ scans of one spot only to check. The lattice spacing (0.246 nm) is known, but a 
 curve over detail sizes, and two scans can be matched wrongly by one lattice spacing. No AFM scans with changed
 settings will come (users, 2026-12-15): on real data we cannot show that the grade drops with worse settings.
 
-**4. Then:** write-up text for 1.12; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
+**4. Write-up for 1.12: first draft in `results/track_q/writeup_1_12_draft.md`** (2026-12-16; text, captions, sources), waits for
+the users. Then: allowlist proposal for the quality part; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
 2 of 35 pairs with failed alignment (both with Bob_B_7).
 
 **Decided:** line wander is shown and does not change the grade; combined grade = worst of within-line error and tip;
@@ -167,7 +168,10 @@ detail", not "true detail", and show the lag grade beside it.
 
 - Lag limits every one of the 40 scans more than noise does. All pass the raw-data check. The tip is not assessed.
 - The trusted detail predicted from one scan is 0.91 to 1.03 times the measured one (39 files; Bob_B_7 has no usable repeat).
-  4.6 nm is the finest value the method can report at 2 nm per pixel, so Diana and Bob may be better than that.
+  **Corrected reading (2026-12-16):** only 16 files (Clara, Albert) test this, median 0.96. In the other 24 (Diana, Bob) the
+  prediction sits at 4.583 nm, the finest value the method can report at 2 nm per pixel; read it as "at most 4.6 nm". The
+  repeat scans gave at most 4.6 to 4.9 nm there. Quote the 16 files, not "39 of 40". The comparison per detail size (next
+  section) is not affected by this limit.
 - Stated limits: the lag grade rests on the fitted scale of the error signal; no labels confirm the order; all files
   were taken with nearly the same settings.
 

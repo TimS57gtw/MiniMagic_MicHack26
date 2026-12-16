@@ -21,7 +21,8 @@ from copilot.quality.score import fit_error_scale, quality_score
 
 K = ("height_trace", "height_retrace", "error_trace", "error_retrace")
 scans = [nhf.load_nhf(p) for p in nhf.list_files(Path(sys.argv[1]))]
-run = np.array([d["session"] + (" 19-26" if d["number"] > 9 else " 1-8") if d["session"] == "Bob" else d["session"] for d in scans])
+label = {d["name"]: r for r, group in nhf._runs(scans) for d in group}
+run = np.array([label[d["name"]] for d in scans])
 fits = [fit_error_scale(*(d[k] for k in K)) for d in scans]
 med = {r: [float(np.median([f[k] for f, q in zip(fits, run) if q == r])) for k in ("error_scale", "offset_px")] for r in dict.fromkeys(run)}
 col = {k: [] for k in ("err", "err_raw", "odd", "odd0", "g_err", "g_odd", "g_odd0")}
