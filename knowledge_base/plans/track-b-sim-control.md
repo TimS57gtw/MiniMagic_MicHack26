@@ -82,7 +82,7 @@ Done checks and times are in the milestone plan.
   (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 12:51 (session Nick-B-Sim_Continue2, PC Nick). **Paused by the users**: start nothing new until the new supervisor writes.
+Updated 2026-12-16 13:55 (session Nick-B-Sim_Continue2, PC Nick). Pause lifted 13:15 (new supervisor).
 [Checkpoint](../sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md).
 
 ### Handoff: what to do next
@@ -103,7 +103,7 @@ option (a): words and picture must give the same number; final rehearsal Thursda
      agent's first suggestion comes 60 to 100 lines late.
    - Video: `conda run -n microhack python -m copilot.viewer --session <run>/session --agent <run>/agent.jsonl --out <run>/video_40s.mp4
      --seconds 40` (playback about 15x, shown on screen); `--stills <folder>` for pictures.
-   - Runs to show: `n1_double`, `n1_blunt` (each with `video_40s.mp4` and `stills`). Seed 0, chosen example.
+   - Runs to show: `n1_double_3` (newest, with the error panel); backup `n1_blunt` (each with `video_40s.mp4` and `stills`). Seed 0, chosen example.
    - How it works: the alarm says only "tip change detected"; its damage kind is never used (it calls 35 of 48 bluntings double).
      "Double tip" comes only from `copilot/doubletip/`, whose finding joins the alarm's hold. The marker shows the agent's real answer (command
      `suggest`, logged, no effect on the scan). After an alarm the tip grade is withheld if the estimated round tip looks fresh (grade above 0.9).
@@ -113,16 +113,23 @@ option (a): words and picture must give the same number; final rehearsal Thursda
      line 271 median, none on 24 blunt and 24 fresh scans; image error, fresh tip removed -> viewer 1.70 -> 0.92 nm (true tip 0.90), blunt 3.34 -> 2.01
      (1.43); tip error 0.11 nm against 4.87. That one is so small because the true second apex has the assumed shape.
 2. **Open, small, not started because of the pause:**
-   - Radius option (a): the agent still quotes the tracker's number. In `n1_blunt` it says 17 nm, the panel 13 nm (true 15). Give `get_status` the
-     radius of the newest `TipMap` (what the panel shows), then record again.
-   - The two labels on the image touch when alarm and finding are less than about 90 lines apart (seen in `n1_double`).
+   - Radius option (a) is not needed: the video shows the double-tip scene only, the blunt run stays as backup as it is (users, 13:15).
    - Not run with model_v3: the sparse bench, the 1000-scan bench (1 h 36 min on an idle PC) and the self-checks of the false-alarm benches.
    - Users to choose: mid-line page (`results/track_b/midline_page.py 36 OUT.png`; track A's test rerun, same numbers, item 5).
-   - Nanosurf data in the video: track Q's proposal (two real scans of one spot, predicted against measured) as a still of 1920 x 1080.
-   - Error budget panel: yes in principle, only after the regrouping; estimate 2 to 3 hours. Claim "estimated size of each error, in
-     simulation", no shares that add up to 100 %, noise is not "unavoidable".
+   - Nanosurf data in the video: accepted; track Q's still `results/track_q/repeat_still.png`, 10 s right after the live part.
+   - Announced, not decided: a loop that optimises scan settings with the quality score as reward (track Q leads; best run directly on
+     `AFMSim` / `SimWorld` with one surface for all settings, `act` only applies the result); new double-tip training data that may change the scene.
    - Tell the viewer about real behaviour: squarish artefacts in the tip-removed image just after the change; tip error of the network rises after
      about line 330 of a whole blunt scan.
+   **Done after the pause (13:15 on):**
+   - **Size of each error** (panel below the quality): tip, feedback lag, noise in nm rms, estimates on the lines since the last tip change.
+     Checked against the truth, 24 new seeds (`results/track_b/error_budget_600_623.txt`), median estimate / truth: double tip: tip 1.52 / 1.59, lag
+     0.16 / 0.17, noise 0.03 / 0.03; blunt: 2.74 / 2.73, 0.17 / 0.17, 0.03 / 0.03; fresh tip at 9 Hz: lag 0.17 / 0.21; 20 times the sensor noise: 0.28 / 0.27.
+     Each value follows its own cause. Claim: "estimated size of each error, in simulation"; no shares, no sum.
+     Noise is `copilot/mcp/budget.py` and not the score's `noise_nm`, which also counts what the lag leaves at fast sharp edges (0.14 instead
+     of 0.03). The tip value and grade use 12 reference surfaces since then (with 2 the nm value read 15 to 25 % low, grades differ by 0.02 at most).
+   - **Line warning** (track Q's `copilot/quality/line_check.py`): logged as a message, marked in the viewer, no effect on grades. No false warning in 96
+     chain scans (double tip, debris, blunt, fresh). Our simulator has no such lines, so the demo shows none.
 3. **Thursday morning:** final rehearsal, then the recording 08:00 to 10:00.
 4. **Later:** moving the benches out of the package, before publishing (users).
    - Another alarm model in the bench: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz>

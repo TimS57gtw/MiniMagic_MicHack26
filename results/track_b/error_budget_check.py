@@ -3,7 +3,7 @@
     conda run -n microhack python results/track_b/error_budget_check.py 600 624 > results/track_b/error_budget_600_623.txt
 
 Estimates, from the last quality record of a whole scan (lines since the last tip event, nm rms, line means removed): tip =
-`tip_error_nm` (estimated tip against the fresh one on two other surfaces of the same class), lag = `tracking_nm`, noise = `line_noise_nm`
+`tip_error_nm` (estimated tip against the fresh one on 12 other surfaces of the same class), lag = `tracking_nm`, noise = `line_noise_nm`
 (`copilot.mcp.budget`; the score's own `noise_nm` also counts what the lag leaves at edges).
 Truth, on the same lines: tip = contact image with the true tip minus that with the fresh tip; lag = the same scan repeated with the
 same speed profile and no noise, minus what a perfect loop records; noise = recorded minus that repeat. Mean square over both passes.

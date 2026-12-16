@@ -255,3 +255,6 @@ Changed: [track Q](plans/track-q-quality.md), [session](sessions/2026-12-16-1246
 
 ## [2026-12-16T12:51:30+01:00] checkpoint | Track B: demo chain complete with the final alarm and the double tip, paused (PC Nick)
 Snapshot: [session](sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-alarm.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
+
+## [2026-12-16T13:55:23+01:00] update | Track B: size of each error in the demo, line warning, pause lifted (PC Nick)
+Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/error_budget_600_623.txt`.

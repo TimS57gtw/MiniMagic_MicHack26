@@ -9,7 +9,7 @@
 
 Nothing here reads the simulated truth. The runner hands these parts `blind_header` and `blind_record` only.
 Two things are taken as known, as an operator knows them: the probe as delivered (header.nominal_tip) and the
-sample class. The class enters as two reference surfaces from the same generator with other seeds.
+sample class. The class enters as 12 reference surfaces from the same generator with other seeds.
 
 Quality (rules of the track Q page and of `copilot.quality.segments`)
 - Scored are the valid lines since the last tip event (or the scan start), from MIN_LINES = 64 lines on, every
@@ -56,6 +56,7 @@ RADIUS_AFTER_NM = 15.0
 _SCENE, _REFERENCE = 1, 2               # separate random streams: a reference is never the scanned surface
 _CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")
 _NO_ROUND_TIP = ("double_tip", "debris_pickup")
+N_REFERENCES = 12                       # with 2 the tip error in nm reads about 15 % low (track Q, 2026-12-16)
 LOOKS_FRESH = 0.9                       # tip grade; the fresh tip has 1
 
 
@@ -132,7 +133,7 @@ class SegmentQuality:
 
     def __init__(self, make_references=None):
         self.make_references = make_references or (
-            lambda px: [spike_surface((256, 256), px, k, _REFERENCE) for k in (1, 2)])
+            lambda px: [spike_surface((256, 256), px, k, _REFERENCE) for k in range(1, N_REFERENCES + 1)])
 
     def reset(self, header: c.ScanHeader) -> None:
         self.px, self.fresh = header.pixel_size_nm, header.nominal_tip

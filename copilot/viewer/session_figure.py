@@ -515,7 +515,7 @@ class SessionFigure:
                     y += 29
                 self.texts[f"{name}_main"] = main
                 if r["detail"] and not open_row:
-                    for line in self._wrap(r["detail"], 14.5, width, 1 if name in ("decision", "result") else 2):
+                    for line in self._wrap(r["detail"], 14.5, width, 1 if name in ("decision", "result") else max(1, min(2, int((_STORY_END - 4 - y) // 25)))):
                         self._text("", x, y + 12, line, 14.5, colour=_INK2)
                         y += 25
                     self.texts[f"{name}_detail"] = r["detail"]
@@ -634,7 +634,7 @@ class SessionFigure:
         sizes = error_budget(view)
         if sizes is None:
             return
-        wide, full = W - 40 - x, 2.5
+        wide, full = W - 40 - x, 3.0
         self._text("budget_title", x, y, "Size of each error", 15, weight="semibold")
         self._text("", x, y + 23, "nm rms, estimates", 13.5, colour=_INK2)
         for k, (name, label, colour) in enumerate((("tip", "Tip *", _BLUE), ("lag", "Feedback lag", _SECOND), ("noise", "Noise", _GREY))):
