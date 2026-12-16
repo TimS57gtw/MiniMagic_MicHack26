@@ -161,7 +161,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
-4. Track Q: optimisation loop finished, final report on seeds 901-908 done. Waits for the users: approval of two paragraphs of the 1.12 long
+4. Track Q: optimisation loop finished, final report on seeds 901-908 done. Both new paragraphs approved. Waits for the users: the extended 1.12 short
    form ([track Q](plans/track-q-quality.md), point 0).
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).

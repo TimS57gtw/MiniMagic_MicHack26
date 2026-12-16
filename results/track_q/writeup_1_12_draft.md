@@ -1,26 +1,36 @@
 # Draft: image quality without a reference (challenge 1.12)
 
 Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
-tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16; the paragraph on tip
-degradation and the one on choosing scan settings (with its limits) in the long form are new and not yet approved. First the short form, then the long
+tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16 (version of the morning). Approved 14:45, through `Hack_Supervisor`:
+the long-form paragraph on tip degradation, and the wording on the score as a reward, with its limits. The short form was extended afterwards
+to the three asks of the challenge; its new parts, marked below, are not yet approved as a whole. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
 
-**Image quality without a reference (Nanosurf, 1.12).** Nanosurf gave us 40 unlabelled scans of rough silicon. Each spot was
-scanned two or three times, and that is our label: detail on the sample comes back in the next scan, random noise does
-not. From the forward and backward pass of a *single* scan we predict how well a repeat would agree, for each detail
-size, with nothing fitted to the data. The prediction follows the measured agreement closely (panel A: 33 scan pairs,
-typically 0.01 apart, slightly too optimistic for the finest detail). So one scan tells how fine its detail is repeatable: here down to
-about 5 to 6 nm, depending on the group.
+New since the approval: the grade values in "Score", and the paragraphs "Reward" (approved wording) and "Tip" (shortened from the approved
+long-form paragraph). Some approved sentences were shortened to make room.
 
-Repeatable is not the same as true: in simulation, a slow feedback loop on a fast scan repeats the same wrong image. A second
-grade therefore warns of feedback lag. We compute it from the recorded error signal, and the
-shift between forward and backward heights supports it (panel B, correlation 0.94). In all 40 scans lag costs more than
-noise. Diana and Clara show less lag, Albert and Bob more; this describes the scans and is not a ranking.
+**Image quality without a reference (Nanosurf, 1.12).** *Score.* Nanosurf gave us 40 unlabelled scans of rough silicon. Each spot
+was scanned two or three times, and that is our label: detail on the sample comes back in the next scan, random noise does not.
+From the forward and backward pass of a *single* scan we predict how well a repeat would agree, for each detail size, with nothing
+fitted to the data. The prediction follows the measured agreement closely (panel A: 33 scan pairs, typically 0.01 apart, slightly
+too optimistic for the finest detail). Detail is repeatable here down to about 5 to 6 nm, depending on the group.
 
-*Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown
-in simulation only; the tip is not assessed on these files.*
+Repeatable is not the same as true: in simulation, a slow feedback loop on a fast scan repeats the same wrong image. So the score has
+two grades from 0 to 1, noise and feedback lag. On the 40 scans noise gets 0.72 to 0.84 and lag 0.60 to 0.70: lag costs more than
+noise in every scan. We compute lag from the recorded error signal; the shift between forward and backward heights supports it
+(panel B, correlation 0.94). Diana and Clara show less lag, Albert and Bob more; this describes the scans and is not a ranking.
+
+*Reward (simulation).* The score works as a reward: the loop finds settings 1.4 to 2.8 times faster at equal error. A
+simpler reward does as well from good start settings; from a bad start on silicon only the score avoids accepting a worse image.
+
+*Tip degradation (simulation).* We image reference surfaces of the same sample class with the estimated tip and with a fresh one; the
+tip counts as degraded when the resulting grade falls below the operator's goal. With the known tip the median grade drops from 1.00
+to between 0.51 and 0.78 for four kinds of damage. With an estimated tip it is a demonstration: the grade is often too good.
+
+*Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown in
+simulation only; the tip is not assessed on these files; scans that lose contact are rejected with a signal only the simulator gives.*
 
 **Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
 each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
@@ -64,11 +74,9 @@ The limit is the tip estimate. On mixed samples and all four kinds of damage, th
 0.1 in 26 of the 49 damaged scans where it is shown. So the criterion holds when the tip is known; with an estimated tip it is a
 demonstration.
 
-**The score can choose the scan settings (simulation; new, not yet approved).** We let an optimiser change integral gain, scan speed,
-P gain and setpoint, scan by scan. It sees only the score's error estimate and looks for the fastest scan that is no worse than
-the first one. On unused surfaces (8 per sample type) it ended 1.4 times faster than our default settings on rough silicon, 2.8 times on
-microstructures and 2.3 times on spikes, where 1.4, 3.0 and 2.7 were possible; the true image error did not rise.
-Gain and speed do the work; P gain adds one small step on silicon and the setpoint nothing.
+**The score as a reward (simulation).** The score works as a reward: the loop finds settings 1.4 to 2.8 times faster at equal error
+(simulation). A simpler reward does as well from good start settings; from a bad start on silicon only the score avoids accepting a
+worse image.
 
 **Guard against polished images.** Smoothing an image after the scan makes it look better. If the error signal was saved,
 we can detect it, because height and error must fit together at every detail size. All 40 files pass. When we smoothed

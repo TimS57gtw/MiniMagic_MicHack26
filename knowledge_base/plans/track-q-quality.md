@@ -67,8 +67,11 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
   needs new seeds.
 - Rerun: `conda run -n microhack python results/track_q/tune_report.py 901 8 results/track_q` (PowerShell; Git Bash does not find `conda` on PC Nick) and
   `results/track_q/tune_cost.py 901 8`.
-- **Waits for the users' approval** in `results/track_q/writeup_1_12_draft.md`, long form: the paragraph "The score can choose the scan settings" with
-  its limits, and the paragraph "A criterion for tip degradation". The approved short form is unchanged.
+- **Approved by the users** (14:45, through `Hack_Supervisor`): the paragraph on tip degradation; the reward claim in the wording "The score works as a
+  reward: the loop finds settings 1.4 to 2.8 times faster at equal error (simulation). A simpler reward does as well from good start settings; from a
+  bad start on silicon only the score avoids accepting a worse image." Say this and no more.
+- The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Waits for the users: the short form as
+  a whole.** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -84,7 +87,7 @@ model name the default alarm is used): `conda run -n microhack python results/tr
   (users, postponed). The video only promotes the solution; weak points go into the outlook (users).
 - Optimisation loop with the score as reward: done, point 0. Evidence for the choice of reward in "Score as a reward" below.
 
-**2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
+**2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (about 330 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
 (Diana and Clara / Albert and Bob) and no ranking, half a page in the 2-page report.
 
