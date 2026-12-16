@@ -4,7 +4,7 @@ Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks,
 tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16 (version of the morning). Approved 14:45, through `Hack_Supervisor`:
 the long-form paragraph on tip degradation, and the wording on the score as a reward, with its limits. The short form was extended afterwards
 to the three asks of the challenge and approved as a whole at 15:00. The sentence on lost contact was replaced at 16:00 (users). At 17:30 the users asked for the
-connection of heights and sizes; they accepted it at 18:00 with the new tip sentence in the limits, and the sentence on 11 to 25 nm. First the short form, then the long
+connection of heights and sizes; they accepted its corrected wording at 19:00, the new tip sentence in the limits at 18:00, and the sentence on 11 to 25 nm. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
@@ -20,8 +20,9 @@ two grades from 0 to 1, noise and feedback lag. On the 40 scans noise gets 0.72 
 noise in every scan. We compute lag from the recorded error signal; the shift between forward and backward heights supports it
 (panel B, correlation 0.94). Diana and Clara show less lag, Albert and Bob more; this describes the scans and is not a ranking.
 
-Noise and lag are errors in height, detail is a width. The two are connected because wide bumps are tall and fine detail is low: the smallest reliable
-detail is the width at which the height error reaches 0.7 times the height of the structure. For the feedback alone this is its -3 dB bandwidth,
+Noise and lag are errors in height, detail is a width. We connect them by comparing error and structure at each width: slow feedback follows wide bumps and
+flattens narrow ones, so its error grows as detail gets finer. The smallest reliable detail is the width at which the height error reaches 0.7 times the height
+of the structure. For the feedback alone this is its -3 dB bandwidth,
 turned into a length by the scan speed (speed divided by bandwidth). Counting slow feedback as well, the smallest reliable detail is 11 to 25 nm, depending on the group.
 
 *Reward (simulation).* The score works as a reward: the loop finds settings 1.4 to 2.8 times faster at equal error. A
@@ -32,7 +33,7 @@ tip counts as degraded when the resulting grade falls below the operator's goal.
 to between 0.51 and 0.78 for four kinds of damage. With an estimated tip it is a demonstration: the grade is often too good.
 
 *Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown in
-simulation only; the tip is only known to be no blunter than 40 nm on these files. Lost contact can be recognised from the recorded error signal and a short test strip, whose speed is set from the scanner's resonance; this is tested in simulation only.*
+simulation only; the tip is only known to be no blunter than 40 nm on these files. Lost contact can be recognised from the recorded error signal and a short test strip, whose speed is set from the scanner's resonance; on silicon, across 90 simulated scanners at the usual noise, it misses 2 % of the scans that lose contact, against 17 % with a fixed strip.*
 
 **Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
 each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
@@ -64,6 +65,11 @@ pass in opposite directions, and a grade computed only from that shift correlate
 where the true surface is known, slow feedback with fast scanning gives two scans that agree at 0.92 but match the
 true image at only 0.24: they repeat the same error. A blunt tip also repeats. We therefore say
 "repeatable detail", never "true detail".
+
+**From height errors to detail size.** Noise and lag are errors in height, detail is a width. We connect them by comparing error and structure at each width: slow feedback follows wide bumps and
+flattens narrow ones, so its error grows as detail gets finer. The smallest reliable detail is the width at which the height error reaches 0.7 times the height
+of the structure. For the feedback alone this is its -3 dB bandwidth,
+turned into a length by the scan speed (speed divided by bandwidth). Counting slow feedback as well, the smallest reliable detail is 11 to 25 nm, depending on the group.
 
 **A criterion for tip degradation (simulation).** The score has a second part for the tip. We image reference surfaces of the
 same sample class with the estimated tip and with a fresh one; the difference, relative to the height of the structure, gives
@@ -103,7 +109,7 @@ scans and are not a ranking.
   backward pass steers the search about as well as our score. From a bad start it fails on silicon (true error 2.1 times the
   default, reported as success) and on spikes (goal not met); on microstructures it does as well. (b) From the bad start our score keeps the
   error, but on spikes 7 of 8 searches end at a scan slower than the default; tuning gain and speed first avoids this, but needs more scans.
-  (c) Lost contact can be recognised from the recorded error signal and a short test strip, whose speed is set from the scanner's resonance; this is tested in simulation only. (d) The score sees neither an oscillating loop nor force nor tip wear. (e) On
+  (c) Lost contact can be recognised from the recorded error signal and a short test strip, whose speed is set from the scanner's resonance; on silicon, across 90 simulated scanners at the usual noise, it misses 2 % of the scans that lose contact, against 17 % with a fixed strip. (d) The score sees neither an oscillating loop nor force nor tip wear. (e) On
   microstructures the chosen gain lies 2 % below the stability limit of the simulated scanner; an instrument needs a margin. (f) Our default settings are cautious, which is part of the gain. (g) A search takes 33 to 38 scans and pays off
   only after 22 to 98 further scans with the same settings.
 
@@ -124,8 +130,8 @@ scans and are not a ranking.
    possible one (black)."
 6. `report_page_example.png` (shows a Nanosurf scan, needs the reference to the challenge data): "Quality page of one scan, made from this scan alone.
    Cross-section, not to scale: real surface (brown), recorded line (blue) with its noise band, and the tip, which arrives late (feedback lag, orange).
-   Heights are typical values (rms) over the whole scan. 15 nm is the width, from foot to foot of a bump, at which noise and lag together reach 0.7 of the
-   structure's height; wider detail is shown more reliably, narrower detail less. The tip is no blunter than 40 nm, judged from the sharpest bumps."
+   Heights are typical values (rms) over the whole scan. 15 nm is the smallest reliable detail, the width from foot to foot of a bump at which noise and
+   lag together reach 0.7 of the structure's height. The tip is no blunter than 40 nm, judged from the sharpest bumps."
 
 For the short form: `summary_1_12.png`, two panels in one file. Long form with two figures: 1 and 3.
 

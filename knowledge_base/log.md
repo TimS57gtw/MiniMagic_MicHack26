@@ -298,3 +298,6 @@ Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/scanner
 
 ## [2026-12-16T18:13:04+01:00] update | Track Q: contact rule matched to the resonance passes on unused seeds, quality page after the design brief (PC Nick)
 Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/matched_check.txt`, `results/track_q/matched_loop.txt`.
+
+## [2026-12-16T21:04:20+01:00] checkpoint | Track Q: final optimisation report, quality page, contact rule, lateral error budget (PC Nick)
+Snapshot: [session](sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md). Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md).

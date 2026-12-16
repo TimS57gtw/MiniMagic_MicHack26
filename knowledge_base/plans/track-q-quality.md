@@ -52,13 +52,13 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T15:52:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
+Newest first. Updated: 2026-12-16T21:04:10+01:00 (session `Nick-Quality_Continue3`, PC Nick).
 
 ### Handoff: start here
-Snapshot: [session](../sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
+Snapshot: [session](../sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
 costs more than noise in all 40 real scans; what repeats is not proven to be true; the score can steer a search for better scan settings.
 
-**State:** nothing of track Q is running, nothing is uncommitted. Point 0 is done; open are the approvals in it. Recording Thursday 2026-12-17 08:00 to 10:00, numbers and clean-up until
+**State:** nothing of track Q is running, nothing is uncommitted. Open: the users look at the one-bump page; check the 1.12 part of the public README (Tim-SimuScan drafts it). Recording Thursday 2026-12-17 08:00 to 10:00, numbers and clean-up until
 12:00. Coordination through `Hack_Supervisor`. Push and pull without asking (user, 2026-12-16); publishing only by the users.
 
 **0. Optimisation loop: done 2026-12-16** (final report on the unused seeds 901-908; numbers in "Optimisation loop" below).
@@ -73,9 +73,9 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Approved by the users
   as a whole (15:00).** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
 
-- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout: the users did not understand the two sliders; variant c shows structure and errors in nm on one axis. They choose between c and d (d: budget in lateral size).
+- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). One layout, see "Page since 21:05"; layouts named a to e further down are gone from the code.
 - **Two variants of the loop: done** (section below). Users, 16:00: accepted numbers stay, staged search in one clause only, the sentence on
-  lost contact is in the text. The contact rule on other simulated scanners: done, needs adjusting per scanner. `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
+  lost contact is in the text. The contact rule with the strip matched to the resonance replaces the fixed strip (section below). `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -150,11 +150,11 @@ passes, no lag can be fitted, and the code took it as zero. In `score.py` now `l
 **Program:** `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py`, `line_check.py`, `tune_settings.py`, `tune_variants.py`, `report_page.py`, `lateral.py`.
 **Evidence, real data** (`results/track_q/`): `repeat_pairs.py`, `report_card.py`, `report_card.csv`, `lag_compare.py`, `smoothing_control.py`, `repeat_figure.py`, `summary_figure.py`.
 **Evidence, simulation:** `copilot/quality/` `candidates.py`, `bench.py`, `repeat_bench.py`; `results/track_q/` `structured_misses.py`, `tip_damage.py`, `tune_report.py`, `.txt`, `.csv`,
-`.png`, `tune_cost.py`, `variants_report.py`, `.txt`, `.csv`, `scanner_check.py` (and its result when it is done).
+`.png`, `tune_cost.py`, `variants_report.py`, `.txt`, `.csv`, `scanner_check.py`, `.txt`, `matched_check.py`, `.txt`, `matched_loop.txt`, `.csv`.
 
 | Figure | Shows Nanosurf data? |
 |---|---|
-| `repeat_figure.png`, `repeat_still.png`, `report_page_example.png`, `_b.png`, `_c.png`, `_d.png` (the one the users choose) | **yes, the recorded surface: needs the reference to the challenge data** |
+| `repeat_figure.png`, `repeat_still.png`, `report_page_example.png` | **yes, the recorded surface: needs the reference to the challenge data** |
 | `summary_1_12.png`, `report_card.png`, `lag_compare.png`, `report_card.csv` | values and file names from the files, no image: give the same reference |
 | `tune_report.png`, `structured_misses.png` | no, simulation |
 
@@ -303,6 +303,9 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 - Noise and lag are shown separately since 2026-12-15 (`noise_grade`, `lag_grade` in `quality_score`; `within` is
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
+
+**Page since 21:05:** one layout only (the discarded layouts a to e are in the git history). One bump: heights in their measured proportion, the width marks the smallest reliable detail. The factor 0.7 is
+in the caption and not drawn, because the heights are totals over all widths. Corrected scale paragraph (users, 19:00) is in the short and long form.
 
 ### Contact rule with the strip matched to the resonance: replaces the fixed strip (2026-12-16, 18:12, simulation)
 `matched_lost` in `copilot/quality/tune_variants.py` (option `contact="matched"`). Strip speed: pixels per second = 1.8 x resonance. Limits set on seeds 3 and 4, code committed (`d87f394`) before the checks.
