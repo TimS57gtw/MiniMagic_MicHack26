@@ -72,7 +72,9 @@ class _Temporal:
         return te.temporal_scan(F, px)[:, self.keep]
 
 
-DEAD: tuple[str, ...] = ()  # filled from d11_ablation.py before the launch
+# d11_ablation.py: without all of these together the mean delay cost is 234.1 lines, with them 234.1 to 236.9 (three refits)
+DEAD = ("e8_ref", "e2_e32", "e128_long", "q32_ref", "n_tops", "n_tops_e32", "n_tops_e32_e128", "para_e32_e128", "sigma",
+        "log_relief", "relief_frac", "info")
 d.FEATURE_SETS["v3"] = features()
 d.FEATURE_SETS["v3 reduced"] = features(*DEAD)
 CANDIDATES = {"N1": dict(sparse=1.0, trees=1200, features="v3"), "N2": dict(sparse=1.0, trees=1200, features="v3 reduced")}

@@ -30,6 +30,10 @@ FAMILIES = {**{f"stat {s}": v for s, v in STATS.items()},
             "trace against retrace": ("para_e32_e128",),
             "double image": ("ghost", "ghost_rho", "ghost_rise", "ghost_du", "ghost_dv", "ghost_steady"),
             "relief and noise level": ("sigma", "log_relief", "relief_frac", "info")}
+_WEAK = sum((STATS[s] for s in ("e8_ref", "e32_ref", "e2_e32", "e128_long", "q32_ref")), ())  # each alone within refit noise
+_SMALL = FAMILIES["number of tops"] + FAMILIES["trace against retrace"] + FAMILIES["relief and noise level"]
+FAMILIES |= {"5 weak stats together": _WEAK, "weak stats and small groups": _WEAK + _SMALL,
+             "weak stats but e32_ref, small groups": tuple(n for n in _WEAK if not n.endswith(":e32_ref")) + _SMALL}
 OUT = d.OUT / "ablation.jsonl"
 STEP, TREES = 20, 300
 
