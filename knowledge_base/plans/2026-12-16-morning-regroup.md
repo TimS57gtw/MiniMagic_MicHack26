@@ -56,7 +56,11 @@ Each point: what was done, the issue, the options, the recommendation.
 ### 5. Quality score (track Q)
 - Done: a report card for the 40 real Nanosurf scans. Per scan: a noise grade, a feedback-lag grade, and the
   smallest detail that can be trusted. The check without labels: Nanosurf scanned each spot 2 to 3 times; what one
-  scan predicts as trustworthy matches what the repeat scan confirms (0.91 to 1.03 times, 39 of 40 files).
+  scan predicts as trustworthy matches what the repeat scan confirms. Corrected by track Q 2026-12-16: only 16 files
+  (Clara, Albert) really test this (ratio 0.91 to 1.03, median 0.96, slightly optimistic); in the other 24 the
+  prediction sits at the method's limit ("at most 4.6 nm", repeat scans gave at most 4.6 to 4.9 nm; one file has no
+  usable repeat). The stronger evidence is the agreement per detail size: within 0.02 above 7.5 nm, 0.03 to 0.08 too
+  high below. Also new: the lag grade agrees with a grade from the forward/backward heights alone (correlation 0.94).
 - Issues: (1) no labels exist, so no order of the groups can be confirmed; only "Diana first, Clara second" is stable.
   (2) The lag grade rests on a fitted scale of the error signal. (3) In simulation the prediction fails for slow
   feedback with fast scanning: two scans then repeat the same wrong image. (4) All real files were taken with nearly
