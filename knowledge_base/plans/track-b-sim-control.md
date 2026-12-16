@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; tonight's repeat run is prepared. Updated: 2026-12-15 23:15 (written by the planning session on PC Nick as
+Status: all packages done except B4; false-alarm repeat with track A's new model done. Updated: 2026-12-16 04:45 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -78,27 +78,24 @@ Done checks and times are in the milestone plan.
 - `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
 
 ## State
-Updated 2026-12-15 23:15 (session Nick-B-Sim, PC Nick; successor: Nick-B-Sim_Continue).
+Updated 2026-12-16 04:45 (session Nick-B-Sim_Continue, PC Nick, successor of Nick-B-Sim).
 
 ### Handoff: what to do next
-1. **Tonight, when Hack_Supervisor sends track A's winner** (model, alarm level, sha256; expected 01:00-03:30). Nothing to
-   do if the verdict is "keep the stored one". On PC Nick, from the repo root, PowerShell:
-   - Check that no heavy job runs: no `false_alarms` process; track Q's `copilot.quality.repeat_bench` ended or agreed
-     with Nick-Q-Quality (two sessions may carry that name: take the one on this machine).
-   - `git fetch origin tag night-model-v2`, then `git checkout night-model-v2 -- copilot/detect/model_v2.npz`.
-   - `Get-FileHash copilot/detect/model_v2.npz -Algorithm SHA256` must equal the sha256 received. If not: stop, report.
-   - `conda run -n microhack python -m copilot.control.false_alarms_repeat --model copilot/detect/model_v2.npz --tau <alarm level> --out <external data folder>/c1b_retrained --detach`
-     (needs `AUBURN_ROOT`; own process, 1000 scans, 8 workers, limit 4 h, about 1 h 45 min). It prints "running".
-   - Do not commit `model_v2.npz`: the checkout stages it, so run `git restore --staged copilot/detect/model_v2.npz`. It
-     arrives with the normal sync in the morning. A model from the second retraining needs new detector code: day job.
-   - The same command continues a stopped run. Progress `run.log`, errors `stderr.txt`, result `table.txt` in that folder.
+1. **False-alarm repeat: done 2026-12-16 04:26**, nothing runs any more; result under "Done", bullet C1b repeat. Open:
+   - Which alarm is adopted is not track B's decision (supervisor and users). If it is model_v2, the demo, the planner
+     bench and the C1b numbers must name the model and level they used; the demo numbers below are with the stored model.
+   - `copilot/detect/model_v2.npz` lies untracked on PC Nick (from tag `night-model-v2`, sha256 `e54ffa7a...`). The
+     merge that brings the tracked file may refuse to overwrite it: compare the sha256, move the copy aside, merge.
+   - Another model: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz> --tau <level>
+     --strict <level> --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
+     `c1b_chain/chain.py` in the external data folder. Compare with `results/track_b/c1b_compare.py`. A model with new
+     inputs needs its detector code first.
 2. **Frozen on PC Nick while a run is active** (a restart would recompute everything): `copilot/control/speed.py`,
    `copilot/control/false_alarms.py`, `copilot/sim/afm_sim.py`, `copilot/sim/world.py`, `copilot/detect/tip_event.py`,
    `copilot/detect/estimator.py`, `copilot/detect/model_v1.npz`, `copilot/features/lines.py`. Track Q's job also needs
    `copilot/sim/`, `copilot/samples/` and `copilot/contracts.py` unchanged.
-3. **Judge the repeat** against `results/track_b/c1b_false_alarms_stored_model.txt` (same scans). Rule agreed by the users:
-   false alarms on our simulator clearly lower (now 26 %, target under 10 %), no more misses than the stored model
-   beyond chance, delay not worse. Report to Hack_Supervisor.
+3. **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
+   misses than the stored model beyond chance, delay not worse.
 4. **Wednesday** (order from the users: tip alarm, quality score, numbers with ranges and figures, demo recording in the
    evening): the mid-line tip break, lowest priority: an optional second contact row for the backward pass in
    `afm_sim.scan_line`, passed through `SimWorld` and `sample_world`, default bit-identical. B4 is the first thing cut.
@@ -194,6 +191,35 @@ Updated 2026-12-15 23:15 (session Nick-B-Sim, PC Nick; successor: Nick-B-Sim_Con
   - Do not freeze the plan from early on: it raised the false alarms (49 of 96, subagent's run).
   - `false_alarms_repeat.py`: the same test with another model; self-check passed, a 2-scan detached run worked. Seeds
     7,000,000-7,099,999 and `damage_kinds.py` 400-423 must stay out of training and tuning.
+- C1b repeat with track A's retrained model, 2026-12-16 01:15-04:26, the same 1000 scans (recordings checked equal). Three
+  alarms: stored model at 0.886 (above), stored model at its pooled level 0.94185, model_v2 at its pooled level 0.88835.
+  Each cell: false alarms on 500 clean scans [95 %]; missed / premature of 500 damaged; median delay in lines.
+
+  | Arm | stored, 0.886 | stored, 0.94185 | model_v2, 0.88835 |
+  |---|---|---|---|
+  | official output | 5.8 % [4.1, 8.2]; 61 / 8; 21 | 2.2 % [1.2, 3.9]; 85 / 2; 30 | 4.8 % [3.2, 7.0]; 50 / 7; 21 |
+  | our loop, constant speed | 26.0 % [22.3, 30.0]; 65 / 44; 31 | 17.0 % [14.0, 20.5]; 96 / 28; 40 | 5.2 % [3.6, 7.5]; 69 / 6; 29 |
+  | planner, fixed line time | 34.2 % [30.2, 38.5]; 46 / 60; 29 | 20.4 % [17.1, 24.2]; 72 / 32; 40 | 10.8 % [8.4, 13.8]; 52 / 14; 25 |
+  | planner, target mode | 27.8 % [24.1, 31.9]; 82 / 52; 28 | 17.2 % [14.1, 20.8]; 105 / 31; 46 | 7.0 % [5.1, 9.6]; 94 / 9; 29 |
+  | constant, with confounders | 11.0 % [8.5, 14.0]; 82 / 19; 29 | 3.8 % [2.4, 5.9]; 127 / 5; 36 | 3.4 % [2.1, 5.4]; 74 / 4; 26 |
+  | planner fixed, with confounders | 16.6 % [13.6, 20.1]; 59 / 26; 27 | 7.4 % [5.4, 10.0]; 87 / 10; 32 | 6.0 % [4.2, 8.4]; 55 / 6; 23 |
+  | planner target, with confounders | 12.8 % [10.2, 16.0]; 83 / 17; 34 | 4.2 % [2.8, 6.3]; 120 / 7; 40 | 5.8 % [4.1, 8.2]; 76 / 8; 26 |
+
+  - **model_v2 against stored at 0.886, scan by scan:** constant speed, false alarms 110 gone, 6 new; missed +15 / -11
+    (+0.8 points [-1.2, +2.8]). More misses are not shown in any arm; target mode comes closest, +2.4 points
+    [-0.1, +4.9]. Damage found in time rises in all seven arms (constant speed 47 gained, 13 lost). Median change of the
+    delay 0 lines in all arms.
+  - **The level alone does not do it:** the stored model at 0.94185 still gives 17.0 % at constant speed and misses more
+    in every arm (+4.6 to +9.0 points). Against it model_v2 misses fewer in six arms; in target mode this is not shown
+    (-2.2 points [-4.7, +0.3]).
+  - **On these scans model_v2 meets the users' rule at constant speed.** The planner with fixed line time stays at 10.8 %,
+    5.6 points [+3.1, +8.0] above constant speed: it still adds false alarms.
+  - Limits: model_v2 was trained partly on our own loop at constant speed (`results/track_a/d2_mixed.py` in the tag; other
+    seeds than ours), so this tests the kind of recording it was trained for. Planner recordings were not in its
+    training. Track A found more misses on its own fresh scans; why the two results differ is not checked.
+  - Tables: `results/track_b/c1b_false_alarms_model_v2.txt`, `c1b_false_alarms_stored_model_pooled_level.txt`, scan-by-scan
+    comparison `c1b_compare.txt` (script `c1b_compare.py`). Raw rows: PC Nick, external data folder, `c1b_retrained`,
+    `c1b_stored_pooled`.
 - V1 done: `python -m copilot.viewer --session <folder> [--agent agent.jsonl] [--out x.mp4] [--stills <folder>] [--follow]`
   plays a whole session (tip exchange, hold, decision, before/after). Videos and stills of the Claude Code runs:
   PC Nick, external data folder, `viewer_v1`: use `high_quality_2.mp4` and `overview_3.mp4` (`overview_2` shows a fixed
