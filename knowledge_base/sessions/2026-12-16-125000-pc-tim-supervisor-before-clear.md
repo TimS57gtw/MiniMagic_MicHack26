@@ -185,3 +185,10 @@ straightforward") would be one run restricted to clearly visible ghosts: 1 nm pi
 the ghost changes at least 1 nm on at least 50 px, spike and bead scenes, evaluated on the same restriction; plus a
 correlation layer over shifts instead of mean-pooled tokens if that still fails. The users want PC Nick used; data and
 code would have to be copied there. Not started; to be decided in the consolidation.
+
+## Addendum 12:55: users' last words before clearing
+
+- Session `Nick_Idea2` on PC Nick is renamed `ToBeAnnounced` and can be ignored (it was meant for GPU work on idea 2).
+- The "postponed" against "as recommended" question on the double-tip limits sentence goes into the next grilling.
+- Rule for incoming track messages: new information from other sessions that the users did not explicitly request is
+  not relayed to them one by one; it is held and collected for the kick-off of the new session.
