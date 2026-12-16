@@ -147,7 +147,7 @@ def _redraw_ms(n: int = 512) -> tuple[float, float]:
 
 
 def check_session(tmp: Path, report) -> None:
-    """`report(tag, ok, text)` as in the first version's checks; parts (g) to (o)."""
+    """`report(tag, ok, text)` as in the first version's checks; parts (g) to (p)."""
     def parts(tag: str, ok: dict, text: str) -> None:
         bad = [name for name, good in ok.items() if not good]
         report(tag, not bad, text + (f"; failed: {', '.join(bad)}" if bad else ""))
@@ -294,7 +294,7 @@ def check_session(tmp: Path, report) -> None:
     # (o) the page "check against the truth" ------------------------------------------------------------------------------
     from copilot.viewer.replay import _levelled
     from copilot.viewer.session_figure import truth_frame
-    from copilot.viewer.session_play import TRUTH_S, _frames, truth_page
+    from copilot.viewer.session_play import _frames, truth_page
     from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm, read_truth, write_truth
 
     folder = folders["exchange"]
@@ -306,7 +306,7 @@ def check_session(tmp: Path, report) -> None:
     shown = [(m, image.copy() if m.phase == "truth" else None) for m, image in _frames(playback, pic, 5)]
     live_texts = " ".join(pic.texts.values()).lower()
     phases = [m.phase for m, _ in shown]
-    many = int(round(TRUTH_S * 5))
+    many = int(round(playback.truth_s * 5))
     truth, view = read_truth(folder / "truth_000.json"), full.views[0]
     page = truth_frame(full, truth, limits=height_limits(full))
     problems = text_problems(page)
@@ -329,4 +329,7 @@ def check_session(tmp: Path, report) -> None:
           f"page 'check against the truth' comes last and only with a truth file; its numbers equal tip_compare "
           f"(image {want['recorded_nm']:.2f} -> {want['removed_nm']:.2f} nm, tip {want['tip_nominal_nm']:.1f} -> {want['tip_nm']:.1f} nm)"
           + (f" ({problems[0]})" if problems else ""))
+    short = Playback(folder, **(Playback.SHORT | {"paused_s": 0.5, "decided_s": 0.5, "compare_s": 0.5, "truth_s": 1.0}), seconds=12)
+    n = sum(1 for _ in _frames(short, pic, 10))
+    report("p", abs(n / 10 - 12) < 0.5, f"a video of 12 s was asked for: {n / 10:.1f} s at playback {short.speedup:.1f}x")
     print(f"session files: {tmp}")

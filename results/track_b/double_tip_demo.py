@@ -1,6 +1,6 @@
 """The second-tip check inside the whole demo chain (tracker, speed planner, quality, live tip maps), no agent.
 
-    conda run -n microhack python results/track_b/double_tip_demo.py 400 424 model_v1.npz > results/track_b/double_tip_demo_400_423.txt
+    conda run -n microhack python results/track_b/double_tip_demo.py 400 424 model_v3.npz > results/track_b/double_tip_demo_400_423.txt
 
 Three scans per seed on the demo surface, change at line 200 of 512: second apex (`real.double_tip`), blunt tip (15 nm), no change.
 Image error after the change: `tip_compare.image_error_nm`, lines 200-511, nm, by the viewer's rule (`TipRemover`): as recorded,

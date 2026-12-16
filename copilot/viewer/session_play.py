@@ -27,7 +27,6 @@ __all__ = ["export", "stills", "play", "follow_session", "find_ffmpeg", "count_f
 
 STILLS = ("1_before", "2_paused", "3_decided", "4_after", "5_end")
 _GIF_FPS, _GIF_SIZE = 10, (960, 540)
-TRUTH_S = 8.0                                             # how long the page "check against the truth" stays
 
 
 def find_ffmpeg() -> str | None:
@@ -61,7 +60,7 @@ def _frames(playback: Playback, pic: SessionFigure, fps: float):
         yield m, image
     page = truth_page(playback)
     if page is not None:
-        for k in range(1, int(round(TRUTH_S * fps)) + 1):
+        for k in range(1, int(round(playback.truth_s * fps)) + 1):
             yield replace(m, t_video=m.t_video + k / fps, phase="truth", speed=None), page
 
 
