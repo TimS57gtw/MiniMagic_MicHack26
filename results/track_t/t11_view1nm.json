@@ -1,0 +1,250 @@
+{
+ "history": [
+  {
+   "step": 0,
+   "s": 668,
+   "separable_share": 0.021710811984368215,
+   "real 1 nm separable, view 2x": {
+    "n": 559,
+    "found": 0.9803220035778175,
+    "found_within_5nm": 0.012522361359570662,
+    "mirrored": 0.026833631484794274,
+    "per_scene": {
+     "circular_fibers": 0.014285714285714285,
+     "linear_fibers": 0.01932367149758454,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.013157894736842105,
+     "sparse_strands": 0.0
+    }
+   },
+   "real 1 nm separable, view 4x": {
+    "n": 559,
+    "found": 0.9713774597495528,
+    "found_within_5nm": 0.03577817531305903,
+    "mirrored": 0.012522361359570662,
+    "per_scene": {
+     "circular_fibers": 0.06428571428571428,
+     "linear_fibers": 0.043478260869565216,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.02631578947368421,
+     "sparse_strands": 0.0
+    }
+   },
+   "false finds: tip unchanged, view 2x": {
+    "n": 240,
+    "found": 0.9791666666666666
+   },
+   "false finds: tip unchanged, view 4x": {
+    "n": 240,
+    "found": 0.9625
+   },
+   "false finds: blunted, view 2x": {
+    "n": 240,
+    "found": 0.9666666666666667
+   },
+   "false finds: blunted, view 4x": {
+    "n": 240,
+    "found": 0.9833333333333333
+   },
+   "false finds: fractured, view 2x": {
+    "n": 240,
+    "found": 0.9583333333333334
+   },
+   "false finds: fractured, view 4x": {
+    "n": 240,
+    "found": 0.9708333333333333
+   },
+   "false finds: debris, view 2x": {
+    "n": 240,
+    "found": 0.9625
+   },
+   "false finds: debris, view 4x": {
+    "n": 240,
+    "found": 0.9541666666666667
+   },
+   "demo": {
+    "double": {
+     "scans": 12,
+     "present_in_first_4": 12,
+     "shift_within_5nm_in_first_4": 0
+    },
+    "blunt": {
+     "scans": 12,
+     "present_in_first_4": 12,
+     "shift_within_5nm_in_first_4": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present_in_first_4": 12,
+     "shift_within_5nm_in_first_4": null
+    }
+   }
+  },
+  {
+   "step": 5000,
+   "s": 2337,
+   "separable_share": 0.021333592157623992,
+   "real 1 nm separable, view 2x": {
+    "n": 559,
+    "found": 0.2504472271914132,
+    "found_within_5nm": 0.04830053667262969,
+    "mirrored": 0.0,
+    "per_scene": {
+     "circular_fibers": 0.10714285714285714,
+     "linear_fibers": 0.057971014492753624,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.0,
+     "sparse_strands": 0.0
+    }
+   },
+   "real 1 nm separable, view 4x": {
+    "n": 559,
+    "found": 0.3774597495527728,
+    "found_within_5nm": 0.13595706618962433,
+    "mirrored": 0.014311270125223614,
+    "per_scene": {
+     "circular_fibers": 0.2857142857142857,
+     "linear_fibers": 0.17391304347826086,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.0,
+     "sparse_strands": 0.0
+    }
+   },
+   "false finds: tip unchanged, view 2x": {
+    "n": 240,
+    "found": 0.020833333333333332
+   },
+   "false finds: tip unchanged, view 4x": {
+    "n": 240,
+    "found": 0.008333333333333333
+   },
+   "false finds: blunted, view 2x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: blunted, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: fractured, view 2x": {
+    "n": 240,
+    "found": 0.004166666666666667
+   },
+   "false finds: fractured, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: debris, view 2x": {
+    "n": 240,
+    "found": 0.0125
+   },
+   "false finds: debris, view 4x": {
+    "n": 240,
+    "found": 0.004166666666666667
+   },
+   "demo": {
+    "double": {
+     "scans": 12,
+     "present_in_first_4": 8,
+     "shift_within_5nm_in_first_4": 0
+    },
+    "blunt": {
+     "scans": 12,
+     "present_in_first_4": 0,
+     "shift_within_5nm_in_first_4": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present_in_first_4": 6,
+     "shift_within_5nm_in_first_4": null
+    }
+   }
+  },
+  {
+   "step": 10000,
+   "s": 4009,
+   "separable_share": 0.021348959187018523,
+   "real 1 nm separable, view 2x": {
+    "n": 559,
+    "found": 0.4329159212880143,
+    "found_within_5nm": 0.16994633273703041,
+    "mirrored": 0.01073345259391771,
+    "per_scene": {
+     "circular_fibers": 0.3,
+     "linear_fibers": 0.2560386473429952,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.0,
+     "sparse_strands": 0.0
+    }
+   },
+   "real 1 nm separable, view 4x": {
+    "n": 559,
+    "found": 0.4919499105545617,
+    "found_within_5nm": 0.22003577817531306,
+    "mirrored": 0.01073345259391771,
+    "per_scene": {
+     "circular_fibers": 0.4714285714285714,
+     "linear_fibers": 0.26570048309178745,
+     "sparse_blobs": 0.0,
+     "sparse_mixed": 0.0,
+     "sparse_shapes": 0.0,
+     "sparse_strands": 0.09090909090909091
+    }
+   },
+   "false finds: tip unchanged, view 2x": {
+    "n": 240,
+    "found": 0.025
+   },
+   "false finds: tip unchanged, view 4x": {
+    "n": 240,
+    "found": 0.0125
+   },
+   "false finds: blunted, view 2x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: blunted, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: fractured, view 2x": {
+    "n": 240,
+    "found": 0.004166666666666667
+   },
+   "false finds: fractured, view 4x": {
+    "n": 240,
+    "found": 0.0
+   },
+   "false finds: debris, view 2x": {
+    "n": 240,
+    "found": 0.0375
+   },
+   "false finds: debris, view 4x": {
+    "n": 240,
+    "found": 0.06666666666666667
+   },
+   "demo": {
+    "double": {
+     "scans": 12,
+     "present_in_first_4": 12,
+     "shift_within_5nm_in_first_4": 0
+    },
+    "blunt": {
+     "scans": 12,
+     "present_in_first_4": 0,
+     "shift_within_5nm_in_first_4": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present_in_first_4": 12,
+     "shift_within_5nm_in_first_4": null
+    }
+   }
+  }
+ ]
+}
