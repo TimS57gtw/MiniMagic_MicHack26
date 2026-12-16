@@ -1,6 +1,7 @@
 """Line-jump and line-wander levelling of scan images: `level_line_jumps`.
 
-Origin: a small part of a larger project of one of the authors, copied on 2026-12-15.
+Origin: a small part of a larger project of one of the authors, copied on 2026-12-15 and cleared by the authors for
+publication with this repository on 2026-12-16.
 
 Changed against the copy: OpenCV's Gaussian blur replaced by scipy (same sigma, same border rule; OpenCV is not in
 our env), LINE_CORR = -1 instead of 0.2 (correct every line, the sender's advice for wandering offsets), self-check.
