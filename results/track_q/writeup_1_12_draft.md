@@ -1,7 +1,7 @@
 # Draft: image quality without a reference (challenge 1.12)
 
 Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
-tiers, no ranking; half a page in the 2-page report. Wording not yet approved. First the short form, then the long
+tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
