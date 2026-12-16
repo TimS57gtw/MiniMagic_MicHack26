@@ -219,3 +219,6 @@ Snapshot: [session](sessions/2026-12-16-090100-pc3-track-t-before-clear.md). New
 `t3_doubletip` ended 09:20 (120,000 steps). Fair evaluation: double tips unchanged (6.31 / 7.09 nm vs nominal 5.89 / 6.40);
 visible-change error 3.83 nm; radius 8.06 / 13.19 vs 9.88 / 9.47 (constant 18 nm). Figures redrawn.
 [Morning report](plans/2026-12-16-track-t-morning-report.md), [track T](plans/track-t-transformer.md).
+
+## [2026-12-16T09:45:30+01:00] checkpoint | Track T: t3 evaluated, handoff before clearing (PC 3)
+Snapshot: [session](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md). Next: radius from the dense map until 18:00.

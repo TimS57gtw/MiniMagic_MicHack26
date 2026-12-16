@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-16T09:01:01+01:00
+Updated: 2026-12-16T09:45:30+01:00
 
 ## Morning briefing, Wednesday 2026-12-16 (supervisor, state 07:10)
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
@@ -142,7 +142,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
 4. Track Q: report card write-up; say what makes the group order hold ([track Q](plans/track-q-quality.md)).
-5. Track T (PC 3): fair evaluation of `t1_run1`, `t2_dense1` and later `t3_doubletip` ([track T](plans/track-t-transformer.md)).
+5. Track T (PC 3): radius from the dense map of `t3_doubletip/best.pt` until 18:00 (all three night runs evaluated) ([track T](plans/track-t-transformer.md)).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
 ## Working state
@@ -157,7 +157,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 
 ## Latest checkpoint
 [sessions/2026-12-16-044500-pc-tim-supervisor-night.md](sessions/2026-12-16-044500-pc-tim-supervisor-night.md) (supervisor, PC Tim, night); before that:
-[sessions/2026-12-16-090100-pc3-track-t-before-clear.md](sessions/2026-12-16-090100-pc3-track-t-before-clear.md)
-(track T, PC 3); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
+[sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md)
+(track T, PC 3, t3 evaluated); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
 track Q's latest: [sessions/2026-12-15-224724-pc-nick-track-q-handover.md](sessions/2026-12-15-224724-pc-nick-track-q-handover.md);
 track B's latest: [sessions/2026-12-15-231500-pc-nick-track-b-handover.md](sessions/2026-12-15-231500-pc-nick-track-b-handover.md)
