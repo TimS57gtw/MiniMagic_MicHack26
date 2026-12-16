@@ -64,6 +64,16 @@ Done checks and times are in the milestone plan.
   In the practice convention v2 is worse: it scores one clean bacteria scan higher (0.991 against 0.977). Rerun:
   `SCORE_WORKERS=6 NUMBA_NUM_THREADS=1 F:/Anaconda/envs/microhack/python.exe -m copilot.official.scoring
   copilot.detect.tip_event:TipEventDetector val 0.937` (or 0.87; v1: prefix `COPILOT_TIP_MODEL=v1`). Log `d2/official_v2.log`.
+- **Tip break inside a line, forward against backward pass (demo point, not in the official alarm):** `copilot/detect/midline.py`
+  on track B's `copilot/samples/tip_break.py`. Level set on entries 0-19, tested on 20-59: 14 of 19 breaks with at least 20
+  differing pixels found, 0 of 5 with 1-19, 0 of 16 with none; no flag in 40 undamaged twins. The marked pixel is a hint only
+  (4 of 14 far off). The organisers' simulator changes the tip only between lines, so it cannot contain this.
+- **Tip damage in the feedback loop on flat ground (users' idea): outlook only.** Neither simulator gives the loop anything
+  tip-dependent beyond the widened surface, so a test would be circular; the organisers deliver no error channel. Real
+  instrument: raw height step before levelling, phase, friction are better candidates than the PID error.
+- **Model_v2 on track B's demo scene** (`results/track_a/d10_demo_scene.py`, `d2/d10_demo_scene.md`): at 512 lines 51 of 72 changes
+  found (v1 72 of 72); at equal strictness on undamaged demo scans v2 finds all, with a shorter delay. Cause: its common
+  level, the scene scores low throughout.
 - **Sparse retraining runs since 2026-12-16 09:09** (`results/track_a/d7_sparse.py`, rules in its head, output `d2/sparse/`,
   hard limit 14:30): 12,000 more sparse training scans, three candidates, reference model_v2, 4800 fresh test scans.
 - **Switch v1 on empty scans, v2 otherwise: not used** (exploratory, `results/track_a/d8_switch.py`, `d2/d8_switch.md`): nothing
