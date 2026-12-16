@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from copilot import contracts as c
-from copilot.detect.tip_event import TAU, TipEventDetector
+from copilot.detect.tip_event import TAU, X_INFO, TipEventDetector
 
 
 class TipEventEstimator:
@@ -40,7 +40,7 @@ class TipEventEstimator:
             kind = c.CLASSES[1 + int(np.argmax(probs[1:]))]
             events = (c.TipEvent(line=rec.line, kind=kind, confidence=float(p), source="tip_event"),)
             self._segment = 1
-        state = "informative" if self._det._x[3] > 0.0 else "flat"  # the detector's structure flag of this line
+        state = "informative" if self._det._x[X_INFO] > 0.0 else "flat"  # the detector's structure flag of this line
         return c.TrackerRecord(line=rec.line, p_event=p, class_probs=tuple(probs), stripe_state=state,
                                segment=self._segment, events=events)
 

@@ -82,7 +82,7 @@ import numpy as np
 from copilot import contracts as c
 from copilot.detect import segment_tip as st
 from copilot.detect import tip_event
-from copilot.detect.tip_event import FIRST_LINE, TAU, TipEventDetector, class_probs
+from copilot.detect.tip_event import FIRST_LINE, TAU, X_INFO, TipEventDetector, class_probs
 from copilot.tip import villarrubia
 
 REFRESH = 64            # lines between tip refreshes within a segment (32 left the chain blunt, 64 and 128 converge)
@@ -261,7 +261,7 @@ class TipTracker:
         if reason is not None:
             state = "invalid"
         else:
-            state = "informative" if self._det._x[3] > 0.0 else "flat"
+            state = "informative" if self._det._x[X_INFO] > 0.0 else "flat"
         return c.TrackerRecord(line=y, p_event=p, class_probs=tuple(probs), stripe_state=state, tip=self._tip,
                                tip_confidence=self._conf, segment=len(self._segs) - 1, events=events)
 

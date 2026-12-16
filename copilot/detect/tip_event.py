@@ -14,6 +14,30 @@ maximum of the squashed tree score times the warm-up weight (`warm_up`). Class p
 trees. A model file holds the trees as node arrays, the names of its inputs and its one alarm level (`calibrate`).
 Another file or level: TipEventDetector(scan_info, model="model_v1.npz", tau=0.886). Inference
 is numpy/numba only, deterministic, single-threaded, and keeps all state in the detector object.
+
+Inputs of the trees, by family. Most compare the line with earlier lines of the same scan, because a blunt tip and a soft sample look alike in
+one line. "Worth": mean delay cost in lines when the family is left out of the fit; with all of them 234 to 237 (three fits;
+results/track_a/d11_ablation.py, smaller trees than the model file). Number: inputs of that family.
+
+  family (names)                     number  worth  why
+  top against valley, asym_h             48    262  tip damage rounds tops, the kinks at the feet of objects stay sharp; a soft
+                                                    object is soft at both
+  two-sided drop, drop2_h                48    254  height lost within h pixels of the sharpest top: what a blunt apex cannot follow
+  steepest edge, drop1_h                 48    252  the same for flanks, where there is no isolated top
+  double image, ghost*                    6    243  a second apex or debris repeats the structure at a fixed distance
+  steps between lines, up*, down*         6    243  an abrupt change lifts or lowers the line against the one before
+  number of tops, n_tops*                 3    235  small objects merge under a blunt tip
+  forward against backward, para*         1    235  the feedback loop follows steep flanks differently in the two passes
+  scale: px, info, sigma, log_relief,     5    236  (without px) says how much the other numbers can be trusted
+    relief_frac
+
+The three drop families are read at 6 distances h and through 8 statistics (PER_DROP): short averages against the value
+48 informative lines back (e8_ref, e32_ref), the long average against the start of the scan (e128_long), the last lines against the average of 32 (e2_e32), the fall from the sharpest
+stretch so far (e32_max), the level itself (e32, the one that matters most: 259 without it), the summed fall (cusum) and the fall
+relative to the relief (q32_ref). Four of these and the last three families can go together at no loss in small fits (234); in the
+final comparison that list was 1.5 % worse than the full one, so all stay. The line number is not an input: in the generated scans
+it says "late, so probably damaged", which is a property of the generator (cost of leaving it out: none, 240 with it).
+
 finalize (val only; never called in the blind test) splits the scan at the first alarm line and runs Villarrubia
 blind tip estimation per segment (`copilot.detect.segment_tip`); step keeps float32 copies of the rows for it.
 """
@@ -45,6 +69,13 @@ _GLOBAL = ("px", "y", "n_info", "info", "sigma", "log_relief", "relief_frac", "n
 NAMES: tuple[str, ...] = (*_GLOBAL, *(f"{d}:{s}" for d in (*_DROPS, *(f"asym_{h}" for h in LAGS))
                                        for s in PER_DROP))
 N_GLOBAL, N_PER = len(_GLOBAL), len(PER_DROP)
+# positions in the input vector, in the order of _GLOBAL
+(X_PX, X_Y, X_N_INFO, X_INFO, X_SIGMA, X_LOG_RELIEF, X_RELIEF_FRAC, X_N_TOPS,
+ X_N_TOPS_E32, X_N_TOPS_E32_E128, X_UP_INNOV, X_DOWN_INNOV, X_UP_RECENT, X_DOWN_RECENT, X_UP_E32, X_DOWN_E32,
+ X_PARA_E32_E128, X_GHOST, X_GHOST_RHO, X_GHOST_RISE, X_GHOST_DU, X_GHOST_DV, X_GHOST_STEADY, X_INFO_FRAC) = range(N_GLOBAL)
+# positions in the measurements of a line (FEATURES)
+F_SIGMA, F_PARA, F_RELIEF, F_UP, F_DOWN, F_TOPS, F_DROP = range(7)
+F_GHOST = FEATURES.index("ghost")
 # rows of the per-drop state S; the three rings follow
 _E2, _E8, _E32, _E128, _Q32, _Q128, _CSUM, _MAX, _SCALE, _CUS, _RING = range(11)
 _ROWS = _RING + 2 * LAG + LONG
@@ -66,8 +97,8 @@ def _temporal(f: np.ndarray, y: int, px: float, S: np.ndarray, g: np.ndarray, x:
     Drop statistics move only on informative lines (relief well above the noise and above 30 % of the
     largest relief so far); on other lines their features keep the last value.
     """
-    sigma, para, relief, up, down, tops = f[0], f[1], f[2], f[3], f[4], f[5]
-    ghost, rho, du, dv = f[18], f[19], f[20], f[21]
+    sigma, para, relief, up, down, tops = f[F_SIGMA], f[F_PARA], f[F_RELIEF], f[F_UP], f[F_DOWN], f[F_TOPS]
+    ghost, rho, du, dv = f[F_GHOST], f[F_GHOST + 1], f[F_GHOST + 2], f[F_GHOST + 3]
     g[_RELMAX] = max(g[_RELMAX], relief)
     info = relief > 0.3 * g[_RELMAX] and relief > 6.0 * sigma and relief > 0.0
     n = int(g[_N])
@@ -93,38 +124,38 @@ def _temporal(f: np.ndarray, y: int, px: float, S: np.ndarray, g: np.ndarray, x:
     g[_DOWN32] = g[_DOWN32] * keep[2] + ld
     g[_PARA32] = g[_PARA32] * keep[2] + lp
     g[_PARA128] = g[_PARA128] * keep[3] + lp
-    x[0] = px
-    x[1] = y
-    x[3] = 1.0 if info else 0.0
-    x[4] = sigma
-    x[5] = math.log(relief + 0.01)
-    x[6] = relief / g[_RELMAX] if g[_RELMAX] > 0.0 else 0.0
-    x[7] = tops
-    x[8] = g[_TOPS32] / g[_WA32]
-    x[9] = x[8] - g[_TOPS128] / g[_WA128]
-    x[10] = up_innov
-    x[11] = down_innov
-    x[12] = np.max(g[_GRING:_GRING + RECENT])
-    x[13] = np.max(g[_GRING + RECENT:_GRING + 2 * RECENT])
-    x[14] = g[_UP32] / g[_WA32]
-    x[15] = g[_DOWN32] / g[_WA32]
-    x[16] = g[_PARA32] / g[_WA32] - g[_PARA128] / g[_WA128]
-    x[17] = ghost
-    x[18] = rho
-    x[19] = ghost - ghost_before
-    x[20] = du
-    x[21] = dv
-    x[22] = g[_STEADY]
+    x[X_PX] = px
+    x[X_Y] = y
+    x[X_INFO] = 1.0 if info else 0.0
+    x[X_SIGMA] = sigma
+    x[X_LOG_RELIEF] = math.log(relief + 0.01)
+    x[X_RELIEF_FRAC] = relief / g[_RELMAX] if g[_RELMAX] > 0.0 else 0.0
+    x[X_N_TOPS] = tops
+    x[X_N_TOPS_E32] = g[_TOPS32] / g[_WA32]
+    x[X_N_TOPS_E32_E128] = x[X_N_TOPS_E32] - g[_TOPS128] / g[_WA128]
+    x[X_UP_INNOV] = up_innov
+    x[X_DOWN_INNOV] = down_innov
+    x[X_UP_RECENT] = np.max(g[_GRING:_GRING + RECENT])
+    x[X_DOWN_RECENT] = np.max(g[_GRING + RECENT:_GRING + 2 * RECENT])
+    x[X_UP_E32] = g[_UP32] / g[_WA32]
+    x[X_DOWN_E32] = g[_DOWN32] / g[_WA32]
+    x[X_PARA_E32_E128] = g[_PARA32] / g[_WA32] - g[_PARA128] / g[_WA128]
+    x[X_GHOST] = ghost
+    x[X_GHOST_RHO] = rho
+    x[X_GHOST_RISE] = ghost - ghost_before
+    x[X_GHOST_DU] = du
+    x[X_GHOST_DV] = dv
+    x[X_GHOST_STEADY] = g[_STEADY]
 
     if info:
         log_relief = math.log(relief)
         slot, slot_long = _RING + n % LAG, _RING + 2 * LAG + n % LONG
         for k in range(N_ALL):
             if k < N_DROP:
-                l = math.log(max(f[6 + k], 1e-3))
+                l = math.log(max(f[F_DROP + k], 1e-3))
                 q = l - log_relief
             else:
-                l = math.log(max(f[6 + k - N_DROP], 1e-3)) - math.log(max(f[_RISE + k - N_DROP], 1e-3))
+                l = math.log(max(f[F_DROP + k - N_DROP], 1e-3)) - math.log(max(f[_RISE + k - N_DROP], 1e-3))
                 q = l
             if n == 0:
                 ref = e32_prev = long = l
@@ -170,8 +201,8 @@ def _temporal(f: np.ndarray, y: int, px: float, S: np.ndarray, g: np.ndarray, x:
         for j in range(4):
             g[_W2 + j] = g[_W2 + j] * keep[j] + 1.0
         g[_N] = n + 1
-    x[2] = g[_N]
-    x[23] = g[_N] / (y + 1.0)
+    x[X_N_INFO] = g[_N]
+    x[X_INFO_FRAC] = g[_N] / (y + 1.0)
 
 
 @numba.njit(cache=True)

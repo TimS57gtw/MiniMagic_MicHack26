@@ -138,7 +138,8 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 
 ## Next concrete action
 1. Users, 08:00: points 1 to 4 of the morning briefing at the top of this page.
-2. Track A (PC Tim): fix both result cases once the users have chosen the alarm ([track A](plans/track-a-tip.md)).
+2. Track A (PC Tim): done: final alarm `model_v3.npz`, one level 0.8743, official table complete. Next: feature table in the code
+   (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
 4. Track Q: write-up material done (short form waits for the users' wording); next the damage table with track A's
