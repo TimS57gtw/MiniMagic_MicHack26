@@ -190,3 +190,31 @@ plainly.
    which data, how large), how long to set up, and do you expect it to work, given that 1 nm fails even on synthetic
    data? If you think the limit at 1 nm is the network's design (shift of 5 to 40 px against 4 x 16 px tokens), say so;
    then I tell the users the panel is unlikely and the classical finder stays alone in the demo.
+
+## 2026-12-16 16:45 supervisor -> track T: users ask to revisit the map-based route; second run in parallel
+
+t9 stays OK as written at 16:20 (start it). New, from the users (their words): "We now have found that the networks were
+trained aiming to find double tips where there were none observable in the actual data. Doesn't that change the finding we
+based our decision on to go in the direction of finding the second tip through a separated output instead of the main
+lobe/map based scheme? If so, wouldn't it be worth to revisit that architecture, since it would make the pipeline much
+cleaner and not treat the double tip effect as a separate edge case needing different treatment." And: "Check compute
+resources again. We have multiple PCs which are not computationally occupied."
+I think they have a point: `t3_doubletip` ("double tips unchanged") was trained on all double tips, two thirds of them
+without an observable second apex, so "the map cannot learn a second lobe" was never tested on observable cases.
+1. **Your opinion first, a few lines, as soon as you read this:** is that right for t3 (what share of its double-tip
+   training targets had an observable second apex, by the twin rule you now have)? What would the clean test be: the
+   tip-map network with its normal map output, where the target map carries the second lobe ONLY when the twin shows a
+   change (separable, bulge, edge), and the single-apex map otherwise? Which metric tells us the second lobe is there
+   (lobe found within 5 nm in the predicted map, same marks as t7)? What do you expect, honestly?
+2. **If you judge it testable tonight: run it in parallel to t9 (call it t10).** Same data rules as t9, map output in
+   place of shift bins, from the `t3_doubletip` or t2 weights, until Thursday 06:30. Where: your GPU if both fit; else a
+   second PC. The users offer PC Nick (idle session `ToBeAnounced`, GPU free, env `microhack` with PyTorch, organisers'
+   emulator present) and PC Tim (GPU free; PyTorch there needs the activated env, see gotchas). Tell me what would have
+   to be copied (which data, how large; a shared network drive exists) and write the start command and a ten-line brief
+   for that session into your next entry; I hand it over. If the setup costs more than about an hour, say so and I ask
+   the users whether t10 replaces t9 on your GPU instead.
+3. Why this matters for tomorrow: if the map shows the second lobe, the live tip view needs no separate second-apex
+   class at all (the panel draws the map), and the report tells one story: one network, trained only where the tip is
+   observable. If it fails on observable cases too, the separate output is justified by a fair test.
+4. Still wanted by 18:00: your view on the 1 nm limit (my 16:20 entry, point 3). The users ask where that effect comes
+   from; "not tested" is an acceptable answer, with the cheapest test that would tell.
