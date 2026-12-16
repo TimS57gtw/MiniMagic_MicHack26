@@ -29,7 +29,7 @@ sample. A speed or gain controller should use `within_error_nm`, not the grade.
 Error scale: the recorded error may not be in nm of height (WaveMode: nm of deflection). `fit_error_scale` finds the
 factor g that makes height + g * error the same surface in both passes, together with a constant lateral offset
 between the passes (scanner). It uses cross-spectra between the passes only, so sensor noise does not bias it
-(the regression `error_gain_fit` in `metrics` is biased low by noise). It needs a visible feedback lag.
+(the regression `error_gain_fit` in `candidates` is biased low by noise). It needs a visible feedback lag.
 In the WaveMode-like simulation (1 seed) the fit reads 5-9 % low.
 
 What the within error leaves out: a pixel records the mean height over its width. The difference to the height at the

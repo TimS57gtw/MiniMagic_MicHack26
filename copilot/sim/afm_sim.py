@@ -558,11 +558,13 @@ class AFMSim:
     # -- one line ------------------------------------------------------------------------------------------
     def scan_line(self, h_row, *, pixel_size_nm: float, line_rate_hz: float | None = None, dwell=None,
                   speed=None, gains=None, fixed_line_time: bool = True,
-                  turnaround_s: float | None = None) -> dict:
+                  turnaround_s: float | None = None, h_retrace=None) -> dict:
         """Scan one line (slow-axis step, trace, turnaround, retrace) and advance the state.
 
         h_row: contact heights (nm) on the pixel grid. pixel_size_nm: used for the reported tip speed only
             (the loop sees h against time; the row and the dwell times fix everything else).
+        h_retrace: contact heights seen on the way back, by position, if they differ from h_row (the tip
+            changed during this line, `copilot.samples.scan.TipBreak`); None: the same row both ways.
         Timing, one of:
             line_rate_hz (trace/retrace pairs per second) with optional `speed`, the relative tip speed
             per pixel, shape (n,) for both directions or (2, n) = (trace, retrace), by position.
@@ -582,6 +584,9 @@ class AFMSim:
         row = np.ascontiguousarray(h_row, dtype=np.float64)
         if row.ndim != 1 or row.size < 2 or not np.isfinite(row).all():
             raise ValueError("h_row must be a finite 1D array with at least 2 pixels")
+        back = row if h_retrace is None else np.ascontiguousarray(h_retrace, dtype=np.float64)
+        if back.shape != row.shape or not np.isfinite(back).all():
+            raise ValueError("h_retrace must be finite and as long as h_row")
         if not (pixel_size_nm > 0 and math.isfinite(pixel_size_nm)):
             raise ValueError("pixel_size_nm must be positive")
         if gains is not None:
@@ -617,8 +622,11 @@ class AFMSim:
         hl = np.empty(nseg); hc = np.empty(nseg); hr = np.empty(nseg)
         hl[0] = h_prev; hc[0] = 0.5 * (h_prev + row[0]); hr[0] = row[0]
         hl[1:n + 1] = left; hc[1:n + 1] = row; hr[1:n + 1] = right
-        hl[n + 1] = hc[n + 1] = hr[n + 1] = row[-1]
-        hl[n + 2:] = right[::-1]; hc[n + 2:] = row[::-1]; hr[n + 2:] = left[::-1]
+        if back is not row:
+            left = np.empty(n); left[0] = back[0]; left[1:] = 0.5 * (back[:-1] + back[1:])
+            right = np.empty(n); right[-1] = back[-1]; right[:-1] = left[1:]
+        hl[n + 1] = row[-1]; hc[n + 1] = 0.5 * (row[-1] + back[-1]); hr[n + 1] = back[-1]
+        hl[n + 2:] = right[::-1]; hc[n + 2:] = back[::-1]; hr[n + 2:] = left[::-1]
 
         # disturbance in global time
         t_line = st.t
@@ -668,7 +676,7 @@ class AFMSim:
                                      self._vib_amp, vs, vc, vsd, vcd, fl, fl_scale, zseg, eseg, nlost)
         st.t = t_line + nsamp * dt
         st.line = k + 1
-        st.h_last = float(row[0])
+        st.h_last = float(back[0])
 
         cnt = np.diff(b)
         ht = zseg[1:n + 1] + st.height_ref_nm

@@ -1,0 +1,95 @@
+# Draft: image quality without a reference (challenge 1.12)
+
+Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
+tiers, no ranking; half a page in the 2-page report. Wording not yet approved. First the short form, then the long
+form (part A), captions (B) and sources (C).
+
+## Short form (about half a page with the figure; for the 2-page report)
+
+**Image quality without a reference (Nanosurf, 1.12).** Nanosurf gave us 40 unlabelled scans of rough silicon. Each spot was
+scanned two or three times, and that is our label: detail on the sample comes back in the next scan, random noise does
+not. From the forward and backward pass of a *single* scan we predict how well a repeat would agree, for each detail
+size, with nothing fitted to the data. The prediction follows the measured agreement closely (panel A: 33 scan pairs,
+typically 0.01 apart, slightly too optimistic for the finest detail). So one scan tells how fine its detail is repeatable: here down to
+about 5 to 6 nm, depending on the group.
+
+Repeatable is not the same as true: in simulation, a slow feedback loop on a fast scan repeats the same wrong image. A second
+grade therefore warns of feedback lag. We compute it from the recorded error signal, and the
+shift between forward and backward heights supports it (panel B, correlation 0.94). In all 40 scans lag costs more than
+noise. Diana and Clara show less lag, Albert and Bob more; this describes the scans and is not a ranking.
+
+*Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown
+in simulation only; the tip is not assessed on these files.*
+
+**Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
+each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
+
+## A. Long form
+
+**The question.** An AFM image carries no label that says how good it is. Nanosurf gave us 40 scans of rough silicon,
+also without labels. We ask two things of each scan: how fine is the detail you can rely on, and what limits it?
+
+**Our label is the repeat scan.** Nanosurf scanned each spot two or three times. What is on the sample comes back in
+the next scan; random noise does not. So we compare two scans of one spot, separately for coarse and fine detail. In
+33 of 35 pairs the cleaned images agree with a correlation of 0.94 to 0.98; in two pairs, both with the same file, the
+alignment failed. The images look noisy, but down to about 5 to 6 nm, depending on the group, they are mostly repeatable detail. Scans of
+different spots, put through the same steps, do not agree in fine detail (at most 0.08 below 11 nm).
+
+**One scan is enough to predict this.** Every scan is recorded twice, forward and backward. From these two passes we
+predict how well a repeat scan would agree, with no constant fitted to the data. For detail above 7.5 nm the prediction
+is typically within 0.02 of the measured agreement; below that it reads 0.03 to 0.08 too high. In the 16 scans where the limit
+can be resolved, the predicted smallest repeatable detail is 0.91 to 1.03 times the measured one. In the other 24 the
+prediction is "at most 4.6 nm", the finest value our method can report at this pixel size; repeat scans gave
+at most 4.6 to 4.9 nm there (one scan has no usable repeat).
+
+**What limits the scan.** Two grades show it: noise, and feedback lag (the tip follows the surface too late). In
+all 40 scans lag costs more than noise: scanning slower or with a higher gain would be expected to help more than averaging.
+The lag grade comes from the recorded error signal. The heights alone support it: lag shifts the forward and backward
+pass in opposite directions, and a grade computed only from that shift correlates with ours at 0.94 over the 40 scans.
+
+**Repeatable is not the same as true.** This is why the lag grade stands beside the repeatable detail. In simulation,
+where the true surface is known, slow feedback with fast scanning gives two scans that agree at 0.92 but match the
+true image at only 0.24: they repeat the same error. A blunt tip also repeats. We therefore say
+"repeatable detail", never "true detail".
+
+**Guard against polished images.** Smoothing an image after the scan makes it look better. If the error signal was saved,
+we can detect it, because height and error must fit together at every detail size. All 40 files pass. When we smoothed
+them ourselves by one pixel along the scan line or in both directions, all 40 fell below the limit. Lighter smoothing, or smoothing only across the
+lines, is mostly missed.
+
+**The four groups** fall into two tiers: Diana and Clara show less feedback lag, Albert and Bob more. This shows in the
+error signal and in the heights. Inside a tier we give no order. No labels confirm the tiers: they describe these
+scans and are not a ranking.
+
+**Limits.**
+- All real files were taken with nearly the same settings. That the grade drops with worse settings is shown in
+  simulation only.
+- In simulation the one-scan prediction holds on silicon over wide ranges of noise, gain, speed and tip size. On structured
+  samples it fails for slow feedback with fast scanning. We do not claim it for any sample or any setting.
+- The lag grade uses a scale for the error signal that is fitted per run. The height check supports the split between the
+  groups; it does not confirm single files: in the two Bob runs, whose grades hardly differ, the two signals do not
+  agree file by file (0.48 and -0.60).
+- The tip is not assessed on the real files: we have no tip estimate for them.
+
+## B. Figures and captions
+
+1. `report_card.png`: "Report card of the 40 scans. Left: the noise grade and the lag grade of each scan; the lower one
+   limits it. Right: smallest repeatable detail, predicted from one scan (filled) and measured with repeat scans
+   (open). Values at the dashed line mean 'at most 4.6 nm', the limit of the method."
+2. `repeat_figure.png`: "The same spot scanned twice. After cleaning, the two images show the same detail; in the finest
+   band about half of it is noise."
+3. `structured_misses.png`: "Simulation. With slow feedback and fast scanning two scans agree with each other (blue) but
+   not with the true image (green). The prediction from one scan (orange) falls in between."
+4. Appendix, `lag_compare.png`: "Lag grade from the error signal against the same grade from the heights alone. Left:
+   heights as recorded, r = 0.94. Right: scanner offset removed, r = 1.00. The right panel is not independent evidence,
+   because offset and error scale come from one fit that makes both signals agree."
+
+For the short form: `summary_1_12.png`, two panels in one file. Long form with two figures: 1 and 3.
+
+## C. Where the numbers come from
+
+All from the [track page](../../knowledge_base/plans/track-q-quality.md), sections in brackets; scripts in this folder.
+Real data: repeat pairs, controls and prediction ("Signal against noise on the real data", `repeat_pairs.py`), report
+card (`report_card.py`), summary figure (`summary_figure.py`: r 0.996, median difference 0.010, 90 % below 0.056; the pairs
+share scans, so they are not 33 independent tests), lag check (`lag_compare.py`), smoothing by us (`smoothing_control.py`). Simulation: slow feedback
+("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun.

@@ -12,7 +12,8 @@ from scipy.stats import spearmanr
 from copilot.quality import nhf
 from copilot.quality.repeat import *
 D = [nhf.load_nhf(p) for p in nhf.list_files(Path(sys.argv[2]))]
-run = lambda d: d["session"] + ("2" if d["session"] == "Bob" and d["number"] > 9 else "")
+label = {d["name"]: r for r, group in nhf._runs(D) for d in group}
+run = lambda d: label[d["name"]]
 P = {d["name"]: predict(d["height_trace"], d["height_retrace"], 2.0) for d in D}
 f = lambda v: " ".join(f"{x:5.2f}" for x in v)
 out, null, rot = [], [], []
@@ -30,7 +31,7 @@ for a, b in combinations(D, 2):
 near = [o for o in out if o["res"] < 0.3]
 for r in dict.fromkeys(o["run"] for o in out):
     q = [o for o in out if o["run"] == r]
-    for k in ("meas", "pred", "same_pass", "fb"): print(f"{r:7s} n{len(q)} {k:9s}", f(np.median([o[k] for o in q], 0)))
+    for k in ("meas", "pred", "same_pass", "fb"): print(f"{r:9s} n{len(q)} {k:9s}", f(np.median([o[k] for o in q], 0)))
 print("null other spot  mean", f(np.mean(null, 0)), "\n            max |.|", f(np.abs(null).max(0))); print("null rotated 180 mean", f(np.mean(rot, 0)), "\n            max |.|", f(np.abs(rot).max(0)))
 M, Q = np.array([o["meas"] for o in out]), np.array([o["pred"] for o in out])
 print("all pairs: median |pred-meas| per band", f(np.median(abs(M - Q), 0)), "signed", f(np.median(Q - M, 0)), "rho all bands", spearmanr(M.ravel(), Q.ravel())[0], "rho trusted", spearmanr([o["tm"] for o in out], [o["tp"] for o in out])[0])

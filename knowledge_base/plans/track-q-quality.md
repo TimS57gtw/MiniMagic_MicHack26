@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-15T23:27:39+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T09:42:32+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
@@ -74,7 +74,10 @@ scans of one spot only to check. The lattice spacing (0.246 nm) is known, but a 
 curve over detail sizes, and two scans can be matched wrongly by one lattice spacing. No AFM scans with changed
 settings will come (users, 2026-12-15): on real data we cannot show that the grade drops with worse settings.
 
-**4. Then:** write-up text for 1.12; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
+**4. Write-up for 1.12: first draft in `results/track_q/writeup_1_12_draft.md`** (2026-12-16; text, captions, sources). Users,
+2026-12-16: both checks, repeat scan first, lag second; two tiers (Diana and Clara / Albert and Bob), no ranking; about half a
+page in the 2-page report. Short form and its figure `results/track_q/summary_1_12.png` (`summary_figure.py`) are in; wording
+waits for the users. Publishing is undecided: no work on it. Then: allowlist proposal for the quality part; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
 2 of 35 pairs with failed alignment (both with Bob_B_7).
 
 **Decided:** line wander is shown and does not change the grade; combined grade = worst of within-line error and tip;
@@ -87,6 +90,66 @@ tip grade is claimed with the true tip only, with the estimated tip as a demonst
 **Scripts in `results/track_q/`** (usage in each docstring): `repeat_pairs.py` makes the JSON the others read (rerun
 2026-12-15: identical to the stored file), `report_card.py`, `repeat_figure.py`, `cleaning_test.py`, `levelling_test.py`,
 `smoothing_control.py`, `structured_misses.py`, `tip_damage.py`, `two_change_scans.py`. Anything that opens the Nanosurf files runs with `python -I`.
+
+### `metrics.py` reduced to what the score uses (2026-12-16, item M4 of the critic's list, approved by the users)
+- `copilot/quality/metrics.py`: 11 numbers (`KEYS`) instead of 42, 458 lines instead of 670. `copilot/quality/candidates.py` (new):
+  all other candidates, `CANDIDATES`, `spectra` and their self-check, built on the results of `metrics`. `bench` now uses
+  `candidates`. The names of the numbers did not change.
+- Checked against the old file, exact equality of every number: 40 real files and 27 made scans (simulated, random, all
+  zero, NaN, very small), with and without error signal. Report card table identical; self-checks of `metrics`,
+  `candidates`, `score`, `repeat`, `segments` pass; `bench --sweep tiny` runs.
+- The ranking stays in `bench.py` until the benches leave the package (users: later, before publishing). `rows.csv` from
+  before name the old module and version hash, so `bench` warns when it resumes them.
+
+### Proposal: public files of the quality part (2026-12-16; nothing is cleared, the users decide)
+| Group | Files | Why |
+|---|---|---|
+| Core | `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py` | the score, the repeat check, the loader, the link to the tip estimate |
+| Evidence, real data | `results/track_q/` `repeat_pairs.py`, `report_card.py`, `lag_compare.py`, `smoothing_control.py`, `cleaning_test.py`, `repeat_figure.py` | every real-data number of the write-up |
+| Evidence, simulation | `copilot/quality/candidates.py`, `bench.py`, `repeat_bench.py`, `results/track_q/structured_misses.py` | the sweeps |
+| Figures | `report_card.png`, `structured_misses.png`, `lag_compare.png`, `repeat_figure.png` | see the question on Nanosurf below |
+| Optional | `results/track_q/tip_damage.py`, `two_change_scans.py`, `report_card.csv` | not used in the write-up |
+| **Leave out** | `line_level.py`, `levelling_test.py`, `placeholder.py`, `writeup_1_12_draft.md` | cleared for publication later; needs the first; stand-in only (`bench.py` names it as a fallback); draft links into the KB |
+
+- List files one by one, never the folder `copilot/quality/`: a folder entry would publish `line_level.py` too.
+- Needed from other tracks: `copilot/contracts.py`, `copilot/sim/` (`afm_sim`, `dilate`), `copilot/samples/` (`silicon`, `silicon_wave`,
+  `microstructure`); for `segments.py` also `copilot/tracker/`, `copilot/detect/`, `copilot/official/`, `scripts/auburn_fast.py`.
+- Users, 2026-12-16: the knowledge base may be mentioned in comments; the denylist entry is adjusted before publishing.
+- Question to the users: may images and file names from the Nanosurf data be shown publicly? `repeat_figure.png` shows
+  the recorded surface. No statement on this was found in the dataset page. The `.nhf` files themselves stay out.
+
+**New default tip alarm (`model_v2`, since 2026-12-16):** self-check of `segments.py` passes with v2 and v1, nearly the same
+result (events at lines 303 and 816 against 301 and 811). All tracker-based numbers on this page (damage table, 12 two-change
+scans) were made with v1 and not rerun. The report card and the repeat check use no tip alarm.
+
+### Lag grade checked against the heights alone; what `line_level.py` is used for (2026-12-16, for the users' regroup)
+**Lag grade.** The report card takes it from the error signal: the part both passes share, times a scale fitted per run
+(median). The structure it is divided by is height plus scaled error. New check on the 40 files, `results/track_q/lag_compare.py`
+(31 s) and `lag_compare.png`: the same grade from the forward/backward height difference alone (direction-odd part).
+
+| Run | Error signal (report card) | Heights alone | Heights, scanner offset removed |
+|---|---|---|---|
+| Diana | 0.70 | 0.71 | 0.69 |
+| Clara | 0.69 | 0.71 | 0.68 |
+| Albert | 0.64 | 0.61 | 0.64 |
+| Bob 1-8 | 0.60 | 0.61 | 0.60 |
+| Bob 19-26 | 0.61 | 0.61 | 0.61 |
+
+- Correlation over the 40 files: 0.94 with the heights alone, 1.00 with the offset removed. The 1.00 is no independent
+  proof: scale and offset come from one joint fit that makes error signal and heights agree.
+- Independent of the error signal (heights alone): Diana and Clara have less lag than Albert and Bob. Not independent:
+  Albert ahead of Bob, which needs the fitted offset (Albert 0.42 px, the largest).
+- File by file inside a run, lag error in nm with the unscaled error signal: 0.99 Albert, 0.94 Clara, 0.95 Diana, but 0.48
+  and -0.60 in the two Bob runs, whose grades hardly differ between files. 8 files per run.
+
+**What makes the group order hold.** Diana and Clara ahead of Albert and Bob: lag, seen in both signals. Diana ahead of
+Clara: noise (0.81 against 0.75), their lag is about equal. Albert against Bob: not settled. No labels confirm any of it.
+
+**`copilot/quality/line_level.py`** is used by `results/track_q/levelling_test.py` only. Line wander in the report card is
+`line_common_rms_nm` in `metrics.py` (what the line means of both passes share); the `line_level` function in `nhf.py` subtracts
+the line mean and is other code with the same name; the repeat check uses the line median (`repeat.level`). Tested in a copy
+of the repo without the file: self-checks of `metrics`, `score`, `repeat`, `segments`, `placeholder`, `nhf` pass, the report card table is
+identical. Only `levelling_test.py` breaks; leave it out of the public repo too.
 
 ### Simulated repeat scans over many settings (night job, 2026-12-15, 23:12 to 23:25)
 **Simulation. Numbers from the job's own report and rows, not independently rerun.** `copilot.quality.repeat_bench`, 20
@@ -138,7 +201,10 @@ detail", not "true detail", and show the lag grade beside it.
 
 - Lag limits every one of the 40 scans more than noise does. All pass the raw-data check. The tip is not assessed.
 - The trusted detail predicted from one scan is 0.91 to 1.03 times the measured one (39 files; Bob_B_7 has no usable repeat).
-  4.6 nm is the finest value the method can report at 2 nm per pixel, so Diana and Bob may be better than that.
+  **Corrected reading (2026-12-16):** only 16 files (Clara, Albert) test this, median 0.96. In the other 24 (Diana, Bob) the
+  prediction sits at 4.583 nm, the finest value the method can report at 2 nm per pixel; read it as "at most 4.6 nm". The
+  repeat scans gave at most 4.6 to 4.9 nm there. Quote the 16 files, not "39 of 40". The comparison per detail size (next
+  section) is not affected by this limit.
 - Stated limits: the lag grade rests on the fitted scale of the error signal; no labels confirm the order; all files
   were taken with nearly the same settings.
 

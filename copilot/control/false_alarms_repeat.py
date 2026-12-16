@@ -1,12 +1,13 @@
 """Repeat the false-alarm test of `copilot.control.false_alarms` with another detector model, with one command.
 
-    conda run -n microhack python -m copilot.control.false_alarms_repeat --model MODEL.npz --tau 0.886 --out DIR --detach
+    conda run -n microhack python -m copilot.control.false_alarms_repeat --model MODEL.npz --tau LEVEL --strict LEVEL --out DIR --detach
 
 Same scans (seeds), arms and table as the first run; only the model file and its alarm level change, so the two
 tables can be compared scan by scan. The stored model and the detector code are not touched.
 
 --model    a model fitted by `copilot.detect.train` for the detector code in this working copy (other features are
-           refused). --tau: the alarm level that belongs to it. --strict: track A's second level (default 0.971).
+           refused). --tau: the alarm level that belongs to it. --strict: its second level ("case1" in
+           `tip_event.LEVELS`).
 --out      folder outside the repo, a new one per model. The same command continues a stopped run.
 --detach   start as a process of its own and return: it survives the terminal and the Claude session. Progress in
            DIR/run.log, result in DIR/table.txt, errors in DIR/stderr.txt.
@@ -88,7 +89,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", type=Path)
     ap.add_argument("--tau", type=float)
-    ap.add_argument("--strict", type=float, default=0.971)
+    ap.add_argument("--strict", type=float)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--scans", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=8)
@@ -107,8 +108,8 @@ def main() -> int:
     if os.environ.get(_MODEL) and a.model is None:                     # the process started below
         tip_event.load_model()
         return fa.main(["--out", str(a.out)] + bench)
-    if a.model is None or a.tau is None or a.out is None:
-        ap.error("give --model, --tau and --out (or --selfcheck)")
+    if None in (a.model, a.tau, a.strict, a.out):
+        ap.error("give --model, --tau, --strict and --out (or --selfcheck)")
     if not 0 < a.tau < 1 or not 0 < a.strict < 1:
         ap.error("--tau and --strict must lie between 0 and 1")
     model, out = a.model.resolve(), a.out.resolve()
