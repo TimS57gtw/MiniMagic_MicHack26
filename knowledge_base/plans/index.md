@@ -13,6 +13,7 @@ Living plans for multi-step work. Statuses: Planned, Active, Blocked, Done, Supe
 | [Track Q: quality score, 1.12](track-q-quality.md) | Active | Report card of the 40 real files done; next: night job's result, write-up text |
 | [Night plan 2026-12-15](2026-12-15-night-plan.md) | Completed | Executed by `Hack_Supervisor` until Wednesday 08:00; results in the night log |
 | [Morning regroup 2026-12-16](2026-12-16-morning-regroup.md) | Active | Users' decisions of the morning and the points to go through, with options and recommendations |
+| [Code critique 2026-12-16](2026-12-16-code-critique.md) | Proposed | Critic's list of overcomplicated or data-fitted code with suggestions; owners decide per finding |
 | [Night log 2026-12-16](2026-12-16-night-log.md) | Completed | Supervisor's log of the night: checks, decisions, results with times |
 | [Track T: transformer](track-t-transformer.md) | In progress | Dense tip model; `t3_doubletip` running; next: radius from the dense map, val score |
 | [Track T morning report 2026-12-16](2026-12-16-track-t-morning-report.md) | Final | Night runs, fair evaluation per class, radius vs the 18 nm bar |
