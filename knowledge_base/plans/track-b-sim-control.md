@@ -112,10 +112,18 @@ chosen example, with the 24-seed table beside it. No publishing work until the u
      (`python -m copilot.mcp.real --seeds 300-323 --workers 8`, plus 24 more for the rule); sparse bench (5 min); 1000-scan bench
      (1 h 36 min). **Scene rule:** at least 45 of 48 found on the demo scene: 512 lines; else 1024 lines, with the reason stated. Do not
      tune the scene to the alarm. `python -m copilot.mcp.demo --selfcheck-real` fails with model_v2 and must pass again after this.
-   - Double tip, until 18:00, two routes: track T's network, and session Tim-SimuScan on PC Tim (classical, two-peak tip), which has
-     the call of the scene: `real_scene(seed=s, tip_after=double_tip(s))`. Pass mark: found in at least 20 of 24 runs (seeds 400-423,
-     final test only) and tip error below the nominal tip's. Whoever passes sends a class like `LiveTipMap`; it goes into `run_demo_scan`
-     (`tip_maps=`). If neither passes: show the true double tip as an illustration and call it an open problem.
+   - **Double tip: the classical route (Tim-SimuScan) goes into the demo.** Reported by Hack_Supervisor 2026-12-16, not rerun here: 24 of 24
+     on seeds 400-423, tip error median 0.11 nm against 4.87 nm nominal, 0 false finds on 24 unchanged and 24 blunted scans. Code
+     `copilot/doubletip/` is on PC Tim only, push about 13:00; **do not build before it is on origin**.
+     - Interface: `DoubleTip().reset(header)`, `step(record)` -> Finding or None; `finding.second_apex` (dx, dy, height difference, nm),
+       `finding.tip` (TipParams, extra apex with fixed 2 nm radius), `finding.tip_map()`. Self-check `python -m copilot.doubletip.doubletip`.
+     - Users' display wish: main tip as before, second tip as a half-transparent overlay in another colour. Claim only the shift vector
+       and height difference; the shape of the second tip is not modelled.
+     - State beside it: reported at line 255 median (231-311) for a change at 200; needs at least 4 doubled objects; first doubled line is not
+       the change line; isolated sharp objects only (rough silicon 0 of 12); blunter second tip 11 of 12, error 3.7 against 6.6 nm; debris
+       called double tip in 1 of 12.
+     - Ours to do: the finding must itself cause the hold (the tip alarm noticed a double tip in only 1 of 24 demo scans); test in the agent demo, viewer and with
+       the speed planner (so far 8 development scans); rerun the image error of the double-tip scene (now 1.7 -> 1.7 nm) and report it.
    - Track A's mid-line check `copilot/detect/midline.py`, when on origin: rerun its test on entries 20-59, then build it in (item 5).
 3. **Then, tonight:** one full rehearsal with Claude Code as the agent (`mcp_agent_runs/agent_run.ps1 -Tag <new> -Goal "My goal: ..."`,
    external data folder), video and stills from it, shown to the users.
