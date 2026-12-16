@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 10:38 (written by the planning session on PC Nick as
+Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 11:10 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -82,7 +82,7 @@ Done checks and times are in the milestone plan.
   (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 10:38 (session Nick-B-Sim_Continue, PC Nick; cleared after this, the next session continues here).
+Updated 2026-12-16 11:10 (session Nick-B-Sim_Continue2, PC Nick).
 [Checkpoint](../sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md).
 
 ### Handoff: what to do next
@@ -91,17 +91,21 @@ complete Wednesday night. Video: the operator's view live, no truth on it, with 
 one frame "check against the truth". Tip error: rms height difference, apexes aligned, nominal tip as reference. Seed 0 is called a
 chosen example, with the 24-seed table beside it. No publishing work until the users say so.
 
-1. **Now, without waiting for anyone:**
-   - Viewer layout A is built (`session_figure.py`, `truth_frame`, `session_play.truth_page`). Left to do: export one MP4 of the trial
-     session and look at it (`conda run -n microhack python -m copilot.viewer --session <external data folder>/layout_trial/session
-     --out <new file>.mp4`); add the truth page to `check_session.py` (shown last, no text off the page or overlapping, numbers equal
-     `tip_compare`); watch check (n), live following, which failed once on 2026-12-16 and passed in every run after.
-   - Looks to judge with the users: at the pause (line 221) the live tip still shows the old tip, because the last map is from line
-     207; the blunt tip appears at line 223, after the decision starts. The tip-removed image has squarish artefacts just after the
-     change. Both are real behaviour, not faults of the drawing; do not hide them.
-   - `results/track_b/live_tip_seeds.py`: its "maps removed" numbers used one late map for all lines after the change. Change it to
-     the rule the viewer uses (`TipRemover` on the real list of maps, `image_error_nm`) and rerun (5 min) before quoting the image error.
-     Its tip errors stand.
+1. **Done 2026-12-16 11:10:** MP4 of the trial session made and looked at; the truth page is in the viewer's self-check, part (o);
+   `live_tip_seeds.py` corrected and rerun (numbers below); three dry rehearsals with Claude Code and the stored alarm (`dry_run_v1*`
+   in `mcp_agent_runs`, external data folder; videos and stills in each).
+   - **Finding:** with a hold right at the tip event the agent exchanges the tip at line 221, two lines before the first blunt live
+     tip (line 223). The blunt tip is then never shown and the truth page shows almost no gain (tip 8.7 -> 8.5 nm).
+   - **Built, off by default:** `--decide-after 64` (`run_session(decide_after=)`): after a tip event the scan goes on 64 lines, the
+     number the quality grade needs, and holds then, or earlier at a quality alarm. In the dry runs: pause at line 284 with the
+     blunt tip and quality 0.39; "high quality" -> exchange, second scan 0.95; "overview" -> continue, goal met.
+     **Users decide** whether the recording uses it (track B recommends it). `agent_run.ps1 -DecideAfter 64`.
+   - **To settle before the recording:** two radius estimates are in the picture. The agent's words quote the tracker (19 nm),
+     the panel "Tip now" shows the network's map (11 nm); the true radius is 15 nm. In one dry run the agent also wrote "after the
+     tip exchange at line 220" where it meant the tip change.
+   - To judge with the users: the tip-removed image has squarish artefacts just after the change. Real behaviour; do not hide it.
+   - Track T, 2026-12-16: the tip error on the demo scene rises after about line 330; say so where the live tip is shown. Its
+     option `hold` stays off. The network route for double tips is stopped.
 2. **Waiting for others:**
    - Track A's combined retraining (expected about 13:00): no line-number inputs, no fixed 103-line wait; constructor parameters
      `model=`, `tau=` instead of `COPILOT_TIP_MODEL`. Then: adapt `false_alarms*.py`; demo seeds
@@ -277,6 +281,9 @@ chosen example, with the 24-seed table beside it. No publishing work until the u
   seven lines from 207 to 495, as delivered -> network map: fracture 2 -> 15 nm 8.8 -> 4.2-5.7 nm (closer in 24 of 24 at each line); debris
   8.3 -> 6.2-6.9; **double tip 4.8 -> 4.5-4.9: no real gain**. Without a tip change the median error is 0.0-0.1 nm, but at line 207 the
   upper quartile is 3.1 nm: a wrong blunt tip appears there in some scans. Table: `results/track_b/live_tip_seeds_300_323.txt`.
+  Image error after the change (lines 200-511, rms, the viewer's rule), same 24 seeds, medians: recorded / fresh tip removed from all
+  lines / network maps removed / true tip removed: fracture 3.6 / 3.3 / 2.1 / 1.5 nm; debris 3.7 / 3.7 / 2.6 / 1.9; **double tip
+  2.2 / 1.7 / 1.7 / 1.0: no gain over the fresh tip**; no damage 1.3 / 0.8 / 0.8 / 0.8. Quote the gain against "fresh tip removed".
 - Viewer: `copilot/viewer/tip_compare.py` (truth file, `tip_error_nm`, `error_curve`, `image_error_nm`, `TipRemover`: each 16-line block with its
   own map, since the alarm comes late). On the trial session (seed 0, stored alarm): image error after the change 3.97 -> 2.03 nm, tip
   error 8.7 -> 4.5 nm (median, lines 200-283). One chosen scan, not a result over seeds.

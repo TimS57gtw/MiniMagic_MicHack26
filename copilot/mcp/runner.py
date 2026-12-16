@@ -29,7 +29,10 @@ for an earlier scan or hold is refused, so a late "exchange_tip" cannot throw aw
 Hold: after a tip event, or when the quality alarm goes from off to on, the runner stops before the next line.
 continue, stop and exchange_tip end the hold; set_goal, set_speed and set_gains take effect and the hold goes on.
 After `hold_s` seconds without a decision the default is applied: "continue" (or "stop" with
-`default_action="stop"`). A tip is never exchanged by default. In the log a hold is a `Command` of kind "hold"
+`default_action="stop"`). A tip is never exchanged by default.
+With `decide_after=N` a tip event does not hold at once: the scan goes on for N lines, so that the new tip and its quality
+can be measured, and holds then, or at a quality alarm before that. Until then the log has a `Command` of kind
+"hold_planned" {before_line, scan, reasons}; exchange_tip and stop work at any time. In the log a hold is a `Command` of kind "hold"
 {hold, scan, reasons, hold_s, until_unix, default}, its end one of kind "hold_end" {hold, by}, both with source
 "runner": contracts have no record type for it yet.
 """
@@ -204,10 +207,11 @@ oracle_quality.name = "placeholder tip score on the oracle's tip"
 # ----------------------------------------------------------------------------------------------------------
 class _Session:
     def __init__(self, folder: Path, make_world, make_estimator, quality, planner, hold_s, default_action,
-                 speedup, say, blind, tip_maps=None):
+                 speedup, say, blind, tip_maps=None, decide_after=0):
         self.folder, self.make_world, self.make_estimator = folder, make_world, make_estimator
         self.quality, self.planner, self.hold_s, self.default = quality, planner, hold_s, default_action
         self.speedup, self.say, self.blind, self.tip_maps = speedup, say, blind, tip_maps
+        self.decide_after = decide_after
         self.file = CommandFile(folder / COMMAND_FILE)
         self.goal = {"text": "", "min_quality": DEFAULT_MIN_QUALITY}
         self.rate = None                                  # operator's line rate; None: world or planner decides
@@ -305,6 +309,7 @@ class _Session:
                 part.reset(seen)
         self.changed = self.rate is not None or bool(self.gains)
         line, last, alarm = 0, None, False
+        due, planned = None, []                           # a hold put off: before which line, and why
         reason = "complete"
         self.say(f"scan {self.scan} started: {header.n_lines} lines")
         with LogWriter(self.folder / f"scan_{self.scan:03d}.jsonl", header) as log:
@@ -333,6 +338,15 @@ class _Session:
                         if q.alarm and not alarm:
                             reasons.append("quality alarm")
                         last, alarm, line = seen, q.alarm, line + 1
+                        if self.decide_after and tr.events and "quality alarm" not in reasons:
+                            planned, reasons = planned + reasons, []
+                            if due is None:
+                                due = tr.line + self.decide_after
+                                log.write(c.Command("hold_planned", {"before_line": due, "scan": self.scan, "reasons": planned},
+                                                    line=line, source=RUNNER))
+                                self.say(f"scan {self.scan} line {line}: {planned[0]}, decision wanted at line {due}")
+                        if due is not None and (reasons or line >= due):
+                            reasons, planned, due = planned + reasons, [], None
                         if reasons and line < header.n_lines:
                             decision = self.hold(log, header, line, reasons)
                     if decision in ("stop", "exchange_tip"):
@@ -352,7 +366,8 @@ class _Session:
 def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Callable[..., c.Estimator],
                 quality: Callable = oracle_quality, planner=None, *, hold_s: float = 60.0,
                 default_action: str = "continue", speedup: float | None = 1.0, goal: dict | None = None,
-                say: Callable[[str], None] = lambda text: None, blind: bool = False, tip_maps=None) -> list[str]:
+                say: Callable[[str], None] = lambda text: None, blind: bool = False, tip_maps=None,
+                decide_after: int = 0) -> list[str]:
     """Run scans until one ends with anything but a tip exchange. Returns the end reasons.
 
     make_world(i): the i-th scan of the same sample (0 = the tip as it is, 1, 2, ... = a fresh tip).
@@ -364,6 +379,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
         with the blind header instead of the world.
     tip_maps: optional, `reset(header)` and `step(record) -> TipMap or None` (track T's `LiveTipMap`); its maps go into the
         log for the viewer and decide nothing.
+    decide_after: lines to go on after a tip event before the hold (0: hold at once), see the module text.
     speedup: a line takes its instrument time divided by this; None: as fast as possible.
     goal: {"text", "min_quality"} in force from the start. say: progress lines for a person.
     """
@@ -376,7 +392,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
     if not (hold_s >= 0 and math.isfinite(hold_s)) or (speedup is not None and not speedup > 0):
         raise ValueError("hold_s must be finite and >= 0, speedup positive or None")
     s = _Session(folder, make_world, make_estimator, quality, planner, float(hold_s), default_action, speedup, say,
-                 blind, tip_maps)
+                 blind, tip_maps, int(decide_after))
     if goal is not None:
         s.goal = check_command("set_goal", goal)
     reasons = []
@@ -424,6 +440,8 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--hold", type=float, default=120.0, help="longest wait for a decision in s (default 120)")
     ap.add_argument("--default-action", choices=("continue", "stop"), default="continue",
                     help="what happens when the hold time runs out (default continue)")
+    ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
+                    "for a decision, to measure the new tip first (default 0: hold at once; the quality needs 64)")
     ap.add_argument("--seed", type=int, help="sample and noise (default 0)")
 
 
@@ -437,6 +455,7 @@ def fill_scan_options(args) -> None:
 def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
     fill_scan_options(args)
     options = dict(hold_s=args.hold, default_action=args.default_action, speedup=args.speedup, goal=goal,
+                   decide_after=args.decide_after,
                    say=lambda text: print(text, flush=True))
     if args.brain == "real":
         from copilot.mcp.real import real_parts, real_scene

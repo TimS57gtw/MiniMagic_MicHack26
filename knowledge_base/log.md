@@ -238,3 +238,6 @@ Snapshot: [session](sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md).
 
 ## [2026-12-16T10:45:02+01:00] sync | Merge with origin (PC 3)
 Resolved by hand: current-task.md (track Q's newer lines kept, track T's handoff line).
+
+## [2026-12-16T11:10:00+01:00] update | Track B: dry rehearsals, option decide-after, image error with a fair reference (PC Nick)
+Changed: [track B](plans/track-b-sim-control.md). Open for the users: use of `--decide-after 64` in the recording.

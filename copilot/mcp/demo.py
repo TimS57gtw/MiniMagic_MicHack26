@@ -266,6 +266,22 @@ def _check_default(check: _Check, folder: Path) -> None:
           f"hold time ran out: default continue (or stop if chosen) applied and logged; {len(refused)} broken, late "
           f"or wrong commands refused with a message; a speed planner plugs in")
 
+    # a hold put off until the new tip is measured: after decide_after lines, or at a quality alarm before that
+    from copilot.mcp.server import Session
+    got = {}
+    for name, minimum in (("later", 0.0), ("alarm", 0.99)):
+        run_session(folder / name, *demo_scene(n_lines=40, n_px=48, change_line=10), hold_s=0.1, speedup=None, decide_after=6,
+                    goal={"text": name, "min_quality": minimum})
+        server = Session(folder / name)
+        server.refresh()
+        w = server.views[0]
+        got[name] = (w.events[0].line, [r.line for r in w.commands if r.kind == "hold"], [r.args["before_line"] for r in w.commands if
+                     r.kind == "hold_planned"], [n["type"] for n in server.news if n["type"] != "scan_end"], server.planned)
+    (e, held, due, news, left), (e2, held2, due2, _, _) = got["later"], got["alarm"]
+    check("hold put off", {"waits": held == due == [e + 6], "agent told twice": news == ["tip_event", "decision_needed"],
+                           "nothing left open": left is None, "an alarm holds at once": held2 == [e2 + 1] and due2 == []},
+          f"with decide_after=6 the event at line {e} leads to a hold before line {held}; a quality alarm holds at once")
+
 
 def selfcheck() -> int:
     import anyio

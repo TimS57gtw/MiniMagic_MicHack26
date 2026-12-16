@@ -248,6 +248,9 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
             rows["noticed"].update(scan=i, line=ev.line, main="Tip change detected", alert=True,
                                    detail=f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}")
             rows["decision"].update(scan=None, line=None, main="", detail="", quote="")
+        for r in v.commands:                              # replaced below as soon as its hold has begun
+            if r.kind == "hold_planned":
+                rows["decision"].update(detail=f"Measuring the new tip, decision at line {r.args['before_line']}")
         for h in holds(v):
             hold, decision = h["hold"], h["decision"]
             if hold is not None:
