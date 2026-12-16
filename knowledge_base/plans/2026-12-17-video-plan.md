@@ -150,15 +150,18 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
   95.8, 96.2, 78 and 97 s as expected; overview `F:\\MicroHack_video\\v2_check.png`). Single frames were looked at, not the
   whole video. Version 1 is kept there as `final_h24_v1.mp4`.
 
-## Scene videos: state at 23:05 on 2026-12-16 (track B)
-- All six were written, but track B renders `h24`, `h29`, `h22` and `h21` again (the strips "same lines scanned again"
-  were missing during the hold); done about 01:00, same names, length and event times. `h25` and `g1_lopsided` are final.
-- **`video/scenes/h24.mp4` and `h21.mp4` in the repository are the old files**, and so is the scene inside
-  `final_h24.mp4` on PC Tim: a test, not a candidate. To do when track B reports: copy all six, commit by path, push, one
-  join per scene on PC Tim.
+## Scene videos: final, 2026-12-17 00:50 (track B)
+- All six are final and in the repository: `video/scenes/h24.mp4`, `h21.mp4`, `h25.mp4`, `h29.mp4`, `h22.mp4`,
+  `g1_lopsided.mp4` (commit `6853a2c`; each 1920 x 1080, 1050 frames, 35.000 s; checked with ffprobe). Four were rendered
+  again because the strips "same lines scanned again" had been missing during the hold; in the new `h24` they are visible
+  (frame looked at). Event times are unchanged.
+- Asked of PC Tim (through the supervisor, 00:55, not yet confirmed): one complete candidate video per run,
+  `F:\MicroHack_video\final_<run>.mp4`; every run other than `h24` needs its own animation render (`--query "run=<run>"`).
 - Track B's view for the users: `h24` first (tip error 1.8 nm, quality number on screen nearly throughout; image error on
   the truth page 2.9 nm recorded, 1.6 nm with the tip removed), `h25` second (2.1 nm, lopsided shape clearest, 3.0 to
   1.7 nm), `h21` weaker on screen (quality panel says "No number" after the alarm until close to the end).
+- Network version: track B tests the free-shape network from 06:30; if it passes, new run folders with `video_net35.mp4`,
+  new event times and new words of the agent.
 - Public copy: `video/scenes/` and the pictures of the real scan under `video/` are not cleared for publishing; question for
   the users: is `video/` part of the public repository at all (sent to the supervisor).
 
