@@ -496,3 +496,19 @@ let track A confirm).
 **t11 at step 30,000** (21:15): simulated separable 1 nm windows placed within 5 nm 31 % (2x) / 34 % (4x) (t7: 6 %); false finds 0-5 %.
 Correction to my own text, found while fixing (b): my report draft said the network answers "no second apex" wrongly in 1 to 4 %; it
 is the other way round (it reports a second apex where there is none in 1 to 4 %). Fixed; please check the assembled report for the same slip.
+
+## 2026-12-16 22:15 track T -> supervisor (please pass to track B): t12 passes track B's gate on 12 seeds so far; LiveSecondApex ready for it
+
+**t12 interim (PC Tim, `results/track_t/t12_demo_kind.json` on origin):** from step 5,000 on, on the gate seeds 500-511 (first four answers
+after the alarm at 200): double tip present 12/12 and shift within 5 nm 12/12 (2x view; 4x view 12/12 at step 5,000, 11/12 at 7,500);
+blunt and fresh tip wrongly present 0/12 each. Track B's gate (at most 1 of 48 wrongly present) is met so far; the full 48-seed test
+is the run's last evaluation at 06:30. Honest limits: t12 learned the demo scene's kind only (organisers' scenes: 0-4 %), and its
+training scenes come from the same generator as the gate (seeds 2000+, never 400-547). For the panel that is the intended claim:
+"trained on this kind of sample".
+**`LiveSecondApex` now takes t12 / t11 weights** (`copilot/learned/second_apex.py`, on origin): `LiveSecondApex(checkpoint, view=2)` builds
+the 2x view (last 256 lines, 2 x 2 block means, tiled; lines before the alarm included, as track B allowed) and fills `present` /
+`confidence` from the "no second apex" class. Checked: the view equals t12's training view exactly; 0.052 s per call on the CPU; repeatable;
+fast path off. The default (`view=None`) is unchanged (t7 / t9 weights).
+**Morning swap for track B (06:30):** weights = PC Tim's `HackathonNSF_ext\track_t\t12_demo_kind_<last step>.pt`; gate check in one line:
+`python -m copilot.learned.second_apex <that file> --view=2` (seeds 500-505; the full 48 seeds are in the t12 JSON). Committing that
+weights file (about 36 MB, or 18 MB stripped with `scratches/t10_strip.py`) needs the users' OK, as before.

@@ -68,16 +68,37 @@ def load(checkpoint: str | Path | None = None) -> tuple[_Net, bool]:
     return net.eval(), n_out == NX * NY + 1
 
 
+def averaged_view(trace, retrace, f: int) -> np.ndarray:
+    """(2, 128, 512) float32: the given lines (newest last) averaged over f x f blocks over the full width, rows median-free, tiled to
+    512 columns, top rows zero where fewer than 128 f lines exist. Same as scratches/t11_view1nm.view on the last 128 f lines."""
+    out = []
+    for img in (trace, retrace):
+        a = np.asarray(img, np.float64)[-CONTEXT * f:]
+        n = a.shape[1] // f * f
+        a = a[a.shape[0] % f:, :n]
+        b = a.reshape(a.shape[0] // f, f, n // f, f).mean((1, 3))
+        b = b - np.median(b, axis=1, keepdims=True)
+        b = np.tile(b, (1, -(-WIDTH // b.shape[1])))[:, :WIDTH]
+        x = np.zeros((CONTEXT, WIDTH), np.float32)
+        x[CONTEXT - len(b):] = b[-CONTEXT:]
+        out.append(x)
+    return np.stack(out)
+
+
 class LiveSecondApex:
-    def __init__(self, checkpoint: str | Path | None = None, every: int = 16, threads: int = THREADS):
+    def __init__(self, checkpoint: str | Path | None = None, every: int = 16, threads: int = THREADS, view: int | None = None):
+        """view: None = the raw 128-line window (t7, t9 weights); 2 or 4 = the averaged view of t11 / t12 (the last 128 * view lines,
+        full width, averaged over view x view pixel blocks, rows median-free, tiled to 512 columns, missing lines zero; pixel size view)."""
         torch.set_num_threads(threads)
         torch.use_deterministic_algorithms(True)
+        torch.backends.mha.set_fastpath_enabled(False)
         self.net, self.has_presence = load(checkpoint)
-        self.every = int(every)
+        self.every, self.view = int(every), (int(view) if view else None)
         self.reset()
 
     def reset(self, header=None) -> None:
-        self._trace, self._retrace = deque(maxlen=CONTEXT), deque(maxlen=CONTEXT)
+        n = CONTEXT * (self.view or 1)
+        self._trace, self._retrace = deque(maxlen=n), deque(maxlen=n)
         self._alarm = None
 
     def alarm(self, line: int) -> None:
@@ -86,13 +107,16 @@ class LiveSecondApex:
     @torch.inference_mode()
     def _answer(self, line: int, px: float) -> SecondApex:
         tr, rt = np.stack(self._trace), np.stack(self._retrace)
-        c0 = (tr.shape[1] - WIDTH) // 2
-        x = prepare(tr[:, c0:c0 + WIDTH], rt[:, c0:c0 + WIDTH], CONTEXT - 1, 0)
+        if self.view:
+            x, px = averaged_view(tr, rt, self.view), float(self.view)
+        else:
+            c0 = (tr.shape[1] - WIDTH) // 2
+            x = prepare(tr[:, c0:c0 + WIDTH], rt[:, c0:c0 + WIDTH], CONTEXT - 1, 0)
         logits, dz = self.net(torch.from_numpy(x.astype(np.float32))[None], torch.tensor([float(px)]))
         p = torch.softmax(logits[0].double(), 0)
         a = int(p[:NX * NY].argmax())
         cand = ((a % NX - NX // 2) * BIN, (a // NX - NY // 2) * BIN, max(float(dz[0]), 0.0))
-        first = line - CONTEXT + 1
+        first = line - len(self._trace) + 1
         if not self.has_presence:
             return SecondApex(line, first, None, None, candidate=cand)
         none = float(p[NX * NY])
@@ -107,15 +131,18 @@ class LiveSecondApex:
         line = int(record.line)
         if self._alarm is None or line <= self._alarm or (line - self._alarm) % self.every:
             return None
-        if len(self._trace) < CONTEXT or self._trace[-1].size < WIDTH:
+        if self.view:
+            if self._trace[-1].size < WIDTH // 2:
+                return SecondApex(line, max(line - len(self._trace) + 1, 0), None, None)
+        elif len(self._trace) < CONTEXT or self._trace[-1].size < WIDTH:
             return SecondApex(line, max(line - len(self._trace) + 1, 0), None, None)
         return self._answer(line, float(record.pixel_size_nm))
 
 
-def _self_check(checkpoint=None, seeds=range(500, 506)) -> None:
+def _self_check(checkpoint=None, seeds=range(500, 506), view=None) -> None:
     import time
     from copilot.mcp.real import double_tip, real_scene
-    live = LiveSecondApex(checkpoint)
+    live = LiveSecondApex(checkpoint, view=view)
     rows, times = {"double": [], "blunt": [], "fresh": []}, []
     for sd in seeds:
         tip = double_tip(sd)
@@ -133,7 +160,7 @@ def _self_check(checkpoint=None, seeds=range(500, 506)) -> None:
                 if a is not None:
                     times.append(time.perf_counter() - t0)
                     got.append(a)
-            assert [a.line for a in got][:4] == [216, 232, 248, 264] and all(a.first_line == a.line - 127 for a in got)
+            assert [a.line for a in got][:4] == [216, 232, 248, 264] and all(a.first_line == max(a.line - CONTEXT * (view or 1) + 1, 0) for a in got)
             first4 = got[:4]
             if kind == "double":
                 lob = tip.lobes[0]
@@ -174,4 +201,6 @@ def _self_check(checkpoint=None, seeds=range(500, 506)) -> None:
 
 if __name__ == "__main__":
     import sys
-    _self_check(sys.argv[1] if len(sys.argv) > 1 else None)
+    args = [a for a in sys.argv[1:] if not a.startswith("--view=")]
+    v = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--view=")), None)
+    _self_check(args[0] if args else None, view=v)
