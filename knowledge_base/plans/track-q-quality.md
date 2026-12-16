@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T14:45:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
+Newest first. Updated: 2026-12-16T14:48:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
@@ -67,8 +67,14 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
   needs new seeds.
 - Rerun: `conda run -n microhack python results/track_q/tune_report.py 901 8 results/track_q` (PowerShell; Git Bash does not find `conda` on PC Nick) and
   `results/track_q/tune_cost.py 901 8`.
-- **Waits for the users' approval** in `results/track_q/writeup_1_12_draft.md`, long form: the paragraph "The score can choose the scan settings" with
-  its limits, and the paragraph "A criterion for tip degradation". The approved short form is unchanged.
+- **Approved by the users** (14:45, through `Hack_Supervisor`): the paragraph on tip degradation; the reward claim in the wording "The score works as a
+  reward: the loop finds settings 1.4 to 2.8 times faster at equal error (simulation). A simpler reward does as well from good start settings; from a
+  bad start on silicon only the score avoids accepting a worse image." Say this and no more.
+- The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Waits for the users: the short form as
+  a whole.** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
+
+- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Proposed next, waits for the users: contact loss
+  recognised from recorded signals instead of the simulator's flag. Not started.
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -84,7 +90,7 @@ model name the default alarm is used): `conda run -n microhack python results/tr
   (users, postponed). The video only promotes the solution; weak points go into the outlook (users).
 - Optimisation loop with the score as reward: done, point 0. Evidence for the choice of reward in "Score as a reward" below.
 
-**2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
+**2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (about 330 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
 (Diana and Clara / Albert and Bob) and no ranking, half a page in the 2-page report.
 
@@ -278,6 +284,19 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 - Noise and lag are shown separately since 2026-12-15 (`noise_grade`, `lag_grade` in `quality_score`; `within` is
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
+
+### One page for a single `.nhf` file (2026-12-16, asked for by the supervisor)
+`conda run -n microhack python -I copilot/quality/report_page.py scan.nhf [page.png]`, 2 to 3 s; example `results/track_q/report_page_example.png`
+(Clara_B_3). Shows the image, both grades, the smallest repeatable detail, the check for smoothing and one sentence on what limits the scan. Needs no
+other file: the error factor is fitted from the scan itself, where the report card takes the median of a run.
+- **Shift against the report card, 40 files:** lag grade median 0.0025, 95 % below 0.007, largest +0.014 (Diana_C_7, 0.713). Noise grade at most 0.002. Detail
+  equal, smoothing check equal, lag is named as the limit in all 40. The two tiers stay apart: Diana and Clara 0.681 to 0.713, Albert and Bob 0.600 to 0.648.
+- Smoothing check on single files: 40 of 40 recognised after 1 px smoothing in both directions, none as recorded.
+- **Failed first:** smoothing spoils the fit of the error factor; the fallback to heights alone then skipped the smoothing check, so a smoothed scan
+  got a normal page. The check does not depend on the factor and now runs before the fit.
+- Not plausible fits (factor outside 0.2 to 2, residual above 0.3; limits set by hand, the files lie at 0.50 to 0.82 and up to 0.10) fall back to the heights
+  and the page says so. **Tested on this data set and on simulated scans only;** other modes, pixel and image sizes are untested on real files.
+- Self-check without data: `--check`; with the 40 files: `--check <folder>`.
 
 ### Optimisation loop: final report (2026-12-16, simulation, unused seeds 901-908)
 `results/track_q/tune_report.txt`, `.csv`, `.png`; 8 surfaces per sample type, medians. Goal: the fastest scan whose error is not above that of the

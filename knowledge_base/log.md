@@ -272,3 +272,6 @@ Changed: [track Q](plans/track-q-quality.md), [session](sessions/2026-12-16-1418
 
 ## [2026-12-16T14:45:00+01:00] update | Track Q: final report of the optimisation loop on unused seeds, text and limits drafted (PC Nick)
 Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md). Evidence: `results/track_q/tune_report.txt`, `results/track_q/tune_cost.py`.
+
+## [2026-12-16T14:48:00+01:00] update | Track Q: one command makes a quality page from a single .nhf file (PC Nick)
+Changed: [track Q](plans/track-q-quality.md). Code: `copilot/quality/report_page.py`; example: `results/track_q/report_page_example.png`.
