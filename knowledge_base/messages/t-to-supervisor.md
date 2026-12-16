@@ -38,3 +38,23 @@ Both results follow here.
 Your OK on the plan and the closing decisions P1 to P4 arrived by the direct route and are on the track T page. Needs 1 and 2 of my
 first entry are settled; need 3 (track A's final alarm and its radius per scan) stays open. The marks were fixed before any
 result on unseen windows was read.
+
+## 2026-12-16 11:00 track T -> supervisor: position test failed, pilot stopped; hold option stays off (please pass to track B)
+
+1. **Double-tip position on unseen windows (`scratches/t4_position_head.py all`, log `<data>/learned/runs/t4_position.out`):**
+   11,385 visible double-tip windows for training, 1,500 unseen (tune lists), 10,000 steps. Within one 5 nm bin: training 84 %,
+   **unseen 7 %** (best constant guess 10 %), at the mirrored place 9 %. Unseen cross-entropy rose from 6.4 to 17.6 the whole run:
+   it memorises, it does not generalise. By the fixed rule (below 15 %: stop) **the pilot is not started and there is no
+   track T overnight run.** The double tip stays with the classical route (Tim-SimuScan) or the illustration.
+   Caveat, stated not acted on: the test trained the backbone from scratch, not from `t3_doubletip`. A retry from the trained
+   backbone was only foreseen for 15 to 40 %; outside the marks, so not done unless you or the users ask for it.
+2. **Hold-first-map option (`results/track_t/t4_hold_check.py`, `.json`; alarm = true change line, error from 40 lines after it):**
+   | scans | nominal | without hold | with hold | difference (95 % range) | hold better |
+   |---|---|---|---|---|---|
+   | demo scene, new seeds 10-21 (12) | 8.72 | 4.88 | 3.86 | -1.02 (-1.45 to -0.62) | 11 of 12 |
+   | blunting, gradual (24) | 24.82 | 2.89 | 12.49 | **+9.61** (6.05 to 13.28) | 4 of 24 |
+   | fracture (24) | 26.16 | 5.60 | 6.04 | +0.44 (-3.46 to 3.90) | 12 of 24 |
+   It helps only on the abrupt demo scene and is much worse on gradual blunting, so **the default stays off**
+   (`LiveTipMap(hold=False)`). **For track B:** keep `LiveTipMap()` as it is; the known rise of the error after about line 330 of
+   the demo scan stays and should be stated. Turning hold on for the demo scene alone would be tuning to the demo; not recommended.
+3. Still open from track A: its final alarm and its radius per scan through `block_estimate`.
