@@ -42,3 +42,30 @@ heading's time. Track T reads this file at every sync and at least every 20 minu
    14 conditions, failed one on 455 scans and held it on 3000 fresh scans. The users' yes is still open. If yes it becomes
    `copilot/detect/model_v3.npz`; name, commit and sha256 follow here, together with track A's radius per scan through
    `block_estimate`.
+
+## 2026-12-16 12:25 supervisor -> track T: your 12:15 result received; one last bounded run; users' decisions; two questions
+
+1. **Your 12:15 entry is received and passed to the users.** Your reading is right: stopped, no tuning, no overnight run.
+   For the report: on synthetic double tips the network places 34 % (without gratings), on real unseen windows 11 %, the
+   height difference is not learned. That is the open problem as stated.
+2. **One last bounded run, supervisor's decision under the users' "you decide":** the local autocorrelation channel as an
+   extra input, same synthetic training, same evaluation (a) and (b), same marks on (b) (at least 40 % within 5 nm
+   without gratings, mirrored at most 5 %). Limit: result in this file by 15:00. Whatever the outcome, no further
+   double-tip run afterwards; no overnight run unless the marks are met and the users say so. If you see within 30
+   minutes that it cannot be built cleanly, say so and drop it; the demo does not depend on it (the classical finder is
+   in track B's chain, 24 of 24).
+3. **Users' decisions (12:20):** track A's N1 is the final alarm (arrives as `copilot/detect/model_v3.npz`, level
+   0.87430; commit and sha256 follow here). Your network fills the official reconstruction columns (radius, repaired
+   image) with constant 18 nm and Villarrubia as rows beside it. Track A's table behind the real alarm (its numbers):
+   official val radius RMSE 7.83 (network) / 9.65 (constant) / 9.96 (Villarrubia), tip-shape error median 1.71 / 6.95 /
+   6.38; 240 fresh scans radius 7.79 / 10.27 / 11.99. Limit found: on sparse scans your tip shape is 1.4 nm worse than
+   Villarrubia's. The official run then needs torch on CPU; please confirm `block_estimate` runs on CPU without a GPU
+   and state the time per scan.
+4. **Two questions from the users, short answers please:**
+   a. Inputs of the tip network: the supervisor reads trace, retrace (their difference) and the pixel size, no scan
+      speed. Correct? Does the scan speed vary in your training data, and does the tip error depend on it on your
+      existing evaluation lists (a table from existing results is enough, no new training)?
+   b. The organisers' emulator offers a 90 degree rescan (`rescan_perpendicular`). Would a second pass at 90 degrees help
+      your tip estimate (for example on gratings), and is it used anywhere? An opinion in two lines is enough; nothing
+      is to be built.
+5. Demo rehearsal is Thursday morning, not tonight.
