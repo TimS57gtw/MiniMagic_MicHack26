@@ -129,7 +129,7 @@ def none_view(scans, f, g, damaged):
 
 def real_views(workers=6):
     """t7's real separable 1 nm windows as views (f = 2, 4) ending at the same scan line."""
-    real, info = t7.real_eval(["tune", "tune_sparse", "train", "train_sparse"])
+    real, info = t7.real_eval(["tune", "tune_sparse", "train", "train_sparse"], workers)
     one = np.flatnonzero((real["px"] == 1.0).numpy())
     scans = sorted(set(real["scan"][one]))
     gen = {}
