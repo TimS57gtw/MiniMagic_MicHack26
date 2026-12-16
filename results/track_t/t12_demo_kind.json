@@ -1,0 +1,204 @@
+{
+ "history": [
+  {
+   "step": 0,
+   "s": 551,
+   "gate, view 2x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 0
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": null
+    }
+   },
+   "gate, view 4x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 0
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": null
+    }
+   },
+   "real 1 nm separable (organisers' scenes), view 2x": {
+    "n": 559,
+    "found": 0.9803220035778175,
+    "found_within_5nm": 0.012522361359570662,
+    "mirrored": 0.026833631484794274
+   },
+   "real 1 nm separable (organisers' scenes), view 4x": {
+    "n": 559,
+    "found": 0.9713774597495528,
+    "found_within_5nm": 0.03577817531305903,
+    "mirrored": 0.012522361359570662
+   }
+  },
+  {
+   "step": 2500,
+   "s": 950,
+   "gate, view 2x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 8
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    }
+   },
+   "gate, view 4x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 10
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    }
+   },
+   "real 1 nm separable (organisers' scenes), view 2x": {
+    "n": 559,
+    "found": 0.5348837209302325,
+    "found_within_5nm": 0.0035778175313059034,
+    "mirrored": 0.0017889087656529517
+   },
+   "real 1 nm separable (organisers' scenes), view 4x": {
+    "n": 559,
+    "found": 0.7334525939177102,
+    "found_within_5nm": 0.03398926654740608,
+    "mirrored": 0.008944543828264758
+   }
+  },
+  {
+   "step": 5000,
+   "s": 1355,
+   "gate, view 2x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 12
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    }
+   },
+   "gate, view 4x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 12
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    }
+   },
+   "real 1 nm separable (organisers' scenes), view 2x": {
+    "n": 559,
+    "found": 0.3363148479427549,
+    "found_within_5nm": 0.0,
+    "mirrored": 0.0017889087656529517
+   },
+   "real 1 nm separable (organisers' scenes), view 4x": {
+    "n": 559,
+    "found": 0.6547406082289803,
+    "found_within_5nm": 0.017889087656529516,
+    "mirrored": 0.023255813953488372
+   }
+  },
+  {
+   "step": 7500,
+   "s": 1728,
+   "gate, view 2x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 12
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    }
+   },
+   "gate, view 4x": {
+    "double": {
+     "scans": 12,
+     "present": 12,
+     "shift_within_5nm": 11
+    },
+    "blunt": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    },
+    "fresh": {
+     "scans": 12,
+     "present": 0,
+     "shift_within_5nm": null
+    }
+   },
+   "real 1 nm separable (organisers' scenes), view 2x": {
+    "n": 559,
+    "found": 0.6046511627906976,
+    "found_within_5nm": 0.01073345259391771,
+    "mirrored": 0.007155635062611807
+   },
+   "real 1 nm separable (organisers' scenes), view 4x": {
+    "n": 559,
+    "found": 0.7370304114490162,
+    "found_within_5nm": 0.014311270125223614,
+    "mirrored": 0.014311270125223614
+   }
+  }
+ ]
+}
