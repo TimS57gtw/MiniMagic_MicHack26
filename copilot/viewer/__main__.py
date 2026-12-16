@@ -1,4 +1,15 @@
-"""Command line of the log viewer. From the repo root:
+"""Command line of the viewer. From the repo root, for a whole session (folder with scan_000.jsonl, ...):
+
+    conda run -n microhack python -m copilot.viewer --session FOLDER                     play it in a window
+    conda run -n microhack python -m copilot.viewer --session FOLDER --out session.mp4   video, 1920 x 1080 (needs ffmpeg;
+                                        without it PNG frames, a GIF and the ffmpeg command). Also .gif, .png, or a folder
+    conda run -n microhack python -m copilot.viewer --session FOLDER --stills FOLDER2    five PNG files for slides
+    conda run -n microhack python -m copilot.viewer --session FOLDER --follow            live, beside a running scan
+Add `--agent agent.jsonl` (Claude Code transcript) to show the agent's own words, marked as such. Speed: `--speedup`
+(instrument seconds per video second, default 8), `--slow` (factor before a tip event, default 4), `--pause` (seconds
+shown before and with a decision, default 4 8: the log does not hold the real length).
+
+For a single log (version 1):
 
     conda run -n microhack python -m copilot.viewer scan.jsonl                 replay in a window
     conda run -n microhack python -m copilot.viewer scan.jsonl --out scan.png  final frame as an image
@@ -225,6 +236,17 @@ def selfcheck() -> int:
     report("f", ok, f"follow() on a 40-line demo scan written in real time (25x faster, {dt_follow:.1f} s) by "
                     f"another thread stops at the end record with the same state as the finished file")
 
+    # (g) to (n) session view ------------------------------------------------------------------------------------
+    from copilot.viewer.check_session import check_session
+
+    try:
+        check_session(tmp / "session", report)
+    except Exception as err:
+        import traceback
+
+        traceback.print_exc()
+        report("session", False, f"broke off: {err!r}")
+
     print(f"log: {log_path}")
     print(f"gif: {out_gif}")
     for png in pngs:
@@ -238,23 +260,80 @@ def selfcheck() -> int:
     return 0
 
 
+def _session(parser, args) -> int:
+    if args.log or args.demo:
+        parser.error("give a session folder, a log file or --demo, only one of them")
+    if args.follow and (args.out or args.stills):
+        parser.error("--follow opens a window; leave it out to write files")
+    if args.out and Path(args.out).suffix.lower() not in (".mp4", ".gif", ".png", ""):
+        parser.error("--out must end in .mp4, .gif or .png, or name a folder")
+    if args.agent and not args.follow and not Path(args.agent).is_file():
+        parser.error(f"no such transcript: {args.agent}")
+    if args.out or args.stills:
+        import matplotlib
+
+        matplotlib.use("Agg", force=True)
+    from copilot.viewer.session import read_agent_words
+    from copilot.viewer.session_play import export, follow_session, play, stills
+
+    if args.follow:
+        _, times = follow_session(args.session, agent=args.agent, interval_s=min(args.interval, 0.1))
+        print(f"{times['redraws']} redraws, median {times['median_ms']:.0f} ms, longest {times['max_ms']:.0f} ms")
+        return 0
+    words = read_agent_words(args.agent) if args.agent else None
+    timing = {"speedup": 8.0 if args.speedup is None else args.speedup, "slow": args.slow, "paused_s": args.pause[0],
+              "decided_s": args.pause[1]}
+    try:
+        if args.stills:
+            for path in stills(args.session, args.stills, words=words, **timing):
+                print(f"wrote {path}")
+        if args.out:
+            got = export(args.session, args.out, words=words, fps=args.fps or 30.0, **timing,
+                         say=lambda text: print(text, flush=True))
+            print(f"wrote {got['path']}: {got['frames']} frames, {got['seconds']:.1f} s, {got['ms_per_frame']:.0f} ms per "
+                  f"frame to draw")
+        if not args.out and not args.stills:
+            play(args.session, words=words, fps=args.fps or 15.0, **timing)
+    except (ValueError, FileExistsError, RuntimeError) as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m copilot.viewer", description="Scan co-pilot log viewer.")
-    parser.add_argument("log", nargs="?", help="scan log (JSON Lines, see copilot.contracts)")
-    parser.add_argument("--out", help="write this file instead of opening a window: .png (final frame) or .gif")
+    parser = argparse.ArgumentParser(prog="python -m copilot.viewer", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("log", nargs="?", help="scan log (JSON Lines, see copilot.contracts), or a session folder")
+    parser.add_argument("--session", metavar="FOLDER", help="session folder; with --follow it may not exist yet")
+    parser.add_argument("--agent", metavar="FILE", help="session: transcript of the agent, to show its own words")
+    parser.add_argument("--stills", metavar="FOLDER", help="session: write five PNG files 1920 x 1080 here")
+    parser.add_argument("--slow", type=float, default=4.0, help="session: the 24 lines up to a tip event run this much "
+                        "slower (default 4, 1 = off)")
+    parser.add_argument("--pause", type=float, nargs=2, default=(4.0, 8.0), metavar=("BEFORE", "WITH"),
+                        help="session: seconds a pause is shown before and with the decision (default 4 8)")
+    parser.add_argument("--out", help="write this file instead of opening a window: .png (final frame) or .gif; session also .mp4 or a folder")
     parser.add_argument("--follow", action="store_true", help="follow a log that is still being written")
     parser.add_argument("--demo", action="store_true", help="write a demo log to a temp file and show that")
     parser.add_argument("--selfcheck", action="store_true", help="headless self-check")
     parser.add_argument("--every", type=int, default=8, help="replay: lines per frame (default 8)")
-    parser.add_argument("--fps", type=float, default=10.0, help="replay: frames per second (default 10)")
+    parser.add_argument("--fps", type=float, help="frames per second (default 10, session 30)")
     parser.add_argument("--interval", type=float, default=0.5, help="follow: seconds between polls (default 0.5)")
-    parser.add_argument("--speedup", type=float, default=4.0,
-                        help="--demo --follow: the demo scan runs this much faster than its 2 lines/s (default 4)")
+    parser.add_argument("--speedup", type=float,
+                        help="session: times faster than the instrument (default 8); --demo --follow: times faster than "
+                             "its 2 lines/s (default 4)")
     parser.add_argument("--seed", type=int, default=0, help="--demo: seed of the demo scan")
     args = parser.parse_args(argv)
 
     if args.selfcheck:
         return selfcheck()
+    if args.log and Path(args.log).is_dir() and not args.session:
+        args.session, args.log = args.log, None
+    if args.session:
+        return _session(parser, args)
+    if args.agent or args.stills:
+        parser.error("--agent and --stills need a session folder")
+    args.fps = 10.0 if args.fps is None else args.fps
+    args.speedup = 4.0 if args.speedup is None else args.speedup
     if args.demo == bool(args.log):
         parser.error("give a log file or --demo (not both)")
     if args.follow and args.out:

@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: P0.1, P0.2, B1 and B2 (first version) and B1w done; M1 and C1 done. Updated: 2026-12-15 (written by the planning session on PC Nick as
+Status: all packages done except B4; tonight's repeat run is prepared. Updated: 2026-12-15 23:15 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -43,7 +43,7 @@ Done checks and times are in the milestone plan.
   from the previous line's error signal with a fixed line time; their rule and the best constant speed are the
   baselines.
 - The control goal comes from track Q's metric plus the feedback error signal, not from trace/retrace agreement.
-- MCP: log file plus command file, four tools; `mcp` and `anthropic` are not in the env yet; pin `mcp<2`.
+- MCP: log file plus command file, four tools; `mcp` is pinned to 1.30.0 in `environment.yml`.
 - WaveMode-like option (package B1w, accepted by the user 2026-12-15): the Nanosurf data was recorded in WaveMode,
   `afm_sim` models a contact-mode loop. Plan: an optional mode in which the feedback updates once per cycle (10 kHz
   in the data) on the peak deflection of that cycle; the default mode stays unchanged and bit-identical. Tune it so
@@ -78,10 +78,35 @@ Done checks and times are in the milestone plan.
 - `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
 
 ## State
-Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
+Updated 2026-12-15 23:15 (session Nick-B-Sim, PC Nick; successor: Nick-B-Sim_Continue).
+
+### Handoff: what to do next
+1. **Tonight, when Hack_Supervisor sends track A's winner** (model, alarm level, sha256; expected 01:00-03:30). Nothing to
+   do if the verdict is "keep the stored one". On PC Nick, from the repo root, PowerShell:
+   - Check that no heavy job runs: no `false_alarms` process; track Q's `copilot.quality.repeat_bench` ended or agreed
+     with Nick-Q-Quality (two sessions may carry that name: take the one on this machine).
+   - `git fetch origin tag night-model-v2`, then `git checkout night-model-v2 -- copilot/detect/model_v2.npz`.
+   - `Get-FileHash copilot/detect/model_v2.npz -Algorithm SHA256` must equal the sha256 received. If not: stop, report.
+   - `conda run -n microhack python -m copilot.control.false_alarms_repeat --model copilot/detect/model_v2.npz --tau <alarm level> --out <external data folder>/c1b_retrained --detach`
+     (needs `AUBURN_ROOT`; own process, 1000 scans, 8 workers, limit 4 h, about 1 h 45 min). It prints "running".
+   - Do not commit `model_v2.npz`: the checkout stages it, so run `git restore --staged copilot/detect/model_v2.npz`. It
+     arrives with the normal sync in the morning. A model from the second retraining needs new detector code: day job.
+   - The same command continues a stopped run. Progress `run.log`, errors `stderr.txt`, result `table.txt` in that folder.
+2. **Frozen on PC Nick while a run is active** (a restart would recompute everything): `copilot/control/speed.py`,
+   `copilot/control/false_alarms.py`, `copilot/sim/afm_sim.py`, `copilot/sim/world.py`, `copilot/detect/tip_event.py`,
+   `copilot/detect/estimator.py`, `copilot/detect/model_v1.npz`, `copilot/features/lines.py`. Track Q's job also needs
+   `copilot/sim/`, `copilot/samples/` and `copilot/contracts.py` unchanged.
+3. **Judge the repeat** against `results/track_b/c1b_false_alarms_stored_model.txt` (same scans). Rule agreed by the users:
+   false alarms on our simulator clearly lower (now 26 %, target under 10 %), no more misses than the stored model
+   beyond chance, delay not worse. Report to Hack_Supervisor.
+4. **Wednesday** (order from the users: tip alarm, quality score, numbers with ranges and figures, demo recording in the
+   evening): the mid-line tip break, lowest priority: an optional second contact row for the backward pass in
+   `afm_sim.scan_line`, passed through `SimWorld` and `sample_world`, default bit-identical. B4 is the first thing cut.
+
+### Done
 - P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both
   print "all checks passed", `afm_sim` including the Auburn part), end-to-end test passes; `render_tip` as float32
-  is bit-identical to Auburn `tip_kernel` on 74 sampled tip states. Not run on PC Tim yet.
+  is bit-identical to Auburn `tip_kernel` on 74 sampled tip states.
 - B1 done, self-checks rerun by the track session: `python -m copilot.samples.silicon` and
   `python -m copilot.samples.microstructure` (through `conda run -n microhack`, as everywhere).
   - `silicon_surface(shape, pixel_size_nm, seed, sq_nm=0.2, corr_nm=7.0)`, `silicon_scan(seed)` with presets
@@ -148,16 +173,37 @@ Updated 2026-12-15 about 19:00 (session Nick-B-Sim, PC Nick).
   24 of 24, alarm from the tip grade in 19 of 24, no false event. This replaces the numbers of the bullet above.
   Random damage on the same surfaces (24 scans each): fracture 10-30 nm, grade in 9; debris, grade wrongly given at some
   point in 2; **double tip: event in only 1 of 24**, so double tips go unnoticed in this scene.
-- C1b done, C1's done-check complete: `copilot/control/false_alarms.py` (self-check rerun by the track session; table
-  from a subagent's run, 96 clean and 96 damaged scans, alarm level 0.886). False alarms on clean scans: official output
-  2, our loop at constant speed 28, planner with fixed line time 36, planner in target mode (about 5x faster) 28; with the
-  official confounders added 13, 11, 15.
-  - Speed control: no clear increase (36 against 28: p 0.08). In target mode fewer events were found (+1 / -9, p 0.02, one
-    of many comparisons). Do not freeze the plan from early on: it raised the false alarms (49 of 96).
-  - The larger finding: track A's detector does not transfer to our loop as it is. Lower noise is part of it, 5 nm/px
-    most of the rest. Official numbers are unaffected. Track A informed.
-- Night run on PC Nick, started 2026-12-15 evening as a detached process: `python -m copilot.control.false_alarms --out
-  <external data folder>/c1b_night --scans 1000 --workers 8 --budget-hours 4` (`AUBURN_ROOT` set), about 2 h. It settles
-  whether the planner with fixed line time really adds false alarms (interval about +-3.5 %). Read `table.txt` and
-  `run.log` there; the same command continues after a stop. Until it has ended, do not change on PC Nick the files named
-  in `signature()` of `false_alarms.py`, else a restart recomputes everything.
+- C1b done, C1's done-check complete: `copilot/control/false_alarms.py`, stored model, alarm level 0.886. Night run of
+  1000 scans (500 clean, 500 damaged) finished 2026-12-15 23:12; table: `results/track_b/c1b_false_alarms_stored_model.txt`.
+  Evaluated again by the track session from the raw rows; the first 192 scans repeat the earlier run exactly.
+
+  | Arm | False alarms on 500 clean scans [95 %] | Missed / premature of 500 damaged | Median delay |
+  |---|---|---|---|
+  | official output | 29 = 5.8 % [4.1, 8.2] | 61 / 8 | 21 |
+  | our loop, constant speed | 130 = 26.0 % [22.3, 30.0] | 65 / 44 | 31 |
+  | planner, fixed line time | 171 = 34.2 % [30.2, 38.5] | 46 / 60 | 29 |
+  | planner, target mode (about 5x faster) | 139 = 27.8 % [24.1, 31.9] | 82 / 52 | 28 |
+
+  - **The planner with fixed line time adds false alarms**: +8.2 points [+4.7, +11.6] against constant speed; the 404 clean
+    scans not in the first run alone give +8.2 [+4.3, +12.0]; with the official confounders added +5.6 [+2.5, +8.7].
+    This replaces the earlier "no clear increase" from 96 scans.
+  - Target mode: no increase shown, +1.8 [-1.1, +4.7], but fewer events found in time (10 gained, 35 lost); with the
+    confounders that loss is not there (16 gained, 15 lost).
+  - The larger finding stands: the stored detector alarms far more often on our loop than on the official output. Lower
+    noise is part of it (with confounders 11.0 %), 5 nm/px most of the rest. Official numbers are unaffected.
+  - Do not freeze the plan from early on: it raised the false alarms (49 of 96, subagent's run).
+  - `false_alarms_repeat.py`: the same test with another model; self-check passed, a 2-scan detached run worked. Seeds
+    7,000,000-7,099,999 and `damage_kinds.py` 400-423 must stay out of training and tuning.
+- V1 done: `python -m copilot.viewer --session <folder> [--agent agent.jsonl] [--out x.mp4] [--stills <folder>] [--follow]`
+  plays a whole session (tip exchange, hold, decision, before/after). Videos and stills of the Claude Code runs:
+  PC Nick, external data folder, `viewer_v1`: use `high_quality_2.mp4` and `overview_3.mp4` (`overview_2` shows a fixed
+  fault). To record again: `mcp_agent_runs/agent_run.ps1 -Tag <new name> -Goal "My goal: ..."`, then the viewer command. Stills looked at by the track session. Every screen says "simulated";
+  tip and quality are marked as estimates. The live window was tested offscreen only.
+- Demo fix after looking at the video: repeating the last speed profile after a tip event smeared edges that had moved
+  (height error 0.37-0.72 nm on those lines). The demo now holds a constant speed there (0.26-0.29 nm; 3 seeds).
+- Open for track B: B4 (biomolecule, many small molecules).
+- Demo: when the tip grade is withheld after damage there is no overall quality number (before, it jumped to 0.93 with a
+  broken tip). Current numbers: alarm from the tip grade in 17 of 24 (seeds 300-323); other damage, 24 scans each (400-423):
+  fracture grade in 10, debris wrongly graded in 1, double tip noticed in 1.
+- The tip grade after real damage is often too good (track Q); `get_status` says so. On the demo seed it is not (0.39
+  shown, 0.42 with the true tip).

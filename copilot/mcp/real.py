@@ -2,8 +2,8 @@
 
     tip and events    track A's `TipTracker` (official mode; a new one for every scan)
     quality           track Q's `quality_score` on the lines since the last tip event, with the tracker's tip
-    speed             track B's `SpeedPlanner` at the scan's line rate (time moved from flat ground to edges), frozen
-                      from a tip event until the new tip is estimated
+    speed             track B's `SpeedPlanner` at the scan's line rate (time moved from flat ground to edges),
+                      constant speed from a tip event until the new tip is estimated
 
 Nothing here reads the simulated truth. The runner hands these parts `blind_header` and `blind_record` only.
 Two things are taken as known, as an operator knows them: the probe as delivered (header.nominal_tip) and the
@@ -19,8 +19,8 @@ Quality (rules of the track Q page and of `copilot.quality.segments`)
   confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
   the tracker's round tip cannot describe. The kind of the first event is read again from the tracker's class
   probabilities, averaged from MIN_LINES / 2 lines after it on (track A: much more often right than at the alarm
-  line); later events keep the kind they were raised with. `combined` then rests on the error within the lines alone and does NOT
-  show the tip damage; a warning in the log says so.
+  line); later events keep the kind they were raised with. After an event without a tip grade there is no `combined`:
+  a number that leaves out the damaged tip would mislead. The alarm then looks at the error within the lines alone.
 
 The scene (`real_scene`): spikes and pillars 8 to 14 nm high at 1 nm/px, one per 64 nm cell, so that every stretch of
 the scan holds something sharper than the tip; at line 200 (the tracker is silent before line 103) the radius goes
@@ -123,6 +123,7 @@ class SegmentQuality:
     def _start(self, line: int, kind: str | None) -> None:
         self.first, self.kind = line, kind
         self._probs = np.zeros(len(c.CLASSES) - 1)
+        self._odd: bool | None = None
         self.rows: list[tuple] = []
         self.score: dict | None = None
         self.scored_tip = None
@@ -156,7 +157,7 @@ class SegmentQuality:
         worst = min(parts, key=parts.get) if ok else "invalid"
         return {"state": "scored" if ok else "no number: raw-data check failed" if q["raw_ok"] is False
                 else "no number: the error within the lines cannot be estimated",
-                "combined": parts[worst] if ok else None, "limited_by": worst, "within": parts["within"],
+                "combined": parts[worst] if ok and not (self.kind and grade is None) else None, "limited_by": worst, "within": parts["within"],
                 "tip": _num(grade), "tip_state": tip_state, "first_line": self.first, "n_lines": len(self.rows),
                 "scored_at": line, **{k: _num(q[k]) for k in ("within_error_nm", "noise_nm", "tracking_nm", "lag_px",
                                                               "raw_ratio", "noise_grade", "lag_grade")}}
@@ -173,7 +174,9 @@ class SegmentQuality:
             self._probs = self._probs + np.asarray(tr.class_probs[1:])
             if rec.line - self.first >= MIN_LINES - 1:
                 p = dict(zip(c.CLASSES[1:], self._probs))
-                odd = sum(p[k] for k in _NO_ROUND_TIP) > 0.5 * sum(p.values())
+                # an answer once given stays unless the other one gets clearly more likely
+                share = sum(p[k] for k in _NO_ROUND_TIP) / sum(p.values())
+                odd = self._odd = share > (0.5 if self._odd is None else 0.4 if self._odd else 0.6)
                 self.kind = max((k for k in p if (k in _NO_ROUND_TIP) == odd), key=p.get)
         valid = tr.stripe_state != "invalid" and rec.error_trace is not None and rec.error_retrace is not None
         if valid:
@@ -187,7 +190,7 @@ class SegmentQuality:
                            "tip_state": "not assessed yet", "first_line": self.first, "n_lines": n}
         self._tell(rec.line, s)
         return c.QualityRecord(line=rec.line, general=s["within"], tip=s["tip"], goal=min_quality,
-                               alarm=s["combined"] is not None and s["combined"] < min_quality,
+                               alarm=any(x is not None and x < min_quality for x in (s["combined"], s["within"])),
                                parts={k: v for k, v in s.items() if k not in ("within", "tip")})
 
     def _tell(self, line: int, s: dict) -> None:
@@ -199,7 +202,7 @@ class SegmentQuality:
         if s["state"] != "scored":
             text, level = f"quality: {s['state']}", "info" if self.score is None else "warning"
         elif s["tip"] is None:
-            text, level = (f"quality {s['combined']:.2f} from the error within the lines alone; tip grade "
+            text, level = (f"quality {s['within']:.2f} from the error within the lines alone; tip grade "
                            f"{s['tip_state']}", "warning" if self.kind else "info")
         else:
             text, level = (f"quality {s['combined']:.2f}, limited by {s['limited_by']} (within the lines "
@@ -211,10 +214,11 @@ class SegmentQuality:
 # speed
 # ----------------------------------------------------------------------------------------------------------
 class EventPlanner:
-    """`SpeedPlanner` that repeats one speed profile from a tip event until the tracker has the new tip. Fixed time
+    """`SpeedPlanner` with constant speed from a tip event until the tracker has the new tip: repeating the last
+    profile instead runs fast over every edge that has moved since, which smears them. Fixed time
     per line: with the line rate left to the planner (target error) the tracker marks many lines after a tip event
     as invalid, see README.md."""
-    name = ("real: track B SpeedPlanner, fixed time per line, frozen from a tip event until the new tip is estimated")
+    name = ("real: track B SpeedPlanner, fixed time per line, constant speed from a tip event until the new tip is estimated")
 
     def reset(self, header: c.ScanHeader) -> None:
         from copilot.control.speed import SpeedPlanner
@@ -229,8 +233,9 @@ class EventPlanner:
     def observe(self, tr: c.TrackerRecord) -> None:
         if tr.events and not self.frozen:
             self.frozen = True
+            self.planner.dwell = np.full_like(self.planner.dwell, self.planner.dwell.mean())
             self.planner.freeze()
-            self._out.append(c.Message("speed profile frozen until the new tip is estimated", line=tr.line, source="speed"))
+            self._out.append(c.Message("constant speed until the new tip is estimated", line=tr.line, source="speed"))
         elif self.frozen and not tr.events and tr.tip is not None:
             self.frozen = False
             self.planner.resume()
