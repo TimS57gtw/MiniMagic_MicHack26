@@ -87,6 +87,22 @@ Done checks and times are in the milestone plan.
   - Cost of dropping the line number (smaller trees, `d11_ablation.py`): delay cost 236.8 without, 239.5 with: none; slightly more
     misses. The warm-up costs 0.2 lines.
   - Official val at 0.87430 (check): missed / premature 5 / 4 (model_v2 at 0.88835: 6 / 1), clean alarms 2 of 10, F1 0.696.
+- **Tip estimates behind the real alarm (2026-12-16 12:09): track T's network is the best of the three**
+  (`results/track_a/d16_tip_table.py`, `d2/d16_model_v3.md`, `d16_model_v2.md`; brackets 95 % from resampling scans). With N1 at 0.87430:
+
+  | Scans | Method after the alarm | radius RMSE cl. 1-2, mean / median | surface RMSE, mean / median | tip-shape error, median |
+  |---|---|---|---|---|
+  | official val (20 / 34 scans) | constant 18 nm | 9.65 [7.4, 12.0] / 8.08 | 3.18 / 1.43 | 6.95 |
+  | | Villarrubia | 9.96 [7.2, 13.0] / 7.79 | 3.48 / 1.80 | 6.38 |
+  | | **network** | **7.83 [5.2, 10.6] / 5.32** | **2.67 / 1.38** | **1.71** |
+  | 240 fresh organisers' scans (102 / 240) | constant 18 nm | 10.27 [9.1, 11.4] / 8.40 | 2.34 / 1.22 | 7.32 |
+  | | Villarrubia | 11.99 [10.6, 13.4] / 10.76 | 2.46 / 1.45 | 4.27 |
+  | | **network** | **7.79 [6.7, 9.0] / 5.77** | **2.07 / 1.12** | **3.44** |
+
+  Surface without any correction: 4.40 / 2.48 on val, 3.28 / 2.05 on the fresh scans. Radius, network minus constant on the same
+  scans: fresh -2.48 [-3.22, -1.76], val -1.81 [-4.06, +0.42] (20 scans, not settled there). Limits: on sparse scans the network's tip
+  shape is worse than Villarrubia's (+1.4 nm [0.2, 2.6]); on double tips the surface gains little over Villarrubia. The table counts
+  scans without an alarm with a 2 nm tip. With model_v2 the order is the same (network 7.48 / 4.32 on val, 8.39 / 6.07 fresh).
 - **Sparse retraining, verdict 11:09: S3 met its rule, gain small** (`d7_sparse.py`, `d2/sparse/verdict.md`; level 0.89756): sparse missed
   55.4 -> 53.5 % (p 0.009), dense unchanged. It came with 1200 trees; the 12,000 extra sparse scans at 600 trees gave nothing.
   Not used: 46 of 72 on the demo scene. **Limit to state: about half of the damage on sparse scans stays unseen.**
