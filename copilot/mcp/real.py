@@ -97,9 +97,11 @@ def double_tip(seed: int) -> c.TipParams:
 def real_scene(*, n_lines: int = 512, n_px: int = 512, pixel_size_nm: float = 1.0, line_rate_hz: float = 3.0,
                change_line: int = 200, seed: int = 0, radius_nm: float = RADIUS_AFTER_NM,
                tip_after: c.TipParams | None = None, cell_nm: float = 64.0):
-    """make_world(i): scan 0 with the tip change, every later one with a fresh tip. The worlds carry no truth;
+    """make_world(i): scan 0 with the tip change, every later one with a fresh tip. The worlds carry no truth, but can scan early
+    lines again (`evidence.RescanWorld`);
     tip_after: the tip from change_line on (default: blunt, radius_nm). cell_nm: one spike or pillar per cell.
     `make_world.truth(i)` gives (tip per line, true surface) for the viewer's truth file."""
+    from copilot.mcp.evidence import RescanWorld
     from copilot.samples.scan import sample_world
 
     if not 0 < change_line < n_lines:
@@ -114,7 +116,7 @@ def real_scene(*, n_lines: int = 512, n_px: int = 512, pixel_size_nm: float = 1.
         world = sample_world(surface, tips(i), pixel_size_nm=pixel_size_nm, line_rate_hz=line_rate_hz,
                              scan_seed=1000 * i + seed, scan_id=f"real-{seed}-scan-{i}", meta={"sample": "spikes"})
         world.truth.clear()
-        return world
+        return RescanWorld(world, surface, tips(i))
 
     make_world.truth = lambda i: (tips(i), surface)
     return make_world

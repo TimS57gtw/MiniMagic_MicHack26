@@ -163,7 +163,11 @@ async def _scenario(name: str, session: Path, children: list, errlog, through_co
                 got["again"] = await ok(client, "wait_for_event", timeout_s=0.5)  # nothing twice
                 alarm = any(e["type"] == "quality_alarm" for e in got["news"]["events"])
                 got["decision"] = rule(alarm)
-                got["act"] = await ok(client, "act", kind=got["decision"])
+                bad["rescan"] = await call(client, "act", kind="rescan")          # this world cannot go back
+                bad["long reason"] = await call(client, "act", kind="continue", reason="x" * 300)
+                bad["tuning too late"] = await call(client, "tune_settings")
+                bad["report too early"] = await call(client, "save_report", text="x" * 100)
+                got["act"] = await ok(client, "act", kind=got["decision"], reason="Reason of the check.")
                 got["ends"] = []
                 while True:
                     news = await ok(client, "wait_for_event", timeout_s=30)
@@ -172,6 +176,10 @@ async def _scenario(name: str, session: Path, children: list, errlog, through_co
                         break
                 got["final"] = await ok(client, "get_status")
                 got["over"] = await call(client, "act", kind="stop")
+                got["facts"] = await ok(client, "get_report_facts")
+                line = got["facts"]["scans"][0]["events"][0]["line"]
+                got["report"] = await ok(client, "save_report", text=f"## Result\nThe tip changed at line {line} of scan 1. " + "Words without a number. " * 4 + "Quality 0.987.")
+                got["asked"] = (await ok(client, "get_status")).get("please")
     got["total_s"] = time.perf_counter() - t0
     return got
 
@@ -181,7 +189,7 @@ def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
 
     tag = name
     tools = got["tools"]
-    check(f"{tag}: tools", {"exactly four": sorted(tools) == ["act", "get_status", "set_goal", "wait_for_event"],
+    check(f"{tag}: tools", {"exactly seven": sorted(tools) == ["act", "get_report_facts", "get_status", "save_report", "set_goal", "tune_settings", "wait_for_event"],
                             "described": all(len(t.description or "") > 200 for t in tools.values())},
           f"server started and initialised in {got['start_s']:.1f} s, tools: {', '.join(sorted(tools))}")
     bad = got["bad"]
@@ -224,7 +232,10 @@ def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
         "settings reached the instrument": any(a.line_rate_hz == 5.0 for a in first.actions)
         and any((a.gains or {}).get("Ki") == 4500 for a in first.actions),
         "client saw the ends": [e["reason"] for e in got["ends"] if e["type"] == "scan_end"] == ends,
-        "session over": got["final"]["state"] == "finished" and got["over"][1]}
+        "session over": got["final"]["state"] == "finished" and got["over"][1],
+        "reason logged": next(r for r in first.commands if r.source == "agent" and r.kind == got["decision"]).args["reason"] == "Reason of the check."
+        == got["facts"]["scans"][0]["decisions"][0]["reason"],
+        "report": "save_report" in got["final"]["please"] and got["asked"] is None and got["report"]["numbers_not_in_the_facts"] == ["0.987"]}
     if high:
         parts |= {"end reasons": ends == ["tip_exchange", "complete"], "old scan stopped": first.lines_done == event_line + 1,
                   "fresh tip": bool(last.tips) and all(t == c.NOMINAL_TIP for t in last.tips) and not last.events,
@@ -279,6 +290,16 @@ def _check_default(check: _Check, folder: Path) -> None:
     check("suggestion", {"kept": check_command("suggest", {"decision": "exchange_tip"}) == {"decision": "exchange_tip"},
                          "wrong decision refused": _refused(check_command, "suggest", {"decision": "set_gains"})},
           "suggest takes only the three decisions")
+    # the hold before the first line: settings take effect from line 0, the scan starts by itself when nobody answers
+    (folder / "start").mkdir()
+    lines = [c.dumps(c.Command(k, a, source="agent")) for k, a in (("exchange_tip", {}), ("set_speed", {"line_rate_hz": 6.0}), ("continue", {"hold": 0}))]
+    (folder / "start" / COMMAND_FILE).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    run_session(folder / "start", *scene, hold_s=0.0, speedup=None, wait_start=20.0)
+    ended = run_session(folder / "alone", *scene, hold_s=0.0, speedup=None, wait_start=0.1, default_action="stop")
+    w, alone = (ScanView.from_log(folder / n / "scan_000.jsonl") for n in ("start", "alone"))
+    check("hold before the start", {"settings from line 0": w.actions[0].line == 0 and w.actions[0].line_rate_hz == 6.0, "exchange refused": any("nothing has been scanned" in m.text for m in w.messages),
+                                    "whole scan": w.lines_done == 24, "starts alone": alone.lines_done == alone.events[0].line + 1 < 24 and ended == ["stopped"]},
+          "the scan waits for its settings before line 0; without an answer it starts by itself")
     # a hold put off until the new tip is measured: after decide_after lines, or at a quality alarm before that
     from copilot.mcp.server import Session
     got = {}

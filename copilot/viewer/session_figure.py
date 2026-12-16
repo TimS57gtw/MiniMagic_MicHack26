@@ -471,7 +471,8 @@ class SessionFigure:
             y = box[1] + box[3] * (view.lines_done / hd.n_lines + 1) / 2 + 20
             decision = holds(view)[-1]["decision"]
             told = {t["row"]: t for t in story(session)}["decision"]
-            big, small = (("Scan paused", "Waiting for a decision") if decision is None else
+            big, small = (("Ready to scan", "The settings are chosen first") if decision is None and not view.lines_done else
+                          ("Scan paused", "Waiting for a decision") if decision is None else
                           (told["main"], f"Decision by: {told['detail']}"))
             self._text("banner", box[0] + box[2] / 2, y - 22, big, 25, weight="bold", ha="center", moving=True)
             self._text("banner_detail", box[0] + box[2] / 2, y + 24, small, 17, ha="center", moving=True)
@@ -615,6 +616,9 @@ class SessionFigure:
             if "64 valid lines" in state:
                 self._text("", x1, y + 52, "64 lines needed", 14.5, colour=_INK2)
                 self._text("", x1, y + 76, f"since {since}", 14.5, colour=_INK2)
+            elif q is not None and str(q.parts.get("tip_state", "")).startswith("withheld"):
+                for k, line in enumerate(("tip changed, its", "damage is not yet", "measured")):
+                    self._text("", x1, y + 48 + 22 * k, line, 14.5, colour=_INK2)
         else:
             bad = q.goal is not None and value < q.goal
             self._number = self._text("quality_value", x1, y + 18, "", 34, weight="semibold", moving=True)

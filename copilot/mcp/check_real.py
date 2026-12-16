@@ -149,7 +149,7 @@ def _trap(folder: Path) -> tuple[dict, str]:
 
     def make_world(i):
         world = scene(i)
-        world.truth = Trap(surface="truth")
+        world.world.truth = Trap(surface="truth")
         return world
 
     make_estimator, quality, planner = real_parts(TIP_MODEL[0])
@@ -258,6 +258,88 @@ def _check_odd_line(check: _Check, folder: Path) -> None:
                        "no tip event": not views["fault"].events, "layout": not problems},
           f"2 nm added to line 120: warnings {told['fault']}, without it {told['none']}; quality {grades[0]:.3f} against {grades[1]:.3f}"
           + (f" ({problems[0]})" if problems else ""))
+
+
+async def _whole_session(session: Path, children: list, errlog) -> dict:
+    """Tuning, start, first opinion, rescan, exchange and report through the MCP tools, double-tip scene."""
+    import anyio
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+
+    got: dict = {}
+    async with stdio_client(_server_parameters(session, False), errlog=errlog) as (read, write):
+        async with ClientSession(read, write) as client:
+            await client.initialize()
+
+            async def call(tool, **arguments):
+                result = await client.call_tool(tool, arguments)
+                if result.isError:
+                    raise RuntimeError(f"{tool} failed: {result.content[0].text}")
+                return json.loads(result.content[0].text)
+
+            await call("set_goal", **GOALS["high-quality"])
+            children.append(subprocess.Popen(scan_command(session, "--brain", "real", "--speedup", 20, "--hold", 60, "--wait-start", 90, "--decide-after", 64,
+                                                          "--tip-after", "double", "--seed", 6), cwd=REPO, stdout=errlog, stderr=errlog))
+            with anyio.fail_after(150):
+                got["start"] = await call("wait_for_event", timeout_s=60)
+                got["tuned"] = await call("tune_settings")
+                for command in got["tuned"]["to_apply"]:
+                    await call("act", **command)
+                await call("act", kind="continue", reason="As good, but faster.")
+                got["events"] = []
+                while True:
+                    news = await call("wait_for_event", timeout_s=30)
+                    got["events"] += news["events"]
+                    if news["state"] == "finished":
+                        break
+                    if "hold_planned" in news and "rescan" not in got:
+                        await call("act", kind="suggest", args={"decision": "exchange_tip"}, reason="First opinion.")
+                        got["rescan"] = await call("act", kind="rescan")
+                        again = await client.call_tool("act", {"kind": "rescan"})
+                        got["twice"] = again.isError and "already done" in again.content[0].text
+                    if news["state"] == "holding":
+                        await call("act", kind="exchange_tip", reason="Two copies of every object.")
+                got["facts"] = await call("get_report_facts")
+                a, b = got["facts"]["scans"]
+                got["report"] = await call("save_report", text=f"## Result\nUse scan 2, quality {b['quality']['quality']}, for the sizes. "
+                                           f"In scan 1 the lines up to {a['line_ranges']['before_tip_change']['last']} are good.\n\n## What happened\n"
+                                           f"The tip changed; a second tip was found at line {a['events'][-1]['line']}, so I exchanged it.")
+    return got
+
+
+def _check_whole_session(check: _Check, session: Path, children: list, errlog) -> None:
+    import anyio
+    from copilot.viewer.check_session import text_problems
+    from copilot.viewer.session import Session as Shown, Playback, story
+    from copilot.viewer.session_pages import report_frame, setup_frame
+    from copilot.viewer.session_play import _frames
+    from copilot.viewer.session_figure import SessionFigure, height_limits
+
+    session.mkdir()
+    got = anyio.run(_whole_session, session, children, errlog)
+    shown = Shown.load(session)
+    first, last = shown.views
+    tuned, facts = got["tuned"]["found"]["settings"], got["facts"]
+    rows = {r["row"]: r for r in story(shown)}
+    pages = [setup_frame(shown, session), report_frame(shown, session)]
+    problems = [x for page in pages for x in text_problems(page)]
+    playback = Playback(session, **Playback.SHORT, seconds=45)
+    phases = [m.phase for m, _ in _frames(playback, SessionFigure(limits=height_limits(playback.full)), 2)]
+    ranges = facts["scans"][0]["line_ranges"]
+    check("whole session", {
+        "told that it can start": got["start"]["events"][0]["type"] == "ready_to_start" and got["start"]["hold"]["reasons"] == ["start"],
+        "settings from line 0": first.actions[0].line == 0 and first.actions[0].line_rate_hz == tuned["line_rate_hz"] and first.actions[0].gains["Ki"] == tuned["Ki"],
+        "kept after the exchange": last.actions[0].line_rate_hz == tuned["line_rate_hz"], "faster": got["tuned"]["times_faster"] > 1.5,
+        "rescan finds the second tip": got["rescan"]["result"]["verdict"] == "doubled", "only once": got["twice"],
+        "second tip still found": any(e["what"] == "second tip found" for e in facts["scans"][0]["events"]),
+        "good lines end before the change": ranges["before_tip_change"]["last"] < CHANGE and ranges["after_tip_change"]["first"] <= CHANGE + MAX_DELAY,
+        "fresh scan clean": facts["scans"][1]["line_ranges"]["after_tip_change"] is None and facts["scans"][1]["quality"]["quality"] > 0.75,
+        "numbers of the report checked": got["report"]["numbers_in_the_text"] > 4 and not got["report"]["numbers_not_in_the_facts"],
+        "reason on screen": rows["decision"]["quote"] == "Two copies of every object." and "scanned again" in rows["noticed"]["detail"] or not last.events,
+        "pages": phases[0] == "setup" and phases.index("report") > phases.index("compare") and abs(len(phases) / 2 - 45) < 2 and not pages[1].texts["report_cut"],
+        "layout": not problems},
+        f"tuned from {got['tuned']['present']['whole_scan_s']} to {got['tuned']['found']['whole_scan_s']} s per scan; {got['rescan']['result']['text']} Report with "
+        f"{got['report']['numbers_in_the_text']} numbers" + (f" ({problems[0]})" if problems else ""))
 
 
 def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
@@ -385,6 +467,7 @@ def selfcheck_real(tip_model: str | None = None) -> int:
                 _check_withheld(check)
                 _check_second_tip(check, Path(tmp) / "second")
                 _check_odd_line(check, Path(tmp) / "odd")
+                _check_whole_session(check, Path(tmp) / "whole", children, errlog)
                 for name in GOALS:
                     session = Path(tmp) / name
                     session.mkdir()
@@ -402,7 +485,7 @@ def selfcheck_real(tip_model: str | None = None) -> int:
                 except subprocess.TimeoutExpired:
                     p.kill()
             codes = [p.returncode for p in children]
-            check("processes", {"scan processes ended cleanly": codes == [0, 0]}, f"scan processes returned {codes}")
+            check("processes", {"scan processes ended cleanly": codes == [0, 0, 0]}, f"scan processes returned {codes}")
         if check.fails:
             print("----- output of the child processes\n" + err_path.read_text(encoding="utf-8", errors="replace"))
     print(f"     {time.perf_counter() - t0:.0f} s")

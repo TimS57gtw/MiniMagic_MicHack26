@@ -23,6 +23,10 @@ Commands (`check_command` has the limits)
   fresh tip, in a new log. Goal, line rate and gains carry over.
 - set_speed {line_rate_hz}: constant line rate from the next line on; switches a speed planner off for good.
 - set_gains {Ki, Kp, setpoint_nm}: any subset, from the next line on.
+- rescan {n_lines}: scan 16 to 96 early lines again with the tip of now and compare (`copilot.mcp.evidence`). Only after a tip
+  event, during a hold or while one is planned, once per hold. The result is logged as a `Command` of kind "rescan_result",
+  source "runner"; tracker, quality and image never see these lines.
+Optional in the args of suggest, continue, stop and exchange_tip: `reason`, one sentence for the operator, logged and shown.
 Optional in args: `id` (repeated in the log), `scan` and `hold` (the numbers the sender was looking at: a command
 for an earlier scan or hold is refused, so a late "exchange_tip" cannot throw away the fresh tip).
 
@@ -35,6 +39,8 @@ holds at a quality alarm, or after N lines as soon as there is a quality number 
 log has a `Command` of kind "hold_planned" {before_line, at_latest, scan, reasons}; exchange_tip and stop work at any time.
 - suggest {decision}: only while a hold is planned: what the sender would do if it had to decide now. Logged for the viewer, which
   marks it at the line of the alarm; it changes nothing in the scan.
+With `wait_start=T` the first scan holds before line 0 (reason "start") for at most T seconds, so that the settings can be
+chosen first; continue starts it, and so does the end of the time.
 In the log a hold is a `Command` of kind "hold"
 {hold, scan, reasons, hold_s, until_unix, default}, its end one of kind "hold_end" {hold, by}, both with source
 "runner": contracts have no record type for it yet.
@@ -63,6 +69,9 @@ COMMAND_FILE = "commands.jsonl"
 RUNNER = "runner"                       # source of the runner's own command records
 DEFAULT_MIN_QUALITY = 0.7
 DECISIONS = ("continue", "stop", "exchange_tip")
+START = "start"                         # reason of the hold before the first line
+MAX_REASON = 240                        # characters
+RESCAN_LINES = 48
 RATE_HZ = (0.1, 20.0)
 _DWELL_MIN_S = 25e-6                    # fastest pixel (the simulator's controller needs 20 us)
 _STAMPS = ("id", "scan", "hold")
@@ -86,9 +95,16 @@ def check_command(kind: str, args: dict | None, header: c.ScanHeader | None = No
     args = dict(args or {})
     stamps = {k: args.pop(k) for k in _STAMPS if k in args}
     allowed = {"set_goal": {"text", "min_quality"}, "continue": set(), "stop": set(), "exchange_tip": set(),
-               "suggest": {"decision"}, "set_speed": {"line_rate_hz"}, "set_gains": {"Ki", "Kp", "setpoint_nm"}}
+               "suggest": {"decision"}, "rescan": {"n_lines"}, "set_speed": {"line_rate_hz"}, "set_gains": {"Ki", "Kp", "setpoint_nm"}}
     if kind not in allowed:
         raise ValueError(f"unknown command {kind!r}; known: {', '.join(allowed)}")
+    why = args.pop("reason", None) if kind in (*DECISIONS, "suggest") else None
+    if why is not None:
+        if not isinstance(why, str) or not why.strip() or len(why) > MAX_REASON:
+            raise ValueError(f"reason must be one sentence of at most {MAX_REASON} characters")
+        stamps["reason"] = " ".join(why.split())
+    if kind == "rescan":
+        args.setdefault("n_lines", RESCAN_LINES)
     extra = set(args) - allowed[kind]
     if extra:
         raise ValueError(f"{kind} does not take {', '.join(sorted(map(str, extra)))}; it takes "
@@ -104,6 +120,11 @@ def check_command(kind: str, args: dict | None, header: c.ScanHeader | None = No
     elif kind == "suggest":
         if args["decision"] not in DECISIONS:
             raise ValueError(f"decision must be one of {', '.join(DECISIONS)}")
+    elif kind == "rescan":
+        from copilot.mcp.evidence import N_LINES
+        n = args["n_lines"]
+        if isinstance(n, bool) or not isinstance(n, int) or not N_LINES[0] <= n <= N_LINES[1]:
+            raise ValueError(f"n_lines must be a whole number from {N_LINES[0]} to {N_LINES[1]}, got {n!r}")
     elif kind == "set_speed":
         hi = RATE_HZ[1] if header is None else min(RATE_HZ[1], 0.5 / (header.n_px * _DWELL_MIN_S))
         args = {"line_rate_hz": _number(args, "line_rate_hz", RATE_HZ[0], hi, " Hz")}
@@ -214,11 +235,11 @@ oracle_quality.name = "placeholder tip score on the oracle's tip"
 # ----------------------------------------------------------------------------------------------------------
 class _Session:
     def __init__(self, folder: Path, make_world, make_estimator, quality, planner, hold_s, default_action,
-                 speedup, say, blind, tip_maps=None, decide_after=0):
+                 speedup, say, blind, tip_maps=None, decide_after=0, wait_start=0.0):
         self.folder, self.make_world, self.make_estimator = folder, make_world, make_estimator
         self.quality, self.planner, self.hold_s, self.default = quality, planner, hold_s, default_action
         self.speedup, self.say, self.blind, self.tip_maps = speedup, say, blind, tip_maps
-        self.decide_after = decide_after
+        self.decide_after, self.wait_start = decide_after, wait_start
         self.file = CommandFile(folder / COMMAND_FILE)
         self.goal = {"text": "", "min_quality": DEFAULT_MIN_QUALITY}
         self.rate = None                                  # operator's line rate; None: world or planner decides
@@ -227,6 +248,22 @@ class _Session:
         self.queue: list = []
         self.holds = 0                                    # number of holds so far, over the whole session
         self.scan = 0
+        self.planned = False
+        self.world, self.records, self.changed_line = None, [], None      # for a rescan: this scan's lines, its first tip event
+        self.rescanned = False                            # once per hold
+
+    def _rescan(self, n_lines: int, hold: int | None) -> dict:
+        from copilot.mcp.evidence import rescan
+
+        if self.changed_line is None:
+            raise ValueError("there was no tip event in this scan, so there is nothing to compare")
+        if hold is None and not self.planned:
+            raise ValueError("only while the scan holds after a tip event, or while that hold is planned")
+        if self.rescanned:
+            raise ValueError("already done for this decision")
+        result = rescan(self.world, self.records, self.changed_line, n_lines)
+        self.rescanned = True
+        return result
 
     def obey(self, log: LogWriter, header, line: int, hold: int | None) -> str | None:
         """Read the command file, apply what is new; returns the first decision. Commands after a decision that
@@ -247,6 +284,9 @@ class _Session:
                     raise ValueError("the scan is not holding")
                 if cmd.kind == "continue" and args.get("hold", hold) != hold:
                     raise ValueError(f"it was meant for hold {args['hold']}, this is hold {hold}")
+                if cmd.kind == "exchange_tip" and line == 0:
+                    raise ValueError("nothing has been scanned yet: the tip is as delivered")
+                result = self._rescan(args["n_lines"], hold) if cmd.kind == "rescan" else None
             except ValueError as err:
                 tag = cmd.args.get("id") if isinstance(cmd.args, dict) else None
                 log.write(c.Message(f"command {cmd.kind} refused: {err}" + (f" [id {tag}]" if tag else ""),
@@ -254,7 +294,11 @@ class _Session:
                 continue
             log.write(dataclasses.replace(cmd, args=args, line=line))
             self.say(f"scan {self.scan} line {line}: {cmd.kind} {json.dumps(args)} from {cmd.source or 'unknown'}")
-            if cmd.kind == "set_goal":
+            if result is not None:
+                log.write(c.Command("rescan_result", result, line=line, source=RUNNER))
+                if self.speedup:                          # the instrument needs this time too
+                    time.sleep(result["seconds"] / self.speedup)
+            elif cmd.kind == "set_goal":
                 self.goal = {k: args[k] for k in ("text", "min_quality")}
             elif cmd.kind == "set_speed":
                 self.rate, self.changed = args["line_rate_hz"], True
@@ -265,20 +309,22 @@ class _Session:
                 return cmd.kind
         return None
 
-    def hold(self, log: LogWriter, header, line: int, reasons: list[str]) -> str:
-        """Wait before `line` for a decision or the end of the hold time."""
+    def hold(self, log: LogWriter, header, line: int, reasons: list[str], hold_s: float | None = None) -> str:
+        """Wait before `line` for a decision or the end of the hold time (hold_s: default that of the session)."""
+        hold_s = self.hold_s if hold_s is None else hold_s
+        default = "continue" if reasons == [START] else self.default
         number, self.holds = self.holds, self.holds + 1
         start = time.monotonic()
-        log.write(c.Command("hold", {"hold": number, "scan": self.scan, "reasons": reasons, "hold_s": self.hold_s,
-                                     "until_unix": round(time.time() + self.hold_s, 3), "default": self.default},
+        log.write(c.Command("hold", {"hold": number, "scan": self.scan, "reasons": reasons, "hold_s": hold_s,
+                                     "until_unix": round(time.time() + hold_s, 3), "default": default},
                             line=line, source=RUNNER))
-        log.write(c.Message(f"holding before line {line} ({', '.join(reasons)}): waiting up to {self.hold_s:g} s "
-                            f"for a decision, then {self.default}", level="warning", line=line - 1, source=RUNNER))
-        self.say(f"scan {self.scan} line {line}: holding ({', '.join(reasons)}), up to {self.hold_s:g} s")
+        log.write(c.Message(f"holding before line {line} ({', '.join(reasons)}): waiting up to {hold_s:g} s "
+                            f"for a decision, then {default}", level="warning", line=line - 1 if line else None, source=RUNNER))
+        self.say(f"scan {self.scan} line {line}: holding ({', '.join(reasons)}), up to {hold_s:g} s")
         while True:
             decision, by = self.obey(log, header, line, number), "command"
-            if decision is None and time.monotonic() - start >= self.hold_s:
-                decision, by = self.default, "timeout"
+            if decision is None and time.monotonic() - start >= hold_s:
+                decision, by = default, "timeout"
                 log.write(c.Command(decision, {"hold": number, "reason": "hold time ran out"}, line=line,
                                     source=RUNNER))
                 self.say(f"scan {self.scan} line {line}: hold time ran out, default {decision}")
@@ -302,6 +348,7 @@ class _Session:
         """One scan, one log. Returns the end reason."""
         world = self.make_world(self.scan)
         h = world.header
+        self.world, self.records, self.changed_line, self.rescanned = world, [], None, False
         est = self.make_estimator(blind_header(h) if self.blind else world)
         speed = getattr(self.planner, "name", type(self.planner).__name__) if self.planner else "constant line rate"
         header = dataclasses.replace(h, meta={
@@ -324,8 +371,9 @@ class _Session:
         with LogWriter(self.folder / f"scan_{self.scan:03d}.jsonl", header) as log:
             try:
                 log.write(c.Command("set_goal", dict(self.goal), line=0, source=RUNNER))     # the goal in force
+                first = self.hold(log, header, 0, [START], self.wait_start) if self.wait_start and not self.scan else None
                 while line < header.n_lines:
-                    decision = self.obey(log, header, line, None)
+                    decision = first if first == "stop" else self.obey(log, header, line, None)
                     if decision is None:
                         action = self._action(line, last)
                         rec = world.step(action)
@@ -334,7 +382,10 @@ class _Session:
                         if self.speedup and rec.line_duration_s:
                             time.sleep(rec.line_duration_s / self.speedup)
                         seen = blind_record(rec) if self.blind else rec
+                        self.records.append(seen)
                         tr = est.step(seen)
+                        if tr.events and self.changed_line is None:
+                            self.changed_line = tr.events[0].line
                         q = self.quality(seen, tr, self.goal["min_quality"], header.nominal_tip)
                         if self.rate is None and hasattr(self.planner, "observe"):
                             self.planner.observe(tr)
@@ -363,6 +414,7 @@ class _Session:
                             if hasattr(world, "pause"):
                                 world.pause()
                             decision = self.hold(log, header, line, reasons)
+                            self.rescanned = False
                             if hasattr(world, "resume"):
                                 world.resume()
                     if decision in ("stop", "exchange_tip"):
@@ -386,7 +438,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
                 quality: Callable = oracle_quality, planner=None, *, hold_s: float = 60.0,
                 default_action: str = "continue", speedup: float | None = 1.0, goal: dict | None = None,
                 say: Callable[[str], None] = lambda text: None, blind: bool = False, tip_maps=None,
-                decide_after: int = 0) -> list[str]:
+                decide_after: int = 0, wait_start: float = 0.0) -> list[str]:
     """Run scans until one ends with anything but a tip exchange. Returns the end reasons.
 
     make_world(i): the i-th scan of the same sample (0 = the tip as it is, 1, 2, ... = a fresh tip). A world that drives an
@@ -400,6 +452,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
     tip_maps: optional, `reset(header)` and `step(record) -> TipMap or None` (track T's `LiveTipMap`); its maps go into the
         log for the viewer and decide nothing.
     decide_after: (at least) lines to go on after a tip event before the hold (0: hold at once), see the module text.
+    wait_start: the first scan holds before line 0 for up to this many seconds, for the choice of the settings (0: no hold).
     speedup: a line takes its instrument time divided by this; None: as fast as possible.
     goal: {"text", "min_quality"} in force from the start. say: progress lines for a person.
     """
@@ -412,7 +465,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
     if not (hold_s >= 0 and math.isfinite(hold_s)) or (speedup is not None and not speedup > 0):
         raise ValueError("hold_s must be finite and >= 0, speedup positive or None")
     s = _Session(folder, make_world, make_estimator, quality, planner, float(hold_s), default_action, speedup, say,
-                 blind, tip_maps, int(decide_after))
+                 blind, tip_maps, int(decide_after), float(wait_start))
     if goal is not None:
         s.goal = check_command("set_goal", goal)
     reasons = []
@@ -466,6 +519,8 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
                     "for a decision, to measure the new tip first; up to twice as many if there is no quality number yet "
                     "(default 0: hold at once; the quality needs 64)")
+    ap.add_argument("--wait-start", type=float, default=0.0, help="hold before the first line for up to this many seconds, so that "
+                    "the settings can be tuned first (default 0: start at once)")
     ap.add_argument("--seed", type=int, help="sample and noise (default 0)")
 
 
@@ -479,7 +534,7 @@ def fill_scan_options(args) -> None:
 def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
     fill_scan_options(args)
     options = dict(hold_s=args.hold, default_action=args.default_action, speedup=args.speedup, goal=goal,
-                   decide_after=args.decide_after,
+                   decide_after=args.decide_after, wait_start=args.wait_start,
                    say=lambda text: print(text, flush=True))
     if args.brain == "real":
         from copilot.mcp.real import double_tip, real_parts, real_scene

@@ -28,7 +28,7 @@ from copilot.log import LogFollower, read_log
 from copilot.viewer.scan_view import SECOND_TIP, ScanView, second_tip_event
 
 __all__ = ["Session", "Playback", "Moment", "AgentWords", "read_agent_words", "holds", "story", "scan_state",
-           "tip_now", "quality_now", "quality_value", "goal_now", "truth_known", "is_simulated", "DECISIONS"]
+           "start_choice", "tip_now", "quality_now", "quality_value", "goal_now", "truth_known", "is_simulated", "DECISIONS"]
 
 DECISIONS = {"exchange_tip": "Exchange the tip, scan again", "continue": "Continue with this tip", "stop": "Stop the scan"}
 
@@ -92,6 +92,23 @@ def holds(view: ScanView) -> list[dict]:
             else:
                 out.append({"hold": None, "decision": r, "ended": True})
     return out
+
+
+def _before_start(hold: dict) -> bool:
+    """The hold before the first line, for the settings: not a decision about the tip."""
+    return hold["hold"] is not None and hold["hold"].args.get("reasons") == ["start"]
+
+
+def start_choice(view: ScanView) -> tuple[dict, str]:
+    """Settings that were chosen while the scan waited for its start, and the reason given with "continue"."""
+    end = next((i for i, r in enumerate(view.commands) if r.kind == "hold_end" and r.line == 0), None)
+    chosen, reason = {}, ""
+    for r in view.commands[:end] if end is not None else []:
+        if r.kind in ("set_speed", "set_gains"):
+            chosen.update({k: v for k, v in r.args.items() if k in ("line_rate_hz", "Ki", "Kp", "setpoint_nm")})
+        elif r.kind == "continue" and r.source == "agent":
+            reason = r.args.get("reason", "")
+    return chosen, reason
 
 
 def scan_state(view: ScanView) -> str:
@@ -273,20 +290,29 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
                                    detail=(f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}" if ev.kind != "unknown"
                                            else sure.removeprefix(", ").capitalize()))
             if ev.source == SECOND_TIP:
-                rows["noticed"].update(main="Second tip found", detail=f"Objects appear twice, from about line {ev.onset_line} on. "
-                                       + second_tip_words(ev.tip_after).capitalize())
+                rows["noticed"].update(main="Second tip found", detail=f"{second_tip_words(ev.tip_after).capitalize()}. "
+                                       f"Objects appear twice from about line {ev.onset_line} on")
             rows["decision"].update(scan=None, line=None, main="", detail="", quote="")
         for r in v.commands:                              # replaced below as soon as its hold has begun
             if r.kind == "hold_planned":
                 rows["decision"].update(detail="Measuring the new tip first")
+            elif r.kind == "suggest" and r.args.get("reason") and rows["decision"]["detail"]:
+                rows["decision"].update(quote=r.args["reason"])
+            elif r.kind == "rescan_result":
+                rows["noticed"].update(detail=f"Lines {r.args['lines'][0]} to {r.args['lines'][1]} scanned again: {r.args['text']}")
         for h in holds(v):
             hold, decision = h["hold"], h["decision"]
+            if _before_start(h):
+                n_agent += decision is not None and decision.source == "agent"
+                if not h["ended"]:
+                    rows["decision"].update(detail="Choosing the settings first")
+                continue
             if hold is not None:
                 if "quality alarm" in hold.args.get("reasons", []):
                     q = next((q for q in v.quality if q.line == hold.line - 1), None)
                     low = None if q is None else quality_value(q)
                     number = "" if low is None or q.goal is None else f"Quality {low:.2f} is below the minimum {q.goal:.2f}"
-                    if any(ev.line == hold.line - 1 for ev in v.events):
+                    if any(ev.line == hold.line - 1 or ev.source == SECOND_TIP and ev.line < hold.line for ev in v.events):
                         rows["noticed"]["detail"] += f". {number}" if number else ""
                     else:
                         rows["noticed"].update(scan=i, line=hold.line - 1, main="Quality alarm", alert=True, detail=number)
@@ -301,6 +327,7 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
                     if when is not None and began is not None and 0 <= when - began < 3600:
                         detail += f", answered after {when - began:.0f} s"
                 n_agent += 1
+                quote = decision.args.get("reason") or quote
             rows["decision"].update(scan=i, line=decision.line, main=DECISIONS[decision.kind], detail=detail, quote=quote)
     last = session.views[-1]
     if last.end is not None and last.end.reason != "tip_exchange":
@@ -338,11 +365,12 @@ class Playback:
     compare_s: comparison of the first and the last scan, if there is more than one.
     seconds: length of the whole video; `speedup` is then worked out from it (short videos: `SHORT` for the other times).
     """
-    SHORT = {"slow": 2.0, "paused_s": 1.5, "decided_s": 7.0, "end_s": 0.5, "compare_s": 5.0, "start_s": 0.5, "truth_s": 6.0}
+    SHORT = {"slow": 2.0, "paused_s": 1.5, "decided_s": 7.0, "end_s": 0.5, "compare_s": 5.0, "start_s": 0.5, "truth_s": 6.0, "setup_s": 6.0, "report_s": 8.0}
 
 
     def __init__(self, folder, *, speedup: float = 8.0, slow: float = 4.0, slow_lines: int = 24, paused_s: float = 4.0,
                  decided_s: float = 8.0, end_s: float = 3.0, compare_s: float = 10.0, start_s: float = 1.0, truth_s: float = 8.0,
+                 setup_s: float = 8.0, report_s: float = 10.0,
                  seconds: float | None = None):
         if not (speedup > 0 and slow >= 1 and min(paused_s, decided_s, end_s, compare_s, start_s) >= 0):
             raise ValueError("speedup must be positive, slow at least 1, and no time negative")
@@ -353,6 +381,7 @@ class Playback:
         self.speedup, self.slow, self.slow_lines = float(speedup), float(slow), int(slow_lines)
         self.paused_s, self.decided_s, self.end_s = paused_s, decided_s, end_s
         self.compare_s, self.start_s, self.truth_s = compare_s, start_s, truth_s
+        self.setup_s, self.report_s = setup_s, report_s   # pages before and after the live picture, if their files exist
         self.folder = Path(folder)
         self.full = Session()                             # the finished session (for fixed colour limits)
         for recs in self.records:
@@ -363,6 +392,7 @@ class Playback:
         self.session = Session()
         if seconds is not None:
             fixed = start_s + end_s + (compare_s if len(self.plans) > 1 else 0.0) + (truth_s if (self.folder / "truth_000.json").exists() else 0.0)
+            fixed += sum(s for name, s in (("tuning.json", setup_s), ("report.md", report_s)) if (self.folder / name).exists())
             clock = 0.0                                   # instrument seconds, slow lines counted `slow` times
             for (ends, _, pauses), v in zip(self.plans, self.full.views):
                 fixed += (paused_s + decided_s) * len(pauses)

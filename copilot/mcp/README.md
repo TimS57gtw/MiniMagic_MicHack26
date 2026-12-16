@@ -1,12 +1,15 @@
 # Scan co-pilot as an MCP server
 
-A lab agent (for example Claude Code) supervises a running AFM scan through four tools: `get_status`,
-`wait_for_event`, `set_goal`, `act`. The scan is a separate process that never depends on the agent.
+A lab agent (for example Claude Code) supervises a running AFM scan through seven tools: `set_goal`,
+`tune_settings`, `wait_for_event`, `get_status`, `act`, `get_report_facts`, `save_report`. The scan is a separate process that never depends on the agent.
 
 | File | Role |
 | --- | --- |
 | `runner.py` | Scan process: steps the world, writes the logs, obeys the command file, holds after a tip event or quality alarm |
 | `server.py` | MCP server (stdio): reads the logs, appends to the command file |
+| `tuning.py` | The tuning step before the scan: `copilot.quality.tune_settings` on a test patch; result in `tuning.json` |
+| `evidence.py` | `act` kind `rescan`: early lines scanned again with the tip of now and compared |
+| `report.py` | Facts for the report from the logs, check of the numbers in the agent's text, `report.md` |
 | `real.py` | The real parts (`--brain real`), their demo scene, and the table over seeds |
 | `demo.py` | Demo scan, rule baseline, self-check |
 | `check_real.py` | Self-check with the real parts |
@@ -21,6 +24,19 @@ With `--decide-after 64` the scan goes on for 64 lines after a tip event, so tha
 before it holds (or until a quality alarm, if that comes first); default 0, hold at once.
 `--tip-after double` gives the demo scan a double tip instead of a blunt one; `--tip-model model_v1.npz` chooses another tip alarm
 than the one in use (also for `--selfcheck-real`).
+
+**Before the scan.** With `--wait-start 180` the scan holds before line 0 and the agent chooses the settings: `tune_settings` with the
+largest image error it accepts, `act` `set_speed` and `set_gains`, then `continue`. The tuning scans a test patch of the same
+kind of sample, never the area of the scan, and stays below 11 lines per second. A constant speed set this way replaces the speed planner.
+
+**Evidence.** After a tip event the agent can have early lines scanned again (`act` `rescan`, once per decision). The tip tracker, the
+score and the image never see these lines. Limits: simulation and demo scene only, no sideways drift.
+
+**Reasons.** `suggest`, `continue`, `exchange_tip` and `stop` take one sentence for the operator; it is logged and shown.
+
+**Report.** `get_report_facts` gives settings, events, decisions, error sizes before and after the change and the line ranges before,
+shortly before and after it, all from the logs. `save_report` returns the numbers of the text that the facts do not hold, so that the agent
+can correct them; it cannot tell a right number in the wrong place. The viewer shows the tuning as first and the report as last page.
 
 **Second tip.** The check needs at least four doubled, isolated, sharp objects. It raises an event of kind `double_tip` and dates the change
 back to the first doubled line. Measured are the shift and the height difference of the second tip; its shape is assumed (sharp).
@@ -38,7 +54,7 @@ The scan itself is always simulated. Who judges it is chosen with `--brain`; `ge
 
 **No truth.** They receive the recorded lines and a reduced header (geometry, line rate, setpoint, probe as delivered):
 no world object, seed, sample name or simulator parameter. The self-check repeats all their records from the log alone.
-Taken as known: the fresh tip and the sample class (two reference surfaces from the same generator, other seeds).
+Taken as known: the fresh tip and the sample class (twelve reference surfaces from the same generator, other seeds).
 
 **Quality.** Scored are the lines since the last tip event, as track Q does it, from 64 lines on and then every 16 lines.
 The alarm compares `combined` (the worse of tip grade and grade within the lines) with the goal. So a tip event holds the
@@ -80,7 +96,7 @@ session folder outside the repository. Windows, PowerShell, from `<REPO>`.
    ```
 
    Remove it with `claude mcp remove --scope local scan-copilot`.
-2. Start Claude Code in `<REPO>`; `/mcp` should list `scan-copilot` with four tools.
+2. Start Claude Code in `<REPO>`; `/mcp` should list `scan-copilot` with seven tools.
 3. Start the scan in a second terminal (192 lines at 2 Hz; the tip changes at line 86, after about 45 s):
 
    ```
@@ -92,6 +108,12 @@ session folder outside the repository. Windows, PowerShell, from `<REPO>`.
 
    ```
    conda run --no-capture-output -n microhack python -m copilot.mcp.demo --serve-only --brain real --speedup 4 --session "<SESSION>"
+   ```
+
+   The scene of the video, with everything the agent can do (6 to 8 min):
+
+   ```
+   conda run --no-capture-output -n microhack python -m copilot.mcp.demo --serve-only --brain real --wait-start 180 --decide-after 64 --tip-after double --seed 6 --session "<SESSION>"
    ```
 
 4. Give the agent its task, for example:

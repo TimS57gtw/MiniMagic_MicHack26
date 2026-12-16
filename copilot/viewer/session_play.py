@@ -52,16 +52,37 @@ def _frame(pic: SessionFigure, session: Session, m: Moment) -> np.ndarray:
 
 def _frames(playback: Playback, pic: SessionFigure, fps: float):
     """(moment, RGBA frame), drawing again only when something moved."""
-    last, image = None, None
+    last, image, shift = None, None, 0.0
+    pages = extra_pages(playback)
+
+    def page_frames(name: str, seconds: float, begin: float):
+        for k in range(int(round(seconds * fps)) if name in pages else 0):
+            yield Moment(begin + k / fps, 0, name, None, seconds), pages[name]
+
+    for shown in page_frames("setup", playback.setup_s, 0.0):
+        shift = shown[0].t_video + 1 / fps
+        yield shown
     for m in playback.moments(fps):
+        m = replace(m, t_video=m.t_video + shift)
         now = (m.scan, m.phase, m.speed, playback.session.views[m.scan].lines_done)
         if now != last or image is None:
             image, last = _frame(pic, playback.session, m), now
         yield m, image
+    for shown in page_frames("report", playback.report_s, m.t_video + 1 / fps):
+        yield shown
+        m = shown[0]
     page = truth_page(playback)
     if page is not None:
         for k in range(1, int(round(playback.truth_s * fps)) + 1):
             yield replace(m, t_video=m.t_video + k / fps, phase="truth", speed=None), page
+
+
+def extra_pages(playback: Playback) -> dict[str, np.ndarray]:
+    """"setup" (the tuning before the scan) and "report" (the agent's report), as far as the session has them."""
+    from copilot.viewer.session_pages import report_frame, setup_frame
+
+    made = {"setup": setup_frame(playback.full, playback.folder), "report": report_frame(playback.full, playback.folder)}
+    return {name: np.asarray(page.fig.canvas.buffer_rgba()) for name, page in made.items() if page is not None}
 
 
 def truth_page(playback: Playback) -> np.ndarray | None:
@@ -176,7 +197,7 @@ def count_frames(path, ffmpeg: str | None = None) -> tuple[int, tuple[int, int]]
 
 
 def stills(folder, out, *, words: AgentWords | None = None, **timing) -> list[Path]:
-    """Five PNG files 1920 x 1080 (`STILLS`), and `6_truth.png` if there is a truth file: shortly before the first event, paused, decided, well after it, end (the
+    """Five PNG files 1920 x 1080 (`STILLS`), and `0_setup.png`, `6_report.png`, `7_truth.png` if the session has the tuning, the report, a truth file: shortly before the first event, paused, decided, well after it, end (the
     comparison if there are two scans). Without a pause: five moments spread over the session."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -199,8 +220,11 @@ def stills(folder, out, *, words: AgentWords | None = None, **timing) -> list[Pa
             _save_png(paths[-1], _frame(pic, playback.session, m))
     page = truth_page(playback)
     if page is not None:
-        paths.append(out / "6_truth.png")
+        paths.append(out / "7_truth.png")
         _save_png(paths[-1], page)
+    for name, image in extra_pages(playback).items():
+        paths.append(out / {"setup": "0_setup.png", "report": "6_report.png"}[name])
+        _save_png(paths[-1], image)
     return paths
 
 

@@ -1,10 +1,10 @@
-"""MCP server of the scan co-pilot: four tools over stdio, working on a session folder and nothing else.
+"""MCP server of the scan co-pilot: seven tools over stdio, working on a session folder and nothing else.
 
     conda run --no-capture-output -n microhack python -m copilot.mcp.server --session FOLDER      (repo root)
 
 The folder comes from `--session` or the environment variable COPILOT_SESSION. The server reads the scan logs
 and appends to the command file; the scan itself is another process (`copilot.mcp.runner`) that runs on without
-this one. Only the protocol reaches stdout: `_guard_stdout` sends everything else to stderr.
+this one. The tuning step computes in a thread of this process. Only the protocol reaches stdout: `_guard_stdout` sends everything else to stderr.
 """
 from __future__ import annotations
 
@@ -25,15 +25,17 @@ from pydantic import Field
 
 from copilot import contracts as c
 from copilot.log import LogFollower
-from copilot.mcp.runner import COMMAND_FILE, DECISIONS, RUNNER, check_command
+from copilot.mcp import report
+from copilot.mcp.runner import COMMAND_FILE, DECISIONS, RUNNER, START, check_command
 from copilot.viewer.scan_view import ScanView
 
 __all__ = ["Session", "build_server", "main"]
 
 ENV_SESSION = "COPILOT_SESSION"
-ACTIONS = ("continue", "stop", "exchange_tip", "suggest", "set_speed", "set_gains")
+ACTIONS = ("continue", "stop", "exchange_tip", "suggest", "rescan", "set_speed", "set_gains")
 MAX_WAIT_S = 300.0
 _POLL_S = 0.1
+_RESCAN_WAIT_S = 90.0
 _EFFECT_WAIT_S = 4.0                    # how long a command call waits to see its command in the log
 
 
@@ -60,6 +62,7 @@ class Session:
         self.goal: dict | None = None
         self.by_id: dict[str, c.Command] = {}             # commands that took effect, by their id
         self.tracker: c.TrackerRecord | None = None       # the latest one of the current scan
+        self.rescan: dict | None = None                   # latest result in the current scan
         self._alarm = False
         self.t_record = time.monotonic()
 
@@ -77,7 +80,7 @@ class Session:
                 return
             self.followers.append(follower)
             self.views.append(ScanView())
-            self._alarm, self.tracker = False, None
+            self._alarm, self.tracker, self.rescan = False, None, None
             self._apply(len(self.views) - 1, records)
 
     def _apply(self, i: int, records: list) -> None:
@@ -108,6 +111,10 @@ class Session:
                         self.news.append({"type": "decision_needed", "scan": i, "line": r.line, "reasons": r.args["reasons"]})
                         self.planned = None
                     self.holding = dict(r.args, before_line=r.line)
+                    if r.args["reasons"] == [START]:
+                        self.news.append({"type": "ready_to_start", "scan": i})
+                elif r.source == RUNNER and r.kind == "rescan_result":
+                    self.rescan = r.args
                 elif r.source == RUNNER and r.kind == "hold_end":
                     self.last_hold = {**(self.holding or {}), "ended_by": r.args.get("by")}
                     self.holding = None
@@ -144,13 +151,22 @@ class Session:
             out["hold_planned"] = {k: self.planned[k] for k in ("before_line", "at_latest", "reasons")}
             if not any(r.kind == "suggest" for r in self.views[-1].commands):
                 out["hold_planned"]["please"] = ("say first what you would do if you had to decide now: act with kind suggest and args "
-                                                 '{"decision": "exchange_tip"} or "continue"; it is only noted')
+                                                 '{"decision": "exchange_tip"} or {"decision": "continue"} and a reason; it is only noted')
         if self.holding:
             h = self.holding
             out["hold"] = {"before_line": h["before_line"], "reasons": h["reasons"],
                            "seconds_left": _num(max(h["until_unix"] - time.time(), 0.0), 1),
                            "then": h["default"]}
+            if h["reasons"] == [START]:
+                out["hold"]["please"] = ("nothing is scanned yet: choose the settings for the operator's goal (tune_settings), apply them with "
+                                         "act set_speed and act set_gains, then act continue starts the scan")
+        if self.state == "finished" and not report.read(self.folder):
+            out["please"] = "write the report for the operator: get_report_facts, then save_report"
         return out
+
+    @property
+    def ready_to_start(self) -> bool:
+        return bool(self.holding) and self.holding["reasons"] == [START]
 
     def status(self) -> dict:
         out = self.summary()
@@ -189,6 +205,8 @@ class Session:
                           "speed": "constant line rate set by command" if any(r.kind == "set_speed" for r in v.commands)
                           else hd.meta.get("speed"), "can_read_simulated_truth": hd.meta.get("truth_access")}
         out["events"] = list(self.news)
+        if self.rescan is not None:
+            out["rescan"] = self.rescan
         out["last_hold_ended_by"] = None if self.last_hold is None else self.last_hold["ended_by"]
         out["commands_in_this_scan"] = [
             {"line": r.line, "kind": r.kind, "by": r.source,
@@ -268,9 +286,12 @@ class Session:
 INSTRUCTIONS = """You assist an atomic force microscope (AFM) scan that is running in another process. The scan \
 goes line by line, a tracker follows the shape of the tip, and the scan holds by itself when the tip changes or \
 the quality falls below the operator's minimum. Typical loop: set_goal once with what the operator wants, then \
-wait_for_event; when the scan holds, look at get_status and decide with act (exchange_tip, continue or stop); \
-repeat until the state is "finished". If an answer has hold_planned, the scan first goes on to measure the changed tip \
-and then holds for your decision: note your first suggestion at once (act, kind suggest), then call wait_for_event again. A hold ends by itself after its hold time, so decide promptly."""
+wait_for_event. On "ready_to_start" the scan waits for its settings: tune_settings, apply them with act, then act continue. \
+When the scan holds later, look at get_status and its picture and judge whether this damage matters for what the operator wants to \
+measure, then decide with act (exchange_tip, continue or stop) and give the reason; repeat until the state is "finished". \
+If an answer has hold_planned, the scan first goes on to measure the changed tip and then holds for your decision: note your \
+first suggestion at once (act, kind suggest), then call wait_for_event again. A hold ends by itself after its hold time, so \
+decide promptly. At the end write the report: get_report_facts, then save_report."""
 
 
 def build_server(session: Session) -> FastMCP:
@@ -288,6 +309,7 @@ def build_server(session: Session) -> FastMCP:
         - hold_planned (only after a tip event, before its hold): the scan goes on at least until before_line to measure
           the changed tip, then holds for your decision. Note your first suggestion (act, kind suggest), then wait.
         - goal: the operator's text and min_quality (0 to 1).
+        - rescan (only after act rescan): early lines compared with their first scan; verdict and text.
         - tip: latest estimate of the tip: radius in nm, extra_contacts (a second apex or debris; each draws a ghost
           image of every feature at its offset in nm), and against_nominal, the change against the tip as delivered.
           radius_nm null = the tip has just changed and needs about 64 more lines before its shape is known. A
@@ -320,11 +342,11 @@ def build_server(session: Session) -> FastMCP:
     @server.tool(structured_output=False)
     async def wait_for_event(
             timeout_s: Annotated[float, Field(description="longest wait in seconds, 0 to 300")] = 60.0) -> str:
-        """Wait until something needs attention: a tip event, a quality alarm (quality fell below min_quality) or
-        the end of a scan. Use this instead of calling get_status repeatedly.
+        """Wait until something needs attention: the scan is ready to start and waits for its settings, a tip event, a quality
+        alarm (quality fell below min_quality) or the end of a scan. Use this instead of calling get_status repeatedly.
 
         Returns JSON: events (everything not yet returned by an earlier call, so nothing that happened before this
-        call or between two calls is lost; each entry has type "tip_event", "quality_alarm", "decision_needed" (the planned
+        call or between two calls is lost; each entry has type "ready_to_start", "tip_event", "quality_alarm", "decision_needed" (the planned
         hold has begun) or "scan_end", the scan
         number and the line), timed_out (true = nothing happened within timeout_s seconds, simply call again), and
         the current state. If the state is "holding", the scan waits for act: exchange_tip, continue or stop. Events
@@ -351,7 +373,7 @@ def build_server(session: Session) -> FastMCP:
 
     async def command(kind: str, args: dict | None) -> str:
         ident = session.send(kind, args)
-        end = time.monotonic() + (0 if session.state == "no_scan_yet" else _EFFECT_WAIT_S)
+        end = time.monotonic() + (0 if session.state == "no_scan_yet" else _RESCAN_WAIT_S if kind == "rescan" else _EFFECT_WAIT_S)
         while (found := session.outcome(ident)) is None and time.monotonic() < end:
             await anyio.sleep(0.05)
         if found is not None and found["effect"] == "refused":
@@ -359,6 +381,8 @@ def build_server(session: Session) -> FastMCP:
         if kind in DECISIONS and found is not None:       # let the hold end, the scan end or the next scan start
             await anyio.sleep(0.2)
             session.refresh()
+        if kind == "rescan" and found is not None:
+            found["result"] = session.rescan
         found = found or {"effect": "queued, takes effect before the next line"}
         return json.dumps({"command": kind, **found, **session.summary()}, indent=1, allow_nan=False)
 
@@ -377,22 +401,84 @@ def build_server(session: Session) -> FastMCP:
         return await command("set_goal", {"text": text, "min_quality": min_quality})
 
     @server.tool(structured_output=False)
+    async def tune_settings(
+            target_nm: Annotated[float | None, Field(description="largest acceptable image error in nm rms, 0.03 to 1; leave out for "
+                                                     "the error of the present settings")] = None) -> str:
+        """Find the fastest scan settings whose image error stays at or below a target. Only before the scan starts (state
+        "holding", reason "start"). Changes nothing by itself.
+
+        It scans a test patch of the same kind of sample, not the area of the scan, about 30 times with a fresh tip and other
+        settings (line rate, gains, setpoint) each time, judged by the error that feedback lag and noise leave in the image,
+        estimated from the recorded lines. Takes about 5 s. The damage a worn tip does is not part of this error.
+
+        Returns JSON: target_nm, met, present (settings, image_error_nm and whole_scan_s, the time of the whole scan, now) and, if
+        met, found (the same for the best settings), times_faster and to_apply, the two calls of act that set them. If met is false no
+        trial reached the target: ask for a larger one or keep the present settings. You choose the target from the
+        operator's goal: a smaller error costs time, a larger one saves it. You may try two or three targets. The line rate is limited to
+        11 per second, above which the tip tracker becomes unreliable. The settings hold for this simulated instrument.
+        """
+        session.refresh()
+        if not session.ready_to_start:
+            raise ValueError(f"settings are tuned before the first line only (state: {session.state}); during the scan use act set_speed or set_gains")
+        from copilot.mcp.tuning import tune
+
+        result = await anyio.to_thread.run_sync(tune, session.view.header, target_nm, session.folder)
+        session.refresh()
+        return json.dumps({**result, **session.summary()}, indent=1, allow_nan=False)
+
+    @server.tool(structured_output=False)
+    async def get_report_facts() -> str:
+        """Facts for the report at the end of the session, as JSON, all taken from the scan logs. Read-only.
+
+        Per scan: settings, scan time, events, your decisions, quality and the size of each error before and after the tip change,
+        and line_ranges: which lines were recorded before the change, which are uncertain, which came after it. how_to_read says what
+        the numbers mean. Scans are called "scan 1", "scan 2", ... here and on the operator's screen (the other tools count from 0).
+        """
+        session.refresh()
+        if session.view is None or not session.view.lines_done:
+            raise ValueError("nothing has been scanned yet")
+        return json.dumps(report.facts(session.views, session.folder), indent=1, allow_nan=False)
+
+    @server.tool(structured_output=False)
+    async def save_report(
+            text: Annotated[str, Field(description="the report, 80 to 1500 characters; short paragraphs, headings as '## Heading'")]) -> str:
+        """Save your report for the operator, shown as the last page of the session. A second call replaces the first.
+
+        Write for the person who set the goal, about 150 words: what they can now measure and on which scan and lines, what
+        happened and what you decided, and what stays uncertain. Judge which lines serve the operator's measurement; say
+        it if damaged lines are still good enough for it, or not. Use only numbers from get_report_facts.
+
+        Returns JSON with numbers_not_in_the_facts: numbers of your text that the facts do not hold. If there are any, correct them and save again.
+        """
+        session.refresh()
+        if session.state != "finished":
+            raise ValueError(f"the session is not finished (state: {session.state})")
+        return json.dumps(report.save(session.folder, text, report.facts(session.views, session.folder)), indent=1)
+
+    @server.tool(structured_output=False)
     async def act(
             kind: Annotated[str, Field(description="one of: " + ", ".join(ACTIONS),
                                        json_schema_extra={"enum": list(ACTIONS)})],
-            args: Annotated[dict[str, Any] | None, Field(description="arguments of suggest, set_speed or set_gains; leave "
-                                                         "out for the other actions")] = None) -> str:
+            args: Annotated[dict[str, Any] | None, Field(description="arguments of suggest, rescan, set_speed or set_gains; leave "
+                                                         "out for the other actions")] = None,
+            reason: Annotated[str | None, Field(description="with suggest, exchange_tip, continue and stop: why, in one sentence of at most 240 "
+                                                "characters; shown to the operator")] = None) -> str:
         """Act on the running scan. Takes effect before the next line; the answer says from which line.
 
-        Decisions (they end a hold):
-        - continue: keep scanning with the present tip. Only while the scan is holding. The tip stays as it is, so
-          the rest of the image has the quality shown now.
+        Decisions (they end a hold). Give the reason in terms of what the operator wants to measure. The quality number does not know the
+        measurement: it counts any difference from a fresh tip, so judge from the picture and the tip what this damage does to it.
+        - continue: keep scanning with the present tip, or start the scan when it is ready to start. Only while the scan is
+          holding. The tip stays as it is, so the rest of the image has the quality shown now.
         - exchange_tip: end this scan, mount a fresh tip and scan the same area again from line 0 as a new scan. Costs
           the time of a whole scan and a tip; the lines so far stay in the old log. Cannot be undone.
         - stop: end the scan and the session. Cannot be undone.
         First suggestion (only while hold_planned is shown, right after a tip event):
         - suggest, args {"decision": "exchange_tip"} or {"decision": "continue"}: what you would do if you had to decide now, with the
           operator's goal in mind. Only noted and shown to the operator; the scan goes on and asks you again once the tip is measured.
+        Evidence (only after a tip event, while the scan holds or hold_planned is shown; once per decision):
+        - rescan, args {"n_lines": 48}: go back and scan early lines, from before the tip event, again with the tip of now, and compare.
+          Says whether the objects came back as before, wider, doubled or changed otherwise. Costs the time of these lines; the image
+          and the scan are not touched. 16 to 96 lines; refused if too few lines lie before the event.
         Settings (they do not end a hold, and stay in force after a tip exchange):
         - set_speed, args {"line_rate_hz": 2.0}: lines (trace plus retrace) per second, 0.1 to 20, less for very long
           lines. Slower lines follow steep edges better and take longer. Replaces automatic speed planning if any.
@@ -402,6 +488,8 @@ def build_server(session: Session) -> FastMCP:
         """
         if kind not in ACTIONS:
             raise ValueError(f"unknown action {kind!r}; possible: {', '.join(ACTIONS)}")
+        if reason is not None:
+            args = {**(args or {}), "reason": reason}
         return await command(kind, args)
 
     return server
