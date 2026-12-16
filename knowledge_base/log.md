@@ -205,3 +205,7 @@ alarm stays. Snapshot: [session](sessions/2026-12-16-044500-pc-tim-supervisor-ni
 `t1_run1` and `t2_dense1` ended; `train.py` options `--double-share`, `--init`, `--until` passed the self-check with
 free memory; `t3_doubletip` (double tips 25 % -> 33 % of changed-tip windows, from `t2_dense1`) runs until 09:50.
 scikit-learn and mcp installed. Details: [track T](plans/track-t-transformer.md).
+
+## [2026-12-16T08:35:00+01:00] report | Track T morning report (PC 3)
+[Track T morning report](plans/2026-12-16-track-t-morning-report.md): `t2_dense1` cuts the visible-change tip error
+to 4.0 nm (nominal 10.2); double tips not learned; radius beats the 18 nm bar on tune only; `t3_doubletip` until 09:50.

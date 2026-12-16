@@ -216,6 +216,8 @@ Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/be
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
 
+**Morning report 2026-12-16 08:35: [track T morning report](2026-12-16-track-t-morning-report.md)** (fair evaluation of both night models per class, radius vs track A's 18 nm bar).
+
 **Night state (2026-12-16 05:07, hourly sync from PC 3):**
 - `t1_run1` (lobe model) ended at its 9 h budget at step 147,093 (about 02:37). Last eval: kernel error 2.69 nm
   (nominal 4.88), class accuracy 0.665, radius MAE 3.89 nm. `best.pt` = step 125,000 (kernel error 2.62 nm).
