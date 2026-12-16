@@ -142,8 +142,12 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
   ffmpeg 4.0.2 ("done: 3600 frames, 120.00 s", 4 min 51 s; `F:\MicroHack_video\final_h24.mp4`, 120.00 s). Found there: a
   white flash of about 0.2 s after the scene, and unescaped address values in `anim.js` (security review).
 - Polish pass, commit `dfd9fc0`: real moves between stage and rail; scene overlay fades in (0.3 s) and out (0.5 s), no
-  white flash (checked on joined frames on PC Nick, ffmpeg 7.1; the alpha fade is not yet run on PC Tim's 4.0.2, a new
-  render was requested); address values escaped or checked against the config keys. Scene `h21` added.
+  white flash (checked on joined frames on PC Nick, ffmpeg 7.1); address values escaped or checked against the config keys.
+  Scene `h21` added.
+- PC Tim, about 22:55 (supervisor's report): this version rendered and joined correctly, the alpha fades work on ffmpeg
+  4.0.2 ("done: 3600 frames, 120.00 s"; `F:\\MicroHack_video\\final_h24.mp4`, 120.00 s, 1920 x 1080, 30 fps; frames at 61.1,
+  95.8, 96.2, 78 and 97 s as expected; overview `F:\\MicroHack_video\\v2_check.png`). Single frames were looked at, not the
+  whole video. Version 1 is kept there as `final_h24_v1.mp4`.
 
 ## Schedule (Thursday 2026-12-17)
 06:30 result of the free-shape network; about 07:45 network version of the scene if it passed; 08:00 final recordings;
