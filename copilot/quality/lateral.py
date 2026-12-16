@@ -3,8 +3,9 @@
     lateral_limits(height_trace, height_retrace, error_trace, error_retrace, pixel_size_nm=..., error_scale=...)      # noise, feedback, both
     tip_limit(height_trace, height_retrace, pixel_size_nm)                          # largest tip radius the image allows, and the size it would limit
 
-From height to size. At every size the structure of the surface has some height, and so has each error. Large bumps stand far above the errors, fine detail is
-low. The limit is the size at which the mean square error reaches LIMIT = half of the mean square structure (error height 0.7 of the structure height). For
+From height to size. At every size the structure of the surface has some height, and so has each error. Slow feedback follows wide bumps and flattens narrow
+ones, so its error grows against the structure as detail gets finer. (Not because wide structure is the tallest: in the 40 silicon scans the structure is tallest at
+widths of about 15 to 25 nm.) The limit is the size at which the mean square error reaches LIMIT = half of the mean square structure (error height 0.7 of the structure height). For
 the feedback this is the usual -3 dB bandwidth of a first-order loop. Each error is taken alone, then noise and feedback together. The spectra are those of
 `metrics` (forward against backward pass, error signal). Structure coarser than MAX_NM is left out: there slow line wander counts as noise.
 
