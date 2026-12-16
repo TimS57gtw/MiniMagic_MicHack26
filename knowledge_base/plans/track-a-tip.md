@@ -601,6 +601,10 @@ request).
     worse only in false alarms on official scans (2.0 -> 5.0 %).
   - The open choice is a trade for the users: about 20 fewer false alarms per 100 clean loop scans for about 6 to 8 more
     missed per 100 damaged ones.
+  - Why track B's run shows no extra misses (exploratory split, `results/track_a/d6_loop_misses.py`, `d2/d6_loop_misses.md`,
+    996 damaged loop scans): 56 of the net 66 extra misses lie on sparse samples (177 -> 233 of 397, p < 0.001), which track B's
+    run does not contain; on dense ones 116 -> 126 of 599 (p 0.32), nearest to its settings 35 -> 32 of 160. Of the 109 scans
+    only model C misses, 44 had a false alarm of the stored detector before the damage, which counts as "not missed".
 - **Second retraining (sudden-jump and scene inputs), 2026-12-16 00:37: rejected.** No candidate met the selection
   rule; best was C2 with mean cost 129.6 / 276.7 / 232.6 against 123.6 / 272.9 / 224.2 of model C (`d2/verdict2.md`).
   The night job has ended (code 0, 2.1 h).
