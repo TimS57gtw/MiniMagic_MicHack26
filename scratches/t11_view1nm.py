@@ -11,7 +11,8 @@ scan) are zeros. Network pixel-size input = f. Demo scene (512 px wide): f = 2 -
 Training (simulated here, no data copy): clean 1 nm scans of thin scenes (fibres, rings, sparse kinds) from train, train_sparse,
 clean_calib, clean_sparse; a second apex from the organisers' range is synthesised at native 1 nm in the region before averaging
 (maximum rule, onset row with >= |dv| + 8 f lines after it), kept only if separable (t7's rule on the region, >= 50 f copy pixels);
-separable views go to a replay buffer. "No second apex" (class from t9): clean views and blunted / fractured / debris views after the
+separable views (about 2 % of candidates) go to a replay buffer: 2,000 before the first step, 64 candidates per step
+after it (about 1.3 new views per step), at most 16,000 kept. "No second apex" (class from t9): clean views and blunted / fractured / debris views after the
 onset (train lists, 1 nm, thin scenes). Batch 32: 16 from the buffer (shift label), 8 clean, 8 damaged (NONE). Model: t9's head
 (shift bins + NONE) on the t7 backbone (t7_separable.pt), lr 1e-4, up to 60,000 steps or --until.
 Tests: t7's own real separable 1 nm windows (559 from 172 double-tip scans, none used here), as views ending at the same scan line
@@ -264,7 +265,7 @@ def main(steps, until, smoke):
     hist, every = [], (20 if smoke else 5000)
     tag = "_smoke" if smoke else ""
     out = t5.ROOT / "results/track_t" / f"t11_view1nm{tag}.json"
-    while len(buf_x) < (16 if smoke else 512):
+    while len(buf_x) < (16 if smoke else 2000):
         f = FACTORS[int(torch.randint(2, (1,), generator=g))]
         x, du, dv, dz, ok = synth_region(clean, f, g); tried += 1
         if ok:
@@ -281,13 +282,13 @@ def main(steps, until, smoke):
             out.write_text(json.dumps({"history": hist}, indent=1))
         if s == steps or stop:
             break
-        for _ in range(6):                                              # refresh the buffer: 6 candidates per step
+        for _ in range(64):                                             # refresh the buffer: 64 candidates per step (~2 % separable)
             f = FACTORS[int(torch.randint(2, (1,), generator=g))]
             x, du, dv, dz, ok = synth_region(clean, f, g); tried += 1
             if ok:
                 kept += 1
                 buf_x.append(x.half().cpu()); buf_y.append((du, dv, dz)); buf_f.append(f)
-                if len(buf_x) > 6000:
+                if len(buf_x) > 16000:
                     buf_x.pop(0); buf_y.pop(0); buf_f.pop(0)
         j = torch.randint(len(buf_x), (16,), generator=g).tolist()
         fs = [FACTORS[int(torch.randint(2, (1,), generator=g))] for _ in range(16)]
