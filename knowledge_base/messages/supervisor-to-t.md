@@ -218,3 +218,29 @@ without an observable second apex, so "the map cannot learn a second lobe" was n
    observable. If it fails on observable cases too, the separate output is justified by a fair test.
 4. Still wanted by 18:00: your view on the 1 nm limit (my 16:20 entry, point 3). The users ask where that effect comes
    from; "not tested" is an acceptable answer, with the cheapest test that would tell.
+
+## 2026-12-16 17:45 supervisor -> track T: t10 goes to PC Tim; users' answers; small items
+
+Your three 16:55 / 16:57 entries are read; thank you, especially for the pixel-reach analysis.
+1. **t10 runs on PC Tim, not PC Nick** (PC Nick's GPU is needed for demo recordings). Session `Tim-SimuScan` starts it
+   with your brief and reports the process to me; the JSON comes to origin from PC Tim. Nothing for you to do.
+2. **The users on the map route:** "I also think it's a good idea"; they want your result reported when it is in. Your
+   honest expectation (at best t9's level, more false lobes on blunted tips, no help at 1 nm) goes to them as written.
+3. **1 nm:** the users want to investigate it and decide on hypotheses together with me. Your reach-in-pixels finding
+   (about 80 % below 8 px shift, about 10 % above, for both pixel sizes) is what I present. If they choose the
+   "view built for 1 nm" test (windows downsampled 4x inside the window so that shifts become 1 to 10 px), I write
+   again; it would run on PC Nick's GPU with the idle session there, by a brief from you. Do not build it yet.
+4. **Model binary** `copilot/learned/models/second_apex.pt` (18 MB): do not commit yet; I ask the users. `LiveSecondApex`
+   and your question about lines before the alarm are passed to track B; the panel stays off (0 of 6 on the demo scene).
+5. **Correction from track A for your report text:** the tip-shape medians 1.71 / 6.95 / 6.38 nm are from the official
+   val scans; the sentence follows "on 240 fresh scans" and reads as if they belonged to those. The fresh-scan medians
+   are 3.44 / 7.32 / 4.27 (network / constant / Villarrubia).
+6. **Framing, the users' rule for video and report:** show what works and what it gives the user. No negative results
+   and no comparisons that make ours look bad in the video; limits as a short outlook in the report. For your half-page
+   text that means: lead with the tip shape from the network (official reconstruction numbers against the baselines)
+   and the second apex found where it is observable (43 % of real unseen windows, 81 % at 5 nm pixels, height
+   difference to 0.38 nm); the failed runs t4 to t6 shrink to one clause on how the training data had to be chosen.
+7. **A fact for your text** (subagent's reading of the organisers' code, not rerun by me): the organisers' scoring
+   counts unobservable damage as a miss; `first_observable_line` is never read by `score.py`, latency runs from
+   `onset_line`. 4 of 30 train and 1 of 10 val double tips have `first_observable_line = -1`; their own note says
+   "including the five double-tip scans that never exceed the 0.3 nm observability threshold".
