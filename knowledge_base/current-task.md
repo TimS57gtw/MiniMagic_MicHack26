@@ -22,8 +22,8 @@ tip-break point goes into the demo. Points 2 and 3 below are thereby answered.
 3. **Confirmation run on sparse samples in track B's loop** (1 to 2 h on PC Nick, small new script): recommended only if
    the retrained alarm is chosen in point 2.
 4. **Track T** (track's own, synced 06:15): `t1_run1` ended 02:37 (tip-shape error 2.69 nm against 4.88 nm for the fixed
-   blunt tip), `t2_dense1` ended about 05:15 (2.21 nm against 5.06 nm). Track T started `t3_doubletip` itself at 06:12; it
-   ends at 09:50 at the latest. Needed from a person from 08:00: the fair evaluation per damage kind
+   blunt tip), `t2_dense1` ended about 05:15 (2.21 nm against 5.06 nm). `t3_doubletip` (06:12 to 09:20) evaluated 09:45: double tips
+   unchanged (6.3 nm vs nominal 5.9), visible-change error 3.83 nm, radius 8.06 / 13.19 vs 9.88 / 9.47 for 18 nm. Needed from a person from 08:00: the fair evaluation per damage kind
    ([track T](plans/track-t-transformer.md)).
 5. Carried over from the grilling, untouched: SimuScan yes or no; forward/backward mid-line tip-break check; what leads
    in the 1.12 write-up and what makes the group order hold; graphite STM data for track Q (inventory of existing graphite scans made 2026-12-16 by session `T_OrchNS` on PC Tim, outside this repo; data and paths stay inside the institute); publishing including
@@ -152,7 +152,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 - `environment.yml` lists PyTorch since 2026-12-15 (installed on PC 3 and PC Nick).
 - Tests: self-checks (`__main__`) in `scripts/dt_feedback.py`, `scripts/auburn_fast.py`, `scripts/afm_loop.py`, `scripts/auburn_pid.py`, `scripts/villarrubia.py`;
   first two pass on both PCs, last three on PC 1 only (2026-12-15).
-- Running processes (2026-12-16 04:45): none on PC Tim and PC Nick; PC 3: `t3_doubletip` until 09:50 at the latest.
+- Running processes (2026-12-16 04:45): none on PC Tim and PC Nick; PC 3: none (`t3_doubletip` ended 09:20, checked 09:45).
 - Per-PC paths (interpreter, DTMicroscope clone, Auburn emulator): untracked `CLAUDE.local.md`.
 
 ## Latest checkpoint

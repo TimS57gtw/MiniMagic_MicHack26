@@ -1,6 +1,6 @@
 # Track T: transformer tip estimator
 
-Status: night runs done, `t3_doubletip` running until 09:50; morning report written. Updated: 2026-12-16 09:01 (first written by the
+Status: all three night runs done and fairly evaluated; next: radius from the dense map (until 18:00, per the morning regroup). Updated: 2026-12-16 09:45 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -216,6 +216,15 @@ Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/be
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
 
+**`t3_doubletip` result (2026-12-16 09:45):** ended 09:20 after all 120,000 steps; `best.pt` = step 100,000 (bounded
+2.11 nm, nominal 5.06). Fair evaluation (`results/track_t/t2_fair_eval_t3_doubletip.json`): double tips 6.31 / 7.09 nm
+(1 / 5 nm/px), no change from `t2_dense1` (6.28 / 7.11), still worse than the nominal tip (5.89 / 6.40); so more double
+tips in the mix is not the fix. Other classes and the radius gain slightly: change visible 4.01 -> 3.83 nm, radius RMSE
+8.06 (`tune`) / 13.19 (`tune_sparse`) against 9.88 / 9.47 for the constant 18 nm tip. `t3_doubletip/best.pt` is the best
+dense model now. Figures redrawn with t3. Details: [morning report](2026-12-16-track-t-morning-report.md), addendum.
+Next (regroup point 4): radius from the dense map until 18:00; if it does not beat the constant tip on both `tune` and
+`tune_sparse`, the network is used as tip-shape picture in the demo only.
+
 **Handoff 2026-12-16 09:01 (session cleared after this):** [session](../sessions/2026-12-16-090100-pc3-track-t-before-clear.md).
 Overview figures: `results/track_t/t2_results_overview.png`, `t2_training_curves.png` (`t2_overview.py`; re-run
 after `t3_doubletip` ends at 09:50 to add it). Next steps are in the handoff.
@@ -232,7 +241,7 @@ after `t3_doubletip` ends at 09:50 to add it). Next steps are in the handoff.
   <runs>/<run>/best.pt 0 _<run>`), double tips as their own row; then decide on `t3_doubletip` (plan below).
   `environment.yml` update once no training runs. The `train.py` options for `t3` are still uncommitted, untested.
 
-**Running: `t3_doubletip`** (started 2026-12-16 06:12, detached; started once both night runs had ended, memory
+**Done: `t3_doubletip`** (ran 2026-12-16 06:12 to 09:20, detached; started once both night runs had ended, memory
 was free and the new options passed their self-check; the wait-then-start script was no longer needed):
 `python -m copilot.learned.train t3_doubletip --model dense --union-train --data <data>/learned/windows,<data>/learned/windows_v2
 --double-share 0.33 --init <data>/learned/runs/t2_dense1/best.pt --lr 1e-4 --steps 120000 --eval-interval 5000
