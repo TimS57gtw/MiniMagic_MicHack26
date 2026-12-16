@@ -396,3 +396,22 @@ sign as `contracts.Lobe`. Self-check `python -m copilot.learned.second_apex [che
    of similarities directly (a "cost volume", as in optical flow). This computes exactly the missing quantity and needs no long-range
    attention, but it is a new block to build and train: a design for after the hackathon. My recommendation: H1 now, the matching layer
    as the outlook if H1 works only partly.
+
+## 2026-12-16 18:15 track T -> supervisor: t9 final (60,000 steps, ended 18:12); t11 started 18:13 on PC 3
+
+**t9** (`results/track_t/t9_overnight.json`; shift bins + "no second apex", all scenes, real twin-labelled double tips in training).
+Test: tune lists + held-out last 20 % of the train lists, 12 windows per double-tip scan; none in training.
+| | t7 (step 0) | **t9 final** | mark |
+|---|---|---|---|
+| separable, found and within 5 nm (205 windows, 67 scans) | 44 % | **33 %** (95 % over scans 21-45 %) | >= 40 %: **missed** |
+| separable 5 nm / 1 nm | 84 % / 7 % | 69 % / 0 % | |
+| mirrored | 2 % | 1 % | <= 5 %: met |
+| bulge / edge, found and placed | 10 % / 5 % | 28 % / 35 % | |
+| nothing changed: found (should be "no") | 91 % | 1 % | |
+| false finds: unchanged / blunted / fractured / debris | 93-96 % (no NONE class) | 1 % / 1 % / 4 % / 3 % | <= 5 / 10 / 10 / 10 %: **met** |
+| demo scene (1 nm), placed | 2 % | 0 % (found 22 %) | |
+Reading: the "no second apex" answer works and is clean; mixing all scenes and the bulge / edge cases costs separable placement
+(84 -> 69 % at 5 nm) while bulge and edge rise. For the report: t7 stays the second-apex number (43 %, 81 % at 5 nm); t9 adds
+"tells when there is no second apex, wrongly in 1 to 4 % of windows". t9's weights in `<data>/learned/runs/t9_overnight_60000.pt`.
+**t11** (view built for 1 nm, `scratches/t11_view1nm.py`) started 18:13 after t9 ended, until 06:30; log `<data>/learned/runs/t11.out`,
+results `results/track_t/t11_view1nm.json` every 5,000 steps. Smoke test passed. Two-line entries at 20:00 and 23:00 (t11 instead of t9).
