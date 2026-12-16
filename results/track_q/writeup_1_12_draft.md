@@ -3,7 +3,8 @@
 Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
 tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16 (version of the morning). Approved 14:45, through `Hack_Supervisor`:
 the long-form paragraph on tip degradation, and the wording on the score as a reward, with its limits. The short form was extended afterwards
-to the three asks of the challenge and approved as a whole at 15:00. The sentence on lost contact was replaced at 16:00 (users). First the short form, then the long
+to the three asks of the challenge and approved as a whole at 15:00. The sentence on lost contact was replaced at 16:00 (users). At 17:30 the users asked for the
+connection of heights and sizes (wording new, to be seen by them) and accepted the sentence on 11 to 25 nm. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
@@ -18,6 +19,10 @@ Repeatable is not the same as true: in simulation, a slow feedback loop on a fas
 two grades from 0 to 1, noise and feedback lag. On the 40 scans noise gets 0.72 to 0.84 and lag 0.60 to 0.70: lag costs more than
 noise in every scan. We compute lag from the recorded error signal; the shift between forward and backward heights supports it
 (panel B, correlation 0.94). Diana and Clara show less lag, Albert and Bob more; this describes the scans and is not a ranking.
+
+Noise and lag are errors in height, detail is a width. The two are connected because wide bumps are tall and fine detail is low: the smallest reliable
+detail is the width at which the height error reaches 0.7 times the height of the structure. For the feedback alone this is its -3 dB bandwidth,
+turned into a length by the scan speed (speed divided by bandwidth). Counting slow feedback as well, the smallest reliable detail is 11 to 25 nm, depending on the group.
 
 *Reward (simulation).* The score works as a reward: the loop finds settings 1.4 to 2.8 times faster at equal error. A
 simpler reward does as well from good start settings; from a bad start on silicon only the score avoids accepting a worse image.
@@ -130,4 +135,5 @@ share scans, so they are not 33 independent tests), lag check (`lag_compare.py`)
 ("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun. Tip criterion ("Tip grade with the
 final alarm", `tip_damage.py`, alarm `model_v3`); demo sample: `results/track_b/demo_seeds_500_547_model_v3.txt`, goal 0.75; 0.95 after the
 exchange: track B's page, one recorded run per scenario. Choice of scan settings ("Optimisation loop"): `tune_report.py` and
-`tune_cost.py`, seeds 901-908, numbers in `tune_report.txt` and `.csv`. Lost contact and the order of tuning: `variants_report.py`, seeds 911-918.
+`tune_cost.py`, seeds 901-908, numbers in `tune_report.txt` and `.csv`. Lost contact and the order of tuning: `variants_report.py`, seeds 911-918. Smallest reliable detail: `copilot/quality/lateral.py`, medians per group (Diana 11.0, Clara 14.5,
+Bob 22.8 and 25.0, Albert 22.9 nm).
