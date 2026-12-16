@@ -23,6 +23,9 @@ Without maps, the tip of the tracker records: one per stretch between tip events
 has a new one. Lines without an estimate only limit the surface at their own pixels, so they are shown as recorded.
 Lines between a tip change and its event are then corrected with the old tip.
 
+A second tip found by `copilot.doubletip` (event with source SECOND_TIP) comes before both: from its first doubled line
+on, every line is corrected with the newest tip of that check, the lines before it as above.
+
 Self-check: `conda run -n microhack python -m copilot.viewer.tip_compare`
 """
 from __future__ import annotations
@@ -36,6 +39,7 @@ import numba
 import numpy as np
 
 from copilot import contracts as c
+from copilot.viewer.scan_view import second_tip_event
 
 __all__ = ["Truth", "write_truth", "read_truth", "tip_error_nm", "estimate_at", "error_curve", "TipRemover",
            "image_error_nm"]
@@ -109,7 +113,9 @@ def tip_error_nm(estimate, true: c.TipParams, px: float, depth_nm: float) -> flo
 
 def estimate_at(view, line: int):
     """The estimate in force after `line`: the newest TipMap, or the tracker's tip if the log has no maps (None from a tip
-    event until the tracker has a new tip). None if there is none yet."""
+    event until the tracker has a new tip). After a finding of the second-tip check: its tip. None if there is none yet."""
+    if second_tip_event(view, line) is not None:
+        return view.tips[min(line, view.lines_done - 1)]
     if view.tip_maps:
         return next((m for m in reversed(view.tip_maps) if m.line <= line), None)
     event = max((e.line for e in view.events if e.line <= line), default=0)
@@ -166,6 +172,7 @@ class TipRemover:
         shape = view.height_trace.shape
         self._scan, self._done, self._first, self._tip, self._maps = view.header.scan_id, 0, 0, None, 0
         self._closed, self._open = np.full(shape, np.inf), np.full(shape, np.inf)
+        self._second = None                               # first doubled line, once a second tip has been found
 
     def _add(self, image, first, last, tip, px):
         if last <= first:
@@ -189,6 +196,8 @@ class TipRemover:
             self._start(view)
         n, px = view.lines_done, view.header.pixel_size_nm
         image = _levelled(view.height_trace)
+        if second_tip_event(view) is not None:
+            return self._with_second(view, image, n, px)
         if view.tip_maps:
             return self._with_maps(view, image, n, px)
         starts = sorted({0, *(e.line for e in view.events if e.line < n)})
@@ -218,6 +227,26 @@ class TipRemover:
         self._maps = len(view.tip_maps)
         self._open[:] = np.inf
         self._add(image, self._first, n, view.tip_maps[-1], px)
+        self._done = n
+        return self._result(n)
+
+    def _with_second(self, view, image, n, px):
+        if self._second is None:                          # the lines before the change once more, without the later ones
+            self._second = second_tip_event(view).onset_line
+            self._closed[:] = np.inf
+            self._open[:] = np.inf
+            first = 0
+            for m in view.tip_maps or [None]:
+                last = min(self._second, self._second if m is None else m.line + 1)
+                self._add(image, first, last, m or view.tips[max(self._second - 1, 0)], px)
+                first = max(first, last)
+            self._closed[:], self._open[:] = self._open, np.inf
+            self._done, self._tip = self._second, None
+        tip = view.tips[n - 1]
+        if tip != self._tip:
+            self._open[:] = np.inf
+            self._done, self._tip = self._second, tip
+        self._add(image, self._done, n, tip, px)
         self._done = n
         return self._result(n)
 

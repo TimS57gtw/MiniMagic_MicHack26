@@ -14,6 +14,7 @@ Without an estimate the panel says so; an old value is never shown.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from functools import lru_cache
 
 import matplotlib
@@ -27,8 +28,9 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 
 from copilot.contracts import TipMap, TipParams, render_tip
 from copilot.viewer.replay import _font, _levelled
-from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, story, tip_radius,
-                                    tip_shown, truth_known)
+from copilot.viewer.scan_view import SECOND_TIP
+from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story,
+                                    tip_radius, tip_shown, truth_known)
 from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
 
 __all__ = ["SessionFigure", "height_limits", "W", "H"]
@@ -40,6 +42,8 @@ _ALERT, _WARN, _GOOD, _BLUE, _GREY = "#dc3c3d", "#fbb315", "#0a8a1c", "#257de0",
 _HEIGHT = LinearSegmentedColormap.from_list("height", ["#20140b", "#55310f", "#9a5f16", "#d9982f", "#f6d27d", "#fffbe9"])
 _LUT = (_HEIGHT(np.linspace(0, 1, 256)) * 255).astype(np.uint8)
 _TIP_HALF_NM, _TIP_DEPTH_NM = 25.0, 30.0                  # what both tip panels show
+_TWO_TIPS_HALF_NM = 45.0                                  # the same with a second apex: it can lie 36 nm away
+_SECOND = "#f08a1d"
 _IMAGE = 590                                             # side of the two scan images
 _RIGHT = 1290                                             # left edge of the right column: tip, quality
 _PLOT = (_RIGHT + 36, 700, 310, 300)                      # quality curve
@@ -147,33 +151,43 @@ def _tip_shape(tip: TipParams | TipMap, step: float, n: int) -> np.ndarray:
 @lru_cache(maxsize=64)
 def _tip_picture(tip: TipParams | TipMap, colour: str, w: int, h: int) -> np.ndarray:
     """The tip itself, apex down, seen from slightly below. The kernel is the tip mirrored at the apex, hence the
-    double flip. Every tip is drawn with the same box and view."""
-    step, n = 0.5, int(_TIP_HALF_NM / 0.5)
-    z = np.maximum(_tip_shape(tip, step, n), -_TIP_DEPTH_NM - 1e-6)
-    z = -z[::-1, ::-1]
+    double flip. Every tip is drawn with the same box and view. A second apex is a half-transparent shape in another colour
+    over the main tip: its place and height are measured, its form is not."""
+    lobes = [b for b in getattr(tip, "lobes", ()) if b.kind == "apex"]
+    half, step = (_TWO_TIPS_HALF_NM, 0.75) if lobes else (_TIP_HALF_NM, 0.5)
+    n = int(half / step)
     u = np.arange(-n, n + 1) * step
     uu, vv = np.meshgrid(u, u)
+    shapes = [(_tip_shape(replace(tip, lobes=tuple(b for b in tip.lobes if b.kind != "apex")) if lobes else tip, step, n), colour, 1.0)]
+    for b in lobes:                                       # the sharp tip drawn at the measured place (to one grid step)
+        dy, dx = int(round(b.dv_nm / step)), int(round(b.du_nm / step))
+        wide = n + max(abs(dy), abs(dx))
+        one = _tip_shape(replace(tip, radius_nm=b.radius_a_nm, plateau_radius_nm=0.0, lobes=()), step, wide)
+        a, e = wide - n - dy, wide - n - dx
+        shapes.append((one[a:a + 2 * n + 1, e:e + 2 * n + 1] - b.recess_nm, _SECOND, 0.5))
     fig = Figure(figsize=(w / 100, h / 100), dpi=100)
     FigureCanvasAgg(fig)
     fig.patch.set_alpha(0)
-    ax = fig.add_axes((-0.12, -0.2, 1.24, 1.4), projection="3d")
+    ax = fig.add_axes((-0.12, -0.2, 1.24, 1.4), projection="3d", computed_zorder=False)
     ax.patch.set_alpha(0)
-    shade = LightSource(azdeg=300, altdeg=35).hillshade(-z, vert_exag=0.35, dx=step, dy=step)
-    base = np.array(to_rgb(colour))
-    rgb = np.where(shade[..., None] < 0.6, base * (0.35 + 1.08 * shade[..., None]),
-                   base + (1 - base) * (shade[..., None] - 0.6) * 1.2)
-    face = np.dstack([np.clip(rgb, 0, 1), np.ones_like(z)])
-    low = z < _TIP_DEPTH_NM                               # a cell is drawn if any of its corners is inside the box
-    cell = low[:-1, :-1] | low[1:, :-1] | low[:-1, 1:] | low[1:, 1:]
-    if isinstance(tip, TipMap):                           # nothing is drawn that the map does not know
-        known = z <= min(tip.valid_depth_nm, _TIP_DEPTH_NM)
-        cell = known[:-1, :-1] & known[1:, :-1] & known[:-1, 1:] & known[1:, 1:]
-    face[:-1, :-1, 3] = cell
-    ax.plot_surface(uu, vv, z, facecolors=face, rstride=1, cstride=1, linewidth=0, antialiased=False, shade=False)
-    ax.set_xlim(-_TIP_HALF_NM, _TIP_HALF_NM)
-    ax.set_ylim(-_TIP_HALF_NM, _TIP_HALF_NM)
+    for order, (kernel, paint, alpha) in enumerate(shapes):
+        z = -np.maximum(kernel, -_TIP_DEPTH_NM - 1e-6)[::-1, ::-1]
+        shade = LightSource(azdeg=300, altdeg=35).hillshade(-z, vert_exag=0.35, dx=step, dy=step)
+        base = np.array(to_rgb(paint))
+        rgb = np.where(shade[..., None] < 0.6, base * (0.35 + 1.08 * shade[..., None]),
+                       base + (1 - base) * (shade[..., None] - 0.6) * 1.2)
+        face = np.dstack([np.clip(rgb, 0, 1), np.ones_like(z)])
+        low = z < _TIP_DEPTH_NM                           # a cell is drawn if any of its corners is inside the box
+        cell = low[:-1, :-1] | low[1:, :-1] | low[:-1, 1:] | low[1:, 1:]
+        if isinstance(tip, TipMap):                       # nothing is drawn that the map does not know
+            known = z <= min(tip.valid_depth_nm, _TIP_DEPTH_NM)
+            cell = known[:-1, :-1] & known[1:, :-1] & known[:-1, 1:] & known[1:, 1:]
+        face[:-1, :-1, 3] = cell * alpha
+        ax.plot_surface(uu, vv, z, facecolors=face, rstride=1, cstride=1, linewidth=0, antialiased=False, shade=False, zorder=order + 1)
+    ax.set_xlim(-half, half)
+    ax.set_ylim(-half, half)
     ax.set_zlim(0, _TIP_DEPTH_NM)
-    ax.set_box_aspect((2 * _TIP_HALF_NM, 2 * _TIP_HALF_NM, _TIP_DEPTH_NM), zoom=1.3)
+    ax.set_box_aspect((2 * half, 2 * half, _TIP_DEPTH_NM), zoom=1.3)
     ax.view_init(elev=-14, azim=-60)
     ax.set_axis_off()
     fig.canvas.draw()
@@ -418,7 +432,7 @@ class SessionFigure:
         if view.events:                                   # label beside the line, on the side with more room
             ev = view.events[-1]
             below = ev.line < 0.5 * hd.n_lines
-            t = ax.text(0.985 * hd.n_px, ev.line + 0.5, f"Tip change detected, line {ev.line}", fontsize=14.5, ha="right",
+            t = ax.text(0.985 * hd.n_px, ev.line + 0.5, ("Second tip found" if ev.source == SECOND_TIP else "Tip change detected") + f", line {ev.line}", fontsize=14.5, ha="right",
                         va="top" if below else "bottom", fontweight="semibold", zorder=6, gid="event_label",
                         bbox={"boxstyle": "square,pad=0.3", "fc": "white", "ec": _ALERT, "lw": 1.6})
             t.set_transform(ax.transData + matplotlib.transforms.ScaledTranslation(0, (-0.12 if below else 0.12),
@@ -523,9 +537,15 @@ class SessionFigure:
             beside = x + self._width(number, 30, "semibold") + 14
             self._text("", beside, y + 405, "radius", 15, colour=_INK2)
             lobes = len(getattr(tip, "lobes", ()))
-            if lobes:
+            apex = lobes and tip.lobes[0].kind == "apex"
+            if apex:
+                self._rule(x, x + 22, y + 474, colour=_SECOND, lw=8)
+                self._text("tip_second", x + 32, y + 474, "second tip: " + second_tip_words(tip), 14.5)
+                self._text("tip_second_note", x + 32, y + 498, "place and height measured, its shape is not", 13.5, colour=_INK2)
+            elif lobes:
                 self._text("tip_now_lobes", beside + 70, y + 405, f"+ {lobes} extra contact" + ("s" if lobes > 1 else ""), 15, colour=_INK2)
-        self._text("", x, y + 442, f"picture {2 * _TIP_HALF_NM:.0f} nm wide", 13.5, colour=_INK2)
+        wide = _TWO_TIPS_HALF_NM if tip is not None and any(b.kind == "apex" for b in getattr(tip, "lobes", ())) else _TIP_HALF_NM
+        self._text("", x, y + 442, f"picture {2 * wide:.0f} nm wide", 13.5, colour=_INK2)
         self._text("tip_fresh_title", xs, y + 70, "Fresh tip", 15, weight="semibold")
         self._text("tip_fresh_tag", xs, y + 94, "drawn smaller", 13.5, colour=_INK2)
         self._text("tip_fresh_radius", xs, y + 306, f"{fresh.effective_radius_nm:.0f} nm", 18, weight="semibold")

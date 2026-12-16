@@ -13,9 +13,17 @@ from copilot.contracts import (CLASSES, Action, Command, LineRecord, Message, Qu
                                TipEvent, TipMap, TipParams, TrackerRecord)
 from copilot.log import LogFollower
 
-__all__ = ["ScanView"]
+__all__ = ["ScanView", "SECOND_TIP", "second_tip_event"]
+
+SECOND_TIP = "second-tip check"          # source of the event raised by `copilot.doubletip` in the scan process
 
 _CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")
+
+
+def second_tip_event(view, line: int | None = None) -> TipEvent | None:
+    """The event of the second-tip check (up to `line`). From its line on the tracker records hold the tip with its second
+    apex, and that tip holds for the lines from `onset_line` on."""
+    return next((e for e in view.events if e.source == SECOND_TIP and (line is None or e.line <= line)), None)
 
 
 class ScanView:

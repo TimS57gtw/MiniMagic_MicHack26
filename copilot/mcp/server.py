@@ -293,8 +293,8 @@ def build_server(session: Session) -> FastMCP:
           measured or withheld, never "good". tip = what the tip costs, general = the error within the lines. If
           there is a field combined (the worse of the two), that is the number compared with min_quality; limited_by
           names the worse one ("tip": a fresh tip helps; "within": it does not, slower lines do), and state and
-          tip_state say why a number is missing. If tip_state is "withheld" (always after a double tip or debris
-          event), combined does not show tip damage: judge by the event and the picture. lag_grade low: scan slower
+          tip_state say why a number is missing. If tip_state is "withheld" (after debris, or a double tip whose second
+          apex was not measured), combined does not show tip damage: judge by the event and the picture. lag_grade low: scan slower
           or raise Ki; noise_grade low: average, or find the noise source.
         - sources: where tip, quality and speed come from. "oracle" means simulated truth, not a measurement.
         - events: all tip events, quality alarms and scan ends so far.
