@@ -154,12 +154,32 @@ def _scales(fig, box, q: dict) -> None:
     ax.text(1, -0.3, "perfect", fontsize=11.5, color=GREY, va="center", ha="right")
 
 
+def _budget(fig, box, q: dict) -> None:
+    """Structure and the errors as bars on one nm axis, in the language of the demo's error budget."""
+    ax = fig.add_axes(box)
+    void = q["raw_ok"] is False
+    rows = (("Surface structure", "typical height, for comparison", q["signal_nm"], "#8a8a8a"), ("Error from noise", "random, different in every scan", q["noise_nm"], BLUE),
+            ("Error from slow feedback", "the tip trails the surface", q["tracking_nm"], BLUE), ("Error from the tip shape", "", math.nan, BLUE))
+    top = max([v for *_, v, _ in rows if math.isfinite(v)], default=1.0) or 1.0
+    ax.set(xlim=(0, 1.28 * top), ylim=(3.6, -0.75))
+    ax.set_axis_off()
+    for y, (name, what, v, color) in enumerate(rows):
+        ax.text(0, y - 0.3, name, fontsize=13.5, color=INK, va="bottom")
+        ax.text(1.28 * top, y - 0.3, what, fontsize=10.5, color=GREY, va="bottom", ha="right")
+        if void or math.isnan(v):
+            ax.text(0, y, "not judged from a single scan" if y == 3 and not void else "not judged", fontsize=12.5, color=GREY, va="center")
+            continue
+        ax.barh(y, v, height=0.34, color=color)
+        ax.text(v + 0.025 * top, y, f"{v:.2f} nm" if v >= 0.01 else f"{v:.3f} nm", fontsize=14, weight="bold", color=INK, va="center")
+
+
 def _detail_number(q: dict) -> str:
     return "none" if math.isinf(q["detail_nm"]) else "?" if math.isnan(q["detail_nm"]) else ("\u2264 " if q["detail_at_limit"] else "") + f"{q['detail_nm']:.1f} nm"
 
 
 def page(scan: dict, q: dict, path, variant: str = "a") -> None:
-    """variant a: image, two sliders, the detail size as a number. b: as a, with a magnified part of the image that shows this size."""
+    """variant a: image, two sliders, the detail size as a number. b: as a, with a magnified part of the image that shows this size.
+    c: instead of the sliders the structure and the errors in nm as bars on one axis."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -173,15 +193,18 @@ def page(scan: dict, q: dict, path, variant: str = "a") -> None:
         fig = plt.figure(figsize=(12, 7.2), facecolor="white")
         fig.text(0.04, 0.955, f"Scan quality: {scan.get('name', 'scan')}", fontsize=12.5, color=GREY)
         fig.text(0.04, 0.9, q["verdict"], fontsize=20, weight="bold")
-        fig.text(0.04, 0.045, "Judged from this one scan, without a reference. Wear of the tip is not judged.", fontsize=11, color=GREY)
+        fig.text(0.04, 0.045, "Judged from this one scan, without a reference." + (" Typical heights (rms)." if variant == "c" else " Wear of the tip is not judged."), fontsize=11, color=GREY)
         a = fig.add_axes((0.04, 0.1, 0.465, 0.765))
         _image(a, z, px, py, limits)
         a.set_anchor("W")
-        _scales(fig, (0.565, 0.53, 0.395, 0.335), q)
-        fig.text(0.565, 0.425, "Smallest detail that a second scan shows again", fontsize=14)
+        if variant == "c":
+            _budget(fig, (0.565, 0.335, 0.395, 0.54), q)
+        else:
+            _scales(fig, (0.565, 0.53, 0.395, 0.335), q)
+        fig.text(0.565, 0.265 if variant == "c" else 0.425, "Smallest detail that a second scan shows again", fontsize=14)
         number = _detail_number(q) if q["raw_ok"] is not False else "not judged"
-        if variant == "a" or not known:
-            fig.text(0.565, 0.285, number, fontsize=46, weight="bold", color=BLUE if known else GREY)
+        if variant != "b" or not known:
+            fig.text(0.565, 0.14 if variant == "c" else 0.285, number, fontsize=40 if variant == "c" else 46, weight="bold", color=BLUE if known else GREY)
         else:
             fig.text(0.565, 0.325, number, fontsize=32, weight="bold", color=BLUE)
             n = int(np.clip(round(16 * q["detail_nm"] / px), 24, min(nx, ny) // 3))
@@ -266,9 +289,9 @@ def _self_check(folder=None) -> int:
     report("coarse pixels", math.isfinite(w["detail_nm"]) and w["detail_nm"] > 15, f"10 nm per pixel: detail {w['detail_text']}")
     with tempfile.TemporaryDirectory() as tmp:
         for i, (x, y) in enumerate(((scan, q), (scan, f), (scan, r), ({k: v for k, v in scan.items() if not k.startswith("error")}, h))):
-            for v in "ab":
+            for v in "abc":
                 page(x, y, Path(tmp) / f"{i}{v}.png", v)
-        report("pages", all((Path(tmp) / f"{i}{v}.png").stat().st_size > 20_000 for i in range(4) for v in "ab"), "8 pages written")
+        report("pages", all((Path(tmp) / f"{i}{v}.png").stat().st_size > 20_000 for i in range(4) for v in "abc"), "12 pages written")
     if folder:
         _against_card(folder, report)
     print(f"FAILED: {', '.join(fails)}" if fails else "all checks passed")
@@ -280,7 +303,7 @@ def main(argv=None) -> int:
     ap.add_argument("scan", nargs="?", help="the .nhf file; with --check: folder with the 40 files (optional)")
     ap.add_argument("out", nargs="?", help="picture to write (.png or .pdf); default <scan>_quality.png in the current folder")
     ap.add_argument("--error-scale", type=float, help="nm of height per nm of the error signal; default: fitted from the scan")
-    ap.add_argument("--variant", choices=("a", "b"), default="a", help="layout of the page")
+    ap.add_argument("--variant", choices=("a", "b", "c"), default="a", help="layout of the page")
     ap.add_argument("--check", action="store_true", help="self-check")
     args = ap.parse_args(argv)
     if args.check:
