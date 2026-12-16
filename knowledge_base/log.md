@@ -284,3 +284,6 @@ Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/variant
 
 ## [2026-12-16T16:45:02+01:00] update | Track A: offline test of the second-apex answer prepared, report text and public file list updated (PC Tim)
 Changed: [track A](plans/track-a-tip.md). Files: `results/track_a/d18_second_apex_kind.py`, `results/track_a/writeup_3_10_draft.md`.
+
+## [2026-12-16T16:49:31+01:00] update | Public copy with history: script, dry run, ADR-0004 proposed (PC Tim)
+New: [ADR-0004](decisions/0004-public-repo-filtered-copy-with-history.md) (users confirm), `publish/make_public_copy.py`. Nothing published.
