@@ -285,6 +285,16 @@ def _session(parser, args) -> int:
               "decided_s": args.pause[1]}
     if args.seconds:
         timing = Playback.SHORT | {"seconds": args.seconds}
+        for item in args.times:
+            name, _, value = item.partition("=")
+            try:
+                if name not in Playback.SHORT or not 0 <= float(value) <= 60:
+                    raise ValueError
+            except ValueError:
+                parser.error(f"--times takes NAME=SECONDS with 0 to 60 s and a name of {', '.join(Playback.SHORT)}; got {item!r}")
+            timing[name] = float(value)
+    elif args.times:
+        parser.error("--times needs --seconds")
     try:
         if args.stills:
             for path in stills(args.session, args.stills, words=words, **timing):
@@ -313,6 +323,8 @@ def main(argv: list[str] | None = None) -> int:
                         "slower (default 4, 1 = off)")
     parser.add_argument("--pause", type=float, nargs=2, default=(4.0, 8.0), metavar=("BEFORE", "WITH"),
                         help="session: seconds a pause is shown before and with the decision (default 4 8)")
+    parser.add_argument("--times", nargs="+", default=[], metavar="NAME=S", help="session, with --seconds: seconds of single pages and pauses, e.g. "
+                        "setup_s=3 evidence_s=2.5 decided_s=5 report_s=3 truth_s=4 (0 leaves a page out)")
     parser.add_argument("--seconds", type=float, help="session: length of the whole video, with short pauses; the playback speed follows "
                         "from it and is shown (replaces --speedup, --slow and --pause)")
     parser.add_argument("--out", help="write this file instead of opening a window: .png (final frame) or .gif; session also .mp4 or a folder")
