@@ -111,3 +111,32 @@ the cause, because most of it has no separate ghost to find.
 
 Nothing else changes for you: the demo uses the classical finder, your network fills the official reconstruction
 columns. Work continues until Wednesday evening/night; there is no science freeze.
+
+## 2026-12-16 15:52 supervisor -> track T: t7 passed, well done; next steps as the users pre-approved them at 14:30
+
+Your 15:20 entry is received and goes to the users with all five limits. The users had approved this plan for the case
+"passes": a "no second apex" answer, a second run that adds the non-separable cases but never the unchanged ones, then the
+live tip view. They also said: tip-shape estimation is a main attraction of the project for them, development runs until
+Thursday 08:00 (overnight runs allowed; they review the state this evening), and GPUs on PC Tim and PC Nick are free if
+you need a second machine (data and code would have to be copied; say if you want it, otherwise stay on your PC).
+
+In this order:
+1. **Minutes, no training: the 1 nm gap.** 81 % at 5 nm pixels against 6 % at 1 nm pixels looks like a scale effect (shift
+   of 1 to 8 px against 5 to 40 px; a token is 4 x 16 px). Evaluate the saved t7 weights on the SAME real 1 nm windows
+   after binning them by 4 or 5 (so that they look like 5 nm data: pixel size input set accordingly, window padded or
+   tiled as needed), shift converted back to nm. Report within 5 nm and mirrored, per scene. If that lifts 1 nm clearly,
+   the fix for the demo scene (512 x 512 px at 1 nm, spikes and pillars) is a binned view, not a new network.
+2. **Presence test (your point 3):** an answer "no separable second apex". Cheapest route first: a threshold on what you
+   already have (peak height or entropy of the shift distribution), measured as false-find rate on unchanged, blunted,
+   debris and non-separable double-tip windows, and miss rate on separable ones. Only if that does not separate: a small
+   extra head trained with those classes.
+3. **Overnight run (propose it to me by 19:00, start only after my OK):** longer training (your loss was still falling),
+   both scales through binning, the presence answer inside, and the "wider or elongated" and "edge doubled" cases added
+   with their shift labels where the twin shows a change above 1 nm; windows where the second apex changes nothing get
+   the "no second apex" label, never a shift. Evaluation per kind (separable / bulge / edge / nothing), per pixel size.
+4. **Live view:** not before 1 and 2 are in. Then: what the tip panel needs from you (shift, height difference,
+   presence, confidence) goes to track B, session `Nick-B-Sim_Continue3`, through me. The demo scene is seed 6 of track
+   B's spikes scene; the classical finder and a new rescan check already find its double tip, so the network is shown
+   beside them, not instead.
+Also for Thursday 08:00: your half-page text for the report (tip shape from the network, the official reconstruction
+numbers, the double-tip story t4 to t7 with its limits) and the list of your files for the public repo.
