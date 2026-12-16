@@ -212,3 +212,46 @@ difference now learned (real MAE 0.38 nm; 0.72 in t5/t6, where it was not learne
 Users' question then: whether it goes into the live tip view. My recommendation: not into the live view tonight (point 3); into the report
 as "on separable fibre and ring scenes at 5 nm pixels the network finds the second apex in 4 of 5 windows". An overnight run is not
 needed for that statement; if the users want the live view, the next step would be the presence test, not more training.
+
+## 2026-12-16 16:30 track T -> supervisor: your 15:52 entry: steps 1 and 2 done (both negative), overnight proposal for your OK
+
+**1. The 1 nm gap is not mainly scale** (`scratches/t8_binned.py`, `results/track_t/t8_binned.json`; saved t7 weights, the same 559 real
+separable 1 nm windows from 172 scans, regenerated and averaged over f x f pixel blocks, 128 binned lines ending at the same scan
+line over the full binned width, padded to 512 columns with zeros or by periodic repetition, pixel-size input f):
+| view | within 5 nm | mirrored | linear fibres | rings | sparse kinds |
+|---|---|---|---|---|---|
+| unbinned (t7) | 6 % | 3 % | 4 % | 11 % | 0-18 % |
+| binned 5 x 5 (zeros / tiled) | 11 % / 11 % | 2 % | 12 / 14 % | 27 / 25 % | 0-5 % |
+| binned 4 x 4 (an untrained pixel size) | 3 % / 3 % | 1-2 % | 3-4 % | 6-7 % | 0-3 % |
+Binning helps rings and fibres somewhat but stays far from 81 % at native 5 nm. Possible reasons, not tested: a binned 1 nm scan covers
+1 um, so the 128 binned lines reach back 640 scan lines and often before the onset; objects in 1 nm scenes differ from those of 5 nm
+scenes. **A binned view is not the fix for the demo scene.**
+
+**2. Presence from t7's own outputs does not separate well enough** (`scratches/t8_presence.py`, `results/track_t/t8_presence.json`).
+Negatives from the same thin scenes, unseen: 600 windows each of tip unchanged, blunted, fractured, debris (stored tune lists), and
+double-tip windows of the real-set scans that are not separable, by the twin: 600 "raised but not separate" (bulge, elongation, edge),
+442 "nothing changed". Score: peak probability or entropy of the shift distribution. AUC against separable 5 nm windows: unchanged
+0.81 / 0.84, blunted 0.76 / 0.77, fractured 0.83 / 0.88, debris 0.82 / 0.86, raised-not-separate 0.52, nothing changed 0.62 / 0.65.
+At the level that accepts 80 % of separable 5 nm windows (entropy): false finds on 5 nm windows unchanged 26 %, blunted 35 %, fractured
+17 %, debris 22 %, nothing changed 53 %; 1 nm windows are never accepted, separable or not. Accepted separable 5 nm windows are placed
+right in 88 %. The "raised but not separate" windows score like separable ones (AUC 0.52): the network sees a real double tip there,
+which is right in kind; they get shift labels in the proposal below. **So the presence answer must be trained** (your rule).
+
+**3. Overnight proposal (start only after your OK; built and smoke-tested before):**
+- Output: t7's 2,257 shift bins plus one class "no second apex" in the same softmax; height difference regressed as before. Found =
+  "no second apex" is not the most likely class (no tuned level).
+- Training windows, all scenes (not only thin ones), each with a label from a with/without comparison:
+  (a) synthetic second apex on clean windows from the organisers' range: shift label where the change is > 1 nm on >= 50 px
+  (separable, bulge, edge); "no second apex" where it changes nothing; about 40 % of the mix.
+  (b) real double-tip windows of the train / train_sparse scans, labelled by their clean twin the same way (about 1,800 scans,
+  12 windows each; about 4 min to generate); about 20 %.
+  (c) "no second apex": clean windows (tip unchanged), and stored blunted, fractured and debris windows; about 40 %.
+- Start from t7's weights (`t7_separable.pt`), lr 1e-4, 60,000 steps (t7's loss was still falling; 0.24 s per step -> about 4 to 5 h),
+  `--until` Thursday 06:30, weights saved every 5,000 steps. Native pixel sizes only (step 1 says binning is not the lever).
+- Evaluation on tune / tune_sparse only (none of these scans in training), real, per kind (separable / bulge-or-elongated /
+  edge doubled (gratings, pores) / nothing changed / unchanged / blunted / fractured / debris) and per pixel size, 95 % ranges
+  resampled over scans; plus the demo scene (track B's spikes scene, seed 6) if I get its call by tonight.
+- Marks, fixed now, for the live view: on real separable tune windows >= 40 % found AND placed within 5 nm, mirrored <= 5 %; false
+  finds <= 5 % on tip unchanged and <= 10 % on each of blunted, fractured, debris. Bulge and edge reported, no mark.
+- Risk: (b) and the all-scene mix may lower the separable score below t7's; then t7 stays the result for the report.
+I build and smoke-test it now so it can start right after your OK. GPU on PC 3 suffices; no second machine needed.

@@ -1,6 +1,7 @@
 # Track B: text for the report, files for the public repo
 
-Updated: 2026-12-16 15:50 (session Nick-B-Sim_Continue3). Draft, not yet read by the users. Numbers: `results/track_b/judgement_36_runs.txt`,
+Updated: 2026-12-16 16:10 (session Nick-B-Sim_Continue3). Draft, not yet read by the users. Users, 16:00, through Hack_Supervisor: the finding goes into a small section of the
+report and into the voice track, not as a picture; seed 6 and 55 s accepted for now, may change until Thursday morning. Numbers: `results/track_b/judgement_36_runs.txt`,
 run `p3_double`; background in [track B](track-b-sim-control.md).
 
 ## Text (about half a page)
@@ -16,10 +17,15 @@ exchanged for widths and counting, and kept the tip for heights. Compared with t
 double tip count as errors. The other six are all "double tip, only heights", where the agent argued that the real objects keep their height and the
 ghosts can be left out. That is true for at least 98 % of the real objects; with this reading, which we examined only after the runs, all 36 are right. A
 fixed threshold on our quality score reaches at most 24 of 36 in the first reading and 30 in the second, even with the best threshold
-for each goal picked afterwards: the score rates a blunt tip lower than a double one, although only the double one spoils a count.
+for each goal picked afterwards. The reason: the right action depends on the goal. A blunt tip ruins widths, but not heights or counts, while a double tip
+also ruins a count; our score rates the blunt tip lower, so no single threshold can keep the blunt tip and exchange the double one.
 
 **Limits.** Simulation and one kind of sample only; one language model. The recorded scene was chosen because the whole chain works on it. The six test scenes were
 taken from those in which the second tip is found before the agent has to decide (10 of 12 scenes examined), so the test measures the judgement, not the detection.
+
+## Voice track (two sentences)
+"The same damaged tip, three different goals: the agent exchanges a blunt tip when we want to measure widths, and keeps it when we only need heights or a count. In 36 simulated
+runs it was right in at least 30, while a fixed quality threshold reached 24 under the same strict count, even with the best threshold picked afterwards."
 
 ## Files for the public repo
 Not on the allowlist yet; that needs the users' yes. All paths are committed.
