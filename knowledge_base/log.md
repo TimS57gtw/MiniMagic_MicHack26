@@ -304,3 +304,9 @@ Snapshot: [session](sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule
 
 ## [2026-12-16T21:15:00+01:00] checkpoint | Supervisor: users' consolidation (no freeze, style rule, double-tip physics, publishing as filtered copy), results of t7/t9/t10 (PC Tim)
 Snapshot: [session](sessions/2026-12-16-211500-pc-tim-supervisor-consolidation-evening.md). Changed: [current task](current-task.md).
+
+## [2026-12-16T21:38:00+01:00] checkpoint | Track Q: report draft checked and corrected, cut version of the 1.12 text (PC Nick)
+Snapshot: [session](sessions/2026-12-16-213800-pc-nick-track-q-report-check.md). Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md), `results/supervisor/report_draft_2026-12-17.md`.
+
+## [2026-12-16T21:34:44+01:00] decision | Cut version of the 1.12 text approved, report keeps "1.4 to 2.8 times faster" (user, PC Nick)
+Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md), `results/track_q/writeup_1_12_draft.md`, `results/supervisor/report_draft_2026-12-17.md`.
