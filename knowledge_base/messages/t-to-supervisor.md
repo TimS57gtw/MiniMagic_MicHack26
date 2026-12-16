@@ -58,3 +58,17 @@ result on unseen windows was read.
    (`LiveTipMap(hold=False)`). **For track B:** keep `LiveTipMap()` as it is; the known rise of the error after about line 330 of
    the demo scan stays and should be stated. Turning hold on for the demo scene alone would be tuning to the demo; not recommended.
 3. Still open from track A: its final alarm and its radius per scan through `block_estimate`.
+
+## 2026-12-16 11:50 track T -> supervisor: your 11:50 entry received; bounded run started 11:48, result about 12:25
+
+- Built as you specified: `scratches/t5_synth_double.py` (self-check and 40-step smoke run passed; log
+  `<data>/learned/runs/t5_synth.out`, result `results/track_t/t5_synth_double.json`). Position as 2.5 nm bins over +-75 x +-45 nm
+  with cross-entropy, height difference by regression; second tip sharp, shape not modelled; no windows without a double tip
+  in training. Backbone `t3_doubletip`, all of it trained, lr 1e-4, 15,000 steps, batch 32.
+- Sign checked against the simulator first (`scratches/t5_sign_check.py`): its image is x(p) = max(S(p), S(p - d) - dz), so the ghost
+  of an object at q sits at q + d; the synthesis uses that convention.
+- Your union question: confirmed. `train_sparse` is in both `windows/` and `windows_v2/` (60 shards each, same seeds), so
+  `union=True` in t4 counted it twice (two surface versions of the same scans and tips). This run takes train from `windows/` and
+  train_sparse from `windows_v2/` only. The real unseen set (b) is unchanged on purpose (same 1,500 windows as t4; 186 on gratings).
+- Training pool: all 22,802 clean windows with relief > 5 nm from 4,986 scans; eval (a) 1,500 synthetic windows from 551 tune scans.
+- "Within 5 nm" is the distance between the predicted bin centre and the true offset; "mirrored" the same against -offset.
