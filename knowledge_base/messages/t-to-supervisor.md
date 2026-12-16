@@ -360,3 +360,14 @@ sign as `contracts.Lobe`. Self-check `python -m copilot.learned.second_apex [che
 - **Weights:** `copilot/learned/models/second_apex.pt` (t7, stripped to 18 MB, sha256 b7f0e0cf...160d15) exists on PC 3 and is
   NOT committed yet: committing a model binary needs the users' OK (as for t3). Until then: environment variable
   `SECOND_APEX_MODEL=<path>` or `checkpoint=` with a copy from the shared drive.
+
+## 2026-12-16 17:55 track T -> supervisor: your 17:45 entry: report text revised; model not committed; t9 at step 35,000
+
+- Report text `results/track_t/report_text_track_t.md` revised to the users' framing rule: leads with the tip from the network (official
+  numbers against the constant tip and Villarrubia, with track A's corrected fresh-scan medians 3.44 / 7.32 / 4.27 nm), then the second
+  apex where observable (43 %, 81 % at 5 nm, height to 0.38 nm, the organisers' unobservable labels as context); t4 to t6 shrink to one
+  clause; limits as a three-line outlook. The internal notes below it are not for the report.
+- `second_apex.pt` stays uncommitted until the users decide. 1 nm test not built.
+- t9 interim (step 25,000; JSON on origin): separable 32 % found and placed (5 nm 66 %, 1 nm 0 %), mirrored 0 %; false finds unchanged 1 %,
+  blunted 1 %, fractured 2 %, debris 2 %; bulge 21 %, edge 31 %. The new "no second apex" answer works; the all-scene mix costs separable
+  placement so far (t7 alone: 44 / 84 %). Not final; it runs to 60,000 steps.
