@@ -34,9 +34,15 @@ emulator on the path.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from copilot.tip import villarrubia
+
+if TYPE_CHECKING:
+    from copilot.contracts import TipMap
 
 R0_NM = 2.0             # nominal apex radius (spec)
 HALF_NM = 16.0          # kernel half-width in nm
@@ -132,8 +138,14 @@ def segments(n_lines: int, split: int) -> list[tuple[int, int]]:
     return out
 
 
-def reconstruct(trace: np.ndarray, retrace: np.ndarray, split: int, pixel_size_nm: float) -> dict[str, np.ndarray]:
-    """Per-line radius and eroded surface (both float32, nm) with the tip event at line `split`."""
+def reconstruct(trace: np.ndarray, retrace: np.ndarray, split: int, pixel_size_nm: float,
+                estimate: Callable[..., TipMap | None] | None = None) -> dict[str, np.ndarray]:
+    """Per-line radius and eroded surface (both float32, nm) with the tip event at line `split`.
+
+    estimate(trace, retrace, first, last, split, pixel_size_nm): another tip estimate for lines first..last-1 after the
+    split, as `contracts.TipMap`, or None to keep the Villarrubia estimate of that block. The kernel counts only down to
+    its valid_depth_nm; without a radius the Villarrubia radius stays. Track T's network plugs in here.
+    """
     trace = np.asarray(trace, dtype=np.float64)
     retrace = np.asarray(retrace, dtype=np.float64)
     n = trace.shape[0]
@@ -145,7 +157,7 @@ def reconstruct(trace: np.ndarray, retrace: np.ndarray, split: int, pixel_size_n
     h = max(2, int(round(HALF_NM / px)))
     step = villarrubia.default_step(image)  # one height grid for every segment
 
-    def estimate(rows: np.ndarray) -> np.ndarray:
+    def blind(rows: np.ndarray) -> np.ndarray:
         return villarrubia.estimate_tip(rows, 2 * h + 1, thresh, height_step=step)[0]
 
     def radius_of(rows: np.ndarray, tip: np.ndarray) -> tuple[float, int]:
@@ -155,20 +167,32 @@ def reconstruct(trace: np.ndarray, retrace: np.ndarray, split: int, pixel_size_n
     radius = np.full(n, R0_NM)
     surface = image.copy()
     segs = segments(n, split)
-    tips = [estimate(image[a:b]) for a, b in segs]
+    tips = [blind(image[a:b]) for a, b in segs]
+    given = [None if estimate is None or a < split else estimate(trace, retrace, a, b, split, px) for a, b in segs]
     if split < n:
         ref_rows = image[max(0, split - REF_LINES):split]
-        ref = radius_of(ref_rows, estimate(ref_rows))
+        ref = radius_of(ref_rows, blind(ref_rows))
         values = []
-        for (a, b), tip in zip(segs[1:], tips[1:]):
+        for (a, b), tip, other in zip(segs[1:], tips[1:], given[1:]):
+            if other is not None and other.radius_nm is not None:
+                values.append(float(np.clip(other.radius_nm, R0_NM, MAX_RADIUS_NM)))
+                continue
             r_block, pinned = radius_of(image[a:b], tip)
             if max(ref[0], r_block) >= _RGRID[-1] or min(ref[1], pinned) < 4:
                 values.append(FALLBACK_NM)
             else:
                 values.append(float(np.clip(R0_NM + r_block - ref[0], R0_NM, MAX_RADIUS_NM)))
+        # a stated fallback of the other estimate does not count where another block has a real one: it takes the radius
+        # of the block before it (or of the first real one), so an early 18 nm cannot hold later blocks up
+        real = [k for k, other in enumerate(given[1:]) if other is None or not other.radius_is_fallback]
+        if real:
+            values = [values[max((j for j in real if j <= k), default=real[0])] for k in range(len(values))]
         lines = np.concatenate([np.full(b - a, v) for (a, b), v in zip(segs[1:], values)])
         radius[split:] = isotonic_increasing(lines)
-    for (a, b), tip in zip(segs, tips):
-        lo, hi = max(a - h, 0), min(b + h, n)
+    for (a, b), tip, other in zip(segs, tips, given):
+        if other is not None:
+            tip = np.asarray(other.eroding_kernel(), np.float64)
+        half = tip.shape[0] // 2
+        lo, hi = max(a - half, 0), min(b + half, n)
         surface[a:b] = villarrubia.erode(image[lo:hi], tip, step)[a - lo:b - lo]
     return {"tip_radius_per_line": radius.astype(np.float32), "surface": surface.astype(np.float32)}

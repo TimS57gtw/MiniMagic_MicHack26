@@ -14,6 +14,8 @@ at that line. Several events per scan, tips per segment and redo belong to the A
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from copilot import contracts as c
@@ -23,18 +25,18 @@ from copilot.detect.tip_event import TAU, TipEventDetector
 class TipEventEstimator:
     """`Estimator` around `TipEventDetector`; no state survives `reset`."""
 
-    def __init__(self, tau: float = TAU) -> None:
-        self.tau = tau
+    def __init__(self, tau: float | None = None, model: Path | str | None = None) -> None:
+        self.tau, self.model = tau, model  # None: the default model, the model's own level
         self._det: TipEventDetector | None = None
 
     def reset(self, header: c.ScanHeader) -> None:
-        self._det = TipEventDetector({"pixel_size_nm": header.pixel_size_nm, "n_columns": header.n_px})
+        self._det = TipEventDetector({"pixel_size_nm": header.pixel_size_nm, "n_columns": header.n_px}, self.model, self.tau)
         self._segment = 0
 
     def step(self, rec: c.LineRecord) -> c.TrackerRecord:
         p, probs = self._det.step(rec.line, rec.height_trace, rec.height_retrace)
         events = ()
-        if self._segment == 0 and p >= self.tau:
+        if self._segment == 0 and p >= self._det.tau:
             kind = c.CLASSES[1 + int(np.argmax(probs[1:]))]
             events = (c.TipEvent(line=rec.line, kind=kind, confidence=float(p), source="tip_event"),)
             self._segment = 1
