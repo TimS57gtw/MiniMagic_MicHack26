@@ -111,3 +111,48 @@ Corrected 2026-12-16 about 09:40 (the first version wrongly called it a simulato
   tip-network radius until 18:00, demo recording in the evening.
 - Thursday until 12:00: numbers with ranges, figures, clean-up from the critic's list, allowlist. Then write-up and
   video. Submission Friday 05:59.
+
+## Decisions of the users after two grilling rounds (2026-12-16, relayed by `GrillMe_New`, passed to the tracks)
+- Order for today: 1 alarm fixed (track A's combined retraining), 2 demo chain (tip-removed image, error curve, double
+  tip), 3 quality-score material, 4 critic's fixes, 5 graphite. Demo chain complete tonight; recording Thursday 08:00
+  to 10:00; numbers and clean-up until 12:00. Submission form: team information, video link, 2-page report, public repo.
+- Alarm: design level 5 in 100, measured values reported; new alarm for both official cases with the old one's table
+  beside it; line-number inputs dropped with a soft warm-up and the cost stated; no lower level on empty scans; no
+  second sparse round. Demo scene: the combined round's alarm is used if it finds at least 45 of 48 at 512 lines,
+  else the demo is recorded with 1024 lines and the reason stated.
+- Tip shape stays a core deliverable; the users doubt the radius as a metric: no more work on the radius number.
+  Viewer: error curve (rms height difference of estimated and true tip, apexes aligned, nominal tip as reference
+  line) and the tip-removed image; `contracts.TipMap` agreed between tracks A, B, T.
+- Double tips: the users insist on them as the centrepiece. Track T is asked to discuss with a Fable advisor why the
+  network does not learn them (representation, slow training, data with only double tips). A classical route is
+  being proposed to the users (hard stop 18:00).
+- Quality score: both checks shown (repeat scans first, lag from the two scan directions second), groups in two tiers.
+- Graphite: yes, 2 hours at most, by session `Tim-SimuScan` on PC Tim, scans in a local folder outside git; nothing
+  of it into anything public until clearance.
+- SimuScan: not run; one sentence in the write-up. Feedback-loop idea: outlook sentence only.
+- Blind test: no message to the organisers; the table on the 40 + 10 scans is handed in.
+- Publishing: a copy of the cleaned state with fresh history, started by the users themselves at the end; no
+  publishing work by any session before.
+
+## Closing decisions of the morning grilling (P1 to P4, 2026-12-16, relayed by `GrillMe_New`, passed to the tracks)
+- P1 Double tip, two routes in parallel. (1) Track T diagnoses with a Fable advisor (memorise-test on pure double
+  tips first); if a concrete fix shows by 18:00, one training run overnight, result Thursday 07:00; no long training
+  before its plan has reached the supervisor. (2) A classical route by session `Tim-SimuScan` on PC Tim with its own
+  files: check for the double image and the two-peak tip read from isolated spikes, on a demo scene with a double
+  tip. Hard stop 18:00. Pass mark: found in at least 20 of 24 runs and tip error better than the nominal tip. Claimed
+  for scenes with isolated sharp objects only, not for the official table. Whichever passes goes into the demo; if
+  neither, the double tip is shown as an illustration and named as an open problem.
+- P2 Video: live view as an operator sees it (scan, live tip picture, tip-removed image), no truth during the scan;
+  one "check against truth" frame at the end with the true surface, the error before and after and the tip error
+  curve. Tables and images against the truth go into the document.
+- P3 Metrics: the radius goes into the official table because the organisers' scoring asks for it. Our own headline
+  numbers for the tip shape: tip-shape error (rms height difference, apexes aligned) and image error after tip removal.
+- P4 Viewer layout: track B's proposal A, "operator's screen".
+- Graphite (result 2026-12-16, session `Tim-SimuScan`, outside git): 282 of 672 existing STM scans graded; no reliable
+  dependence of the grade on scan speed in the existing data; lag grade unusable on lattice scans. Found on the way:
+  `copilot/quality/score.py` reports lag grade 1.0 when the lag could not be measured (passed to track Q to fix).
+  Users' decision on graphite in the write-up is open (leave out / one sentence / measured series).
+- Graphite clearance (2026-12-16, reported by `GrillMe_New` as the users' statement: "open for us to use freely"): graphite
+  images, numbers and figures may go into the write-up, the video and the published results. Unchanged: the scan files
+  stay in the local folder on PC Tim and out of git; institute paths go into nothing published. The inventory had noted
+  that the scans belong to several people; the users confirm the clearance covers all sets used before publication.

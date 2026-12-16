@@ -344,6 +344,8 @@ versions), 1,500 unseen (tune lists), backbone trained from scratch, 10,000 step
 **7 %** (best constant guess 10 %), mirrored place 9 %; unseen cross-entropy rose 6.4 -> 17.6 throughout (memorising only).
 Decision by rule 1 below (< 15 %): **stop**; pilot not started, no track T overnight run. Not tried, outside the marks: the
 same test from the trained `t3_doubletip` backbone. Double tips stay with the classical route (Tim-SimuScan) or the illustration.
+Moot since about 11:30: the classical route passed (24 of 24 on seeds 400-423, reported by Hack_Supervisor, recorded on the
+[track B page](track-b-sim-control.md) `7c581cc`) and goes into the demo; track B has the hold-off and network-stopped notes.
 
 **Hold option result (2026-12-16 10:55, `results/track_t/t4_hold_check.json`):** demo scene new seeds 10-21 (12): 4.88 -> 3.86 nm,
 difference -1.02 (-1.45 to -0.62); gradual blunting (24): 2.89 -> 12.49, +9.61 (6.05 to 13.28), hold better in 4 of 24;

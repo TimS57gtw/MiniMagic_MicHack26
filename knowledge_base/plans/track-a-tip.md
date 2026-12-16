@@ -64,8 +64,36 @@ Done checks and times are in the milestone plan.
   In the practice convention v2 is worse: it scores one clean bacteria scan higher (0.991 against 0.977). Rerun:
   `SCORE_WORKERS=6 NUMBA_NUM_THREADS=1 F:/Anaconda/envs/microhack/python.exe -m copilot.official.scoring
   copilot.detect.tip_event:TipEventDetector val 0.937` (or 0.87; v1: prefix `COPILOT_TIP_MODEL=v1`). Log `d2/official_v2.log`.
-- **Sparse retraining runs since 2026-12-16 09:09** (`results/track_a/d7_sparse.py`, rules in its head, output `d2/sparse/`,
-  hard limit 14:30): 12,000 more sparse training scans, three candidates, reference model_v2, 4800 fresh test scans.
+- **Tip break inside a line, forward against backward pass (demo point, not in the official alarm):** `copilot/detect/midline.py`
+  on track B's `copilot/samples/tip_break.py`. Level set on entries 0-19, tested on 20-59: 14 of 19 breaks with at least 20
+  differing pixels found, 0 of 5 with 1-19, 0 of 16 with none; no flag in 40 undamaged twins. The marked pixel is a hint only
+  (4 of 14 far off). The organisers' simulator changes the tip only between lines, so it cannot contain this.
+- **Tip damage in the feedback loop on flat ground (users' idea): outlook only.** Neither simulator gives the loop anything
+  tip-dependent beyond the widened surface, so a test would be circular; the organisers deliver no error channel. Real
+  instrument: raw height step before levelling, phase, friction are better candidates than the PID error.
+- **Model_v2 on track B's demo scene** (`results/track_a/d10_demo_scene.py`, `d2/d10_demo_scene.md`): at 512 lines 51 of 72 changes
+  found (v1 72 of 72); at equal strictness on undamaged demo scans v2 finds all, with a shorter delay. Cause: its common
+  level, the scene scores low throughout.
+- **Combined retraining, verdict 2026-12-16 11:33: candidate N1 meets 13 of 14 conditions; the users decide**
+  (`results/track_a/d12_combined.py`, rules in its head, `d2/combined/verdict.md`; model file `d2/combined/model_chosen.npz`, sha256
+  `87e3d31c...750cf`). N1: no line-number inputs (y, n_info, info_frac), warm-up 1 - exp(-(lines - 48) / 32) instead of line 103,
+  one level 0.87430 by one rule (5 % of clean scans; official, mixed recorders, shown kinds one third each), training widened by
+  spike scenes and 512-line scans (coverage, not a level tuned on the demo scene), 1200 trees.
+  - 4800 fresh scans, model_v2 -> N1: missed 31.1 -> 29.6 % (p 0.001), missed or premature 32.1 -> 31.3 %, delay cost 230 -> 213,
+    false alarms 6.4 -> 7.1 %. Sparse: missed 52.8 -> 51.3 % (p 0.075, not shown). Demo scene at 512 lines, seeds 500-547: 48 of 48
+    (model_v2 34), all 72: median delay 9 lines (162), no alarm without a change.
+  - Failed condition: false alarms on the organisers' scans +1.8 points [-0.0, +3.5] on 455 scans (limit +3). Measured afterwards
+    on 3000 fresh ones with the condition written down before (`d15_organisers_clean.py`): 4.3 -> 4.7 %, **+0.4 [-0.3, +1.1]**: holds.
+  - Cost of dropping the line number (smaller trees, `d11_ablation.py`): delay cost 236.8 without, 239.5 with: none; slightly more
+    misses. The warm-up costs 0.2 lines.
+  - Official val at 0.87430 (check): missed / premature 5 / 4 (model_v2 at 0.88835: 6 / 1), clean alarms 2 of 10, F1 0.696.
+- **Sparse retraining, verdict 11:09: S3 met its rule, gain small** (`d7_sparse.py`, `d2/sparse/verdict.md`; level 0.89756): sparse missed
+  55.4 -> 53.5 % (p 0.009), dense unchanged. It came with 1200 trees; the 12,000 extra sparse scans at 600 trees gave nothing.
+  Not used: 46 of 72 on the demo scene. **Limit to state: about half of the damage on sparse scans stays unseen.**
+- **Input families** (`d11_ablation.py`, delay cost without the family; reference 234 to 237): top against valley 262, absolute level
+  e32 259, two-sided drop 254, steepest edge 252, double image 243, steps between lines 243. Four per-drop statistics (e8_ref, e2_e32,
+  e128_long, q32_ref), number of tops, trace against retrace, relief and noise can go together (234.1). In the combined round that
+  short list (85 of 168 inputs, N2) was 1.5 % worse than N1; the limit for choosing it was 1 %.
 - **Switch v1 on empty scans, v2 otherwise: not used** (exploratory, `results/track_a/d8_switch.py`, `d2/d8_switch.md`): nothing
   gained on the organisers' scans; on our loop missed 36.0 -> 30.5 %, but false alarms 6.7 -> 12.4 %. Official val: only 6 of 40
   damaged and 3 of 10 clean scans are sparse.
