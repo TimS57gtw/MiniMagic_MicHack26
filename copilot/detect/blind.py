@@ -4,7 +4,8 @@
     python -m copilot.detect.blind                       # data/blind_test -> predictions.csv
     python -m copilot.detect.blind --split val           # data/gated/val  -> predictions_val.csv, scored against the public labels
 
-The level is read from the model file. `blind_submit.py` alone would use 0.5, which is not the level of this alarm.
+The level is 0.5, also the default of `blind_submit.py`: the detector rescales its probability so that the level of the model file
+becomes 0.5 (`submission.rescale`).
 See README.md in this folder.
 """
 from __future__ import annotations
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from copilot.official.scoring import AUBURN_ROOT, _setup_path, summary  # first: sets the DLL folder on Windows
 
-from copilot.detect.tip_event import TAU
+from copilot.detect.submission import LEVEL
 
 DETECTOR = "copilot.detect.submission:SubmissionDetector"
 
@@ -39,7 +40,7 @@ def report(predictions: Path, split: str) -> dict:
             records.append({"scan_id": row["scan_id"], "degradation_class": lab["degradation_class"],
                             "onset_line": lab["onset_line"], "n_lines": p.size, "p_deg": p,
                             "final_class_probs": np.array([float(row[f"p_class_{c}"]) for c in range(5)])})
-    return dict(metrics.score_scans(records, 0.5), detector=DETECTOR, split=split, tau=TAU)
+    return dict(metrics.score_scans(records, LEVEL), detector=DETECTOR, split=split)
 
 
 def main() -> None:
@@ -54,9 +55,9 @@ def main() -> None:
         parser.error(f"no manifest.json in {scans}; set AUBURN_ROOT to the extracted challenge package")
     _setup_path()
     from evaluation import blind_submit
-    print(f"alarm level {TAU!r}, scans from {scans}", flush=True)
+    print(f"alarm level {LEVEL}, scans from {scans}", flush=True)
     blind_submit.main(["--detector", DETECTOR, "--manifest", str(scans / "manifest.json"), "--scans", str(scans),
-                       "--out", str(out), "--tau", repr(TAU), "--limit", str(args.limit)])
+                       "--out", str(out), "--tau", repr(LEVEL), "--limit", str(args.limit)])
     if args.split:
         print(summary(report(out, args.split)))
 

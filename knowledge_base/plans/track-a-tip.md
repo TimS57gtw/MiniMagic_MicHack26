@@ -81,8 +81,10 @@ Done checks and times are in the milestone plan.
   `SCORE_WORKERS=5 conda run -n microhack python -m copilot.official.scoring copilot.detect.submission:SubmissionDetector val`. Logs
   `d2/official_v3.log`, `d2/official_v3_practice.log`; rows for constant and Villarrubia from `results/track_a/d16_tip_table.py`.
 - **Command for the organisers (2026-12-16, supervisor's question 16):** `python -m copilot.detect.blind` with `AUBURN_ROOT` on their package;
-  guide `copilot/detect/README.md`. It calls their `blind_submit.py` unchanged with our level: that script's default is 0.5, at which 5 instead
-  of 2 of the 10 clean val scans alarm. The blind CSV has no reconstruction columns and never calls `finalize`, so the network plays no
+  guide `copilot/detect/README.md`. It calls their `blind_submit.py` unchanged. That script's default level is 0.5, so `SubmissionDetector`
+  (only this class, not the tracker or the demo) rescales its probability: 0.8743 becomes exactly 0.5, the order is kept. Their script
+  without `--tau` gives the same CSV. Printed levels of this class therefore read 0.5 (own level) and 0.8925 (organisers' convention)
+  where the table above says 0.8743 and 0.9730; all scores are unchanged. The blind CSV has no reconstruction columns and never calls `finalize`, so the network plays no
   part there. Tested from a clean clone in two freshly made environments: val table reproduced (with radius and surface through
   `copilot.detect.submission`), CSV byte-identical; also on an imitation of the blind package (val scans, random names, no scene fields,
   no scorer): same answers. `environment.yml` cannot be installed without an NVIDIA card (its PyTorch needs `__cuda`), hence

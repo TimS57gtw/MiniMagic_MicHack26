@@ -1,7 +1,7 @@
 # Running the tip alarm on the blind scans (challenge 3.10)
 
 One command writes `predictions.csv` for the 50 blind scans. It calls your own `code/evaluation/blind_submit.py`, unchanged, with our
-detector and our alarm level.
+detector.
 
 ## 1. Environment
 
@@ -42,11 +42,12 @@ export AUBURN_ROOT=/path/to/challenge_3_10_participants_blind_test
 python -m copilot.detect.blind
 ```
 
-**Alarm level.** The command reads our level from the model file `model_v3.npz` (0.8742963088588617) and passes it on as `--tau`. If you
-call `blind_submit.py` yourself, pass it too: its default of 0.5 is not our level (on the 10 clean val scans, 5 instead of 2 would alarm).
+**Alarm level.** 0.5, the default of `blind_submit.py`, so no `--tau` is needed. The level of the model file `model_v3.npz` is 0.8743; our
+detector rescales the probability it returns so that this level becomes exactly 0.5. No alarm line changes by it. Your script called
+directly gives the same file:
 
 ```
-python <AUBURN_ROOT>/code/evaluation/blind_submit.py --detector copilot.detect.submission:SubmissionDetector --tau 0.8742963088588617 --manifest <AUBURN_ROOT>/data/blind_test/manifest.json --scans <AUBURN_ROOT>/data/blind_test --out predictions.csv
+python <AUBURN_ROOT>/code/evaluation/blind_submit.py --detector copilot.detect.submission:SubmissionDetector --manifest <AUBURN_ROOT>/data/blind_test/manifest.json --scans <AUBURN_ROOT>/data/blind_test --out predictions.csv
 ```
 
 For this second form, the root of this repository must be on `PYTHONPATH`.
@@ -63,8 +64,8 @@ For this second form, the root of this repository must be on `PYTHONPATH`.
 | `degraded` | 1 if the alarm went off, otherwise 0 |
 | `predicted_class` | 0 without an alarm, otherwise the most probable kind of damage (1 to 4) on the last line |
 | `onset_line` | line of the alarm, -1 without one |
-| `p_deg_max` | highest damage probability in the scan |
-| `p_class_0` ... `p_class_4` | class probabilities on the last line |
+| `p_deg_max` | highest damage probability in the scan, rescaled so that 0.5 is the alarm level |
+| `p_class_0` ... `p_class_4` | class probabilities on the last line, not rescaled, so `p_class_0` is not 1 - `p_deg_max` |
 
 ## 4. Check on the public val scans
 

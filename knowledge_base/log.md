@@ -261,3 +261,6 @@ Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/err
 
 ## [2026-12-16T14:12:50+01:00] update | Track A: one command and guide for the organisers' blind run, tested from a clean clone (PC Tim)
 Changed: [track A](plans/track-a-tip.md). Code: `copilot/detect/blind.py`, `copilot/detect/README.md`, `copilot/detect/environment-cpu.yml`.
+
+## [2026-12-16T14:19:04+01:00] update | Track A: submission detector rescaled so that the organisers' default level 0.5 is ours (PC Tim)
+Changed: [track A](plans/track-a-tip.md). Code: `copilot/detect/submission.py`, `copilot/detect/blind.py`, `copilot/detect/README.md`.
