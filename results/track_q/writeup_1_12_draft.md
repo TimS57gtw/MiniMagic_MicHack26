@@ -123,6 +123,10 @@ scans and are not a ranking.
 5. `tune_report.png`: "Simulation. The score as a reward for choosing scan settings. Top: image error of each scan of one
    search, estimated by the score (blue) and true (orange). Bottom: time saved by the best setting found so far, against the best
    possible one (black)."
+6. `report_page_example.png` (shows a Nanosurf scan, needs the reference to the challenge data): "Quality page of one scan, made from this scan alone.
+   Cross-section, not to scale: real surface (brown), recorded line (blue) with its noise band, and the tip, which arrives late (feedback lag, orange).
+   Heights are typical values (rms) over the whole scan. 15 nm is the width, from foot to foot of a bump, at which noise and lag together reach 0.7 of the
+   structure's height; wider detail is shown more reliably, narrower detail less. The tip is no blunter than 40 nm, judged from the sharpest bumps."
 
 For the short form: `summary_1_12.png`, two panels in one file. Long form with two figures: 1 and 3.
 
