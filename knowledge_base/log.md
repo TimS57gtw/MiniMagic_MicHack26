@@ -241,3 +241,6 @@ Resolved by hand: current-task.md (track Q's newer lines kept, track T's handoff
 
 ## [2026-12-16T11:10:00+01:00] update | Track B: dry rehearsals, option decide-after, image error with a fair reference (PC Nick)
 Changed: [track B](plans/track-b-sim-control.md). Open for the users: use of `--decide-after 64` in the recording.
+
+## [2026-12-16T12:05:00+01:00] update | Track B: double tip in the demo chain, detector arguments adopted (PC Nick)
+Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/double_tip_demo_400_423.txt`.

@@ -19,12 +19,18 @@ They share one session folder: `scan_000.jsonl`, `scan_001.jsonl`, ... (a tip ex
 seconds (120): `continue`, or `stop` with `--default-action stop`. The tip is never exchanged by default.
 With `--decide-after 64` the scan goes on for 64 lines after a tip event, so that the new tip and its quality are measured
 before it holds (or until a quality alarm, if that comes first); default 0, hold at once.
+`--tip-after double` gives the demo scan a double tip instead of a blunt one; `--tip-model model_v1.npz` chooses another tip alarm
+than the one in use (also for `--selfcheck-real`).
+
+**Second tip.** The check needs at least four doubled, isolated, sharp objects. It raises an event of kind `double_tip` and dates the change
+back to the first doubled line. Measured are the shift and the height difference of the second tip; its shape is assumed (sharp).
+Limits: `results/doubletip/limits.md`. Whole chain over 24 seeds: `results/track_b/double_tip_demo_400_423.txt`.
 
 The scan itself is always simulated. Who judges it is chosen with `--brain`; `get_status` names the sources.
 
 | | `--brain oracle` (default) | `--brain real` |
 | --- | --- | --- |
-| Tip and events | read from the simulated truth | track A's `TipTracker` |
+| Tip and events | read from the simulated truth | track A's `TipTracker`, plus the check for a second tip (`copilot.doubletip`) |
 | Quality | placeholder on the true tip | track Q's `quality_score` with the tracker's tip |
 | Speed | constant | track B's `SpeedPlanner`, constant speed from a tip event until the new tip is estimated |
 

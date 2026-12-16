@@ -1,4 +1,4 @@
-"""Stored alarm (model_v1) against the retrained one (model_v2) on sparse samples, on the same recordings.
+"""First alarm (model_v1) against the one in use (`tip_event.MODEL`) on sparse samples, on the same recordings.
 
     conda run -n microhack python -m copilot.control.false_alarms_sparse --out DIR --detach     # or without --detach
     conda run -n microhack python -m copilot.control.false_alarms_sparse --selfcheck
@@ -7,14 +7,15 @@ Why: the 1000-scan test of `copilot.control.false_alarms` has only dense surface
 misses more on sparse ones (a few objects on an empty background, `copilot.official.sparse`).
 
 Recordings per scan: `official` (the organisers' simulator), `const` (our loop at constant speed) and `const+` (the same
-plus the organisers' disturbances), made by the functions of `false_alarms`. Both alarms score the same recordings
-through track A's offline path, which gives the streaming detector's numbers (checked in the self-check).
+plus the organisers' disturbances), made by the functions of `false_alarms`. Both alarms score the same recordings with
+track A's streaming detector, each at the level of its model file. Rows made with other models are ignored.
 Seeds: 7,050,000 + i, inside track B's reserved range and not used before; 64 consecutive entries are balanced over
 clean / damage class, pixel size and kind. The same command continues a stopped run. DIR: run.log, scans.jsonl, table.txt.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -28,7 +29,6 @@ import numpy as np
 from copilot.control import false_alarms as fa
 from copilot.control.speed import ConstantSpeed
 from copilot.detect import tip_event as te
-from copilot.features.lines import measure_scan
 from copilot.official import datasets
 from copilot.official.sparse import SPARSE_KINDS
 
@@ -36,24 +36,25 @@ LIST = "control_false_alarms_sparse"
 datasets.LISTS.setdefault(LIST, {"base": fa.SEED0 + 50_000, "n": 10_000, "classes": (0, 1, 0, 2, 0, 3, 0, 4),
                                  "kinds": SPARSE_KINDS})
 ARMS = ("official", "const", "const+")
-# file, alarm level that is compared, further levels that are only stored
-ALARMS = {v: (f"model_{v}.npz", te.LEVELS[v]["loop"], (te.LEVELS[v]["case1"],)) for v in ("v1", "v2")}
+OLD, NEW = "v1", te.MODEL.stem.removeprefix("model_")
+ALARMS = {name: te.load_model(f"model_{name}.npz")["tau"] for name in (OLD, NEW)}       # name: alarm level
 
 
-def model_path(name: str) -> Path:
-    return Path(te.__file__).with_name(ALARMS[name][0])
+def models() -> str:
+    """Signature of the two model files and levels."""
+    h = hashlib.sha256(json.dumps(ALARMS).encode())
+    for name in ALARMS:
+        h.update(Path(te.__file__).with_name(f"model_{name}.npz").read_bytes())
+    return h.hexdigest()[:16]
 
 
 def score(h, px: float) -> dict:
-    """{alarm name: first alarm line per level (-1 none), final p} of one recording (trace, retrace)."""
-    X = te.temporal_scan(measure_scan(h[0], h[1], px).astype(np.float32), px)
+    """{alarm name: first alarm line (-1 none), final p} of one recording (trace, retrace)."""
     out = {}
-    for name in ALARMS:
-        m = te.load_model(model_path(name))
-        p = te.accumulate(te.predict(X, m["det"])[:, 0], m["smooth"])
-        _, level, more = ALARMS[name]
-        first = {str(t): int(np.argmax(p >= t)) if p[-1] >= t else -1 for t in (level, *more)}
-        out[name] = {"alarm": first[str(level)], "levels": first, "p_final": float(p[-1])}
+    for name, level in ALARMS.items():
+        det = te.TipEventDetector({"pixel_size_nm": px, "n_columns": h.shape[2]}, f"model_{name}.npz")
+        p = np.array([det.step(y, h[0, y], h[1, y])[0] for y in range(h.shape[1])])
+        out[name] = {"alarm": int(np.argmax(p >= level)) if p[-1] >= level else -1, "p_final": float(p[-1])}
     return out
 
 
@@ -65,7 +66,7 @@ def run_scan(i: int, name: str = LIST) -> dict:
     const, _ = fa.record(scan["ideal"], px, seed, ConstantSpeed(rate))
     rec = {"official": np.stack([scan["height_trace"], scan["height_retrace"]]), "const": const,
            "const+": (const + fa.confounders_of(lab, scan)).astype(np.float32)}
-    return {"i": i, "seed": seed, "class": lab["degradation_class"], "onset": int(lab["onset_line"]), "px": px,
+    return {"i": i, "models": models(), "seed": seed, "class": lab["degradation_class"], "onset": int(lab["onset_line"]), "px": px,
             "kind": lab["sample_category"], "n_lines": datasets.N,
             "arms": {a: score(h, px) for a, h in rec.items()}, "wall_s": time.perf_counter() - t0}
 
@@ -99,7 +100,7 @@ def table(rows: list[dict]) -> str:
     rows = sorted(rows, key=lambda r: r["i"])
     clean, dam = [r for r in rows if r["class"] == 0], [r for r in rows if r["class"]]
     out = [f"sparse samples, {len(clean)} clean and {len(dam)} damaged scans; "
-           + "; ".join(f"{n}: {f} at {t}" for n, (f, t, _) in ALARMS.items()) + "; [95 % intervals]"]
+           + "; ".join(f"{n}: model_{n}.npz at {t}" for n, t in ALARMS.items()) + "; [95 % intervals]"]
     for arm in ARMS:
         out.append(f"\n{arm}")
         o = {n: ([outcome(r, arm, n) for r in clean], [outcome(r, arm, n) for r in dam]) for n in ALARMS}
@@ -108,15 +109,15 @@ def table(rows: list[dict]) -> str:
             out.append(f"  {n}: false {rate(c.count('false'), len(c))} | missed {rate(d.count('missed'), len(d))} | early "
                        f"{rate(d.count('early'), len(d))} | missed or early {rate(len(d) - d.count('valid'), len(d))} | "
                        f"delay {med(list(late[n].values()))} lines")
-        (c1, d1), (c2, d2) = o["v1"], o["v2"]
-        out.append("  v2 against v1, scan by scan:")
+        (c1, d1), (c2, d2) = o[OLD], o[NEW]
+        out.append(f"  {NEW} against {OLD}, scan by scan:")
         out.append(f"    false            {pair([x == 'false' for x in c1], [x == 'false' for x in c2])}")
         for text, bad in (("missed", ("missed",)), ("early", ("early",)), ("missed or early", ("missed", "early"))):
             out.append(f"    {text:<16} {pair([x in bad for x in d1], [x in bad for x in d2])}")
-        dd = [late["v2"][i] - late["v1"][i] for i in late["v1"] if i in late["v2"]]
+        dd = [late[NEW][i] - late[OLD][i] for i in late[OLD] if i in late[NEW]]
         out.append(f"    delay where both in time (n {len(dd)}): median change {med(dd)}")
         masked = sum(x == "early" and y == "missed" for x, y in zip(d1, d2))
-        out.append(f"    missed by v2 only, with v1 alarming before the damage: {masked}")
+        out.append(f"    missed by {NEW} only, with {OLD} alarming before the damage: {masked}")
         for key, values in (("kind", SPARSE_KINDS), ("class", tuple(fa.CLASS_NAMES)), ("px", (1.0, 5.0))):
             for v in values:
                 c = [k for k, r in enumerate(clean) if r[key] == v]
@@ -136,7 +137,8 @@ def run(n: int, workers: int, out: Path) -> int:
         for text in path.read_text("utf-8").splitlines():
             try:
                 r = json.loads(text)
-                done[r["i"]] = r
+                if r.get("models") == models():
+                    done[r["i"]] = r
             except json.JSONDecodeError:                  # cut off by a stop
                 pass
         path.write_text("".join(json.dumps(r) + "\n" for r in done.values()), "utf-8")
@@ -157,7 +159,7 @@ def run(n: int, workers: int, out: Path) -> int:
                 sink.flush()
                 done[r["i"]] = r
                 log(f"{len(done)}/{n} scan {r['i']} class {r['class']} onset {r['onset']} {r['px']:g} nm/px {r['kind']}: "
-                    f"{r['wall_s']:.1f} s; " + " ".join(f"{a} {v['v1']['alarm']}/{v['v2']['alarm']}" for a, v in r["arms"].items()))
+                    f"{r['wall_s']:.1f} s; " + " ".join(f"{a} {v[OLD]['alarm']}/{v[NEW]['alarm']}" for a, v in r["arms"].items()))
         log(f"finished in {time.perf_counter() - t0:.0f} s")
     text = table([r for r in done.values() if r["i"] < n])
     (out / "table.txt").write_text(text + "\n", "utf-8")
@@ -166,7 +168,7 @@ def run(n: int, workers: int, out: Path) -> int:
 
 
 def _self_check() -> int:
-    """Offline scores equal the streaming detector; labels are balanced, fresh and sparse."""
+    """The scores are those of the main bench; labels are balanced, fresh and sparse."""
     labs = [datasets.label(LIST, i) for i in range(64)]
     combos = {(l["degradation_class"], l["pixel_size_nm"], l["sample_category"]) for l in labs}
     assert len(combos) == 40 and all(l["sample_source"] == "sparse" for l in labs)
@@ -180,15 +182,10 @@ def _self_check() -> int:
     const, _ = fa.record(scan["ideal"], px, int(lab["seed"]), ConstantSpeed(float(lab["line_rate_hz"])))
     for tag, h in (("official", np.stack([scan["height_trace"], scan["height_retrace"]])), ("const", const)):
         s = score(h, px)
-        for name in ALARMS:
-            one = type("One", (te.TipEventDetector,), {"model_path": model_path(name)})
-            det = one({"pixel_size_nm": px, "n_columns": h.shape[2]})
-            p = np.array([det.step(y, h[0, y], h[1, y])[0] for y in range(h.shape[1])])
-            assert p[-1] == s[name]["p_final"], (tag, name, p[-1], s[name]["p_final"])
-            for t, first in s[name]["levels"].items():
-                hit = np.flatnonzero(p >= float(t))
-                assert first == (hit[0] if hit.size else -1), (tag, name, t)
-    print("ok   both alarms: same alarm lines and final score as the streaming detector on two recordings")
+        d = fa.detect(h[0], h[1], px, int(lab["onset_line"]))
+        assert (s[NEW]["alarm"], s[NEW]["p_final"]) == (d["alarm"], d["p_final"]), (tag, s, d)
+        assert s[OLD]["p_final"] != s[NEW]["p_final"]
+    print("ok   the alarm in use: same alarm line and final score as `false_alarms.detect` on two recordings; the two models differ")
     print("all checks passed")
     return 0
 

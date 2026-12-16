@@ -51,6 +51,7 @@ import numpy as np
 
 from copilot import contracts as c
 from copilot.log import LogWriter
+from copilot.viewer.scan_view import SECOND_TIP
 
 __all__ = ["run_session", "check_command", "CommandFile", "OracleEstimator", "oracle_quality", "demo_scene",
            "blind_header", "blind_record", "COMMAND_FILE", "RUNNER", "DEFAULT_MIN_QUALITY"]
@@ -341,7 +342,9 @@ class _Session:
                         if self.decide_after and tr.events and "quality alarm" not in reasons:
                             planned, reasons = planned + reasons, []
                             if due is None:
-                                due = tr.line + self.decide_after
+                                # the second-tip check dates the change back: the lines since then count
+                                since = min(e.onset_line if e.source == SECOND_TIP else e.line for e in tr.events)
+                                due = max(since + self.decide_after, line)
                                 log.write(c.Command("hold_planned", {"before_line": due, "scan": self.scan, "reasons": planned},
                                                     line=line, source=RUNNER))
                                 self.say(f"scan {self.scan} line {line}: {planned[0]}, decision wanted at line {due}")
@@ -440,6 +443,9 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--hold", type=float, default=120.0, help="longest wait for a decision in s (default 120)")
     ap.add_argument("--default-action", choices=("continue", "stop"), default="continue",
                     help="what happens when the hold time runs out (default continue)")
+    ap.add_argument("--tip-after", choices=("blunt", "double"), default="blunt",
+                    help="real: what the tip becomes at the change: blunt (15 nm) or with a second apex, drawn from the seed")
+    ap.add_argument("--tip-model", help="real: model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
                     "for a decision, to measure the new tip first (default 0: hold at once; the quality needs 64)")
     ap.add_argument("--seed", type=int, help="sample and noise (default 0)")
@@ -458,10 +464,11 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
                    decide_after=args.decide_after,
                    say=lambda text: print(text, flush=True))
     if args.brain == "real":
-        from copilot.mcp.real import real_parts, real_scene
+        from copilot.mcp.real import double_tip, real_parts, real_scene
 
         make_world = real_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
-                                change_line=args.change_line, seed=args.seed)
+                                change_line=args.change_line, seed=args.seed,
+                                tip_after=double_tip(args.seed) if args.tip_after == "double" else None)
 
         def with_truth_file(i: int):                      # for the viewer only; nothing in the scan process reads it
             from copilot.viewer.tip_compare import write_truth
@@ -469,7 +476,7 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
             return make_world(i)
 
         from copilot.learned.tip_map import LiveTipMap
-        return run_session(session, with_truth_file, *real_parts(), blind=True, tip_maps=LiveTipMap(), **options)
+        return run_session(session, with_truth_file, *real_parts(args.tip_model), blind=True, tip_maps=LiveTipMap(), **options)
     scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                        change_line=args.change_line, seed=args.seed)
     return run_session(session, *scene, **options)

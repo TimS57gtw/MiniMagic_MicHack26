@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 11:10 (written by the planning session on PC Nick as
+Status: all packages done except B4; demo chain for the video in work. Updated: 2026-12-16 12:05 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -82,7 +82,7 @@ Done checks and times are in the milestone plan.
   (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 11:10 (session Nick-B-Sim_Continue2, PC Nick).
+Updated 2026-12-16 12:05 (session Nick-B-Sim_Continue2, PC Nick).
 [Checkpoint](../sessions/2026-12-16-103800-pc-nick-track-b-before-clear.md).
 
 ### Handoff: what to do next
@@ -107,29 +107,31 @@ chosen example, with the 24-seed table beside it. No publishing work until the u
    - Track T, 2026-12-16: the tip error on the demo scene rises after about line 330; say so where the live tip is shown. Its
      option `hold` stays off. The network route for double tips is stopped.
 2. **Waiting for others:**
-   - Track A's combined retraining (expected about 13:00): no line-number inputs, no fixed 103-line wait; constructor parameters
-     `model=`, `tau=` instead of `COPILOT_TIP_MODEL`. Then: adapt `false_alarms*.py`; demo seeds
+   - Track A's combined retraining (expected about 13:00): no line-number inputs, no fixed 103-line wait; candidate N1, one level
+     0.87430, users' decision open; arrives as `model_v3.npz`. Then: demo seeds
      (`python -m copilot.mcp.real --seeds 300-323 --workers 8`, plus 24 more for the rule); sparse bench (5 min); 1000-scan bench
      (1 h 36 min). **Scene rule:** at least 45 of 48 found on the demo scene: 512 lines; else 1024 lines, with the reason stated. Do not
-     tune the scene to the alarm. `python -m copilot.mcp.demo --selfcheck-real` fails with model_v2 and must pass again after this.
-   - **Double tip: the classical route (Tim-SimuScan) goes into the demo.** Reported by Hack_Supervisor 2026-12-16, not rerun here: 24 of 24
-     on seeds 400-423, tip error median 0.11 nm against 4.87 nm nominal, 0 false finds on 24 unchanged and 24 blunted scans. Code
-     `copilot/doubletip/` is on PC Tim only, push about 13:00; **do not build before it is on origin**.
-     - Interface: `DoubleTip().reset(header)`, `step(record)` -> Finding or None; `finding.second_apex` (dx, dy, height difference, nm),
-       `finding.tip` (TipParams, extra apex with fixed 2 nm radius), `finding.tip_map()`. Self-check `python -m copilot.doubletip.doubletip`.
-     - Users' display wish: main tip as before, second tip as a half-transparent overlay in another colour. Claim only the shift vector
-       and height difference; the shape of the second tip is not modelled.
-     - State beside it: reported at line 255 median (231-311) for a change at 200; needs at least 4 doubled objects; first doubled line is not
-       the change line; isolated sharp objects only (rough silicon 0 of 12); blunter second tip 11 of 12, error 3.7 against 6.6 nm; debris
-       called double tip in 1 of 12.
-     - Ours to do: the finding must itself cause the hold (the tip alarm noticed a double tip in only 1 of 24 demo scans); test in the agent demo, viewer and with
-       the speed planner (so far 8 development scans); rerun the image error of the double-tip scene (now 1.7 -> 1.7 nm) and report it.
-   - Track A's mid-line check `copilot/detect/midline.py`, when on origin: rerun its test on entries 20-59, then build it in (item 5).
+     tune the scene to the alarm. `python -m copilot.mcp.demo --selfcheck-real` fails with model_v2 (passes with `--tip-model model_v1.npz`) and must pass again after this.
+   - **Double tip: in the demo since 2026-12-16 12:00** (`copilot/doubletip/` of Tim-SimuScan, limits in `results/doubletip/limits.md`).
+     `real_parts()` runs the check beside track A's tracker; a finding raises an event of kind double_tip, holds the scan, gives the
+     tip with two apexes to quality, agent and viewer, and dates the change back (`onset_line`). Scene: `--tip-after double`.
+     Chain with planner and alarm model_v1, seeds 400-423 (`results/track_b/double_tip_demo_400_423.txt`): found in 24 of 24, no report on 24 blunt and
+     24 unchanged scans, at line 271 median (231-311); image error, fresh tip removed -> viewer **1.70 -> 0.92 nm** (true tip 0.90); tip
+     error 0.10 nm (fresh tip 4.87); tip grade 0.56, as with the true tip. Track A's alarm noticed 1 of the 24.
+     The small tip error holds because the true second apex has the assumed shape (said on the truth page).
+     Until the finding the quality still says "goal met" although objects are already doubled: real behaviour, mention it.
+   - Dry run with Claude Code: `mcp_agent_runs/dry_double` (`agent_run.ps1 -TipAfter double -DecideAfter 64 -TipModel model_v1.npz`): found at
+     295, tip exchanged, second scan 0.95.
+   - Detector arguments: benches, demo and self-checks use `model=` / `tau=` (commit of 12:05); `STRICT_TAU`, `LEVELS`, `MODEL_NAME`, `model_path`
+     are no longer used by track B. `false_alarms_sparse` now compares model_v1 with the alarm in use.
+   - Mid-line break: track A's test rerun on PC Nick 2026-12-16 on entries 20-59, same numbers (item 5). Page for the video made:
+     `results/track_b/midline_page.py 36 OUT.png` (pictures of entries 36, 32, 48 in the external data folder, `midline_page`; 36 is the
+     clearest). It is a page of its own, not part of the agent's session. Users still to choose it.
 3. **Then, tonight:** one full rehearsal with Claude Code as the agent (`mcp_agent_runs/agent_run.ps1 -Tag <new> -Goal "My goal: ..."`,
    external data folder), video and stills from it, shown to the users.
 4. **Later:** moving the benches out of the package, before publishing (users).
-   - Another alarm model in the bench: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz> --tau <level>
-     --strict <level> --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
+   - Another alarm model in the bench: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz>
+     --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
      `c1b_chain/chain.py` in the external data folder. Compare with `results/track_b/c1b_compare.py`. A model with new
      inputs needs its detector code first.
 - **Frozen on PC Nick while a run is active** (a restart would recompute everything): `copilot/control/speed.py`,

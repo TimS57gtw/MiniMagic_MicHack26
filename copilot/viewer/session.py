@@ -25,7 +25,7 @@ import numpy as np
 
 from copilot.contracts import Action, Command, LineRecord, Message, TipEvent, TipParams
 from copilot.log import LogFollower, read_log
-from copilot.viewer.scan_view import ScanView
+from copilot.viewer.scan_view import SECOND_TIP, ScanView, second_tip_event
 
 __all__ = ["Session", "Playback", "Moment", "AgentWords", "read_agent_words", "holds", "story", "scan_state",
            "tip_now", "quality_now", "quality_value", "goal_now", "truth_known", "is_simulated", "DECISIONS"]
@@ -121,6 +121,8 @@ def tip_shown(view: ScanView) -> tuple:
     """(tip or None, label) for the live tip picture: the newest height map if the log has any, else the tracker's tip."""
     from copilot.viewer.tip_compare import estimate_at
 
+    if second_tip_event(view) is not None:
+        return tip_now(view)[0], "estimate, two tips"
     if view.tip_maps:
         m = estimate_at(view, view.lines_done)
         few = any(m.first_line < e.line <= m.line for e in view.events)
@@ -129,6 +131,12 @@ def tip_shown(view: ScanView) -> tuple:
     if tip is None:
         return None, ""
     return tip, "true tip, demo value" if truth_known(view) else "as delivered, not measured yet" if conf is None else "estimate"
+
+
+def second_tip_words(tip) -> str:
+    """All that is claimed about the second apex: where its image lies and how much lower it is."""
+    b = tip.lobes[0]
+    return f"copy shifted by {math.hypot(b.du_nm, b.dv_nm):.0f} nm, {b.recess_nm:.1f} nm lower"
 
 
 def tip_radius(tip) -> float | None:
@@ -247,6 +255,9 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
             sure = "" if ev.confidence is None or known else f", confidence {ev.confidence:.2f}"
             rows["noticed"].update(scan=i, line=ev.line, main="Tip change detected", alert=True,
                                    detail=f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}")
+            if ev.source == SECOND_TIP:
+                rows["noticed"].update(main="Second tip found", detail=f"Objects appear twice, from about line {ev.onset_line} on. "
+                                       + second_tip_words(ev.tip_after).capitalize())
             rows["decision"].update(scan=None, line=None, main="", detail="", quote="")
         for r in v.commands:                              # replaced below as soon as its hold has begun
             if r.kind == "hold_planned":

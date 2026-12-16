@@ -362,7 +362,7 @@ def main(argv=None) -> int:
     if args.selfcheck_real:
         from copilot.mcp.check_real import selfcheck_real
 
-        return selfcheck_real()
+        return selfcheck_real(args.tip_model)
     session = Path(args.session).resolve() if args.session else Path(tempfile.mkdtemp(prefix="copilot_session_"))
     if any(session.glob("scan_*.jsonl")):
         ap.error(f"{session} already holds scan logs: use a new folder or move them away")
