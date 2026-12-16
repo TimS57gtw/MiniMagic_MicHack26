@@ -2,6 +2,11 @@
 
 Updated: 2026-12-15T23:15:00+01:00
 
+**Night of 2026-12-16 (supervisor session `Hack_Supervisor`, PC Tim):** running state and decisions are in the
+[night log](plans/2026-12-16-night-log.md); plan in the [night plan](plans/2026-12-15-night-plan.md). State 01:47:
+retrained alarm not adopted (stored alarm stays), candidate under tag `night-model-v2`; track B's loop test runs on
+PC Nick until about 04:45 (no pulls there before it ends). Morning briefing replaces this block.
+
 ## Objective and status
 Hackathon project "scan co-pilot" (3.10 with 1.12 fused in). Status: In progress, milestone 0 of the
 [milestone plan](plans/2026-12-15-milestone-plan.md). Scope accepted
