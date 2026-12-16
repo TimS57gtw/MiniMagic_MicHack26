@@ -6,6 +6,10 @@ Updated: 2026-12-16T09:01:01+01:00
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
 [night log](plans/2026-12-16-night-log.md). Plan: [night plan](plans/2026-12-15-night-plan.md).
 
+**Decided by the users 2026-12-16 about 09:00** ([regroup](plans/2026-12-16-morning-regroup.md)): `model_v2.npz` is the main tip alarm,
+`model_v1.npz` the backup; work today targets sparse samples; sparse confirmation run on PC Nick: yes; forward/backward
+tip-break point goes into the demo. Points 2 and 3 below are thereby answered.
+
 **Decisions waiting for the users, first things first:**
 1. ~~Allow the sync on PC Nick~~ Done about 06:40: the user approved it, PC Nick is synced and pushed (`8b9e44b`);
    track B's results are on origin (`results/track_b/c1b_compare.txt`).

@@ -1,0 +1,104 @@
+# Morning regroup, Wednesday 2026-12-16
+
+Status: Active. Written by the supervisor session (PC Tim) at about 09:15 for the users and the grilling session
+`GrillMe_New`. Sources: [night log](2026-12-16-night-log.md), `results/night_report_2026-12-16.html`,
+[track T morning report](2026-12-16-track-t-morning-report.md), track pages. Numbers are the tracks' own unless marked.
+
+## Decided by the users this morning
+- The retrained tip alarm (`copilot/detect/model_v2.npz`) is the main alarm. The stored one (`model_v1.npz`) stays as
+  backup. Work today aims at better results on sparse samples. Relayed to tracks A and B at about 09:10.
+- The confirmation run on sparse samples in track B's loop: yes. Relayed to track B.
+- The forward/backward mid-line tip-break check is included as a point in the demo. It is not relied on for the
+  organisers' data, which does not contain it. Relayed to tracks A and B.
+
+## Points to go through
+Each point: what was done, the issue, the options, the recommendation.
+
+### 1. Tip alarm: weakness on sparse samples
+- Done: the retrained alarm cuts false alarms in our own simulator from 26 to about 5 in 100. On densely covered
+  samples it misses no more damaged scans than before.
+- Issue: on samples that are mostly empty background it misses about 14 more damaged scans per 100 (177 -> 233 of
+  397). An empty background gives the alarm little to look at.
+- Options: (a) one more retraining with more sparse scans or more weight on them; (b) a separate, lower alarm level
+  when the scan is mostly empty (a per-scene level did not help for the stored alarm); (c) judge only the lines that
+  contain structure; (d) leave it and state it as a limit.
+- Recommendation: (a) today, one round only, criteria fixed before the result, verdict by about 15:00. If it does not
+  help: (d). Not more than one round, because every round costs half a day.
+
+### 2. Tip alarm: the false-alarm target, 5 or 10 in 100
+- Done: the alarm level is set so that 5 in 100 clean scans raise an alarm on the calibration mix. Measured in track
+  B's loop: 5.2 at steady speed, 7.0 and 10.8 with the speed planner. "Under 10" was the target in the adoption rule
+  of the night plan, written when the stored alarm stood at 26 to 29.
+- Issue: every false alarm removed costs missed damage. The planner changes the speed inside a scan, which the alarm
+  partly reads as damage.
+- Options: (a) keep the design level of 5 and report what is measured per case; (b) tighten to 5 measured in every
+  case, with more misses; (c) show the demo at steady speed or with the planner in target mode.
+- Recommendation: (a) and (c). State "designed for 5 in 100, measured 5 at steady speed, up to 11 with the planner".
+
+### 3. Tip alarm: the official table
+- Done: on the organisers' 40 damaged + 10 clean scans the retrained alarm is at least as good (missed 8 against 11
+  in the strict case, 6 against 7 in our own case, same false-alarm rate, shorter delay).
+- Issue: 50 scans are too few to prove a difference; 8 against 11 is inside the spread of repeated fits.
+- Options: (a) submit the retrained alarm for both cases; (b) stored alarm for the strict case, retrained for ours.
+- Recommendation: (a), as the users decided, with ranges and the stored alarm's table beside it.
+
+### 4. Tip network (track T)
+- Done: both night runs finished. Where the tip change is visible, the network's tip-shape error is 4.0 nm against
+  10.2 nm for "assume the nominal tip". A third run with more double tips ends 09:50.
+- Issue: double tips are not learned (6.3 to 7.1 nm against 5.9 to 6.4 nm for doing nothing). The radius number of the
+  official metric beats the constant 18 nm tip on dense samples (8.5 against 9.9) and loses on sparse ones (13.6
+  against 9.5).
+- Options: (a) read the radius from the estimated tip map itself (track T's next step); (b) use the network only as
+  tip-shape picture in the demo and as outlook; (c) feed it into the alarm (on the cut list).
+- Recommendation: (a) until 18:00 as agreed; if the radius does not beat the constant tip on both sample kinds by
+  then: (b). Not (c).
+
+### 5. Quality score (track Q)
+- Done: a report card for the 40 real Nanosurf scans. Per scan: a noise grade, a feedback-lag grade, and the
+  smallest detail that can be trusted. The check without labels: Nanosurf scanned each spot 2 to 3 times; what one
+  scan predicts as trustworthy matches what the repeat scan confirms (0.91 to 1.03 times, 39 of 40 files).
+- Issues: (1) no labels exist, so no order of the groups can be confirmed; only "Diana first, Clara second" is stable.
+  (2) The lag grade rests on a fitted scale of the error signal. (3) In simulation the prediction fails for slow
+  feedback with fast scanning: two scans then repeat the same wrong image. (4) All real files were taken with nearly
+  the same settings, so "the grade drops with worse settings" is shown in simulation only.
+- Options: (a) lead the write-up with the repeat-scan check and call the result "repeatable detail"; (b) lead with
+  the group order; (c) add a second instrument (graphite STM repeat series) as a small extra.
+- Recommendation: (a). Show the lag grade beside it as the warning for the failing corner. (c) only if a file is
+  handed over today and track Q is otherwise done.
+
+### 6. Speed planner and demo (track B)
+- Done: the planner saves about half the scan time at equal image error on structured samples (simulation), nothing
+  on rough silicon. The agent demo and the viewer work. Recording is planned for this evening.
+- Issue: with fixed line time the planner raises false alarms (10.8 in 100 with the retrained alarm).
+- Options: record at steady speed; record with the planner in target mode; both.
+- Recommendation: track B names the mode; the recording shows the alarm, the forward/backward point and the planner.
+
+### 7. SimuScan
+- What it would give: a false-alarm number on scans from a simulator that neither we nor the organisers built. It
+  answers "does the alarm also stay quiet on someone else's images".
+- Issue: an outside program to install and learn; a few hours; no must-have depends on it.
+- Options: yes today; yes Thursday morning if all must-haves are done; no.
+- Recommendation: no for now; decide again Thursday 09:00. Mention it as outlook.
+
+### 8. Graphite data
+- Done: another session listed the existing graphite scans: many atomic-scale STM scans, no atomic-scale AFM, no
+  set with both a parameter sweep on clean graphite and a confirmed lattice.
+- Options: use the best existing repeat series (64 STM scans of one day) as a small extra for the quality score;
+  measure new data; skip.
+- Recommendation: skip new measurements. The repeat series only if track Q has time; data stay inside the institute.
+
+### 9. Publishing
+- Issue: the public repo is built from an allowlist that is still empty. One file of the quality score comes from
+  another project of the user (cleared for publication later). Code freeze is Thursday 12:00.
+- Options: publish that file; replace it by a short plain levelling; leave the levelling out.
+- Recommendation: decide today; fill the allowlist Thursday morning.
+
+### 10. Does the code look well designed?
+- A critic subagent is reading the code for parts that look overcomplicated or fitted by hand to our data. Its list
+  with suggestions follows; the users then choose what to simplify before the freeze.
+
+### 11. Time
+- Today: alarm retraining for sparse samples (verdict about 15:00), sparse confirmation run, forward/backward point,
+  tip-network radius until 18:00, demo recording in the evening.
+- Thursday until 12:00: numbers with ranges, figures, clean-up from the critic's list, allowlist. Then write-up and
+  video. Submission Friday 05:59.
