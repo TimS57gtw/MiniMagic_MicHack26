@@ -143,7 +143,9 @@ def tip_shown(view: ScanView) -> tuple:
     if view.tip_maps:
         m = estimate_at(view, view.lines_done)
         few = any(m.first_line < e.line <= m.line for e in view.events)
-        return m, f"estimate, line {m.line}" + (", few lines since the change" if few else "")
+        return m, "estimate" + (", few lines since the change" if few else "")
+    if not view.lines_done:
+        return view.header.nominal_tip, "as delivered, not measured yet"
     tip, conf = tip_now(view)
     if tip is None:
         return None, ""
@@ -355,6 +357,7 @@ class Moment:
     phase: str
     speed: float | None
     phase_s: float
+    front: float | None = None                            # lines scanned including the part of the running one
 
 
 class Playback:
@@ -365,12 +368,12 @@ class Playback:
     compare_s: comparison of the first and the last scan, if there is more than one.
     seconds: length of the whole video; `speedup` is then worked out from it (short videos: `SHORT` for the other times).
     """
-    SHORT = {"slow": 2.0, "paused_s": 1.5, "decided_s": 7.0, "end_s": 0.5, "compare_s": 5.0, "start_s": 0.5, "truth_s": 6.0, "setup_s": 6.0, "report_s": 8.0}
+    SHORT = {"slow": 1.0, "paused_s": 1.5, "evidence_s": 2.5, "decided_s": 6.0, "end_s": 0.5, "compare_s": 5.0, "start_s": 0.5, "truth_s": 6.0, "setup_s": 6.0, "report_s": 8.0}
 
 
     def __init__(self, folder, *, speedup: float = 8.0, slow: float = 4.0, slow_lines: int = 24, paused_s: float = 4.0,
                  decided_s: float = 8.0, end_s: float = 3.0, compare_s: float = 10.0, start_s: float = 1.0, truth_s: float = 8.0,
-                 setup_s: float = 8.0, report_s: float = 10.0,
+                 setup_s: float = 8.0, report_s: float = 10.0, evidence_s: float = 3.0,
                  seconds: float | None = None):
         if not (speedup > 0 and slow >= 1 and min(paused_s, decided_s, end_s, compare_s, start_s) >= 0):
             raise ValueError("speedup must be positive, slow at least 1, and no time negative")
@@ -380,6 +383,7 @@ class Playback:
             raise ValueError(f"{folder}: no scan logs (scan_000.jsonl, ...) found")
         self.speedup, self.slow, self.slow_lines = float(speedup), float(slow), int(slow_lines)
         self.paused_s, self.decided_s, self.end_s = paused_s, decided_s, end_s
+        self.evidence_s = evidence_s                      # of a hold in which early lines were scanned again: shown before the decision
         self.compare_s, self.start_s, self.truth_s = compare_s, start_s, truth_s
         self.setup_s, self.report_s = setup_s, report_s   # pages before and after the live picture, if their files exist
         self.folder = Path(folder)
@@ -395,7 +399,7 @@ class Playback:
             fixed += sum(s for name, s in (("tuning.json", setup_s), ("report.md", report_s)) if (self.folder / name).exists())
             clock = 0.0                                   # instrument seconds, slow lines counted `slow` times
             for (ends, _, pauses), v in zip(self.plans, self.full.views):
-                fixed += (paused_s + decided_s) * len(pauses)
+                fixed += (paused_s + decided_s) * len(pauses) + evidence_s * sum(again is not None for _, _, again in pauses.values())
                 events = [ev.line for ev in v.events]
                 clock += sum((b - a) * (slow if any(k <= e + 1 and k > e - slow_lines for e in events) else 1.0)
                              for k, (a, b) in enumerate(zip([0.0, *ends], ends)))
@@ -405,7 +409,8 @@ class Playback:
 
     @staticmethod
     def _plan(recs) -> tuple[list[float], list[int], dict]:
-        """(end time of each line, records known then, {lines done: (records when paused, when decided)})"""
+        """(end time of each line, records known then, {lines done: (records when paused, when decided, when early lines had been scanned
+        again or None)})"""
         header = recs[0]
         per_line = 1.0 / (header.line_rate_hz or 3.0)     # only where a line has no clock
         starts = []                                       # where the records of each line begin
@@ -425,7 +430,8 @@ class Playback:
                 said = hold + 1
                 while said < done and isinstance(recs[said], Message):
                     said += 1
-                pauses[k + 1] = (said, done + 1)
+                again = next((j + 1 for j in range(said, done) if isinstance(recs[j], Command) and recs[j].kind == "rescan_result"), None)
+                pauses[k + 1] = (said, done + 1, again)
             elif k + 1 == len(starts) and len(recs) > 1 and type(recs[-1]).__name__ == "ScanEnd":
                 stop = len(recs) - 1
             ends.append(t)
@@ -448,11 +454,10 @@ class Playback:
         self.session, self._applied = Session(), 0
         frame = 0
 
-        def still(scan, phase, seconds):
+        def still(scan, phase, seconds, whole=None):
             nonlocal frame
             for _ in range(int(round(seconds * fps))):
-                yield Moment(frame / fps, scan, phase, None,
-                             self.paused_s + self.decided_s if phase in ("paused", "decided") else seconds)
+                yield Moment(frame / fps, scan, phase, None, whole or seconds)
                 frame += 1
 
         for i, (ends, cuts, pauses) in enumerate(self.plans):
@@ -474,14 +479,20 @@ class Playback:
                     shown = done
                     self._show(i, cuts[done - 1])
                 if hold is None:
-                    yield Moment(frame / fps, i, "scan", speed, 0.0)
+                    begin = ends[shown - 1] if shown else 0.0
+                    part = (t - begin) / max(ends[shown] - begin, 1e-9) if shown < len(ends) else 0.0
+                    yield Moment(frame / fps, i, "scan", speed, 0.0, shown + min(max(part, 0.0), 1.0))
                     frame += 1
                 else:
-                    said, decided = pauses[hold]
+                    said, decided, again = pauses[hold]
+                    whole = self.paused_s + self.decided_s + (self.evidence_s if again is not None else 0.0)
                     self._show(i, said)
-                    yield from still(i, "paused", self.paused_s)
+                    yield from still(i, "paused", self.paused_s, whole)
+                    if again is not None:
+                        self._show(i, again)
+                        yield from still(i, "paused", self.evidence_s, whole)
                     self._show(i, decided)
-                    yield from still(i, "decided", self.decided_s)
+                    yield from still(i, "decided", self.decided_s, whole)
             self._show(i, len(self.records[i]))
         last = len(self.records) - 1
         yield from still(last, "end", self.end_s)

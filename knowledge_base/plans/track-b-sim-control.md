@@ -107,6 +107,16 @@ Full run with Claude Code, free-text goal: tuning, start, first opinion at the a
 - Text for the report and file list for the public repo: [report text](track-b-report-text.md).
 - Limits: simulation and one kind of sample; one agent model (Claude Code with `sonnet`); scan speed 5 times real time in the judgement test.
 
+### Look of the video (users' points of the evening of 2026-12-16; **waiting for their OK on the look**)
+Trial: `mcp_agent_runs/look_1.mp4` (whole) and `look_1_clip.mp4` (22 s), made from the unchanged recording `p3_double`; its old `video_55s.mp4` stays as fallback. No new recording is needed for the look.
+- Tip panel: `copilot/viewer/tip_body.py`. One body from the side, both points under one common top, true to scale with a 10 nm bar; the tip as delivered is a dashed outline on the same axes (the small reference tip is gone).
+  Pale = above what the sample reaches; drawn with the flank of the delivered tip, not measured.
+- Estimates change by a 0.7 s movement of the drawing only; numbers always belong to the newest estimate.
+- Constant playback speed (no slow part before an event), scan line moves between lines, soft change of pages and panels, labels keep their place, trial scans of the tuning appear one after the other,
+  rescanned lines are shown 2.5 s before the decision.
+- Update rates: network map every 16 lines, second-tip check every 8, tracker every line (its tip changes only at events). One map costs 0.35 s (median, 4 threads, PC Nick, other jobs running) against 0.2 s per
+  line at 5 lines per second: per-line maps do not fit, every second line would leave nothing to spare. Between neighbouring lines the map changes by 0.02 nm (median), so more calls would not look smoother.
+
 ### Handoff: what to do next
 **Users' decisions for the demo** (2026-12-16, relayed by Hack_Supervisor and GrillMe_New): recording Thursday 08:00-10:00, chain
 complete Wednesday night. Video: the operator's view live, no truth on it, with the live tip picture as the main idea; at the end

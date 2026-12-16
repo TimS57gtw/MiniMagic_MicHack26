@@ -53,8 +53,8 @@ def _quote(pic, name, x, y, width, text, lines, size=16.5) -> float:
     return y
 
 
-def setup_frame(session: Session, folder) -> SessionFigure | None:
-    """Every trial scan on the test patch, and what the agent made of it."""
+def setup_frame(session: Session, folder, upto: int | None = None) -> SessionFigure | None:
+    """Every trial scan on the test patch, and what the agent made of it. upto: only so many trials and no result yet, for the video."""
     from copilot.mcp.tuning import read_runs
 
     runs = read_runs(folder)
@@ -78,7 +78,8 @@ def setup_frame(session: Session, folder) -> SessionFigure | None:
         now, new = run["start"], dict(run["best"])
         cols = (x + 400, x + 560, x + 730)
         for label, cx in (("before", cols[0]), ("now" if applied else "found, not used", cols[2])):
-            pic._text("", cx, y + 8, label, 15, colour=_INK2, ha="right")
+            if upto is None or cx == cols[0]:
+                pic._text("", cx, y + 8, label, 15, colour=_INK2, ha="right")
         y += 32
         final = {**now["settings"], **chosen} if applied else new["settings"]
         rows = [("Whole scan", f"{now['whole_scan_s']:.0f} s", f"{new['whole_scan_s']:.0f} s", True),
@@ -90,10 +91,11 @@ def setup_frame(session: Session, folder) -> SessionFigure | None:
             row = y + (26 if strong else 21)
             pic._text("", x, row, label, 16)
             pic._text(f"before_{k}", cols[0], row, a, size, weight=weight, ha="right", colour=_INK2)
-            pic._text(f"now_{k}", cols[2], row, b, size, weight=weight, ha="right", colour=_BLUE if strong else _INK)
+            if upto is None:
+                pic._text(f"now_{k}", cols[2], row, b, size, weight=weight, ha="right", colour=_BLUE if strong else _INK)
             y += 52 if strong else 42
         y += 26
-        if reason:
+        if reason and upto is None:
             y = _quote(pic, "quote", x, y, width, reason, 5)
 
         left, top, w, h = 930, 190, 930, 720
@@ -108,9 +110,10 @@ def setup_frame(session: Session, folder) -> SessionFigure | None:
         ax.set(xlim=(float(seconds.min()) * 0.75, float(seconds.max()) * 1.35), ylim=(low_y, top_y))
         ax.set(xscale="log", yscale="log")
         ax.axhline(run["target_nm"], color=_INK, lw=1.8, ls=(0, (4, 3)), zorder=2)
-        ax.scatter(seconds[good], error[good], s=120, color=_BLUE, alpha=0.45, lw=0, zorder=3, gid="trials")
+        tried = np.arange(len(good)) < (len(good) if upto is None else upto)
+        ax.scatter(seconds[good & tried], error[good & tried], s=120, color=_BLUE, alpha=0.45, lw=0, zorder=3, gid="trials")
         shown = [(0, _INK, "before"), (run["best_index"], _GOOD, "found" if run["met"] else "nearest")]
-        for i, colour, label in shown:
+        for i, colour, label in shown[:1] if upto is not None else shown:
             ax.scatter(seconds[i], error[i], s=300, color=colour, edgecolor="white", lw=2, zorder=5)
             ax.annotate(label, (seconds[i], error[i]), xytext=(0, 18 if i == 0 else -18), textcoords="offset points", ha="center", va="bottom" if i == 0 else "top", fontsize=17, fontweight="semibold", color=colour, zorder=6,
                         bbox={"boxstyle": "square,pad=0.15", "fc": "white", "ec": "none", "alpha": 0.85})
@@ -124,7 +127,7 @@ def setup_frame(session: Session, folder) -> SessionFigure | None:
         ax.set_axisbelow(True)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-        pic._text("trials_title", left - 60, 122, f"{len(run['tried'])} trial scans of a test patch", 18, weight="semibold")
+        pic._text("trials_title", left - 60, 122, f"{len(run['tried']) if upto is None else upto} trial scans of a test patch", 18, weight="semibold")
         pic._text("", left - 60, 154, "image error from lag and noise, nm rms, estimate", 15, colour=_INK2)
         pic._text("", left + w, top + h + 52, "time for the whole scan, s", 15, colour=_INK2, ha="right")
         pic._text("target", left + w, 154, f"- -  largest error allowed: {run['target_nm']:.2f} nm", 15, ha="right")

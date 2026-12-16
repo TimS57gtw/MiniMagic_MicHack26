@@ -15,23 +15,21 @@ from __future__ import annotations
 
 import base64
 import math
-from dataclasses import replace
-from functools import lru_cache
 
 import matplotlib
 import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.colors import LightSource, LinearSegmentedColormap, to_rgb
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
-from copilot.contracts import TipMap, TipParams, render_tip
 from copilot.viewer.replay import _font, _levelled
 from copilot.viewer.scan_view import LINE_CHECK, SECOND_TIP, second_tip_event
 from copilot.viewer.session import (Session, error_budget, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story, suggestion,
                                     tip_radius, tip_shown, truth_known)
+from copilot.viewer.tip_body import CEILING_NM, MARGIN_NM, PX_PER_NM, TipBody
 from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
 
 __all__ = ["SessionFigure", "height_limits", "W", "H"]
@@ -42,8 +40,7 @@ _BLANK = "#ececec"
 _ALERT, _WARN, _GOOD, _BLUE, _GREY = "#dc3c3d", "#fbb315", "#0a8a1c", "#257de0", "#8d8d8d"
 _HEIGHT = LinearSegmentedColormap.from_list("height", ["#20140b", "#55310f", "#9a5f16", "#d9982f", "#f6d27d", "#fffbe9"])
 _LUT = (_HEIGHT(np.linspace(0, 1, 256)) * 255).astype(np.uint8)
-_TIP_HALF_NM, _TIP_DEPTH_NM = 25.0, 30.0                  # what both tip panels show
-_TWO_TIPS_HALF_NM = 36.0                                  # the same with a second apex, which can lie 36 nm away: centred on both
+_TIP_BOX = (1290, 146, 590, 300)                   # the tip, seen from the side
 _SECOND = "#f08a1d"
 _IMAGE = 590                                             # side of the two scan images
 _RIGHT = 1290                                             # left edge of the right column: tip, quality
@@ -139,69 +136,6 @@ def height_limits(session: Session) -> tuple[float, float]:
 
 
 # ----------------------------------------------------------------------------------------------------------
-# tip as a picture
-# ----------------------------------------------------------------------------------------------------------
-def _tip_shape(tip: TipParams | TipMap, step: float, n: int) -> np.ndarray:
-    """Kernel on a (2n + 1)^2 grid of `step` nm. A map is interpolated; outside it: very low."""
-    if isinstance(tip, TipParams):
-        return render_tip(tip, step, n)
-    from scipy.ndimage import map_coordinates
-
-    u = np.arange(-n, n + 1) * step / tip.pixel_size_nm
-    hy, hx = (s // 2 for s in tip.kernel.shape)
-    at = np.meshgrid(u + hy, u + hx, indexing="ij")
-    return map_coordinates(tip.kernel.astype(float), at, order=1, cval=-1000.0)
-
-
-@lru_cache(maxsize=64)
-def _tip_picture(tip: TipParams | TipMap, colour: str, w: int, h: int) -> np.ndarray:
-    """The tip itself, apex down, seen from slightly below. The kernel is the tip mirrored at the apex, hence the
-    double flip. Every tip is drawn with the same box and view. A second apex is a half-transparent shape in another colour
-    over the main tip: its place and height are measured, its form is not."""
-    lobes = [b for b in getattr(tip, "lobes", ()) if b.kind == "apex"]
-    half, step = (_TWO_TIPS_HALF_NM, 0.75) if lobes else (_TIP_HALF_NM, 0.5)
-    reach = max([max(abs(b.du_nm), abs(b.dv_nm)) for b in lobes], default=0.0)
-    n = int((half + reach / 2) / step)                    # the drawn piece is centred between the apexes
-    u = np.arange(-n, n + 1) * step
-    uu, vv = np.meshgrid(u, u)
-    shapes = [(_tip_shape(replace(tip, lobes=tuple(b for b in tip.lobes if b.kind != "apex")) if lobes else tip, step, n), colour, 1.0)]
-    for b in lobes:                                       # the sharp tip drawn at the measured place (to one grid step)
-        dy, dx = int(round(b.dv_nm / step)), int(round(b.du_nm / step))
-        wide = n + max(abs(dy), abs(dx))
-        one = _tip_shape(replace(tip, radius_nm=b.radius_a_nm, plateau_radius_nm=0.0, lobes=()), step, wide)
-        a, e = wide - n - dy, wide - n - dx
-        shapes.append((one[a:a + 2 * n + 1, e:e + 2 * n + 1] - b.recess_nm, _SECOND, 0.5))
-    fig = Figure(figsize=(w / 100, h / 100), dpi=100)
-    FigureCanvasAgg(fig)
-    fig.patch.set_alpha(0)
-    ax = fig.add_axes((-0.12, -0.2, 1.24, 1.4), projection="3d", computed_zorder=False)
-    ax.patch.set_alpha(0)
-    for order, (kernel, paint, alpha) in enumerate(shapes):
-        z = -np.maximum(kernel, -_TIP_DEPTH_NM - 1e-6)[::-1, ::-1]
-        shade = LightSource(azdeg=300, altdeg=35).hillshade(-z, vert_exag=0.35, dx=step, dy=step)
-        base = np.array(to_rgb(paint))
-        rgb = np.where(shade[..., None] < 0.6, base * (0.35 + 1.08 * shade[..., None]),
-                       base + (1 - base) * (shade[..., None] - 0.6) * 1.2)
-        face = np.dstack([np.clip(rgb, 0, 1), np.ones_like(z)])
-        low = z < _TIP_DEPTH_NM                           # a cell is drawn if any of its corners is inside the box
-        cell = low[:-1, :-1] | low[1:, :-1] | low[:-1, 1:] | low[1:, 1:]
-        if isinstance(tip, TipMap):                       # nothing is drawn that the map does not know
-            known = z <= min(tip.valid_depth_nm, _TIP_DEPTH_NM)
-            cell = known[:-1, :-1] & known[1:, :-1] & known[:-1, 1:] & known[1:, 1:]
-        face[:-1, :-1, 3] = cell * alpha
-        ax.plot_surface(uu, vv, z, facecolors=face, rstride=1, cstride=1, linewidth=0, antialiased=False, shade=False, zorder=order + 1)
-    cx, cy = (-lobes[0].du_nm / 2, -lobes[0].dv_nm / 2) if lobes else (0.0, 0.0)
-    ax.set_xlim(cx - half, cx + half)
-    ax.set_ylim(cy - half, cy + half)
-    ax.set_zlim(0, _TIP_DEPTH_NM)
-    ax.set_box_aspect((2 * half, 2 * half, _TIP_DEPTH_NM), zoom=1.3)
-    ax.view_init(elev=-14, azim=-60)
-    ax.set_axis_off()
-    fig.canvas.draw()
-    return np.asarray(fig.canvas.buffer_rgba()).copy()
-
-
-# ----------------------------------------------------------------------------------------------------------
 # the figure
 # ----------------------------------------------------------------------------------------------------------
 class SessionFigure:
@@ -216,6 +150,7 @@ class SessionFigure:
         self._rows: dict[int, _Rows] = {}
         self._removed: dict[int, _Removed] = {}
         self._key = self._back = None
+        self.body, self._t = TipBody(), None
         self._moving: list = []
         self.texts: dict[str, str] = {}
         self.redraws = 0                                  # number of full rebuilds
@@ -223,9 +158,10 @@ class SessionFigure:
 
     # ---- public
     def draw(self, session: Session, *, scan: int | None = None, phase: str = "live", speed: float | None = None,
-             note: str = "") -> np.ndarray:
+             note: str = "", t: float | None = None, front: float | None = None) -> np.ndarray:
         """scan: index of the scan shown (None: the newest). phase: a `Moment.phase`, or "live". speed: playback
-        speed for the label. note: small text beside a paused scan. Returns the frame."""
+        speed for the label. note: small text beside a paused scan. t: time in s, for the tip that moves from one estimate to the next (None: show it at rest).
+        front: lines scanned including the part of the running one. Returns the frame."""
         with matplotlib.rc_context({"font.family": [_font()], "text.color": _INK, "axes.edgecolor": _AXIS,
                                     "axes.linewidth": 1.0, "text.parse_math": False}):
             self._fit()
@@ -244,9 +180,11 @@ class SessionFigure:
             else:
                 self._removed[i].update(view, rows.limits)
                 tip, label = tip_shown(view)
+                self.body.aim(tip, -math.inf if t is None else t, view.header.nominal_tip)
+                self._t, self._front = math.inf if t is None else t, front
                 q = quality_now(view)
                 told = tuple(tuple(r.items()) for r in story(session, self.words))
-                key = ("scan", i, phase, scan_state(view), bool(note), told, tip, label, len(view.events), len(view.commands), _odd_lines(view), rows.limits,
+                key = ("scan", i, phase, scan_state(view), bool(note), told, None if tip is None else (tip_radius(tip), getattr(tip, "lobes", ())), label, len(view.events), len(view.commands), _odd_lines(view), rows.limits,
                        view.lines_done == 0, None if q is None else (q.alarm, q.goal, quality_value(q) is None,
                        q.parts.get("tip_state"), q.parts.get("limited_by")), tuple((error_budget(view) or {}).values()))
                 build, move = self._build_scan, self._move_scan
@@ -269,6 +207,11 @@ class SessionFigure:
                     artist.draw(renderer)
                     artist.set_visible(False)
             return np.asarray(self.fig.canvas.buffer_rgba())
+
+    @property
+    def moving(self) -> bool:
+        """The tip was still on its way to the newest estimate in the last frame."""
+        return self._t is not None and self.body.moving(self._t)
 
     @property
     def stale(self) -> bool:
@@ -437,12 +380,11 @@ class SessionFigure:
         for ev in view.events:
             self._mark_event(ax, ev, hd.n_px, moving=True)
         for ev in view.events:                            # label beside the line, on the side with more room; the newest on the right
-            below, newest = ev.line < 0.5 * hd.n_lines, ev is view.events[-1]
-            if not newest and view.events[-1].line - ev.line < 0.25 * hd.n_lines < ev.line:
-                below = False                             # keep clear of the newer label
+            newest, second = ev is view.events[-1], ev.source == SECOND_TIP
+            below = second and ev.line < 0.9 * hd.n_lines or ev.line < 0.15 * hd.n_lines      # fixed places, so that no label jumps when the next one comes
             would = {"exchange_tip": "the agent would exchange the tip here", "continue": "the agent would not exchange it yet",
                      "stop": "the agent would stop here"}.get(suggestion(view, ev))
-            right = newest or would is not None and len(view.events) > 1 and abs(view.events[-1].line - ev.line) > 0.12 * hd.n_lines
+            right = second
             t = ax.text((0.985 if right else 0.015) * hd.n_px, ev.line + 0.5, ("Second tip found" if ev.source == SECOND_TIP else "Tip change detected") + f", line {ev.line}" + (f":\n{would}" if would else ""), fontsize=14.5,
                         ha="right" if right else "left",
                         va="top" if below else "bottom", fontweight="semibold", zorder=6, gid="event_label",
@@ -562,43 +504,74 @@ class SessionFigure:
                 y += 14
 
     def _tips(self, view, y):
-        """The live tip, large, and the fresh tip, small, beside it."""
-        x, w, h, small = _RIGHT, 400, 340, 170
+        """The tip as one body, seen from the side, over the outline of the tip as delivered."""
+        x, y0, w, h = _TIP_BOX
         tip, tag = tip_shown(view)
         self._text("tip_now_title", x, y, "Tip now", 17, weight="semibold")
         self._text("tip_now_tag", x + self._width("Tip now", 17, "semibold") + 12, y + 1, tag, 14.5, colour=_INK2)
-        fresh = view.header.nominal_tip
-        xs = W - 40 - small
-        for name, shape, colour, box in (("now", tip, _BLUE, (x, y + 30, w, h)), ("fresh", fresh, _GREY, (xs, y + 112, small, small))):
-            if shape is None:
-                since = f" since line {view.events[-1].line}" if view.events else " yet"
-                self._text("tip_now_none", x + w / 2, y + 170, "No estimate" + since, 18, colour=_INK2, ha="center")
-                if view.events:
-                    self._text("", x + w / 2, y + 202, "The old tip shape no longer holds", 14.5, colour=_INK2, ha="center")
-                continue
-            ax = self.fig.add_axes(_px(*box), label=f"tip_{name}")
-            ax.imshow(_tip_picture(shape, colour, 2 * box[2], 2 * box[3]), aspect="equal", interpolation="antialiased")
-            ax.set_axis_off()
-        if tip is not None:
-            radius = tip_radius(tip)
-            number = "shape only" if radius is None else f"{radius:.0f} nm"
-            self._text("tip_now_radius", x, y + 400, number, 30, weight="semibold")
-            beside = x + self._width(number, 30, "semibold") + 14
-            self._text("", beside, y + 405, "radius", 15, colour=_INK2)
-            lobes = len(getattr(tip, "lobes", ()))
-            apex = lobes and tip.lobes[0].kind == "apex"
-            if apex:
-                self._rule(x, x + 22, y + 474, colour=_SECOND, lw=8)
-                self._text("tip_second", x + 32, y + 474, "second tip: " + second_tip_words(tip), 14.5)
-                self._text("tip_second_note", x + 32, y + 498, "place and height measured, its shape is not", 13.5, colour=_INK2)
-            elif lobes:
-                self._text("tip_now_lobes", beside + 70, y + 405, f"+ {lobes} extra contact" + ("s" if lobes > 1 else ""), 15, colour=_INK2)
-        wide = _TWO_TIPS_HALF_NM if tip is not None and any(b.kind == "apex" for b in getattr(tip, "lobes", ())) else _TIP_HALF_NM
-        self._text("", x, y + 442, f"picture {2 * wide:.0f} nm wide", 13.5, colour=_INK2)
-        self._text("tip_fresh_title", xs, y + 70, "Fresh tip", 15, weight="semibold")
-        self._text("tip_fresh_tag", xs, y + 94, "drawn smaller", 13.5, colour=_INK2)
-        self._text("tip_fresh_radius", xs, y + 306, f"{fresh.effective_radius_nm:.0f} nm", 18, weight="semibold")
-        self._text("", xs + 62, y + 308, "radius", 13.5, colour=_INK2)
+        self._tip_axes = None
+        if tip is None:
+            since = f" since line {view.events[-1].line}" if view.events else " yet"
+            self._text("tip_now_none", x + w / 2, y0 + 150, "No estimate" + since, 18, colour=_INK2, ha="center")
+            if view.events:
+                self._text("", x + w / 2, y0 + 182, "The old tip shape no longer holds", 14.5, colour=_INK2, ha="center")
+            return
+        ax = self._tip_axes = self.fig.add_axes(_px(x, y0, w, h), label="tip_now")
+        ax.set(xlim=(0, w), ylim=(0, h))
+        ax.set_axis_off()
+        self._tip_image = ax.imshow(np.zeros((h, w, 4), np.uint8), extent=(0, w, 0, h), aspect="auto", interpolation="nearest", zorder=2)
+        self._tip_top = Rectangle((0, 0), 1, 9, fc="#b9bdc2", ec="none", zorder=3)         # where both points are fixed
+        ax.add_patch(self._tip_top)
+        self._tip_fresh, = ax.plot([], [], color=_INK2, lw=1.6, ls=(0, (4, 3)), zorder=4, gid="tip_outline")
+        self._tip_gap, = ax.plot([], [], color=_INK, lw=1.6, marker="|", ms=9, zorder=4)
+        self._tip_gap_text = ax.text(0, 0, "", fontsize=14.5, ha="center", va="bottom", zorder=5)
+        bar = 10 * PX_PER_NM
+        ax.plot([w - bar, w], [8, 8], color=_INK, lw=4, solid_capstyle="butt")
+        ax.text(w - bar / 2, 16, "10 nm", fontsize=14.5, ha="center", va="bottom")
+        for artist in (self._tip_image, self._tip_top, self._tip_fresh, self._tip_gap, self._tip_gap_text):
+            artist.set_visible(False)
+            self._moving.append(artist)
+        radius = tip_radius(tip)
+        number = "shape only" if radius is None else f"{radius:.0f} nm"
+        low = y0 + h + 34
+        self._text("tip_now_radius", x, low, number, 30, weight="semibold")
+        beside = x + self._width(number, 30, "semibold") + 14
+        self._text("", beside, low + 5, "radius", 15, colour=_INK2)
+        fresh = f"as delivered, {view.header.nominal_tip.effective_radius_nm:.0f} nm"
+        left = W - 40 - self._width(fresh, 14.5)
+        self._text("tip_fresh", left, low - 8, fresh, 14.5)
+        self.fig.add_artist(Line2D([(left - 46) / W, (left - 10) / W], [1 - (low - 8) / H] * 2, color=_INK2, lw=1.6, ls=(0, (4, 3)), transform=self.fig.transFigure))
+        if view.tip_maps:
+            self._text("tip_pale", W - 40, low + 17, "pale: higher than the sample reaches", 13.5, ha="right", colour=_INK2)
+        lobes = len(getattr(tip, "lobes", ()))
+        if lobes and tip.lobes[0].kind == "apex":
+            self._rule(x, x + 22, y + 440, colour=_SECOND, lw=8)
+            self._text("tip_second", x + 32, y + 440, "second tip: " + second_tip_words(tip), 14.5)
+            self._text("tip_second_note", x + 32, y + 464, "place and height measured, its shape is not", 13.5, colour=_INK2)
+        elif lobes:
+            self._text("tip_now_lobes", beside + 70, low + 5, f"+ {lobes} extra contact" + ("s" if lobes > 1 else ""), 15, colour=_INK2)
+
+    def _move_tip(self, view):
+        if self._tip_axes is None:
+            return
+        _, _, w, h = _TIP_BOX
+        state = self.body.state(self._t)
+        self._tip_image.set_data(self.body.picture(self._t, w, h))
+
+        def at(s, up):
+            return w / 2 + (np.asarray(s) - state["centre"]) * PX_PER_NM, (np.asarray(up) + MARGIN_NM) * PX_PER_NM
+
+        s, up = self.body.outline(view.header.nominal_tip)
+        self._tip_fresh.set_data(*at(s, up))
+        two, place = state["two"], state["place"] if state["two"] > 0 else 0.0
+        half = CEILING_NM * math.tan(math.radians(view.header.nominal_tip.half_angle_deg)) + 6
+        (a, b), top = at([min(0, place) * min(2 * two, 1) - half, max(0, place) * min(2 * two, 1) + half], 0)[0], at(0, CEILING_NM)[1]
+        self._tip_top.set_bounds(a, top - 1, b - a, 9)
+        (a, b), low = at([0, place], 0)[0], at(0, -2.6)[1]
+        self._tip_gap.set_data([a, b] if two > 0.05 else [], [low, low] if two > 0.05 else [])
+        self._tip_gap.set_alpha(two)
+        self._tip_gap_text.set_text(f"{abs(place):.0f} nm" if two >= 1 else "")
+        self._tip_gap_text.set_position(((a + b) / 2, low + 3))
 
     def _quality(self, session, i):
         view = session.views[i]
@@ -686,12 +659,13 @@ class SessionFigure:
     def _move_scan(self, session, i, speed, note):
         view, rows = session.views[i], self._rows[i]
         hd, n = view.header, view.lines_done
+        self._move_tip(view)
         self._im.set_data(rows.rgba)
         self._im2.set_data(self._removed[i].rgba)
         if self._note is not None:
             self._note.set_text(note)
             self.texts["note"] = note
-        self._tipline.set_ydata([n, n])
+        self._tipline.set_ydata([n if self._front is None else self._front] * 2)
         self._tipline.set_alpha(1.0 if view.end is None and 0 < n < hd.n_lines and not self._still else 0.0)
         if n:
             t = view.t_start_s[n - 1] + np.nan_to_num(view.line_duration_s[n - 1])

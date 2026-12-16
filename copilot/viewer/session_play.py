@@ -46,42 +46,80 @@ def hold_note(moment: Moment, words: AgentWords | None = None) -> str:
     return f"Pause shown for {moment.phase_s:g} s" + ("" if words is not None else "; the log does not give its real length")
 
 
-def _frame(pic: SessionFigure, session: Session, m: Moment) -> np.ndarray:
-    return pic.draw(session, scan=m.scan, phase=m.phase, speed=m.speed, note=hold_note(m, pic.words))
+def _frame(pic: SessionFigure, session: Session, m: Moment, *, still: bool = True) -> np.ndarray:
+    """still: the tip at rest; else on its way to the newest estimate at the time of the frame."""
+    return pic.draw(session, scan=m.scan, phase=m.phase, speed=m.speed, note=hold_note(m, pic.words), t=None if still else m.t_video,
+                    front=m.front)
+
+
+PAGE_FADE_S, PANEL_FADE_S, TRIALS_S = 0.4, 0.27, 3.4        # from page to page, within a page, the trial scans one after the other
+_IMAGES = (slice(140, 745), slice(36, 1250))               # rows and columns of the two scan images: they move on during a fade
+_TIP = (slice(146, 446), slice(1290, 1880))                # the tip moves by itself
 
 
 def _frames(playback: Playback, pic: SessionFigure, fps: float):
-    """(moment, RGBA frame), drawing again only when something moved."""
-    last, image, shift = None, None, 0.0
-    pages = extra_pages(playback)
+    """(moment, RGBA frame), with soft changes from page to page and within a page."""
+    old = shown = mark = None
+    k = many = 0
+    for m, image, now in _raw_frames(playback, pic, fps):
+        if mark is not None and now != mark:
+            old, k = shown, 0
+            many = int(round((PAGE_FADE_S if now[:2] != mark[:2] else PANEL_FADE_S) * fps))
+            within = now[:2] == mark[:2] and now[0] == "scan"
+            whole = now[:3] != mark[:3]                   # else only words and numbers changed: the scan images stay sharp
+        mark, k = now, k + 1
+        if old is not None and k <= many:
+            a = k / (many + 1)
+            mixed = (old * np.float32(1 - a) + image * np.float32(a) + 0.5).astype(np.uint8)
+            if not whole:
+                mixed[_IMAGES] = image[_IMAGES]
+            if within:
+                mixed[_TIP] = image[_TIP]
+            image = mixed
+        else:
+            old = None
+        shown = image
+        yield m, image
 
-    def page_frames(name: str, seconds: float, begin: float):
-        for k in range(int(round(seconds * fps)) if name in pages else 0):
-            yield Moment(begin + k / fps, 0, name, None, seconds), pages[name]
 
-    for shown in page_frames("setup", playback.setup_s, 0.0):
-        shift = shown[0].t_video + 1 / fps
-        yield shown
+def _raw_frames(playback: Playback, pic: SessionFigure, fps: float):
+    """(moment, frame, mark): the mark is (page, scan, what is drawn over the scan images, number of the layout)."""
+    last, image, shift, pages = None, None, 0.0, extra_pages(playback)
+    n = int(round(playback.setup_s * fps)) if "setup" in pages else 0
+    if n:
+        from copilot.mcp.tuning import read_runs
+        trials, seen = max(len(r["tried"]) for r in read_runs(playback.folder)), {}
+        for k in range(n):
+            upto = 1 + int(k / (TRIALS_S * fps) * trials)
+            if upto <= trials and k / fps < playback.setup_s - 2.0:
+                if upto not in seen:
+                    seen = {upto: extra_pages(playback, upto)["setup"]}
+                yield Moment(k / fps, 0, "setup", None, playback.setup_s), seen[upto], ("setup", 0, 0, 0)
+            else:
+                yield Moment(k / fps, 0, "setup", None, playback.setup_s), pages["setup"], ("setup", 0, 1, 0)
+        shift = n / fps
     for m in playback.moments(fps):
         m = replace(m, t_video=m.t_video + shift)
-        now = (m.scan, m.phase, m.speed, playback.session.views[m.scan].lines_done)
-        if now != last or image is None:
-            image, last = _frame(pic, playback.session, m), now
-        yield m, image
-    for shown in page_frames("report", playback.report_s, m.t_video + 1 / fps):
-        yield shown
-        m = shown[0]
-    page = truth_page(playback)
-    if page is not None:
-        for k in range(1, int(round(playback.truth_s * fps)) + 1):
-            yield replace(m, t_video=m.t_video + k / fps, phase="truth", speed=None), page
+        view = playback.session.views[m.scan]
+        now = (m.scan, m.phase, m.speed, view.lines_done, m.front, len(view.commands))
+        if now != last or image is None or pic.moving:
+            image, last = _frame(pic, playback.session, m, still=False).copy(), now
+        over = (m.phase, len(view.events), sum(r.kind in ("suggest", "rescan_result") for r in view.commands))
+        yield m, image, ("compare" if m.phase == "compare" else "scan", m.scan, over, pic.redraws)
+    t = m.t_video
+    for name, page, seconds in (("report", pages.get("report"), playback.report_s), ("truth", truth_page(playback), playback.truth_s)):
+        for _ in range(int(round(seconds * fps)) if page is not None else 0):
+            t += 1 / fps
+            yield Moment(t, 0, name, None, seconds), page, (name, 0, 0, 0)
 
 
-def extra_pages(playback: Playback) -> dict[str, np.ndarray]:
+def extra_pages(playback: Playback, upto: int | None = None) -> dict[str, np.ndarray]:
     """"setup" (the tuning before the scan) and "report" (the agent's report), as far as the session has them."""
     from copilot.viewer.session_pages import report_frame, setup_frame
 
-    made = {"setup": setup_frame(playback.full, playback.folder), "report": report_frame(playback.full, playback.folder)}
+    made = {"setup": setup_frame(playback.full, playback.folder, upto)}
+    if upto is None:
+        made["report"] = report_frame(playback.full, playback.folder)
     return {name: np.asarray(page.fig.canvas.buffer_rgba()) for name, page in made.items() if page is not None}
 
 
@@ -287,7 +325,7 @@ def play(folder, *, words: AgentWords | None = None, fps: float = 15.0, **timing
     for m in playback.moments(fps):
         late = time.perf_counter() - t0 - m.t_video
         if late < 2 / fps or m.phase != "scan":
-            window.show(playback.session, scan=m.scan, phase=m.phase, speed=m.speed, note=hold_note(m, words))
+            window.show(playback.session, scan=m.scan, phase=m.phase, speed=m.speed, note=hold_note(m, words), t=m.t_video, front=m.front)
             window.wait(t0 + m.t_video - time.perf_counter())
         if not window.open:
             return
@@ -317,9 +355,9 @@ def follow_session(folder, *, agent=None, interval_s: float = 0.1, timeout_s: fl
             size = Path(agent).stat().st_size
             window.pic.words, news = read_agent_words(agent), news + 1
         now = _live_note(session) if session.views else ""
-        if news or now != note or window.pic.stale:
+        if news or now != note or window.pic.stale or window.pic.moving:
             note = now
-            window.show(session, phase=phase, note=note)
+            window.show(session, phase=phase, note=note, t=time.monotonic())
         if news:
             last_news = time.monotonic()
         end = session.views[-1].end if session.views else None

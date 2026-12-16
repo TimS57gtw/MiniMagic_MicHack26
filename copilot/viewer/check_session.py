@@ -294,7 +294,7 @@ def check_session(tmp: Path, report) -> None:
     # (o) the page "check against the truth" ------------------------------------------------------------------------------
     from copilot.viewer.replay import _levelled
     from copilot.viewer.session_figure import truth_frame
-    from copilot.viewer.session_play import _frames, truth_page
+    from copilot.viewer.session_play import PAGE_FADE_S, _frames, truth_page
     from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm, read_truth, write_truth
 
     folder = folders["exchange"]
@@ -321,7 +321,7 @@ def check_session(tmp: Path, report) -> None:
     same = {k: np.isclose(page.numbers[k], v, atol=1e-9, equal_nan=True) and page.texts[words_of[k][0]] == (
         "no estimate" if math.isnan(v) else words_of[k][1].format(v)) for k, v in want.items()}
     parts("o", {"only with a truth file": without, "shown last": phases[-many:] == ["truth"] * many and "truth" not in phases[:-many],
-                "same page": all(np.array_equal(i, shown[-1][1]) for _, i in shown[-many:]),
+                "same page after the fade": all(np.array_equal(i, shown[-1][1]) for _, i in shown[-many + int(PAGE_FADE_S * 5):]),
                 "first line and last line": (page.numbers["first"], page.numbers["last"]) == (first, last),
                 "numbers": all(same.values()), "labels": page.texts["simulated"] == "SIMULATED SCAN" and "SIMULATION ONLY" in page.texts["truth"],
                 "truth not in the live picture": "true surface" not in live_texts and "nm rms" not in live_texts,
