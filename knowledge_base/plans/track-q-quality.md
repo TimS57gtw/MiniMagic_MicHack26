@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T15:30:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
+Newest first. Updated: 2026-12-16T14:48:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
