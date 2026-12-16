@@ -15,7 +15,7 @@
 > "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
 > running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
 
-Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) and the last one with an autocorrelation input (12:50) failed on real windows (11 and 12 % vs 40 %); double-tip network work closed at 12:50, then reopened by the users (14:02): the separable-only run t7 passed the marks (43 %, mirrored 3 %; 81 % at 5 nm pixels, 6 % at 1 nm), users approved the next steps (supervisor 15:52): binned view does not close the 1 nm gap (6 -> 11 %), presence from t7 outputs insufficient (t8); overnight run t9 with a "no second apex" answer built and smoke-tested, waits for the supervisor's OK; report draft `results/track_t/report_text_track_t.md`. Updated: 2026-12-16 16:20 (first written by the
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) and the last one with an autocorrelation input (12:50) failed on real windows (11 and 12 % vs 40 %); double-tip network work closed at 12:50, then reopened by the users (14:02): the separable-only run t7 passed the marks (43 %, mirrored 3 %; 81 % at 5 nm pixels, 6 % at 1 nm), users approved the next steps (supervisor 15:52): binned view does not close the 1 nm gap (6 -> 11 %), presence from t7 outputs insufficient (t8); evening runs t9 to t13 (section "Evening and night 2026-12-16" below): t9 (no-second-apex answer) clean, t10 (map route) failed fairly, t11 (1 nm view) 36 %, t12 (demo kind, PC Tim) passes track B's gate on 12 seeds, t13 (free shape, PC Nick, other session); report draft `results/track_t/report_text_track_t.md`. Updated: 2026-12-16 23:30 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -503,3 +503,26 @@ needs a small change (both folders for the sparse lists, evaluation on version 2
 uses `--data <data>/learned/windows,<data>/learned/windows_v2`; the macro-F1 ideas above; the first accuracy
 number on the tune scans (tip, T2) and the comparison with Villarrubia and ColabBTR (T3); a "stripe valid" head
 needs invalid examples; the windows hold no DNA-like low-relief scenes (track A's lists have none). Both people look after PC 3.
+
+## Evening and night 2026-12-16 (track T, PC 3; details and numbers in `../messages/t-to-supervisor.md`, entries 16:12 to 23:00)
+- **t8** (no training): a 5x5-binned view lifts t7 at 1 nm only from 6 to 11 %; presence from t7's own outputs is not separable enough
+  (AUC 0.76-0.88). `scratches/t8_*.py`, `results/track_t/t8_*.json`.
+- **t9** (shift bins + "no second apex", all scenes, real twin-labelled double tips; 16:45-18:12): separable 33 % found and placed
+  (95 % 21-45 %; mark 40 % missed), false finds 1-4 % (marks met). `scratches/t9_overnight.py`, `results/track_t/t9_overnight.json`.
+- **t10** (map route on observable cases, users' question; PC Tim): lobe drawn but placed in 2 %; the separate shift output is justified.
+  `scratches/t10_map.py`, `results/track_t/t10_map.json`.
+- **1 nm cause** (`scratches/t10_questions.py`): placement falls from ~80 % to ~10 % beyond about 8 px of shift at both pixel sizes;
+  t3's double-tip windows were 2 % separable, 37 % unchanged.
+- **t11** (view built for 1 nm, users' H1; started 18:21 here, until 06:30 or 60,000 steps about 00:20): 36 % at step 45,000 (t7 6 %),
+  false finds 0-4 %, fails track B's demo gate. `scratches/t11_view1nm.py`, `results/track_t/t11_view1nm.json`, log `<data>/learned/runs/t11.out`.
+  To do in the morning: re-evaluate its final weights with the fast path off (fast path had no effect on t7: `t7_by_scan_fastpath_off.json`).
+- **t12** (demo kind: spikes and pillars, PC Tim, started by `Tim-SimuScan`): track B's gate met on seeds 500-511 from step 5,000
+  (double present and placed 12/12, blunt and fresh 0/12); final 48-seed test at 06:30. Specialised (organisers' scenes 0-4 %).
+  `scratches/t12_demo_kind.py`, `results/track_t/t12_demo_kind.json`; weights on PC Tim `HackathonNSF_ext\track_t\`.
+- **t13** (free tip shapes for lopsided tips; users' order; built and run by session `ToBeAnounced` on PC Nick from track T's advice,
+  21:45 entry): `copilot/learned/free_shape.py`, `scratches/t13_*.py`, `results/track_t/t13_free_shape.json` (not track T's own code).
+- **`LiveSecondApex`** (`copilot/learned/second_apex.py`): track B's interface; `view=2` for t11 / t12 weights; t7 weights committed as
+  `copilot/learned/models/second_apex.pt` (users' OK). Committing t12's weights needs the users' OK.
+- Report text `results/track_t/report_text_track_t.md` in the users' style; architecture answer in the 18:10 entry.
+- **Morning (06:30):** read t11 (here), t12 (origin, PC Tim), t13 (origin, PC Nick); full table to the supervisor; t12 gate on 48 seeds
+  decides track B's panel switch; update the report text's bracket.

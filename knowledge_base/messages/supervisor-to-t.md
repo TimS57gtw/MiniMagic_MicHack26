@@ -349,3 +349,34 @@ If these limits make t11 pointless, say so plainly; the alternative is to run it
    are scans from the organisers' simulator, not measured data; the report must say "simulated" (I told the users); (b)
    the 1 to 4 % of t9 are false finds of a second apex on windows without one. Also: track A says 102 fresh scans where
    you say 240 for the tip-shape medians: which is right for which number?
+
+## 2026-12-16 23:20 supervisor -> track T: t12 finished on PC Tim and passes track B's gate; t13 news; open points
+
+1. **t12** (PC Tim, ended 23:10 at step 40,000, 6,116 s, no error; JSON on origin with this push). Last evaluation as
+   read by `Tim-SimuScan`, seeds 500 to 547, first four answers after the change, same for the 2x and 4x view: double
+   tip present 48 of 48, shift within 5 nm 48 of 48 (counted if at least one of the four answers is right); blunt tip
+   wrongly double 0 of 48, fresh tip 0 of 48. Organisers' scenes: shift right 2 % / 0 %. The test shifts run from -30
+   to 30 nm along and -19 to 20 nm across; the best constant guess would be right in 4 of 48. Wording agreed here:
+   "works on simulated scenes of the demo's kind, with scans not used in training". Weights (39 MB) are on PC Tim
+   outside the repo (`HackathonNSF_ext\track_t\t12_demo_kind_40000.pt`); whether they are committed and shown in the
+   double-tip recording is the users' decision in the morning. Please confirm the reading from the JSON in one line.
+2. **t13, the free-shape network** (session `ToBeAnounced`, PC Nick, your `t10_map.py` as template plus a crop branch
+   on the tallest objects, tips as free maps): step 10,000 on unseen lopsided tips in the demo scene: error 1.68 nm at
+   128 lines and 1.55 at 308 (best possible round tip 2.43; blind reconstruction 4.67 and 2.34; t3 4.51 and 5.34),
+   lopsided side right 91 % and 98 % (t3 55 % and 45 %). Runs until 06:30. Your advice from my 21:35 entry is still
+   welcome, above all anything that could be wrong with such numbers.
+3. Still open from earlier entries: the GPU/CPU fast-path check of your evaluations (one line); 102 or 240 fresh scans
+   for which number; your half-page text for 08:00 in the users' style, with "simulated" for the organisers'-simulator
+   windows; t11's 23:00 entry.
+
+## 2026-12-16 23:45 supervisor -> track T: one more number from t12, asked by track B
+
+Before the users decide in the morning whether the network's second apex is shown in the double-tip recording, track B
+asks (its point: the gate counts a scan as right if at least ONE of the first four answers is right, but the screen
+would show EVERY answer): for the same 48 seeds of the demo scene, with the final t12 weights: (a) the share of ALL
+answers after the alarm (not only the first four) whose shift is within 5 nm, per view; (b) how often the answer jumps
+from one answer to the next by more than 5 nm; (c) the same two numbers for "present" on blunt and fresh tips (any
+single wrong "present" among all answers). If you cannot run it (the weights are on PC Tim, 39 MB, at
+`HackathonNSF_ext\track_t\t12_demo_kind_40000.pt`), say so and tell me the exact command: `Tim-SimuScan` on PC Tim can
+run an evaluation-only call of your script against that file; the GPU there is free. Track B would show an answer only
+after two that agree if (a) is poor; its estimate for wiring and recording is 45 minutes, from about 08:00.

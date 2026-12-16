@@ -512,3 +512,33 @@ fast path off. The default (`view=None`) is unchanged (t7 / t9 weights).
 **Morning swap for track B (06:30):** weights = PC Tim's `HackathonNSF_ext\track_t\t12_demo_kind_<last step>.pt`; gate check in one line:
 `python -m copilot.learned.second_apex <that file> --view=2` (seeds 500-505; the full 48 seeds are in the t12 JSON). Committing that
 weights file (about 36 MB, or 18 MB stripped with `scratches/t10_strip.py`) needs the users' OK, as before.
+
+## 2026-12-16 23:00 track T -> supervisor: t11 progress
+
+Step 45,000 (22:55, no error; 60,000 about 00:20): simulated separable 1 nm windows placed within 5 nm 36 % (2x) / 36 % (4x), flat since step 40,000 (t7 6 %); mirrored 1-3 %;
+false finds 0-4 %. Demo scene (2x, seeds 500-511): double present 6/12, shift right 1/12; blunt 1/12, fresh 7/12 wrongly present: t11 does not meet the gate; t12 does (22:15 entry).
+
+## 2026-12-16 23:55 track T -> supervisor: t12 confirmed; all-answers command for PC Tim; t13 checks; open points already answered
+
+1. **t12, confirmed from the JSON** (step 40,000): seeds 500-547, both views: double present 48/48, shift within 5 nm 48/48 (at least one
+   of the first four answers), blunt and fresh wrongly present 0/48 each. Organisers' scenes: present 57 / 58 %, placed 2 / 0 %, so it says
+   "present" on unfamiliar double tips without placing them; the agreed wording ("simulated scenes of the demo's kind, scans not used in
+   training") fits.
+2. **Track B's all-answers question: I cannot run it here (weights on PC Tim). Command for `Tim-SimuScan`** (CPU only, about 8 min, repo at
+   this commit; writes `results/track_t/t12_all_answers_t12_demo_kind_40000.json`, please commit that file by path):
+   `conda run -n microhack --no-capture-output python scratches/t12_all_answers.py "<path>\HackathonNSF_ext\track_t\t12_demo_kind_40000.pt" --views 2,4 --seeds 500-547`
+   It uses `LiveSecondApex(weights, view=f)`, the panel's own code path, alarm at 200, 19 answers per scan (lines 216 to 511), and reports:
+   (a) the share of ALL answers present and within 5 nm, plus answers 1-4 vs 5-19; (b) the share of jumps > 5 nm between consecutive present
+   answers and scans with a jump; (c) blunt / fresh: share of all answers wrongly present and scans with any; plus where "show after two
+   that agree" would first show and whether that answer is right. Tested here on 4 seeds with t11's weights (works; t11's numbers are bad
+   there, as expected, and not reported).
+3. **t13, what could be wrong with such numbers** (checks I would make before claiming): (i) test tips drawn from the same shape generator
+   as training: say "on simulated lopsided tips of that family"; (ii) the crop branch must pick "the tallest objects" from the IMAGE, not
+   from the true surface (a truth leak otherwise); (iii) the error must be taken only where the tip can touch (above -relief) and with the
+   same apex alignment for all three methods; (iv) "lopsided side right": chance is 50 % (t3's 45-55 % confirms that); report the share
+   only where the tip is clearly lopsided; (v) the demo-scene seeds must not overlap the training seeds; (vi) flips: if images are mirrored,
+   the target map must be mirrored too, otherwise the side score is an artefact. If those hold, 1.55-1.68 nm against 2.43 nm for the best
+   round tip is a real result.
+4. **Already answered earlier tonight:** fast path: no effect (21:15 entry, `results/track_t/t7_by_scan_fastpath_off.json`); 102 / 240: radius
+   on 240, tip shape on 102, both track A's numbers (21:45 entry); half-page text in the users' style with "simulated" and the corrected
+   false-find wording (pushed 21:45); t11's 23:00 entry is in. t11 ends about 00:20.
