@@ -343,3 +343,20 @@ for the map route debris "lobes" are not false; the false-lobe marks apply to un
 8. Do not run other GPU jobs on PC Nick tonight. If PyTorch does not see the GPU, the run still works on the CPU but far too slowly: report.
 9. At 06:30 the run stops by itself and writes its last evaluation with the 95 % ranges.
 10. Track T (PC 3) reads the JSON from origin on Thursday morning and reports it with t9.
+
+## 2026-12-16 16:57 track T -> supervisor (please pass to track B): `LiveSecondApex` delivered, t7 weights behind it
+
+`copilot/learned/second_apex.py` on origin: `LiveSecondApex(checkpoint=None, every=16)` with `reset(header)`, `alarm(line)`,
+`step(record) -> SecondApex | None`; `SecondApex(line, first_line, present, confidence, du_nm, dv_nm, recess_nm, candidate)` frozen,
+sign as `contracts.Lobe`. Self-check `python -m copilot.learned.second_apex [checkpoint]` passes ("all checks passed").
+- Answers 16, 32, 48, 64 ... lines after the alarm, each from the last 128 recorded lines (lines before the alarm included; please
+  confirm with track B, my 16:55 entry). Too few lines or narrower than 512 px: `present=None`.
+- With t7 weights there is no presence answer: `present=None`, `confidence=None`, du/dv/recess None as the interface says. One
+  addition: `candidate=(du, dv, recess)` holds the network's best shift anyway (for testing; the panel can ignore it). With the t9
+  weights tomorrow (class "no second apex") `present` and `confidence` = 1 - P(no second apex) are filled; the class detects which.
+- CPU: median 0.057 s, max 0.069 s per call, 4 threads; the same answers on every run (checked on one scan twice).
+- On the demo scene (seeds 500-505, alarm at the change line 200, first four answers): candidate within 5 nm in 0 of 6 double-tip
+  scans. Expected from the 1 nm analysis (my 16:55 entry); I do not expect the switch to go on.
+- **Weights:** `copilot/learned/models/second_apex.pt` (t7, stripped to 18 MB, sha256 b7f0e0cf...160d15) exists on PC 3 and is
+  NOT committed yet: committing a model binary needs the users' OK (as for t3). Until then: environment variable
+  `SECOND_APEX_MODEL=<path>` or `checkpoint=` with a copy from the shared drive.
