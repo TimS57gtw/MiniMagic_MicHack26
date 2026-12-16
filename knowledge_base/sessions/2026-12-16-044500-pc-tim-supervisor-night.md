@@ -38,3 +38,8 @@ Users at 08:00: allow the sync on PC Nick; decide which tip alarm is shown where
 - Track A's tables outside the repo: `USER\PycharmG\HackathonNSF_ext\copilot_data\d2\` (`d5_adoption.md`,
   `d5_second_list.md`, `d6_loop_misses.md`, `summary.md`, `verdict1.md`, `verdict2.md`)
 - Track B's comparison on PC Nick: `results/track_b/c1b_compare.txt` (commit `c8f0e55`, not on origin)
+
+## Addendum 2026-12-16T07:10:00+01:00
+- PC Nick synced at about 06:40 after the user approved it (`8b9e44b`); track B's results are on origin.
+- Track T synced at 05:07 and 06:15: `t1_run1` and `t2_dense1` ended; it started `t3_doubletip` itself (until 09:50).
+- Report and briefing updated to this state; the two 'blocked' items above about PC Nick and track T are resolved.

@@ -1,8 +1,8 @@
 # Current task
 
-Updated: 2026-12-16T04:45:00+01:00
+Updated: 2026-12-16T07:10:00+01:00
 
-## Morning briefing, Wednesday 2026-12-16 (supervisor, state 06:20)
+## Morning briefing, Wednesday 2026-12-16 (supervisor, state 07:10)
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
 [night log](plans/2026-12-16-night-log.md). Plan: [night plan](plans/2026-12-15-night-plan.md).
 

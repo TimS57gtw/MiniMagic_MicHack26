@@ -40,7 +40,7 @@ ol.dec > li { margin-bottom: 14px; }
 <body>
 <main>
 <h1>Night report, 16 December 2026</h1>
-<p class="sub">Scan co-pilot, Microscopy Hackathon 3. Written by the supervisor session on PC Tim, state 06:20, for the
+<p class="sub">Scan co-pilot, Microscopy Hackathon 3. Written by the supervisor session on PC Tim, state 07:10, for the
 meeting at 08:00. Every number carries a mark:
 <span class="tag sup">rerun by supervisor</span> or <span class="tag own">track's own</span>.
 Things that did not finish are marked <span class="tag un">unfinished</span>.</p>
@@ -63,11 +63,7 @@ for you today.</li>
 <h2>1. Decisions waiting for you</h2>
 <div class="box decide">
 <ol class="dec">
-<li><b>Allow the sync on PC Nick (one action, at 08:00).</b> Track B's permission check blocked the step "move the
-untracked model file aside and merge". Track B's results of the night exist only on PC Nick (commit
-<code>c8f0e55</code>).<br>
-<b>You need to do:</b> in session <code>Nick-B-Sim_Continue</code>, allow the sync (compare checksum, move the copy
-aside, merge, push).</li>
+<li><b>Sync on PC Nick: done.</b> You approved it at about 06:40; PC Nick is synced and track B's results of the night are on origin (<code>results/track_b/c1b_compare.txt</code>).</li>
 
 <li><b>Which tip alarm do we show?</b> Recommendation: keep the stored alarm for the organisers'-rules result, and use
 the retrained alarm for the "our own settings" result and the demo, with the sparse-sample loss stated openly.
@@ -205,7 +201,7 @@ planned with a person from 08:00. Until then it is open whether the network beat
 <h2>5. What did not happen</h2>
 <div class="tw"><table>
 <tr><th>Item</th><th>State</th><th>Why</th></tr>
-<tr><td>Sync of PC Nick</td><td><span class="tag un">unfinished</span></td><td>Blocked by track B's permission check; not worked around.</td></tr>
+<tr><td>Sync of PC Nick</td><td>Done at about 06:40</td><td>Blocked at night by track B's permission check; not worked around; you approved it in the morning.</td></tr>
 <tr><td>Confirmation run on sparse samples in track B's loop</td><td><span class="tag un">not started</span></td><td>Needs a small new script; I had excluded new code for tonight.</td></tr>
 <tr><td>Track T's fair evaluation and third run</td><td><span class="tag un">unfinished</span></td><td>Third run ends by 09:50; evaluation planned from 08:00.</td></tr>
 <tr><td>Independent rescoring of track A's fresh scans</td><td><span class="tag un">not done</span></td><td>I reran the comparison from stored scores only.</td></tr>
@@ -216,13 +212,13 @@ not the job. After you closed the browser and PyCharm, 14.6 GB were free and the
 <h2>6. State of the PCs</h2>
 <div class="tw"><table>
 <tr><th>PC</th><th>Jobs</th><th>Git</th></tr>
-<tr><td>PC Tim</td><td>None running. Track A stopped for the night.</td><td>Synced at about 01:20 (<code>c03173b</code>): clean merge, tracker and end-to-end self-checks print "all checks passed" (<span class="tag sup">rerun by supervisor</span>). Later commits are local until the morning sync.</td></tr>
-<tr><td>PC Nick</td><td>None running. Tracks B and Q stopped for the night.</td><td>1 commit ahead, 16 behind origin. Sync waits for you.</td></tr>
+<tr><td>PC Tim</td><td>None running. Track A stopped for the night.</td><td>Synced at about 01:20 (<code>c03173b</code>): clean merge, tracker and end-to-end self-checks print "all checks passed" (<span class="tag sup">rerun by supervisor</span>). Later commits are pushed as well.</td></tr>
+<tr><td>PC Nick</td><td>None running. Tracks B and Q stopped for the night.</td><td>Synced and pushed at about 06:40 (<code>8b9e44b</code>); self-checks pass (<span class="tag own">track's own</span>).</td></tr>
 <tr><td>PC 3</td><td><code>t3_doubletip</code> running until 09:50 at the latest.</td><td>Last push 06:15.</td></tr>
 </table></div>
 <p>Details with times: <code>knowledge_base/plans/2026-12-16-night-log.md</code>. Track A's tables:
 <code>HackathonNSF_ext/copilot_data/d2/</code> (<code>d5_adoption.md</code>, <code>d6_loop_misses.md</code>,
-<code>summary.md</code>). Track B's comparison: <code>results/track_b/c1b_compare.txt</code> on PC Nick.</p>
+<code>summary.md</code>). Track B's comparison: <code>results/track_b/c1b_compare.txt</code>.</p>
 
 <h2>7. Today, in the order agreed in the grilling</h2>
 <ol>
