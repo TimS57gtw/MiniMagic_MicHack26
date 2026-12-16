@@ -7,7 +7,8 @@ window erodes the scan rows L-55 .. L+40 (rows after L are used too: a finished 
 after the change). Error: RMS (nm) of image - true surface over the newest 16 rows x 512 columns, after removing the
 median difference. Compared: raw image, eroded with the nominal tip, the network's map, and the TRUE tip (ceiling:
 what erosion can give with this noise). Only windows where the changed tip alters the noise-free image by > 0.3 nm.
-Double tips also: map error (bounded, as in t2_fair_eval) split by whether the second apex can reach the surface.
+"table": medians over scans with 95 % ranges, incl. the tip-shape error (rms height difference down to the scene's relief,
+apexes aligned). Double tips also: map error (bounded, as in t2_fair_eval) split by whether the second apex can reach the surface.
 """
 from __future__ import annotations
 
@@ -71,6 +72,12 @@ def score(r):
     out["raw"] = err(r["img"])
     for k in ("nominal", "network", "true"):
         out[k] = err(erode(r["img"], r[k], step=0.01))
+
+    def rms(k):                                       # tip-shape error: rms height difference, apexes aligned
+        a, b = np.maximum(k, -r["relief"]), np.maximum(r["true"], -r["relief"])
+        m = (a > -r["relief"]) | (b > -r["relief"])
+        return float(np.sqrt(np.mean((a - b)[m] ** 2))) if m.any() else 0.0
+    out |= {"tip_rms": rms(r["network"]), "tip_rms_nominal": rms(r["nominal"])}
     return out | {"map_error": off(r["network"]), "map_error_nominal": off(r["nominal"])}
 
 
@@ -105,6 +112,19 @@ def main(checkpoint, n):
         res["median_rms_nm"][label]["share_network_better_than_raw"] = float(np.mean(f("network", m) < f("raw", m)))
         print(label, {k: (round(v, 2)) for k, v in res["median_rms_nm"][label].items()},
               "mean", {k: round(v, 2) for k, v in res["mean_rms_nm"][label].items()})
+    res["table"] = {}
+    rng = np.random.default_rng(0)
+    for c, label in enumerate(NAMES, 1):                # medians over scans with 95 % ranges (resampled scans)
+        m = (cls == c) & (vis > .3)
+        pick = rng.integers(0, m.sum(), (4000, m.sum()))
+        t = res["table"][label] = {"n": int(m.sum())}
+        for k in ("tip_rms_nominal", "tip_rms", "raw", "network", "true"):
+            v = f(k, m)
+            t[k] = [float(np.median(v)), *map(float, np.percentile(np.median(v[pick], 1), [2.5, 97.5]))]
+        for k, a, b in (("tip_gain", "tip_rms", "tip_rms_nominal"), ("image_gain", "network", "raw")):
+            v = f(a, m) - f(b, m)
+            t[k] = [float(np.median(v)), *map(float, np.percentile(np.median(v[pick], 1), [2.5, 97.5]))]
+        print("TABLE", label, t["n"], {k: [round(x, 2) for x in v] for k, v in t.items() if k != "n"})
     rel, rec = (np.array([r[k] for r in rows]) for k in ("relief", "recess"))
     for label, m in (("second apex cannot reach", rel <= rec + .3), ("reaches, relief < 10 nm", (rel > rec + .3) & (rel < 10)),
                      ("reaches, relief >= 10 nm", (rel > rec + .3) & (rel >= 10)),

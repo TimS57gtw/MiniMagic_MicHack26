@@ -226,3 +226,6 @@ Snapshot: [session](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md). Nex
 ## [2026-12-16T09:56:00+01:00] result | Track T: radius from the dense map, tip-removed image
 Radius beats the constant 18 nm on both lists with a stated fallback; apex curvature rejected; tip-removed image better for
 blunting, fracture, debris, not for double tips. [Track T](plans/track-t-transformer.md)
+
+## [2026-12-16T10:44:36+01:00] checkpoint | Track T: live tip maps, double-tip diagnosis, handoff (PC 3)
+Snapshot: [session](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md). Messages between track T and the supervisor now go through `messages/`.

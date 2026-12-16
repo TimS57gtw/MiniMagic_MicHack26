@@ -1,6 +1,21 @@
 # Track T: transformer tip estimator
 
-Status: all three night runs done and fairly evaluated; radius from the dense map beats the constant 18 nm tip on both lists, with a stated fallback. Updated: 2026-12-16 09:56 (first written by the
+## Initial command for the next session (paste this)
+
+> You are track T on PC 3 (transformer tip estimator). git pull first. Read in this order: `CLAUDE.local.md`,
+> `knowledge_base/protocol.md`, `knowledge_base/current-task.md`,
+> `knowledge_base/sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md`, the sections "Double tips only" to
+> "Decided by the users" in `knowledge_base/plans/track-t-transformer.md`, and both files in `knowledge_base/messages/`.
+> First three actions: (1) read `t4_position.out` and `t4_hold.out` in `..\HackathonNSF_ext\copilot_data\learned\runs\`,
+> record both results and append them to `knowledge_base/messages/t-to-supervisor.md`, commit that file by path, push.
+> (2) Decide about the double-tip pilot by the rule in the plan; start it only once the plan is OKed, by the users or in
+> `supervisor-to-t.md`. Prepare its code meanwhile. (3) Hold option: switch the default on only if it helps on the
+> check scans, and tell track B's session either way. There is no direct route to the supervisor any more: messages
+> go through the two append-only files, fetch at every sync, at least every 20 minutes while waiting, and when the users say
+> "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
+> running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
+
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed, plan awaits the supervisor's OK. Updated: 2026-12-16 10:44 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -292,6 +307,48 @@ at line 200; tip error as in `copilot/viewer/tip_compare.py`, nominal tip 8.74 n
 0.53 nm; first map after it (line 207) 2.2 to 6.9 nm, lines 223 to 271 mostly 2 to 5 nm, after about line 330 mostly 4 to
 6.7 nm with the radius drawn too small (6 to 14 instead of 15 nm). The rise comes when the window no longer holds lines
 from before the change; that this missing comparison is the cause is likely, not tested.
+
+**Headline table (2026-12-16, simulation; `results/track_t/t3_tip_removed.json`, "table"):** medians over scans where the change
+is visible, 95 % range in brackets, nm. Tip-shape error: rms height difference down to the scene's relief, apexes aligned.
+
+| class (scans) | tip shape: nominal | tip shape: network | image: raw | image: network's tip removed | image: true tip removed |
+|---|---|---|---|---|---|
+| blunting (182) | 12.3 (10.2-14.4) | **1.2** (0.9-1.4) | 0.99 (0.76-1.52) | **0.71** (0.59-0.83) | 0.60 (0.55-0.76) |
+| fracture (195) | 13.6 (11.8-15.6) | **1.8** (1.3-2.6) | 1.41 (0.91-1.79) | **0.69** (0.58-0.90) | 0.56 (0.49-0.62) |
+| debris (191) | 12.1 (9.9-14.4) | **1.1** (0.9-1.2) | 2.08 (0.88-3.17) | **0.99** (0.76-1.24) | 0.77 (0.61-1.05) |
+| double tip (149) | 10.7 (7.9-11.5) | 10.7 (8.5-11.5) | 1.44 (0.93-2.24) | 1.44 (0.89-1.97) | 0.60 (0.51-0.65) |
+
+Scans differ a lot, so compare within scans: median change of the image error by the network, blunting -0.34 (-0.99 to
+-0.15), fracture -0.42 (-0.68 to -0.26), debris -0.39 (-0.75 to -0.09), double tip -0.01.
+
+**Double tips only (2026-12-16, `scratches/t4_double_only.py`):** 400 visible double-tip windows, dense model from scratch, 2,500
+steps: the error on those same windows falls only from 8.85 (nominal) to 6.16 nm, the second apex is drawn in 18 % of them.
+The second part (11,385 visible windows, from t3) was stopped at step 4000: 2 % on unseen windows. Same loss with the
+dead zone, so this says nothing about whether double tips can be learned.
+**Position map instead (`scratches/t4_position_head.py`):** the same 400 windows and backbone, asked for the offset of the
+second apex in 5 nm bins: 100 % within one bin after 1,000 steps.
+
+Why double tips are not learned (Fable advisor plus track T's tests):
+- The loss `union_l1` cuts the drawn map off at the sample's relief. Below that limit it gives no correction at all. The
+  second apex starts below it, so nothing pulls it up. Advisor's measurement on 300 visible double-tip windows: 93 % of the
+  pixels the second apex should raise get no correction; blunting 26 %, fracture 33 %, debris 20 %, because those grow
+  outwards from the main apex. Track T has not repeated the measurement; that the code cuts off this way is certain.
+- It fits the memorise test: 400 windows, same backbone, 2500 steps each: height map 18 % right, position map 100 %.
+- A loss without the dead zone alone does not place the apex (advisor, only the map head trained: 1 %, error 6.61 nm
+  against nominal 7.20).
+- Open: does the position answer work on unseen scans?
+
+Plan (proposal, nothing started):
+1. Go on only if the second apex is placed within one 5 nm bin in at least 40 % of unseen windows (best constant guess:
+   10 %). Between 15 and 40 %: one retry of about 45 min from the trained backbone (30,000 steps). Below 15 %: stop.
+2. Pilot of about 2 h this afternoon, starting from `t3_doubletip`: extra output for the second apex's position, depth and
+   radius; cross-entropy on the position for visible double tips only; loss without the dead zone (where the true tip is
+   above the limit |drawn - true| uncut, elsewhere only what sticks out above it); full mix with `--double-share 0.33`.
+   Map shown = the higher of the drawn map and the second apex, only if the double tip is likely.
+3. Check before 18:00: placed right in at least 50 % of unseen visible windows, at the mirrored place in at most 5 %, other
+   classes at most 0.2 nm worse than now (visible-change error 3.83 nm). Passed: one overnight run, result Thursday 07:00.
+   Not passed: stop; the double tip stays with the classical route or the illustration.
+
 
 **Decided by the users (relayed by the supervisor 2026-12-16):** no more work on the radius number for other tip kinds; tip shape
 stays a core deliverable; double tips are the centrepiece of the presentation and are pursued: advisor discussion and

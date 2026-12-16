@@ -26,6 +26,7 @@ from copilot.learned.data import CONTEXT, WIDTH, prepare
 from copilot.learned.radius import FALLBACK_NM, UNINFORMED_NM, map_radius
 
 MODEL = Path(__file__).with_name("models") / "t3_doubletip.pt"
+HOLD_LINES = 40
 PICK = "median"          # "lowest": lowest own error of all windows; "informed": of those that see a change; "median"
 
 
@@ -78,14 +79,21 @@ def block_estimate(trace, retrace, first: int, last: int, split: int, pixel_size
 
 class LiveTipMap:
     """One map every `every` lines from the recorded heights and the pixel size alone, the first after CONTEXT lines.
-    Scans narrower than WIDTH columns give no maps. State is the last CONTEXT lines; `reset` starts a new scan."""
+    Scans narrower than WIDTH columns give no maps. State is the last CONTEXT lines; `reset` starts a new scan.
 
-    def __init__(self, every: int = 16):
-        self.every = int(every)
+    hold=True (off by default): after an alarm, the first map with HOLD_LINES lines since the change is held until the next
+    alarm, i.e. `step` returns no newer map. The caller reports alarms with `alarm(line)`."""
+
+    def __init__(self, every: int = 16, hold: bool = False):
+        self.every, self.hold = int(every), bool(hold)
         self.reset()
+
+    def alarm(self, line: int) -> None:
+        self._change, self._held = int(line), False
 
     def reset(self, header=None) -> None:
         self._trace, self._retrace = deque(maxlen=CONTEXT), deque(maxlen=CONTEXT)
+        self._change, self._held = None, False
 
     def step(self, record) -> TipMap | None:
         self._trace.append(np.array(record.height_trace, np.float64))
@@ -93,6 +101,9 @@ class LiveTipMap:
         line = int(record.line)
         if len(self._trace) < CONTEXT or self._trace[-1].size < WIDTH or (line - CONTEXT + 1) % self.every:
             return None
+        if self._held:
+            return None
+        self._held = self.hold and self._change is not None and line - self._change >= HOLD_LINES
         px = float(record.pixel_size_nm)
         w = choose(window_maps(np.stack(self._trace), np.stack(self._retrace), CONTEXT - 1, px), "lowest")
         return to_tip_map(w, line, px, fallback=False)
@@ -124,6 +135,13 @@ def _self_check() -> None:
         assert lines == [127, 143, 159, 175, 191] and all(maps[y].line == y and not maps[y].radius_is_fallback for y in lines)
         direct = choose(window_maps(t[:192], r[:192], 191, px), "lowest")
         assert np.array_equal(maps[191].kernel, direct["kernel"])
+    held = LiveTipMap(hold=True)
+    got = []
+    for y in range(200):
+        if y == 130:
+            held.alarm(130)
+        got += [y] if held.step(LineRecord(y, px, t[y], r[y])) else []
+    assert got == [127, 143, 159, 175], got                             # 175 is the first with 40 lines since 130
     print(f"ok   LiveTipMap: maps on lines {lines}, the same after reset and as from the whole image")
     print("all checks passed")
 
