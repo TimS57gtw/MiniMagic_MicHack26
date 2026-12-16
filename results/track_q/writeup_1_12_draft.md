@@ -1,9 +1,30 @@
 # Draft: image quality without a reference (challenge 1.12)
 
-Status: first draft, 2026-12-16, track Q. Not yet approved by the users. Order and length are easy to change.
-Part A is the text for the summary. Part B holds captions, part C the sources of the numbers.
+Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
+tiers, no ranking; half a page in the 2-page report. Wording not yet approved. First the short form, then the long
+form (part A), captions (B) and sources (C).
 
-## A. Text
+## Short form (about half a page with the figure; for the 2-page report)
+
+**Image quality without a reference (Nanosurf, 1.12).** Nanosurf gave us 40 unlabelled scans of rough silicon. Each spot was
+scanned two or three times, and that is our label: detail on the sample comes back in the next scan, random noise does
+not. From the forward and backward pass of a *single* scan we predict how well a repeat would agree, for each detail
+size, with nothing fitted to the data. The prediction follows the measured agreement closely (panel A: 33 scan pairs,
+typically 0.01 apart, slightly too optimistic for the finest detail). So one scan tells how fine its detail is repeatable: here down to
+about 5 to 6 nm, depending on the group.
+
+Repeatable is not the same as true: in simulation, a slow feedback loop on a fast scan repeats the same wrong image. A second
+grade therefore warns of feedback lag. We compute it from the recorded error signal, and the
+shift between forward and backward heights supports it (panel B, correlation 0.94). In all 40 scans lag costs more than
+noise. Diana and Clara show less lag, Albert and Bob more; this describes the scans and is not a ranking.
+
+*Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown
+in simulation only; the tip is not assessed on these files.*
+
+**Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
+each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
+
+## A. Long form
 
 **The question.** An AFM image carries no label that says how good it is. Nanosurf gave us 40 scans of rough silicon,
 also without labels. We ask two things of each scan: how fine is the detail you can rely on, and what limits it?
@@ -36,9 +57,9 @@ we can detect it, because height and error must fit together at every detail siz
 them ourselves by one pixel along the scan line or in both directions, all 40 fell below the limit. Lighter smoothing, or smoothing only across the
 lines, is mostly missed.
 
-**The four groups.** Diana and Clara come out ahead of Albert and Bob because their feedback lag is smaller, which shows
-in the error signal and in the heights. Diana is ahead of Clara because of lower noise (0.81 against 0.75). Albert
-against Bob is not settled. No labels confirm this order: it describes these scans and is not a validated ranking.
+**The four groups** fall into two tiers: Diana and Clara show less feedback lag, Albert and Bob more. This shows in the
+error signal and in the heights. Inside a tier we give no order. No labels confirm the tiers: they describe these
+scans and are not a ranking.
 
 **Limits.**
 - All real files were taken with nearly the same settings. That the grade drops with worse settings is shown in
@@ -63,13 +84,12 @@ against Bob is not settled. No labels confirm this order: it describes these sca
    heights as recorded, r = 0.94. Right: scanner offset removed, r = 1.00. The right panel is not independent evidence,
    because offset and error scale come from one fit that makes both signals agree."
 
-If only one figure fits: figure 1. With two: 1 and 3.
+For the short form: `summary_1_12.png`, two panels in one file. Long form with two figures: 1 and 3.
 
 ## C. Where the numbers come from
 
 All from the [track page](../../knowledge_base/plans/track-q-quality.md), sections in brackets; scripts in this folder.
 Real data: repeat pairs, controls and prediction ("Signal against noise on the real data", `repeat_pairs.py`), report
-card (`report_card.py`), lag check (`lag_compare.py`), smoothing by us (`smoothing_control.py`). Simulation: slow feedback
+card (`report_card.py`), summary figure (`summary_figure.py`: r 0.996, median difference 0.010, 90 % below 0.056; the pairs
+share scans, so they are not 33 independent tests), lag check (`lag_compare.py`), smoothing by us (`smoothing_control.py`). Simulation: slow feedback
 ("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun.
-
-Open for the users: is one page for this part right, or should A shrink to its first four paragraphs plus limits?

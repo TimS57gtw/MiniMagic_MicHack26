@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T09:26:49+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T09:42:32+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
@@ -74,8 +74,10 @@ scans of one spot only to check. The lattice spacing (0.246 nm) is known, but a 
 curve over detail sizes, and two scans can be matched wrongly by one lattice spacing. No AFM scans with changed
 settings will come (users, 2026-12-15): on real data we cannot show that the grade drops with worse settings.
 
-**4. Write-up for 1.12: first draft in `results/track_q/writeup_1_12_draft.md`** (2026-12-16; text, captions, sources), waits for
-the users. Then: allowlist proposal for the quality part; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
+**4. Write-up for 1.12: first draft in `results/track_q/writeup_1_12_draft.md`** (2026-12-16; text, captions, sources). Users,
+2026-12-16: both checks, repeat scan first, lag second; two tiers (Diana and Clara / Albert and Bob), no ranking; about half a
+page in the 2-page report. Short form and its figure `results/track_q/summary_1_12.png` (`summary_figure.py`) are in; wording
+waits for the users. Publishing is undecided: no work on it. Then: allowlist proposal for the quality part; tip shape from track T into `score_segments` (their final models: 02:40 and 05:40);
 2 of 35 pairs with failed alignment (both with Bob_B_7).
 
 **Decided:** line wander is shown and does not change the grade; combined grade = worst of within-line error and tip;
