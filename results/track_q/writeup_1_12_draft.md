@@ -38,6 +38,33 @@ simulation only; the tip is only known to be no blunter than 40 nm on these file
 **Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
 each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
 
+## Short form, cut version (322 words, for the 2-page report; proposal, not yet approved by the users)
+
+The approved short form above has 508 words and stays as it is. Same numbers here, sentences shortened. Left out: the four groups, the check of the lag grade
+from the heights (panel B), the -3 dB bandwidth, the 40 nm bound on the tip, lost contact. Works with `report_page_example.png` or with `summary_1_12.png`.
+
+**Image quality without a reference (Nanosurf, 1.12).** *Score.* Nanosurf gave us 40 unlabelled scans of rough silicon, each spot
+scanned two or three times. That is our label: detail on the sample comes back in the next scan, random noise does not. From the
+forward and backward pass of a *single* scan we predict, with nothing fitted to the data, how well a repeat would agree. Prediction
+and measurement are typically 0.01 apart (33 scan pairs; slightly too optimistic for the finest detail). Detail is repeatable here
+down to about 5 to 6 nm, depending on the group.
+
+Repeatable is not the same as true: in simulation, a slow feedback loop on a fast scan repeats the same wrong image. So the score has
+two grades from 0 to 1. On the 40 scans noise gets 0.72 to 0.84 and feedback lag 0.60 to 0.70: lag costs more than noise in every scan.
+
+Noise and lag are errors in height, detail is a width: slow feedback follows wide bumps and flattens narrow ones, so its error grows as
+detail gets finer. The smallest reliable detail is the width at which noise and lag together reach 0.7 times the height of the
+structure, here 11 to 25 nm, depending on the group.
+
+*Reward (simulation).* The loop finds settings 1.4 to 2.8 times faster at equal error. A simpler reward does as well from good start
+settings; from a bad start on silicon only the score avoids accepting a worse image.
+
+*Tip degradation (simulation).* We image reference surfaces with the estimated tip and with a fresh one; the tip counts as degraded when
+the resulting grade falls below the operator's goal. With the known tip the median grade drops from 1.00 to between 0.51 and 0.78 for
+four kinds of damage; with an estimated tip it is a demonstration.
+
+*All files were taken with nearly the same settings; worse settings are shown in simulation.*
+
 ## A. Long form
 
 **The question.** An AFM image carries no label that says how good it is. Nanosurf gave us 40 scans of rough silicon,
