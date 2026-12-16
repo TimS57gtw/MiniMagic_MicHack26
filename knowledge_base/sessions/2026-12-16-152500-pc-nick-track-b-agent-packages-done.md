@@ -13,8 +13,8 @@ Judgement test with 36 runs: 30 of 36 right, or 36 of 36 if ghosts are left out 
 - The goal text decides whether the agent asks for evidence: with "few tips left" it did in 2 of 2 runs.
 
 ## Evidence and validation
-Run on PC Nick 2026-12-16: `copilot.mcp.demo --selfcheck`, `--selfcheck-real`, `copilot.viewer --selfcheck`, `copilot.mcp.tuning`, `copilot.mcp.report`: all checks passed. `copilot.mcp.evidence` fails until the
-fix of Tim-SimuScan (their commit 09373bf, PC Tim) is on origin.
+Run on PC Nick 2026-12-16: `copilot.mcp.demo --selfcheck`, `--selfcheck-real`, `copilot.viewer --selfcheck`, `copilot.mcp.tuning`, `copilot.mcp.report`: all checks passed. `copilot.mcp.evidence` too, with the
+fix of Tim-SimuScan merged.
 Tables: `results/track_b/judgement_36_runs.txt`, `judgement_page.png`.
 
 ## Next
