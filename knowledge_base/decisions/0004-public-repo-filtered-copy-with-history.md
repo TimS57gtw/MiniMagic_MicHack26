@@ -23,11 +23,14 @@ keys, but organisers' share links with access tokens in two files and some notes
 ## Decision and rationale
 
 - `publish/make_public_copy.py` makes a fresh clone outside this repo and filters it with `git filter-repo`. All commits
-  keep their message, author and dates; a commit whose files were all removed stays as an empty commit. Commit numbers
+  keep their message (apart from the replacements below), author, author date and commit date; a commit whose files were all removed stays as an empty commit. Commit numbers
   change.
 - Removed from every commit: the raw export of the organisers' challenge board (share links with tokens, e-mail addresses
-  of third parties), the note on the university cluster, the script itself and the users' checklist. The users may add
-  paths before the final run. Token strings are also replaced wherever else they occur.
+  of third parties), the note on the university cluster, notes on unpublished earlier work, one notebook and a logo, the
+  script itself and the users' checklist. The users may add paths before the final run.
+- Replaced in every file version and commit message: token strings, mentions of the unpublished earlier work, the name of
+  a third person, a Windows user name in paths.
+- One commit is added on top: the README for public readers, with one part per challenge (3.10 and 1.12).
 - Kept: code, results, knowledge base, session notes and agent skills. This is a denylist: what is not listed is published.
 - The copy is used only if the script ends with "all checks passed".
 - This repo and its history are never rewritten or force-pushed, and the public repo is never a remote of it.
@@ -48,4 +51,4 @@ keys, but organisers' share links with access tokens in two files and some notes
 ## Sources
 
 - [ADR-0001](0001-public-repo-generated-from-allowlist.md), [git-publish](../workflows/git-publish.md),
-  [gotchas](../gotchas.md) (private prior work), `publish/make_public_copy.py`.
+  [gotchas](../gotchas.md), `publish/make_public_copy.py`.
