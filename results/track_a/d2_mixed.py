@@ -105,7 +105,7 @@ OUT = build.DATA / "d2"
 LIST_DIR = OUT / "lists"
 ROLES = ("train", "choose", "level", "final")
 LISTS = {r: f"mix_{r}" for r in ROLES}  # role -> list name
-MODELS = {"v1": te.MODEL}  # models that are not in OUT
+MODELS = {"v1": REPO / "copilot" / "detect" / "model_v1.npz"}  # models that are not in OUT
 REFERENCE = "v1"           # the candidates are compared with this one
 PAGE, MARKER = REPO / "knowledge_base" / "plans" / "track-a-tip.md", "<!-- d2-verdict-1 -->"
 HARD_H = 0.75              # hours after the limit at which a hanging run is killed
@@ -911,7 +911,7 @@ def check_fit() -> None:
     t0 = time.time()
     rows = training_rows("v1", mixed=False)
     model = fit_candidate(rows, CANDIDATES["A"] | dict(double=1.0, flat=False, hide=[], trees=300))
-    stored = te.load_model()
+    stored = te.load_model(MODELS["v1"])
     same = {part: all(np.array_equal(a, b) for a, b in zip(model[part], stored[part])) for part in ("det", "cls")}
     log(f"fit without mixed scans equals model_v1: {same}; {time.time() - t0:.0f} s, peak {n1.peak_gb():.1f} GB")
     assert all(same.values())
@@ -976,20 +976,20 @@ def check() -> None:
     F = [f for f, _ in feats.values()] + [measure(("mix_level", 0))[0]]
     s = {"labels": labels}
     s["p"], s["final"] = (np.stack(x) for x in zip(*(_score((f, float(lab["pixel_size_nm"]))) for f, lab in zip(F, labels))))
-    want = train.run(np.stack(F), labels, te.load_model())
+    want = train.run(np.stack(F), labels, te.load_model(MODELS["v1"]))
     assert np.array_equal(want[0], s["p"]) and np.array_equal(want[1], s["final"])
     for tau in (0.3, 0.886, 0.999):
         got, ref = stats(s, tau), n1.numbers(s, tau)
         assert (got["far"], got["missed"], got["premature"], got["median"], got["mean"]) == \
                (ref["far"], ref["missed"], ref["premature"], ref["lat_med"], ref["lat_mean"])
     print("level rule, scoring (train.run) and statistics (organisers' metrics) agree", flush=True)
-    stored, te_model = te.load_model(), te.MODEL
+    stored, te_model = te.load_model(MODELS["v1"]), te.MODEL
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "m.npz"
         write_model(path, stored, te.NAMES, CANDIDATES["A"])
-        te.MODEL, te._model = path, None
+        te.MODEL = path
         again = te.load_model()
-        te.MODEL, te._model = te_model, stored
+        te.MODEL = te_model
     assert all(np.array_equal(x, y) for part in ("det", "cls") for x, y in zip(stored[part], again[part]))
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         page = Path(tmp) / "page.md"

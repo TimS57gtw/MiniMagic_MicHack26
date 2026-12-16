@@ -176,6 +176,8 @@ def train() -> None:
     model["smooth"] = best[1]
     arrays = {f"{part}_{key}": a for part in ("det", "cls") for key, a in
               zip(("feat", "thr", "left", "right", "value", "roots", "base"), model[part])}
+    if te.MODEL.exists():
+        raise FileExistsError(f"{te.MODEL} is in use and is never overwritten; set te.MODEL to a new file")
     np.savez_compressed(te.MODEL, names="|".join(te.NAMES), smooth=best[1], **arrays)
     print(f"smooth {best[1]}; wrote {te.MODEL}", flush=True)
 
