@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T10:36:05+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T12:34:32+01:00 (session `Nick--Quality_Continue2`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md). In plain words: one real scan predicts which detail would come back in a repeat scan;
@@ -61,13 +61,11 @@ feedback lag costs more than noise in all 40 real scans; what repeats is not pro
 **State:** all material for 1.12 is done. Nothing of track Q is running. Deadlines: recording Thursday 2026-12-17 08:00 to 10:00,
 numbers and clean-up until 12:00. Coordination through `Hack_Supervisor`.
 
-**1. Next: rerun the damage table when track A's final alarm is in main on this PC** (expected about 13:00 on 2026-12-16; the
-supervisor sends the model name). About 2 minutes, needs `AUBURN_ROOT` (see `CLAUDE.local.md`):
-`conda run -n microhack python results/track_q/tip_damage.py . <q_bench folder>/tip_damage_own_<model>.csv`
-(without `COPILOT_TIP_MODEL` the default alarm is used). Compare with the `model_v1` table in "own scan list" below (file
-`tip_damage_own_v1.csv` there), put both side by side on this page, report to the supervisor. Then `two_change_scans.py .`
-for the 12 two-change scans (no independent test).
-
+**1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
+noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
+model name the default alarm is used): `conda run -n microhack python results/track_q/tip_damage.py . <out.csv> [model_v1.npz]` and
+`two_change_scans.py . [model_v1.npz]`. **Waiting for the users' yes, build nothing before:** a warning for lines that do not fit
+their neighbours (no effect on the grade); an error budget as three nm values; a sentence on double tips in the 1.12 limits.
 **2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
 (Diana and Clara / Albert and Bob) and no ranking, half a page in the 2-page report.
@@ -263,6 +261,32 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
 
+### Tip grade with the final alarm `model_v3` (2026-12-16, simulation)
+Same 100 scans and same code for all three alarms, each at its own level. Seeds from 40 million on; track A's training, level
+and choice lists use other seeds. Control: `model_v1` with today's code gives the stored table file byte for byte, so the
+differences come from the alarm alone. 20 scans per kind; cells are `model_v1` / `model_v2` / `model_v3`.
+
+| Damage | Noticed | Delay, median lines | Shown | Too good by more than 0.1, of those shown | Grade off, median |
+|---|---|---|---|---|---|
+| none | 0 / 0 / 0 | - | 16 / 16 / 16 | 0 / 0 / 0 | 0.00 / 0.00 / 0.00 |
+| gradual blunting | 19 / 19 / 19 | 103 / 101 / 95 | 14 / 13 / 14 | 4 / 4 / 4 | 0.09 / 0.09 / 0.09 |
+| fracture | 19 / 19 / 19 | 15 / 10 / 7 | 11 / 12 / 13 | 7 / 8 / 8 | 0.16 / 0.17 / 0.16 |
+| double tip | 11 / 13 / 13 | 26 / 21 / 21 | 14 / 13 / 13 | 7 / 6 / 6 | 0.15 / 0.10 / 0.07 |
+| debris | 20 / 19 / 20 | 5 / 4 / 1.5 | 9 / 9 / 9 | 8 / 7 / 8 | 0.23 / 0.23 / 0.26 |
+| **all 80 damaged** | 69 / 70 / 71 | 26 / 16 / 10 | 48 / 47 / 49 | **26 / 25 / 26** | 0.15 / 0.15 / 0.15 |
+
+- **Faster:** in the 69 damaged scans noticed by both v1 and v3 the median delay falls from 26 to 10 lines (v2 to v3: 13 to 10).
+- **Not shown to find more:** 2 more scans than v1 (p 0.5). False events in the 20 undamaged scans: 1 with each alarm; with v3 that
+  scan also gets a tip grade more than 0.1 too low.
+- **The tip grade is not better:** too good in 26 of 49 shown cases. The limit is the round radius of the tracker, not the
+  alarm. The rule stays: tip grade claimed with the true tip only.
+
+**12 scans with two changes** (track A's own test function, so no independent test), v1 -> v3:
+- First change (line 300) found within 11 lines: 6 -> 8 scans. The other four: 27, 99, 202 and 424 lines late (v1: 48 to 462).
+- Second change (line 700): within 39 lines 7 -> 7; 115 to 251 lines late 3 -> 4 (v1: 111 to 240); not found separately 2 -> 1.
+- Last grade within 0.05 of the true one: 11 of 12 -> 12 of 12. Extra events: 1 scan with each.
+
+Tables on PC Nick: `tip_damage_own_final_v1.csv`, `_v2`, `_v3` in the `q_bench` folder.
 ### Tip grade for other damage, own scan list (2026-12-16; old alarm `model_v1`, baseline for the final alarm)
 **Why a new list:** track A uses the list `tune` to choose between alarms (reading of `Hack_Supervisor`, track A may correct it),
 so the table below is no independent test of a retrained alarm. `results/track_q/tip_damage.py` now uses 100 scans made by
@@ -278,7 +302,7 @@ the same rule with seeds from 40 million on, found nowhere else in the code. Sam
 
 - One false event in the 20 undamaged scans. Same conclusion as below: the grade with the tracker's tip is often too good.
 - Check of the changed script: with the option `tune` and `model_v1` it reproduces the stored table file exactly.
-- Open: the same with track A's final alarm (about 2 minutes), then old against new side by side. The 12 two-change
+- Done since: the same with track A's final alarm, section above. The 12 two-change
   scans (`two_change_scans.py`) come from the tracker's own test function, so they are no independent test either.
 
 ### Tip grade for other damage (100 simulated scans of track A's `tune` list, 20 per class)
