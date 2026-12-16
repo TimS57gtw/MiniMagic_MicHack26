@@ -1,6 +1,8 @@
 """The real parts of the scan process (`--brain real`), and a simulated scan on which they can work.
 
     tip and events    track A's `TipTracker` (official mode; a new one for every scan)
+                      plus the second-tip check `copilot.doubletip`: when it finds a second apex it raises an event of
+                      kind double_tip, and from then on the tip is the one it read (two apexes)
     quality           track Q's `quality_score` on the lines since the last tip event, with the tracker's tip
     speed             track B's `SpeedPlanner` at the scan's line rate (time moved from flat ground to edges),
                       constant speed from a tip event until the new tip is estimated
@@ -17,7 +19,8 @@ Quality (rules of the track Q page and of `copilot.quality.segments`)
   The alarm compares `combined` with the goal. `parts["limited_by"]` names the worse one.
 - The tip grade is withheld (None, with the reason in `parts["tip_state"]`) without a tip estimate, when the tracker's
   confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
-  the tracker's round tip cannot describe. The kind of the first event is read again from the tracker's class
+  the tracker's round tip cannot describe (a tip with a second apex from the second-tip check can be graded; its lines count from
+  the first doubled line on, which is before the report). The kind of the first event is read again from the tracker's class
   probabilities, averaged from MIN_LINES / 2 lines after it on (track A: much more often right than at the alarm
   line); later events keep the kind they were raised with. After an event without a tip grade there is no `combined`:
   a number that leaves out the damaged tip would mislead. The alarm then looks at the error within the lines alone.
@@ -31,6 +34,7 @@ from 2 to 15 nm (abrupt fracture). How it was chosen, and how often it works: RE
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import math
 import tempfile
 from pathlib import Path
@@ -39,6 +43,7 @@ import numpy as np
 
 from copilot import contracts as c
 from copilot.quality.segments import MIN_CONFIDENCE, MIN_LINES
+from copilot.viewer.scan_view import SECOND_TIP
 
 __all__ = ["SegmentQuality", "EventPlanner", "real_parts", "real_scene", "spike_surface", "double_tip"]
 
@@ -134,7 +139,7 @@ class SegmentQuality:
         self._start(0, None)
 
     def _start(self, line: int, kind: str | None) -> None:
-        self.first, self.kind = line, kind
+        self.first, self.kind, self._kind_known = line, kind, False
         self._probs = np.zeros(len(c.CLASSES) - 1)
         self._odd: bool | None = None
         self.rows: list[tuple] = []
@@ -150,14 +155,14 @@ class SegmentQuality:
             return "withheld: no tip estimate yet"
         if tr.tip_confidence is None or tr.tip_confidence < MIN_CONFIDENCE:
             return f"withheld: tip confidence below {MIN_CONFIDENCE} (tracker's fallback radius)"
-        if self.kind in _NO_ROUND_TIP:
+        if self.kind in _NO_ROUND_TIP and not tr.tip.lobes:
             return f"withheld: event of kind {self.kind}, which the tracker's round tip cannot describe"
         return "assessed"
 
     def _compute(self, line: int, tr: c.TrackerRecord) -> dict:
         from copilot.quality.score import quality_score, tip_part
 
-        q = quality_score(*(np.stack(rows) for rows in zip(*self.rows)), pixel_size_nm=self.px)
+        q = quality_score(*(np.stack(rows) for rows in zip(*(row for _, row in self.rows))), pixel_size_nm=self.px)
         tip_state = self._tip_state(tr)
         grade = None
         if tip_state == "assessed":
@@ -179,8 +184,14 @@ class SegmentQuality:
                  nominal: c.TipParams) -> c.QualityRecord:
         if tr.events:
             self._n_events += len(tr.events)
-            self._start(rec.line, tr.events[-1].kind)
-        elif self._n_events == 1 and rec.line - self.first >= MIN_LINES // 2:
+            ev = tr.events[-1]
+            if ev.source == SECOND_TIP:                   # dated back: the lines since then stay
+                rows, first = self.rows, max(self.first, ev.onset_line)
+                self._start(first, ev.kind)
+                self.rows, self._kind_known = [r for r in rows if r[0] >= first], True
+            else:
+                self._start(rec.line, ev.kind)
+        elif self._n_events == 1 and not self._kind_known and rec.line - self.first >= MIN_LINES // 2:
             # The class probabilities go on learning after the event; the kind at the alarm line is often wrong. They
             # jump from line to line, so their mean since then counts, first for the question that matters here:
             # is the damage one that a round tip describes?
@@ -193,7 +204,7 @@ class SegmentQuality:
                 self.kind = max((k for k in p if (k in _NO_ROUND_TIP) == odd), key=p.get)
         valid = tr.stripe_state != "invalid" and rec.error_trace is not None and rec.error_retrace is not None
         if valid:
-            self.rows.append(tuple(getattr(rec, name) for name in _CHANNELS))
+            self.rows.append((rec.line, tuple(getattr(rec, name) for name in _CHANNELS)))
         n = len(self.rows)
         if valid and n >= MIN_LINES and ((n - MIN_LINES) % EVERY == 0 or tr.tip != self.scored_tip):
             self.score, self.scored_tip = self._compute(rec.line, tr), tr.tip
@@ -260,22 +271,38 @@ class EventPlanner:
 
 
 # ----------------------------------------------------------------------------------------------------------
-def real_parts():
-    """(make_estimator, quality, planner) for `run_session(..., blind=True)`."""
+def real_parts(tip_model: str | None = None):
+    """(make_estimator, quality, planner) for `run_session(..., blind=True)`. tip_model: model file of track A's alarm, for
+    example "model_v1.npz" (None: the one in use)."""
     import copilot.official.scoring  # noqa: F401  (sets the BLAS DLL folder on Windows)
+    from copilot.doubletip.doubletip import DoubleTip
     from copilot.tracker.tracker import TipTracker
 
     class Tracker(TipTracker):
-        name = "real: track A TipTracker on the recorded heights"
+        name = "real: track A TipTracker on the recorded heights, with the classical check for a second tip"
 
-    return lambda header: Tracker(), SegmentQuality(), EventPlanner()
+        def reset(self, header):
+            super().reset(header)
+            self.second = DoubleTip()
+            self.second.reset(header)
+
+        def step(self, rec):
+            tr, told = super().step(rec), self.second.finding is not None
+            self.second.step(rec)
+            f = self.second.finding
+            if f is None:
+                return tr
+            new = () if told else (c.TipEvent(rec.line, f.first_line, "double_tip", f.share, tr.tip, f.tip, SECOND_TIP),)
+            return dataclasses.replace(tr, tip=f.tip, tip_confidence=f.share, segment=tr.segment + 1, events=tr.events + new)
+
+    return lambda header: Tracker(model=tip_model), SegmentQuality(), EventPlanner()
 
 
 # ----------------------------------------------------------------------------------------------------------
 # behaviour over seeds (here, and only here, the true change line is used: for the delay)
 # ----------------------------------------------------------------------------------------------------------
 def _seed_row(job) -> dict:
-    seed, change, min_quality = job
+    seed, change, min_quality, model = job
     from copilot.mcp.runner import run_session
     from copilot.viewer.scan_view import ScanView
 
@@ -283,7 +310,7 @@ def _seed_row(job) -> dict:
     with tempfile.TemporaryDirectory(prefix="copilot_seed_", ignore_cleanup_errors=True) as tmp:
         scene = real_scene(seed=seed, change_line=change)
         for tag, make_world in (("changed", scene), ("fresh", lambda i: scene(1))):
-            run_session(Path(tmp) / tag, make_world, *real_parts(), blind=True, hold_s=0.0, speedup=None,
+            run_session(Path(tmp) / tag, make_world, *real_parts(model), blind=True, hold_s=0.0, speedup=None,
                         goal={"text": "seed table", "min_quality": min_quality})
             v = ScanView.from_log(Path(tmp) / tag / "scan_000.jsonl")
             alarms = [q for i, q in enumerate(v.quality) if q.alarm and not (i and v.quality[i - 1].alarm)]
@@ -312,12 +339,13 @@ def main(argv=None) -> int:
     ap.add_argument("--change-line", type=int, default=200)
     ap.add_argument("--min-quality", type=float, default=0.75)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--tip-model", help="model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     args = ap.parse_args(argv)
     rows = []
     print("seed | first event after the change: line, delay, kind | false events | alarm: line, limited by, grade | tip "
           "at the end nm | fresh tip: events, alarms | lines without number | scan s")
     with ProcessPoolExecutor(args.workers) as pool:
-        for r in pool.map(_seed_row, [(s, args.change_line, args.min_quality) for s in _seeds(args.seeds)]):
+        for r in pool.map(_seed_row, [(s, args.change_line, args.min_quality, args.tip_model) for s in _seeds(args.seeds)]):
             rows.append(r)
             a, f = r["changed"], r["fresh"]
             hit = next((e for e in a["events"] if e[0] >= args.change_line), None)
