@@ -75,7 +75,9 @@ short form in step with wording changes of the users. Their decisions: repeat sc
 **3. Answered by the user on PC Nick, 2026-12-16** ("yes to all 3", read as the first three open questions of this list):
 wording of the short form approved; images and file names of the Nanosurf data may be shown publicly; `line_level.py` may be
 published. This replaces the older "leave out" and "open" remarks on these points further down this page. Nothing is on the
-allowlist yet. **Graphite is left out of the text** (user, 2026-12-16, after the supervisor's view): the existing scans show no
+allowlist yet. Condition from the users at 11:00, through `Hack_Supervisor`: Nanosurf images only with a reference to the
+challenge data. Not yet confirmed by them: only a few example images in report and video, no scan files in the public repo.
+**Graphite is left out of the text** (user, 2026-12-16, after the supervisor's view): the existing scans show no
 reliable link between noise grade and scan speed, and the lag grade is not usable on lattice scans.
 
 **4. Do not:** publish anything (the users do it at the end, as a copy with fresh history); add graphite; move the benches
