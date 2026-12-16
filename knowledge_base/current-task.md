@@ -22,7 +22,7 @@ Full report with figures: `results/night_report_2026-12-16.html`. Times and deta
    ends at 09:50 at the latest. Needed from a person from 08:00: the fair evaluation per damage kind
    ([track T](plans/track-t-transformer.md)).
 5. Carried over from the grilling, untouched: SimuScan yes or no; forward/backward mid-line tip-break check; what leads
-   in the 1.12 write-up and what makes the group order hold; graphite STM data for track Q; publishing including
+   in the 1.12 write-up and what makes the group order hold; graphite STM data for track Q (inventory of existing graphite scans made 2026-12-16 by session `T_OrchNS` on PC Tim, outside this repo; data and paths stay inside the institute); publishing including
    `copilot/quality/line_level.py`; tags `official-v1` and `night-model-v2` (keep or remove).
 
 **What ran:** track A's retraining chain on PC Tim (22:30 to 00:37, winner model C = `model_v2.npz`, commit `3ee8626`,
