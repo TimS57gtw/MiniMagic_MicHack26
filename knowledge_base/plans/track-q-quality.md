@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T13:27:58+01:00 (session `Nick--Quality_Continue2`, PC Nick).
+Newest first. Updated: 2026-12-16T13:33:27+01:00 (session `Nick--Quality_Continue2`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md). In plain words: one real scan predicts which detail would come back in a repeat scan;
@@ -269,6 +269,25 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 - Noise and lag are shown separately since 2026-12-15 (`noise_grade`, `lag_grade` in `quality_score`; `within` is
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
+
+### Noise, lag and tip value one by one against the truth (2026-12-16, simulation, question from track B)
+`results/track_q/noise_lag_truth.py`, 8 seeds, medians in nm, estimate / truth:
+
+| Sample, settings | Noise | Lag |
+|---|---|---|
+| silicon, Ki 1400, 2 Hz, usual noise | 0.062 / 0.057 | 0.073 / 0.073 |
+| silicon, a quarter of the noise | 0.031 / 0.020 | 0.072 / 0.073 |
+| silicon, 0.5 Hz | 0.067 / 0.046 | 0.022 / 0.022 |
+| microstructure, 1 Hz | 0.031 / 0.025 | 0.144 / 0.146 |
+| spikes, 1 / 3 / 9 Hz | 0.027 / 0.025, 0.031 / 0.026, 0.052 / 0.025 | 0.071 / 0.077, 0.205 / 0.219, 0.505 / 0.545 |
+
+- The lag value is right to about 10 %. The noise value reads high when noise is small, on slow scans, and at edges scanned fast.
+- **"Lag costs more than noise" is safe in this respect:** in no case here does the estimate name lag the larger part where the truth does not. The
+  opposite error occurs (silicon, Ki 4000, a quarter of the noise: 8 of 8).
+- With the speed planner track B found the noise value at 0.07 to 0.14 nm where 0.03 is true; the panel uses track B's own noise
+  value (`copilot/mcp/budget.py`). `noise_grade` is unchanged: at such edges lag is several times larger and is named first.
+- **Tip value reads low** with two reference surfaces: 2.25 nm against 2.69 on the scanned surface (true tip, 2 to 15 nm, spikes); with 12
+  references 2.60. The grade hardly changes (0.416, 0.436, true 0.438). Track B's own table: `results/track_b/error_budget_600_623.txt`.
 
 ### Score as a reward for choosing scan settings (2026-12-16, simulation)
 Full sweep rerun with the current code (4215 scans, rows on PC Nick in `q_bench/full_pixelmean`), read by `results/track_q/reward_check.py`:
