@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; false-alarm repeat with track A's new model done. Updated: 2026-12-16 04:45 (written by the planning session on PC Nick as
+Status: all packages done except B4; false-alarm repeat with track A's new model done. Updated: 2026-12-16 late morning (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -78,12 +78,17 @@ Done checks and times are in the milestone plan.
 - `copilot/tip/` belongs to track A (Villarrubia moved there); track B adds nothing to it.
 
 ## State
-Updated 2026-12-16 04:45 (session Nick-B-Sim_Continue, PC Nick, successor of Nick-B-Sim).
+Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor of Nick-B-Sim).
 
 ### Handoff: what to do next
-1. **False-alarm repeat: done 2026-12-16 04:26**, nothing runs any more; result under "Done", bullet C1b repeat. Open:
-   - Which alarm is adopted is not track B's decision (supervisor and users). If it is model_v2, the demo, the planner
-     bench and the C1b numbers must name the model and level they used; the demo numbers below are with the stored model.
+1. **Waiting for** (2026-12-16, late morning):
+   - Track A's next alarm: combined retraining without line-number inputs and without the fixed 103-line wait; the switch
+     becomes constructor parameters (`model=`, `tau=`) instead of `COPILOT_TIP_MODEL`. Then adapt `false_alarms*.py`, rerun
+     the 1000-scan and the sparse bench, and the demo seeds. Do not tune the demo scene to model_v2.
+   - The users' choice of alarm and scene for the recording. `python -m copilot.mcp.demo --selfcheck-real` fails with
+     model_v2 (see "Demo with model_v2" below) and is expected to until then.
+   - When the demo is touched next: say that seed 0 is a chosen example and show the 24-seed table beside it (users).
+   - Moving the benches out of the package: later, before publishing (users).
    - Another model: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz> --tau <level>
      --strict <level> --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
      `c1b_chain/chain.py` in the external data folder. Compare with `results/track_b/c1b_compare.py`. A model with new
@@ -94,9 +99,8 @@ Updated 2026-12-16 04:45 (session Nick-B-Sim_Continue, PC Nick, successor of Nic
    `copilot/sim/`, `copilot/samples/` and `copilot/contracts.py` unchanged.
 3. **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
    misses than the stored model beyond chance, delay not worse.
-4. **Wednesday** (order from the users: tip alarm, quality score, numbers with ranges and figures, demo recording in the
-   evening): the mid-line tip break, lowest priority: an optional second contact row for the backward pass in
-   `afm_sim.scan_line`, passed through `SimWorld` and `sample_world`, default bit-identical. B4 is the first thing cut.
+4. **Wednesday:** demo recording in the evening; the mid-line tip break as a point in the demo once track A reads it.
+   B4 is the first thing cut.
 
 ### Done
 - P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both
@@ -218,10 +222,23 @@ Updated 2026-12-16 04:45 (session Nick-B-Sim_Continue, PC Nick, successor of Nic
   - **Valid for dense samples only:** all 1000 scans show dense kinds. Track A's split of its own fresh loop scans (exploratory,
     not rerun here): on sparse samples, mostly empty background, model_v2 misses more, 177 -> 233 of 397; on dense kinds
     no increase is shown, 116 -> 126 of 599 ([night log](2026-12-16-night-log.md)). Not repeated with this bench and its settings: `false_alarms.py` has no
-    option for sample kinds or a fresh seed range, so that needs a small wrapper (`SPARSE_KINDS`). Waits for the users.
+    option for sample kinds or a fresh seed range. Done since with `false_alarms_sparse.py`, next bullet.
   - Tables: `results/track_b/c1b_false_alarms_model_v2.txt`, `c1b_false_alarms_stored_model_pooled_level.txt`, scan-by-scan
     comparison `c1b_compare.txt` (script `c1b_compare.py`). Raw rows: PC Nick, external data folder, `c1b_retrained`,
     `c1b_stored_pooled`.
+- Sparse samples, 2026-12-16: `copilot/control/false_alarms_sparse.py`, 320 clean + 320 damaged scans, stored alarm at 0.886
+  against model_v2 at 0.88835 on the same recordings. Our loop, constant speed: false alarms 16.6 -> 5.6 %; missed 135 -> 157
+  (+6.9 points [+3.0, +10.7]); missed or early 149 -> 157 (+2.5 [-1.6, +6.6]). Official output: false 5.0 -> 1.6 %, missed
+  133 -> 126 (-2.2 [-4.7, +0.4]). Track A's finding holds on our loop. Table: `results/track_b/c1b_sparse_v1_against_v2.txt`.
+- Demo with model_v2, seeds 300-323, same scans: event found in 15 of 24 (model_v1: 24), median delay 177 lines (71), tip
+  grade given in 6 (17), no false event with either. Tables: `results/track_b/demo_seeds_300_323_model_v1.txt`, `..._v2.txt`.
+  Exploratory, alarm only, constant speed, 1024 x 1024 instead of 512 x 512: both find 24 of 24, median delay 105 and 50 lines.
+- Planner mode recommended for the recording: fixed line time. Target mode misses more (94 against 52 of 500, model_v2), and in
+  the demo chain it disturbed the tracker and track Q's score (earlier finding, not repeated with model_v2).
+- Mid-line tip break: `TipBreak` in `copilot/samples/scan.py` (`sample_world(..., tip_break=, tip_after=)`), second contact row
+  `h_retrace` in `afm_sim.scan_line`; without it bit-identical to before (168 arrays). 20 scans plus 20 twins:
+  `copilot/samples/tip_break.py` (self-check passed). Seeds 7,070,000-7,079,999 stay out of training. `visible_px` in the
+  truth says whether the break line shows the break at all. Not modelled: the height step of a shortened tip.
 - V1 done: `python -m copilot.viewer --session <folder> [--agent agent.jsonl] [--out x.mp4] [--stills <folder>] [--follow]`
   plays a whole session (tip exchange, hold, decision, before/after). Videos and stills of the Claude Code runs:
   PC Nick, external data folder, `viewer_v1`: use `high_quality_2.mp4` and `overview_3.mp4` (`overview_2` shows a fixed

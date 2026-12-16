@@ -37,28 +37,19 @@ datasets.LISTS.setdefault(LIST, {"base": fa.SEED0 + 50_000, "n": 10_000, "classe
                                  "kinds": SPARSE_KINDS})
 ARMS = ("official", "const", "const+")
 # file, alarm level that is compared, further levels that are only stored
-ALARMS = {"v1": ("model_v1.npz", 0.886, (0.94185, 0.971)), "v2": ("model_v2.npz", 0.88835, (0.937,))}
-_models: dict = {}
+ALARMS = {v: (f"model_{v}.npz", te.LEVELS[v]["loop"], (te.LEVELS[v]["case1"],)) for v in ("v1", "v2")}
 
 
-def models() -> dict:
-    """Both models, read once per process, without changing the detector's own model."""
-    if not _models:
-        keep = te.MODEL, te._model
-        try:
-            for name, (file, _, _) in ALARMS.items():
-                te.MODEL, te._model = Path(te.__file__).with_name(file), None
-                _models[name] = te.load_model()
-        finally:
-            te.MODEL, te._model = keep
-    return _models
+def model_path(name: str) -> Path:
+    return Path(te.__file__).with_name(ALARMS[name][0])
 
 
 def score(h, px: float) -> dict:
     """{alarm name: first alarm line per level (-1 none), final p} of one recording (trace, retrace)."""
     X = te.temporal_scan(measure_scan(h[0], h[1], px).astype(np.float32), px)
     out = {}
-    for name, m in models().items():
+    for name in ALARMS:
+        m = te.load_model(model_path(name))
         p = te.accumulate(te.predict(X, m["det"])[:, 0], m["smooth"])
         _, level, more = ALARMS[name]
         first = {str(t): int(np.argmax(p >= t)) if p[-1] >= t else -1 for t in (level, *more)}
@@ -187,14 +178,12 @@ def _self_check() -> int:
     scan = datasets.generate(lab)
     px = float(lab["pixel_size_nm"])
     const, _ = fa.record(scan["ideal"], px, int(lab["seed"]), ConstantSpeed(float(lab["line_rate_hz"])))
-    keep = te._model
     for tag, h in (("official", np.stack([scan["height_trace"], scan["height_retrace"]])), ("const", const)):
         s = score(h, px)
         for name in ALARMS:
-            te._model = models()[name]
-            det = te.TipEventDetector({"pixel_size_nm": px, "n_columns": h.shape[2]})
+            one = type("One", (te.TipEventDetector,), {"model_path": model_path(name)})
+            det = one({"pixel_size_nm": px, "n_columns": h.shape[2]})
             p = np.array([det.step(y, h[0, y], h[1, y])[0] for y in range(h.shape[1])])
-            te._model = keep
             assert p[-1] == s[name]["p_final"], (tag, name, p[-1], s[name]["p_final"])
             for t, first in s[name]["levels"].items():
                 hit = np.flatnonzero(p >= float(t))
