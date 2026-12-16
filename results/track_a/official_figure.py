@@ -5,7 +5,8 @@
 
 `official_table.json`: per-scan results of the organisers' harness (causality audit on) in their convention, the alarm level set
 on val's clean scans; tip rows "constant" and "Villarrubia" behind our own single level from d16_tip_table.py. Ranges: 95 % from
-resampling the 10 clean and 40 damaged scans 4000 times at the fixed level. Writes official_figure.png (1920 x 1080).
+resampling the 10 clean and 40 damaged scans 4000 times at the fixed level. Writes official_figure.png and, with the top row
+alone, official_figure_slide.png (1920 x 1080 each).
 """
 import json
 import sys
@@ -117,6 +118,17 @@ def main() -> None:
              "radius is not settled on these 20 scans; on mostly empty samples about half of the damage stays unseen (our own simulated scans).",
              fontsize=13, color=MUTED, va="center", linespacing=1.45)
     fig.savefig(HERE / "official_figure.png", dpi=120)
+
+    fig = plt.figure(figsize=(16, 9), dpi=120, facecolor="white")  # the top row alone, for the video slide; `bars` draws into `fig`
+    plt.rcParams["font.size"] = 22
+    fig.text(0.04, 0.875, "Our alarm finds 30 of 40 tip changes,\nthe organisers' baseline 2 of 40", fontsize=36, weight="bold", va="center", linespacing=1.25)
+    fig.text(0.04, 0.755, "50 official validation scans, no false alarm on the 10 undamaged ones", fontsize=21, color=MUTED)
+    bars([0.125, 0.22, 0.2, 0.36], "Tip changes found", "of 40, more is better", get("found"), 40, "{:.0f}".format, two)
+    bars([0.455, 0.22, 0.2, 0.36], "Delay until the alarm", "median lines, less is better", get("median"), 500, "{:.0f}".format, two)
+    bars([0.785, 0.22, 0.17, 0.36], "Kind of damage", "score, 1 = perfect", get("f1"), 1, "{:.2f}".format, two)
+    fig.text(0.04, 0.085, "Simulated scans. Alarm level set the organisers' way, on the 10 undamaged scans. Black lines: 95 % range from resampling the scans.\n"
+             "On mostly empty samples about half of the damage stays unseen (our own simulated scans).", fontsize=15, color=MUTED, va="center", linespacing=1.45)
+    fig.savefig(HERE / "official_figure_slide.png", dpi=120)
 
 
 if __name__ == "__main__":

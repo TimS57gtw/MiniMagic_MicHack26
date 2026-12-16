@@ -25,9 +25,9 @@ radius error 7.8 nm (baseline 12.1), image error 2.7 nm (3.6).
 organisers' way. Bottom: tip radius and repaired image after the alarm. Black lines: 95 % range."
 
 ## For the video slide (about 40 s)
-Show the figure. To say: "We tested on the organisers' 50 validation scans. Their baseline notices 2 of 40 tip changes, ours 30,
+Show `official_figure_slide.png` (the top row alone). To say: "We tested on the organisers' 50 validation scans. Their baseline notices 2 of 40 tip changes, ours 30,
 typically after 51 lines instead of 358, and without a false alarm on the ten good scans. On nearly empty samples we still miss about
-half." If it has to be faster, the top row alone carries the message.
+half."
 
 ## Where the numbers come from
 Harness of the organisers with causality audit; per-scan results in `official_table.json`, figure and ranges by `official_figure.py`

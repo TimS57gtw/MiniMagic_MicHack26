@@ -96,6 +96,9 @@ Done checks and times are in the milestone plan.
   absolute sharpness 259, two-sided drop 254, steepest edge 252, double image 243, steps between lines 243. Line number: 239.5 WITH it, so
   dropping it costs nothing. Warm-up instead of line 103: +0.2. 80 of the inputs can go together (234.1 in small fits), but in the final
   round that short list was 1.5 % worse than the full one (limit 1 %), so it was not taken.
+- **Independent check by track Q** (their scans, seeds from 40 million; numbers via `Hack_Supervisor`, not rerun here): 80 damaged scans, noticed
+  69 / 70 / 71 with model_v1 / v2 / v3, median delay 26 / 16 / 10 lines, 1 false event in 20 undamaged scans with each.
+- **Hand-in drafts** (users decide): `results/track_a/writeup_3_10_draft.md`, `official_figure.png` (report), `official_figure_slide.png` (video).
 - **Tip break inside a line** (demo, `copilot/detect/midline.py`, fresh entries 20-59): 14 of 19 breaks with at least 20 differing pixels found, 14 of
   all 40; no flag in 40 undamaged twins; the marked pixel is a hint only. Not in the official alarm.
 - **Tested and rejected, do not repeat** (details in the [history](../sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md)): line number as flat prior; own alarm level per
