@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T14:48:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
+Newest first. Updated: 2026-12-16T15:52:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
@@ -70,11 +70,12 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - **Approved by the users** (14:45, through `Hack_Supervisor`): the paragraph on tip degradation; the reward claim in the wording "The score works as a
   reward: the loop finds settings 1.4 to 2.8 times faster at equal error (simulation). A simpler reward does as well from good start settings; from a
   bad start on silicon only the score avoids accepting a worse image." Say this and no more.
-- The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Waits for the users: the short form as
-  a whole.** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
+- The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Approved by the users
+  as a whole (15:00).** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
 
-- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Proposed next, waits for the users: contact loss
-  recognised from recorded signals instead of the simulator's flag. Not started.
+- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout a or b: the users choose.
+- **Two variants of the loop: done** (section below). Open for the users: keep the accepted numbers (recommended), and one new sentence in the limits about
+  lost contact. `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -284,6 +285,39 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 - Noise and lag are shown separately since 2026-12-15 (`noise_grade`, `lag_grade` in `quality_score`; `within` is
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
+
+### Variants of the loop: contact from recorded signals, staged search (2026-12-16, simulation, unused seeds 911-918)
+`copilot/quality/tune_variants.py` (self-check passes), `results/track_q/variants_report.py`, `.txt`, `.csv`. Rules set on seeds 1-4, code committed (`9ffb978`) before the
+run on 911-918. 8 surfaces per sample type.
+
+**Lost contact from the recorded error signal and the known setpoint, without the simulator's flag.** Random settings, 3600 scans:
+
+| | Missed (over 1 % of the pixels lost) | False alarm |
+|---|---|---|
+| scan alone | 146 of 1580 | 67 of 2020 |
+| scan and test strip | **35 of 1580** | **83 of 2020** |
+
+- Two mechanisms. Long flights: the error sits near minus the setpoint. Ringing of the loop: many bounces per pixel, hidden by the pixel mean; what is left has the
+  statistic of a vibration instead of noise (90 % value over median of the second differences: noise 2.44, vibration 1.40) or is a sharp line in the spectrum.
+- On slow scans the pixel mean erases the ringing. It depends on the gains and not on the speed, so a strip of 100 lines at 8 Hz (13 s) with the same gains shows it.
+- **In the loop: the same result as with the simulator's flag** from the default settings (24 of 24 searches, 1 of 841 calls wrong), no chosen setting loses contact in any of
+  the 96 searches with this rule. Without the strip (development seeds) 2 of 4 searches from the bad start chose a setting that loses contact.
+- False alarms on the 40 real files: none (statistic 2.47 to 2.51, limit 2.41; line 1.1 to 1.2, limit 40; scans alone, no strip). They are WaveMode scans without known contact loss: no proof.
+- Limits: simulated contact mode only. The strip speed suits a resonance of 10 kHz and 400 px per line (16 Hz worked less well), not tested for other scanners.
+
+**Staged search** (gain and speed first, then P gain and setpoint), times faster than the default:
+
+| Start | Version | silicon | microstructure | spikes | Scans |
+|---|---|---|---|---|---|
+| default | as reported | 1.40 | 2.78 | 2.29 | 33 to 38 |
+| default | staged | 1.34 | 2.90 | 2.79 | 54 to 56 |
+| bad start | as reported | 1.40 | 2.78 | 0.78 | 37 to 52 |
+| bad start | staged | 1.29 | 2.90 | 2.79 | 63 |
+| | best possible | 1.40 | 2.90 | 2.79 | |
+
+- True error never above the default by more than 1 %. The loop as reported gives on these seeds the same numbers as on 901-908: an independent repeat.
+- The gain of the staged search is the bad start on spikes (it halves the speed first until a scan meets the goal). It loses a little on silicon and needs about 50 % more scans.
+- **Recommendation: keep the accepted numbers** (1.4 to 2.8); staged would read 1.3 to 2.9. Use the staged search only where the start settings may be poor.
 
 ### One page for a single `.nhf` file (2026-12-16, asked for by the supervisor)
 `conda run -n microhack python -I copilot/quality/report_page.py scan.nhf [page.png]`, 2 to 3 s; example `results/track_q/report_page_example.png`

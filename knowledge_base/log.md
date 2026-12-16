@@ -278,3 +278,6 @@ Changed: [track Q](plans/track-q-quality.md). Code: `copilot/quality/report_page
 
 ## [2026-12-16T15:25:00+01:00] checkpoint | Track B: agent tunes, gives reasons, rescans, reports; judgement test with 36 runs (PC Nick)
 Snapshot: [session](sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
+
+## [2026-12-16T15:52:00+01:00] update | Track Q: quality page redesigned, two variants of the optimisation loop tested on unused seeds (PC Nick)
+Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/variants_report.txt`. Code: `copilot/quality/tune_variants.py`, `copilot/quality/report_page.py`.

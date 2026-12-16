@@ -161,8 +161,8 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): agent packages done, run to show `p3_double`; users to confirm scene seed 6 and 55 s; rehearsal and recording Thursday
    ([track B](plans/track-b-sim-control.md)).
-4. Track Q: optimisation loop finished, final report on seeds 901-908 done. Both new paragraphs approved. Waits for the users: the extended 1.12 short
-   form ([track Q](plans/track-q-quality.md), point 0).
+4. Track Q: 1.12 draft approved, quality page for one file and two variants of the optimisation loop done. Waits for the users: layout of the page, one sentence
+   on lost contact in the limits ([track Q](plans/track-q-quality.md), point 0).
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
