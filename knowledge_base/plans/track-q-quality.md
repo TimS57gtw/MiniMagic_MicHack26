@@ -79,6 +79,9 @@ model name the default alarm is used): `conda run -n microhack python results/tr
 - Open: Nanosurf data in the video (users' wish). Proposal of track Q, nothing built: 10 to 15 s, one real spot scanned twice
   (Diana_B_5 and Diana_C_6, cleaned) beside the curve "predicted from one scan / measured with the repeat", with a reference to the
   challenge data. Parts exist in `repeat_figure.py`. Without images: panel A of `summary_1_12.png`.
+  Track B agrees (12:50): right after the live demo, about 10 s, time must come from another part; one PNG still, 1920 x 1080, white,
+  text at least 14 pt at 100 dpi, fonts and colours of `copilot/viewer/session_figure.py` (example `results/track_b/midline_page.py`), label
+  "REAL SCANS, Nanosurf", number of scan pairs (33) beside the curve.
 - The video only promotes the solution; weak points go into the outlook (users).
 
 **2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
