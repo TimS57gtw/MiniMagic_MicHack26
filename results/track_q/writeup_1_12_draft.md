@@ -4,7 +4,7 @@ Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks,
 tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16 (version of the morning). Approved 14:45, through `Hack_Supervisor`:
 the long-form paragraph on tip degradation, and the wording on the score as a reward, with its limits. The short form was extended afterwards
 to the three asks of the challenge and approved as a whole at 15:00. The sentence on lost contact was replaced at 16:00 (users). At 17:30 the users asked for the
-connection of heights and sizes (wording new, to be seen by them) and accepted the sentence on 11 to 25 nm. First the short form, then the long
+connection of heights and sizes; they accepted it at 18:00 with the new tip sentence in the limits, and the sentence on 11 to 25 nm. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
@@ -32,7 +32,7 @@ tip counts as degraded when the resulting grade falls below the operator's goal.
 to between 0.51 and 0.78 for four kinds of damage. With an estimated tip it is a demonstration: the grade is often too good.
 
 *Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown in
-simulation only; the tip is not assessed on these files. Lost contact can be recognised from the recorded error signal and a short test strip; this is tested in
+simulation only; the tip is only known to be no blunter than 40 nm on these files. Lost contact can be recognised from the recorded error signal and a short test strip; this is tested in
 simulation only.*
 
 **Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
@@ -98,7 +98,7 @@ scans and are not a ranking.
 - The lag grade uses a scale for the error signal that is fitted per run. The height check supports the split between the
   groups; it does not confirm single files: in the two Bob runs, whose grades hardly differ, the two signals do not
   agree file by file (0.48 and -0.60).
-- The tip is not assessed on the real files: we have no tip estimate for them. The criterion for tip degradation is tested in
+- On the real files the tip is only known to be no blunter than 40 nm (from the sharpest bumps in the image); its shape is not estimated. The criterion for tip degradation is tested in
   simulation only.
 - Choosing the settings is tested in simulation only. (a) From sensible start settings the plain difference between forward and
   backward pass steers the search about as well as our score. From a bad start it fails on silicon (true error 2.1 times the
