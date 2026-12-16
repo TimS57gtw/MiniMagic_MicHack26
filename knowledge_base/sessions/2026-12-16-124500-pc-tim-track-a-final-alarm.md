@@ -1,6 +1,6 @@
 # Track A: final alarm in place, history of the track page (PC Tim)
 
-Time: 2026-12-16T12:45:00+01:00. Session: `Tim-A-Tip` (PC Tim, orchestrator of track A). Branch `main`, HEAD `06b6962` when written.
+Time: 2026-12-16T12:28:00+01:00 (the file name says 12:45 by mistake). Session: `Tim-A-Tip` (PC Tim, orchestrator of track A). Branch `main`, HEAD `06b6962` when written.
 
 ## Result
 `model_v3.npz` is the final tip alarm (one level 0.8743, commit `25219c5`), the official table is complete, track T's network fills

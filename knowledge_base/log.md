@@ -245,5 +245,5 @@ Changed: [track B](plans/track-b-sim-control.md). Open for the users: use of `--
 ## [2026-12-16T12:05:00+01:00] update | Track B: double tip in the demo chain, detector arguments adopted (PC Nick)
 Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/double_tip_demo_400_423.txt`.
 
-## [2026-12-16T12:45:00+01:00] checkpoint | Track A: final alarm model_v3, official table, page shortened (PC Tim)
+## [2026-12-16T12:28:00+01:00] checkpoint | Track A: final alarm model_v3, official table, page shortened (PC Tim)
 Changed: [track A](plans/track-a-tip.md), [session](sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md).

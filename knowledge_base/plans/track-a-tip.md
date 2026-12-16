@@ -1,6 +1,6 @@
 # Track A: tip estimation and official 3.10 scoring
 
-Status: In progress (see "State"). Updated: 2026-12-16 12:45 (starting brief written by the planning session on PC Nick).
+Status: In progress (see "State"). Updated: 2026-12-16 12:30 (starting brief written by the planning session on PC Nick).
 This page is the handoff of track A. The session that runs the track keeps the "State" section current; other
 sessions do not edit this page.
 
@@ -108,4 +108,4 @@ Done checks and times are in the milestone plan.
 - **Data on PC Tim, not in git:** `../HackathonNSF_ext/copilot_data/d2/` (lists, models, scores, verdicts). `c2_rows.npz` (1.4 GB) can go; needs the
   user's yes.
 - **Critic's findings H1, H2, H4, M2 done** (one level, no line number, input table and named positions in `tip_event.py`, constructor arguments);
-  H3: reconstruction kept, constant shown as a row. Nothing open in track A except on request. History up to 2026-12-16 12:45: [session](../sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md).
+  H3: reconstruction kept, constant shown as a row. Nothing open in track A except on request. History up to 2026-12-16 12:28: [session](../sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md).
