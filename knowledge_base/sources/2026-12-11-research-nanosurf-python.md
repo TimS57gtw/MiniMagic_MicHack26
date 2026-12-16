@@ -69,3 +69,12 @@ afm.param
 1. Is the Naio software's scripting option active; is the Script Programmers Manual under Help?
 2. Does `nanosurf` 2.0.7 detect Naio, or is 1.14.1 needed?
 3. Can scripts drive the Naio simulation mode (see [digital twins](2026-12-11-research-digital-twins.md))?
+
+## Update 2026-12-16 (read by us in the packages and the manual)
+
+- Script Programmers Manual is public: https://www.nanosurf.com/hubfs/downloads/Script%20Programmers%20Manual.pdf (2022).
+  The Naio software on PC Tim brings the 2020 edition (`Help/Manuals`). Both document `Scan` (start, pause, stop,
+  `Scantime`, `Currentline`, `GetLine`), `ZController` (gains, setpoint) and `Application.Simulation`, a simulated microscope.
+- The class `SPM` (both versions list `Naio` as a program name): `nanosurf.SPM` in 1.14.1, `nanosurf.com_proxy.SPM` in 2.0.7.
+  `nanosurf-core` 2.0.7 installs and imports on Windows without the instrument software.
+- Adapter for the scan co-pilot: `copilot/mcp/nanosurf_world.py`. Checked against a fake only; open points U1 to U8 in its header.
