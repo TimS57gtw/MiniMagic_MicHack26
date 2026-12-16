@@ -42,6 +42,33 @@ Done checks and times are in the milestone plan.
 - The transformer (track T) is built in parallel and may later become one more measurement for the detector.
 
 ## State
+
+- **Main alarm since 2026-12-16 09:10: `model_v2.npz`** (users' decision about 09:00, over the adoption rule of the night;
+  relayed by `Hack_Supervisor`). Levels in `copilot/detect/tip_event.py`, `LEVELS`: case 1 0.937, case 2 0.87, own loop
+  0.88835 (= `TAU`). Backup `model_v1.npz` with its levels (0.971 / 0.886): environment variable `COPILOT_TIP_MODEL=v1`;
+  scripts from before this date need it to reproduce their numbers. `train.py` refuses to overwrite a model file. The
+  tracker's detector for a second change keeps model_v1's trees (`REARM_LEVEL` was measured on their scores).
+  **Official val through the harness, causality audit passed on every row** (commit `6e68c53`, brackets: 95 % from
+  resampling the 50 scans, `results/track_a/d9_official_ranges.py`; no refit noise in them):
+
+  | Case | model, tau | clean alarms of 10 | missed / premature of 40 | latency median / mean | macro-F1 | radius RMSE cl. 1-2 mean / median | surface RMSE mean / median |
+  |---|---|---|---|---|---|---|---|
+  | 1 | **v2, 0.937** | 2 [0, 5] | 8 [3, 13] / 1 [0, 3] | 36.5 [15, 111] / 130.9 [78, 192] | 0.635 [0.49, 0.75] | 9.38 / 6.88 | 3.47 / 1.87 |
+  | 1 | v1, 0.971 | 2 [0, 5] | 11 [6, 16] / 1 [0, 3] | 53 [27, 170] / 152.2 [97, 213] | 0.626 [0.48, 0.74] | 10.58 / 6.87 | 3.43 / 1.71 |
+  | 2 | **v2, 0.87** | 2 [0, 5] | 6 [2, 11] / 2 [0, 5] | 22.5 [6, 111] / 121.9 [71, 181] | 0.631 [0.49, 0.75] | 9.38 / 6.88 | 3.47 / 1.87 |
+  | 2 | v1, 0.886 | 2 [0, 5] | 7 [3, 12] / 2 [0, 5] | 35 [12, 142] / 138.1 [87, 198] | 0.639 [0.49, 0.76] | 10.58 / 6.87 | 3.43 / 1.71 |
+  | practice (tau from val's clean scans) | v2, 0.9911 | 0 | 14 / 0 | 77 / 172.4 | 0.611 | 9.38 / 6.88 | 3.47 / 1.87 |
+  | practice | v1, 0.9771 | 0 | 12 / 0 | 55 / 153.7 | 0.658 | 10.58 / 6.87 | 3.44 / 1.71 |
+
+  v2 minus v1 on the same draws: mean latency -38 to -9 (case 1) and -35 to -3 (case 2), missed -6 to 0 and -5 to +2.
+  In the practice convention v2 is worse: it scores one clean bacteria scan higher (0.991 against 0.977). Rerun:
+  `SCORE_WORKERS=6 NUMBA_NUM_THREADS=1 F:/Anaconda/envs/microhack/python.exe -m copilot.official.scoring
+  copilot.detect.tip_event:TipEventDetector val 0.937` (or 0.87; v1: prefix `COPILOT_TIP_MODEL=v1`). Log `d2/official_v2.log`.
+- **Sparse retraining runs since 2026-12-16 09:09** (`results/track_a/d7_sparse.py`, rules in its head, output `d2/sparse/`,
+  hard limit 14:30): 12,000 more sparse training scans, three candidates, reference model_v2, 4800 fresh test scans.
+- **Switch v1 on empty scans, v2 otherwise: not used** (exploratory, `results/track_a/d8_switch.py`, `d2/d8_switch.md`): nothing
+  gained on the organisers' scans; on our loop missed 36.0 -> 30.5 %, but false alarms 6.7 -> 12.4 %. Official val: only 6 of 40
+  damaged and 3 of 10 clean scans are sparse.
 Updated 2026-12-15T17:50+01:00 (sessions `Tim-A-tip` and `Tim-A-API`, PC Tim). Status: In progress. Handoff:
 [session 2026-12-15-183645](../sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md) (latest), [session 2026-12-15-180221](../sessions/2026-12-15-180221-pc-tim-track-a-handoff-before-clear.md), [session 2026-12-15-175000](../sessions/2026-12-15-175000-pc-tim-track-a-a2-detector.md). Older note: files uncommitted (commit needs a person's
 request).
