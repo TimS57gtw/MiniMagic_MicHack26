@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-15T23:27:39+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T09:10:36+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
@@ -87,6 +87,35 @@ tip grade is claimed with the true tip only, with the estimated tip as a demonst
 **Scripts in `results/track_q/`** (usage in each docstring): `repeat_pairs.py` makes the JSON the others read (rerun
 2026-12-15: identical to the stored file), `report_card.py`, `repeat_figure.py`, `cleaning_test.py`, `levelling_test.py`,
 `smoothing_control.py`, `structured_misses.py`, `tip_damage.py`, `two_change_scans.py`. Anything that opens the Nanosurf files runs with `python -I`.
+
+### Lag grade checked against the heights alone; what `line_level.py` is used for (2026-12-16, for the users' regroup)
+**Lag grade.** The report card takes it from the error signal: the part both passes share, times a scale fitted per run
+(median). The structure it is divided by is height plus scaled error. New check on the 40 files, `results/track_q/lag_compare.py`
+(31 s) and `lag_compare.png`: the same grade from the forward/backward height difference alone (direction-odd part).
+
+| Run | Error signal (report card) | Heights alone | Heights, scanner offset removed |
+|---|---|---|---|
+| Diana | 0.70 | 0.71 | 0.69 |
+| Clara | 0.69 | 0.71 | 0.68 |
+| Albert | 0.64 | 0.61 | 0.64 |
+| Bob 1-8 | 0.60 | 0.61 | 0.60 |
+| Bob 19-26 | 0.61 | 0.61 | 0.61 |
+
+- Correlation over the 40 files: 0.94 with the heights alone, 1.00 with the offset removed. The 1.00 is no independent
+  proof: scale and offset come from one joint fit that makes error signal and heights agree.
+- Independent of the error signal (heights alone): Diana and Clara have less lag than Albert and Bob. Not independent:
+  Albert ahead of Bob, which needs the fitted offset (Albert 0.42 px, the largest).
+- File by file inside a run, lag error in nm with the unscaled error signal: 0.99 Albert, 0.94 Clara, 0.95 Diana, but 0.48
+  and -0.60 in the two Bob runs, whose grades hardly differ between files. 8 files per run.
+
+**What makes the group order hold.** Diana and Clara ahead of Albert and Bob: lag, seen in both signals. Diana ahead of
+Clara: noise (0.81 against 0.75), their lag is about equal. Albert against Bob: not settled. No labels confirm any of it.
+
+**`copilot/quality/line_level.py`** is used by `results/track_q/levelling_test.py` only. Line wander in the report card is
+`line_common_rms_nm` in `metrics.py` (what the line means of both passes share); the `line_level` function in `nhf.py` subtracts
+the line mean and is other code with the same name; the repeat check uses the line median (`repeat.level`). Tested in a copy
+of the repo without the file: self-checks of `metrics`, `score`, `repeat`, `segments`, `placeholder`, `nhf` pass, the report card table is
+identical. Only `levelling_test.py` breaks; leave it out of the public repo too.
 
 ### Simulated repeat scans over many settings (night job, 2026-12-15, 23:12 to 23:25)
 **Simulation. Numbers from the job's own report and rows, not independently rerun.** `copilot.quality.repeat_bench`, 20
