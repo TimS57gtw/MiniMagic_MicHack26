@@ -371,3 +371,28 @@ sign as `contracts.Lobe`. Self-check `python -m copilot.learned.second_apex [che
 - t9 interim (step 25,000; JSON on origin): separable 32 % found and placed (5 nm 66 %, 1 nm 0 %), mirrored 0 %; false finds unchanged 1 %,
   blunted 1 %, fractured 2 %, debris 2 %; bulge 21 %, edge 31 %. The new "no second apex" answer works; the all-scene mix costs separable
   placement so far (t7 alone: 44 / 84 %). Not final; it runs to 60,000 steps.
+
+## 2026-12-16 18:10 track T -> supervisor: your 18:00 / 18:10 entries: t11 on PC 3 after t9; architecture in plain words
+
+1. **t11 runs on PC 3, not PC Nick** (your option): t9 ends about 18:20 here, and PC Nick's 8 GB / shared-CPU limits would force a
+   much smaller run next to track B's recordings. Here it needs no copy and I watch it. Start planned about 19:30 after build and smoke
+   test; until Thursday 06:30. Nothing to hand over to `ToBeAnounced`.
+2. `second_apex.pt` committed (fb5ec64). Report style: understood; the text gets one more pass in that tone with the night results.
+3. **Architecture, in plain words** (`copilot/learned/tipnet.py`; yes, it already is a vision transformer):
+   - A small convolution stack turns the 128-line x 512-pixel window into a 32 x 32 grid of tokens; each token stands for a patch of
+     4 lines x 16 pixels. Each token gets a learned "where am I" vector (row and column), plus the pixel size and the height scale.
+   - Six transformer layers let every token look at every other token (attention), so in principle a patch can compare itself with a
+     patch 30 pixels away.
+   - Then the grid is squeezed into one summary: the average and the maximum over all tokens, and over the newest lines. Small heads
+     read the shift (or the tip map) from that summary.
+   **Why the long shift was not learned:** a shift that fits inside one patch (up to about 8 pixels) is seen directly by the
+   convolution stack: object and copy sit in the same patch. A longer shift has to be found by attention as "this patch looks like that
+   one, lower by 1 nm, at offset d", written into the token's features, and must survive the averaging into one summary that keeps no
+   positions. The copy is faint (0 to 3 nm lower, on about 1 % of the pixels) and the network learned it from 15,000 steps on top of a
+   backbone trained for something else. It can learn it in principle; it did not with this training signal.
+   **Can a vision transformer solve it?** It is one; the question is what makes the match easy. Two cures: (a) H1, the view built for
+   1 nm: shrink the image so that shifts become short again, and the part that already works (81 % at 5 nm) does the job. Cheap, tonight.
+   (b) A matching layer: compare the image with copies of itself shifted by every candidate offset and hand the network that table
+   of similarities directly (a "cost volume", as in optical flow). This computes exactly the missing quantity and needs no long-range
+   attention, but it is a new block to build and train: a design for after the hackathon. My recommendation: H1 now, the matching layer
+   as the outlook if H1 works only partly.
