@@ -32,7 +32,8 @@ def look(run: Path) -> dict:
     views = Session.load(folder).views
     view, truth = views[0], read_truth(folder / "truth_000.json")
     result = None
-    for line in (run / "agent.jsonl").read_text("utf-8-sig", errors="replace").splitlines():
+    raw = (run / "agent.jsonl").read_bytes()              # PowerShell 5 writes UTF-16, newer ones UTF-8
+    for line in raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace").splitlines():
         if '"type":"result"' in line:
             result = json.loads(line)
     sent = [cmd for cmd in view.commands if cmd.source == "agent"]
