@@ -465,3 +465,34 @@ scenes, plus the reference set of organisers' scenes), then no workers; GPU abou
 8. If PC Nick reboots or the process dies: restart with the same command (it starts again from the weights in the repo).
 9. At 06:30 the run stops itself and writes its last evaluation (track B's gate on all 48 seeds, both views).
 10. Track T reads the JSON from origin at 06:30 and reports it with t11.
+
+## 2026-12-16 21:45 track T -> supervisor: advice for t13 (free-shape tips); wording; 102 vs 240; t11 at step 30,000
+
+**Advice for t13 (ten lines, for `ToBeAnounced`):**
+1. Reuse from `t10_map.py`: `TipNetDense` and its drawn map (81 x 145 at the scan's pixel size, apex at [40, 72], <= 0), `map_loss` (NO dead
+   zone) and the bounded-error report. Do NOT use `union_l1` / `train.losses` for the map (their clamp gives a deep flank no gradient).
+2. Do NOT reuse `t7.synthesise`'s flip as is: it flips the image (columns reversed, trace and retrace swapped) and negates du only. With a
+   free map the target must be mirrored too (`kernel[:, ::-1]`), or flips teach "lopsided either way". Easiest: no flips at first.
+3. Start from `copilot/learned/models/t3_doubletip.pt` (best plain tip maps); not t10 (it learned spurious lobes); lr 1e-4 with a 5 %
+   warm-up worked for every fine-tune; 60k-100k steps (0.1-0.3 s per step) fit the night.
+4. Images, cheapest correct way: `datasets.generate(lab)` gives `true_surface`, `ideal` (noise-free image) and `height_trace`; make the new
+   image as grey dilation of `true_surface` with the free kernel PLUS (`height_trace` - `ideal`), i.e. the organisers' noise and feedback
+   error re-used. Check the dilation sign on one spike first: our convention is image(p) = max_k [S(p - k) + K(k)], k = kernel offset from
+   the apex (scratches/t5_sign_check.py found the simulator's copy at q + d for an apex at offset d). Retrace: the same with retrace's noise.
+5. Target only where the tip can touch: the map below -relief is untrained; report the error above it (as t10's map error).
+6. Asymmetry measure: at depths h = 2, 5, 10 nm, the left / right (and up / down) half-widths of the map's cut; error of their difference.
+7. Can it be learned? Yes where the sample shows the tip's sides: tall, narrow, isolated objects (spikes, pillars, beads, fibres) image
+   every flank up to their height (Villarrubia's principle); flat or wide-only scenes show the apex only. So expect lopsidedness to be
+   learned on spike / bead scenes and only down to the local relief; on flat silicon it cannot be, by any method. Track B's lopsided
+   demo scene has spikes: a fair test.
+8. Honest expectation: the dense map head can draw any shape, and the plain tip maps are good (1.1-1.8 nm); with free-shape training data
+   I expect lopsidedness to appear within a few thousand steps on spike scenes. The risk is the data generator, not the network.
+
+**Wording, accepted:** (a) "real unseen windows" -> "simulated unseen windows (organisers' simulator)"; (b) t9: "false finds of a second
+apex on windows without one: 1 to 4 %". Report text fixed with this push.
+**102 vs 240:** both numbers are track A's, not mine; I took "240 fresh scans" from your 12:25 entry (radius) and the medians 3.44 / 7.32 /
+4.27 from your 17:45 entry. Track A's own count wins: radius RMSE on 240 fresh scans, tip-shape medians on 102 (text changed so; please
+let track A confirm).
+**t11 at step 30,000** (21:15): simulated separable 1 nm windows placed within 5 nm 31 % (2x) / 34 % (4x) (t7: 6 %); false finds 0-5 %.
+Correction to my own text, found while fixing (b): my report draft said the network answers "no second apex" wrongly in 1 to 4 %; it
+is the other way round (it reports a second apex where there is none in 1 to 4 %). Fixed; please check the assembled report for the same slip.

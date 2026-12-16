@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T21:04:10+01:00 (session `Nick-Quality_Continue3`, PC Nick).
+Newest first. Updated: 2026-12-16, late evening (session `Nick-Quality_Continue4`, PC Nick; predecessor `Nick-Quality_Continue3`).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
@@ -60,6 +60,15 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 
 **State:** nothing of track Q is running, nothing is uncommitted. Open: the users look at the one-bump page; check the 1.12 part of the public README (Tim-SimuScan drafts it). Recording Thursday 2026-12-17 08:00 to 10:00, numbers and clean-up until
 12:00. Coordination through `Hack_Supervisor`. Push and pull without asking (user, 2026-12-16); publishing only by the users.
+
+**Taken over by `Nick-Quality_Continue4`, late evening of 2026-12-16:**
+- 1.12 numbers of the report draft recomputed on the 40 files: noise grade 0.72 to 0.84, lag grade 0.60 to 0.70, lag the larger part in 40 of 40, smallest reliable
+  detail 11.0 to 25.0 nm as medians per group (single files 10.4 to 25.6), tip bound 40 nm in 40 of 40. `report_page.py --check` passes, with and without the files.
+- Cut version of the short form (322 words) beside the approved one (508 words) in `results/track_q/writeup_1_12_draft.md`; waits for the users.
+- Comments on the report draft and on `publish/README_public.md` sent to `Hack_Supervisor`. Main point: the README describes the older page with grades.
+- `line_level.py`, waits for the users: the note "For the public export" below is older than their clearance of 2026-12-16. Proposed wording: "`copilot/quality/line_level.py`
+  is a small part of a larger project of one of the authors. The users cleared it for publication on 2026-12-16. Only `results/track_q/levelling_test.py` uses it."
+  The clearance was decided later. It is now fully cleared.
 
 **0. Optimisation loop: done 2026-12-16** (final report on the unused seeds 901-908; numbers in "Optimisation loop" below).
 - Code: `copilot/quality/tune_settings.py`, entry `optimise(surface, tip, *, pixel_size_nm, loop, line_rate_hz, noise=None, params=None, target_nm=None,
@@ -91,7 +100,7 @@ model name the default alarm is used): `conda run -n microhack python results/tr
   (users, postponed). The video only promotes the solution; weak points go into the outlook (users).
 - Optimisation loop with the score as reward: done, point 0. Evidence for the choice of reward in "Score as a reward" below.
 
-**2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (about 330 words, figure `summary_1_12.png`) and long form. Keep the
+**2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (508 words, figure `summary_1_12.png`), cut version (322 words) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
 (Diana and Clara / Albert and Bob) and no ranking, half a page in the 2-page report.
 
