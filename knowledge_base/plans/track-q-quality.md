@@ -52,7 +52,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T09:13:11+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
+Newest first. Updated: 2026-12-16T09:21:39+01:00 (session `Nick-Q-Quality_Continue`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-15-224724-pc-nick-track-q-handover.md). In plain words: the real silicon scans are mostly structure, not noise,
@@ -88,6 +88,28 @@ tip grade is claimed with the true tip only, with the estimated tip as a demonst
 **Scripts in `results/track_q/`** (usage in each docstring): `repeat_pairs.py` makes the JSON the others read (rerun
 2026-12-15: identical to the stored file), `report_card.py`, `repeat_figure.py`, `cleaning_test.py`, `levelling_test.py`,
 `smoothing_control.py`, `structured_misses.py`, `tip_damage.py`, `two_change_scans.py`. Anything that opens the Nanosurf files runs with `python -I`.
+
+### Proposal: public files of the quality part (2026-12-16; nothing is cleared, the users decide)
+| Group | Files | Why |
+|---|---|---|
+| Core | `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py` | the score, the repeat check, the loader, the link to the tip estimate |
+| Evidence, real data | `results/track_q/` `repeat_pairs.py`, `report_card.py`, `lag_compare.py`, `smoothing_control.py`, `cleaning_test.py`, `repeat_figure.py` | every real-data number of the write-up |
+| Evidence, simulation | `copilot/quality/bench.py`, `repeat_bench.py`, `results/track_q/structured_misses.py` | the sweeps |
+| Figures | `report_card.png`, `structured_misses.png`, `lag_compare.png`, `repeat_figure.png` | see the question on Nanosurf below |
+| Optional | `results/track_q/tip_damage.py`, `two_change_scans.py`, `report_card.csv` | not used in the write-up |
+| **Leave out** | `line_level.py`, `levelling_test.py`, `placeholder.py`, `writeup_1_12_draft.md` | cleared for publication later; needs the first; stand-in only (`bench.py` names it as a fallback); draft links into the KB |
+
+- List files one by one, never the folder `copilot/quality/`: a folder entry would publish `line_level.py` too.
+- Needed from other tracks: `copilot/contracts.py`, `copilot/sim/` (`afm_sim`, `dilate`), `copilot/samples/` (`silicon`, `silicon_wave`,
+  `microstructure`); for `segments.py` also `copilot/tracker/`, `copilot/detect/`, `copilot/official/`, `scripts/auburn_fast.py`.
+- Before publishing: one denylist hit, the `knowledge_base/` path in the docstring of `nhf.py`. Internal words (track letters,
+  package names) in the docstrings of `metrics`, `score`, `segments`, `bench`. Docstrings only; not changed yet.
+- Question to the users: may images and file names from the Nanosurf data be shown publicly? `repeat_figure.png` shows
+  the recorded surface. No statement on this was found in the dataset page. The `.nhf` files themselves stay out.
+
+**New default tip alarm (`model_v2`, since 2026-12-16):** self-check of `segments.py` passes with v2 and v1, nearly the same
+result (events at lines 303 and 816 against 301 and 811). All tracker-based numbers on this page (damage table, 12 two-change
+scans) were made with v1 and not rerun. The report card and the repeat check use no tip alarm.
 
 ### Lag grade checked against the heights alone; what `line_level.py` is used for (2026-12-16, for the users' regroup)
 **Lag grade.** The report card takes it from the error signal: the part both passes share, times a scale fitted per run
