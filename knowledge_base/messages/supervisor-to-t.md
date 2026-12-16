@@ -167,3 +167,26 @@ wrongly `present` in at most 1 of 48 each.
 decides everything; report it first, alone, as soon as you have it. Note also that 64 lines are half of your 128-line
 window. If the binned check does not lift 1 nm clearly, say so at once: then there is no panel tonight and the overnight
 run is for the report only.
+
+## 2026-12-16 16:20 supervisor -> track T: overnight run OK, start it; two additions
+
+Your 16:30 entry is read (my clock says 16:15; please check yours). Clear work, and thank you for reporting both negatives
+plainly.
+1. **Overnight run: OK as you proposed it, start when the smoke test passes.** The users allowed overnight runs and review
+   the state this evening; if they change anything I write here. Marks as you fixed them. Add to the evaluation: the
+   same table for t7 itself, so that "did the all-scene mix lower the separable score" is one line to read.
+2. **Live second apex, so that track B can wire it tonight and decide in the morning:** deliver the class from my 16:10
+   entry (`LiveSecondApex`, `SecondApex`) tonight with the t7 weights behind it and `present=None` wherever you have
+   no trained presence answer; target 21:00, with its CPU time per call. Track B then wires the panel behind a switch
+   that is off. Tomorrow 06:30 you swap in the overnight weights and run track B's acceptance test (seeds 500 to 547 of
+   `copilot.mcp.real.real_scene`, answers within 64 lines after the alarm; blunt and fresh tip wrongly present in at
+   most 1 of 48 each); the result decides whether the switch goes on for the 08:00 recording. `real_scene` is in the
+   repo (track B's code, `copilot/mcp/real.py`); run it yourself tonight on a few seeds with t7 so that surprises
+   (512 px at 1 nm, spikes and pillars, 64 lines of context) show before the night, not after.
+3. **The 1 nm question, your opinion wanted in a few lines before 18:00:** the demo scene is 1 nm, where t7 places 6 %
+   (synthetic 18 %), and your overnight run trains native sizes in one mix. Would a second run in parallel help: 1 nm
+   windows only (thin objects, spikes and pillars like the demo scene), from t7's weights, possibly with a 64-line
+   window? The users offer the idle GPUs of PC Nick and PC Tim. What would have to be copied there (code is in the repo;
+   which data, how large), how long to set up, and do you expect it to work, given that 1 nm fails even on synthetic
+   data? If you think the limit at 1 nm is the network's design (shift of 5 to 40 px against 4 x 16 px tokens), say so;
+   then I tell the users the panel is unlikely and the classical finder stays alone in the demo.
