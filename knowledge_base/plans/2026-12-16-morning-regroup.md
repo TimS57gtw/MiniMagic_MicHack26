@@ -133,3 +133,22 @@ Corrected 2026-12-16 about 09:40 (the first version wrongly called it a simulato
 - Blind test: no message to the organisers; the table on the 40 + 10 scans is handed in.
 - Publishing: a copy of the cleaned state with fresh history, started by the users themselves at the end; no
   publishing work by any session before.
+
+## Closing decisions of the morning grilling (P1 to P4, 2026-12-16, relayed by `GrillMe_New`, passed to the tracks)
+- P1 Double tip, two routes in parallel. (1) Track T diagnoses with a Fable advisor (memorise-test on pure double
+  tips first); if a concrete fix shows by 18:00, one training run overnight, result Thursday 07:00; no long training
+  before its plan has reached the supervisor. (2) A classical route by session `Tim-SimuScan` on PC Tim with its own
+  files: check for the double image and the two-peak tip read from isolated spikes, on a demo scene with a double
+  tip. Hard stop 18:00. Pass mark: found in at least 20 of 24 runs and tip error better than the nominal tip. Claimed
+  for scenes with isolated sharp objects only, not for the official table. Whichever passes goes into the demo; if
+  neither, the double tip is shown as an illustration and named as an open problem.
+- P2 Video: live view as an operator sees it (scan, live tip picture, tip-removed image), no truth during the scan;
+  one "check against truth" frame at the end with the true surface, the error before and after and the tip error
+  curve. Tables and images against the truth go into the document.
+- P3 Metrics: the radius goes into the official table because the organisers' scoring asks for it. Our own headline
+  numbers for the tip shape: tip-shape error (rms height difference, apexes aligned) and image error after tip removal.
+- P4 Viewer layout: track B's proposal A, "operator's screen".
+- Graphite (result 2026-12-16, session `Tim-SimuScan`, outside git): 282 of 672 existing STM scans graded; no reliable
+  dependence of the grade on scan speed in the existing data; lag grade unusable on lattice scans. Found on the way:
+  `copilot/quality/score.py` reports lag grade 1.0 when the lag could not be measured (passed to track Q to fix).
+  Users' decision on graphite in the write-up is open (leave out / one sentence / measured series).
