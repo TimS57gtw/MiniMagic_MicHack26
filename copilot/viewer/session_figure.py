@@ -28,8 +28,8 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 from copilot.viewer.replay import _font, _levelled
 from copilot.viewer.scan_view import LINE_CHECK, SECOND_TIP, second_tip_event
 from copilot.viewer.session import (Session, error_budget, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story, suggestion,
-                                    tip_radius, tip_shown, truth_known)
-from copilot.viewer.tip_body import CEILING_NM, MARGIN_NM, PX_PER_NM, TipBody
+                                    tip_radius, tip_shown, tip_width, truth_known)
+from copilot.viewer.tip_body import PX_PER_NM, TipBody
 from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
 
 __all__ = ["SessionFigure", "height_limits", "W", "H"]
@@ -180,11 +180,13 @@ class SessionFigure:
             else:
                 self._removed[i].update(view, rows.limits)
                 tip, label = tip_shown(view)
-                self.body.aim(tip, -math.inf if t is None else t, view.header.nominal_tip)
-                self._t, self._front = math.inf if t is None else t, front
+                self.body.aim(tip, view.header.nominal_tip, view.tip_maps[-1].valid_depth_nm if view.tip_maps else None)
+                if self.body.ready:
+                    self.body.advance(math.inf if t is None else t)
+                self._t, self._front = t, front
                 q = quality_now(view)
                 told = tuple(tuple(r.items()) for r in story(session, self.words))
-                key = ("scan", i, phase, scan_state(view), bool(note), told, None if tip is None else (tip_radius(tip), getattr(tip, "lobes", ())), label, len(view.events), len(view.commands), _odd_lines(view), rows.limits,
+                key = ("scan", i, phase, scan_state(view), bool(note), told, None if tip is None else (self._size(self._steady(view, tip)), getattr(tip, "lobes", ())), label, len(view.events), len(view.commands), _odd_lines(view), rows.limits,
                        view.lines_done == 0, None if q is None else (q.alarm, q.goal, quality_value(q) is None,
                        q.parts.get("tip_state"), q.parts.get("limited_by")), tuple((error_budget(view) or {}).values()))
                 build, move = self._build_scan, self._move_scan
@@ -210,8 +212,8 @@ class SessionFigure:
 
     @property
     def moving(self) -> bool:
-        """The tip was still on its way to the newest estimate in the last frame."""
-        return self._t is not None and self.body.moving(self._t)
+        """The tip turns and follows its estimate with the time, so the next frame differs even without news."""
+        return self._t is not None and self.body.ready
 
     @property
     def stale(self) -> bool:
@@ -349,7 +351,8 @@ class SessionFigure:
         else:
             text = ("Scan simulated. " if is_simulated(view) else "") + "Tip and quality are estimates from the recorded lines"
             if meta.get("tip_picture"):
-                text += f"; tip picture: {meta['tip_picture']}" if second_tip_event(view) is None else "; two tips: read from the doubled objects"
+                text += "; two tips: read from the doubled objects" if second_tip_event(view) is not None else "; tip shape: from the objects since the change" if (
+                    view.tip_maps and view.tip_maps[-1].source == "blind reconstruction") else f"; tip picture: {meta['tip_picture']}"
             text += "; the true tip is not used." if meta.get("truth_access") is False else "."
         lines = self._wrap(text, 13.5, width, 2)
         for k, line in enumerate(lines):
@@ -520,29 +523,22 @@ class SessionFigure:
         ax.set(xlim=(0, w), ylim=(0, h))
         ax.set_axis_off()
         self._tip_image = ax.imshow(np.zeros((h, w, 4), np.uint8), extent=(0, w, 0, h), aspect="auto", interpolation="nearest", zorder=2)
-        self._tip_top = Rectangle((0, 0), 1, 9, fc="#b9bdc2", ec="none", zorder=3)         # where both points are fixed
-        ax.add_patch(self._tip_top)
-        self._tip_fresh, = ax.plot([], [], color=_INK2, lw=1.6, ls=(0, (4, 3)), zorder=4, gid="tip_outline")
-        self._tip_gap, = ax.plot([], [], color=_INK, lw=1.6, marker="|", ms=9, zorder=4)
-        self._tip_gap_text = ax.text(0, 0, "", fontsize=14.5, ha="center", va="bottom", zorder=5)
         bar = 10 * PX_PER_NM
         ax.plot([w - bar, w], [8, 8], color=_INK, lw=4, solid_capstyle="butt")
         ax.text(w - bar / 2, 16, "10 nm", fontsize=14.5, ha="center", va="bottom")
-        for artist in (self._tip_image, self._tip_top, self._tip_fresh, self._tip_gap, self._tip_gap_text):
-            artist.set_visible(False)
-            self._moving.append(artist)
-        radius = tip_radius(tip)
-        number = "shape only" if radius is None else f"{radius:.0f} nm"
+        self._tip_image.set_visible(False)
+        self._moving.append(self._tip_image)
+        number, unit = self._size(self._steady(view, tip))
         low = y0 + h + 34
         self._text("tip_now_radius", x, low, number, 30, weight="semibold")
         beside = x + self._width(number, 30, "semibold") + 14
-        self._text("", beside, low + 5, "radius", 15, colour=_INK2)
+        self._text("tip_now_unit", beside, low + 5, unit, 15, colour=_INK2)
         fresh = f"as delivered, {view.header.nominal_tip.effective_radius_nm:.0f} nm"
         left = W - 40 - self._width(fresh, 14.5)
         self._text("tip_fresh", left, low - 8, fresh, 14.5)
-        self.fig.add_artist(Line2D([(left - 46) / W, (left - 10) / W], [1 - (low - 8) / H] * 2, color=_INK2, lw=1.6, ls=(0, (4, 3)), transform=self.fig.transFigure))
+        self.fig.add_artist(Line2D([(left - 46) / W, (left - 10) / W], [1 - (low - 8) / H] * 2, color=_INK2, lw=2, alpha=0.6, transform=self.fig.transFigure))
         if view.tip_maps:
-            self._text("tip_pale", W - 40, low + 17, "pale: higher than the sample reaches", 13.5, ha="right", colour=_INK2)
+            self._text("tip_pale", W - 40, low + 17, "pale: not measured", 13.5, ha="right", colour=_INK2)
         lobes = len(getattr(tip, "lobes", ()))
         if lobes and tip.lobes[0].kind == "apex":
             self._rule(x, x + 22, y + 440, colour=_SECOND, lw=8)
@@ -555,23 +551,23 @@ class SessionFigure:
         if self._tip_axes is None:
             return
         _, _, w, h = _TIP_BOX
-        state = self.body.state(self._t)
-        self._tip_image.set_data(self.body.picture(self._t, w, h))
+        self._tip_image.set_data(self.body.picture(w, h))
 
-        def at(s, up):
-            return w / 2 + (np.asarray(s) - state["centre"]) * PX_PER_NM, (np.asarray(up) + MARGIN_NM) * PX_PER_NM
+    @staticmethod
+    def _steady(view, tip):
+        """The estimate whose number is shown: renewed every 16 lines, so that it can be read when the shape is renewed every line."""
+        if not view.tip_maps or tip is not view.tip_maps[-1] or tip.source == "blind reconstruction":
+            return tip
+        return next((m for m in reversed(view.tip_maps) if m.line <= view.lines_done - view.lines_done % 16), tip)
 
-        s, up = self.body.outline(view.header.nominal_tip)
-        self._tip_fresh.set_data(*at(s, up))
-        two, place = state["two"], state["place"] if state["two"] > 0 else 0.0
-        half = CEILING_NM * math.tan(math.radians(view.header.nominal_tip.half_angle_deg)) + 6
-        (a, b), top = at([min(0, place) * min(2 * two, 1) - half, max(0, place) * min(2 * two, 1) + half], 0)[0], at(0, CEILING_NM)[1]
-        self._tip_top.set_bounds(a, top - 1, b - a, 9)
-        (a, b), low = at([0, place], 0)[0], at(0, -2.6)[1]
-        self._tip_gap.set_data([a, b] if two > 0.05 else [], [low, low] if two > 0.05 else [])
-        self._tip_gap.set_alpha(two)
-        self._tip_gap_text.set_text(f"{abs(place):.0f} nm" if two >= 1 else "")
-        self._tip_gap_text.set_position(((a + b) / 2, low + 3))
+    @staticmethod
+    def _size(tip) -> tuple[str, str]:
+        """The number below the tip: its radius, or for a reconstructed shape how wide it is."""
+        radius = tip_radius(tip)
+        if radius is not None:
+            return f"{radius:.0f} nm", "radius"
+        a, b = tip_width(tip)
+        return f"{a:.0f} x {b:.0f} nm", "at 5 nm height"
 
     def _quality(self, session, i):
         view = session.views[i]
@@ -638,14 +634,14 @@ class SessionFigure:
         if sizes is None:
             return
         wide, full = W - 40 - x, 3.0
-        self._text("budget_title", x, y, "Size of each error", 15, weight="semibold")
+        self._text("budget_title", x, y, "Error budget", 15, weight="semibold")
         self._text("", x, y + 23, "nm rms, estimates", 13.5, colour=_INK2)
         for k, (name, label, colour) in enumerate((("tip", "Tip *", _BLUE), ("lag", "Feedback lag", _SECOND), ("noise", "Noise", _GREY))):
             row, value = y + 52 + 34 * k, sizes[name]
             self._text("", x, row, label, 14.5)
-            self._text(f"budget_{name}", x + wide, row, "not known" if value is None else f"{value:.2f}", 14.5, weight="semibold", ha="right")
+            self._text(f"budget_{name}", x + wide, row, "not known" if value is None else value if isinstance(value, str) else f"{value:.2f}", 14.5, weight="semibold", ha="right")
             self.fig.add_artist(Rectangle(_px(x, row + 13, wide, 5)[:2], wide / W, 5 / H, fc=_LINE, ec="none", transform=self.fig.transFigure))
-            if value:
+            if value and not isinstance(value, str):
                 bar = max(wide * min(value / full, 1.0), 2.0)
                 self.fig.add_artist(Rectangle(_px(x, row + 13, bar, 5)[:2], bar / W, 5 / H, fc=colour, ec="none", transform=self.fig.transFigure))
         self._text("", x, y + 160, "* on similar surfaces", 13.5, colour=_INK2)

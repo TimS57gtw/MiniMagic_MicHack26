@@ -27,6 +27,7 @@ __all__ = ["facts", "line_ranges", "check_numbers", "save", "read", "REPORT_FILE
 
 REPORT_FILE = "report.md"
 MAX_CHARS = 1500
+AS_DELIVERED = "not measured: no tip change was found, so the tip counts as delivered"
 UNCERTAIN = 24                          # lines before the first sign of a change
 _DECISIONS = ("exchange_tip", "continue", "stop")
 
@@ -46,13 +47,14 @@ def line_ranges(view: ScanView) -> dict:
             "after_tip_change": [first, n - 1]}
 
 
-def _quality(records) -> dict | None:
+def _quality(records, as_delivered: bool = False) -> dict | None:
+    """as_delivered: no tip change was found, so the tip is taken to be the delivered one and its error is 0 by definition: not a number to report."""
     q = next((q for q in reversed(records) if q.parts.get("state") == "scored"), None)
     if q is None:
         return None
     p = q.parts
     return {"at_line": q.line, "quality": _num(p.get("combined")), "limited_by": {"tip": "the tip", "within": "lag and noise"}.get(p.get("limited_by")),
-            "tip_error_nm": _num(p.get("tip_error_nm")), "feedback_lag_nm": _num(p.get("tracking_nm")), "noise_nm": _num(p.get("line_noise_nm"))}
+            "tip_error_nm": AS_DELIVERED if as_delivered else _num(p.get("tip_error_nm")), "feedback_lag_nm": _num(p.get("tracking_nm")), "noise_nm": _num(p.get("line_noise_nm"))}
 
 
 def _scan(view: ScanView, number: int) -> dict:
@@ -90,9 +92,10 @@ def _scan(view: ScanView, number: int) -> dict:
         "early_lines_scanned_again": None if again is None else {k: again[k] for k in ("lines", "verdict", "text", "seconds")},
         "decisions": [{"line": r.line, "decision": r.kind.replace("_", " "), "by": by.get(r.source, r.source), "reason": r.args.get("reason")}
                       for r in real if r.kind in _DECISIONS],
-        "quality_before_tip_change" if changed else "quality": _quality([q for q in view.quality if not changed or q.line < changed[0]]),
+        "quality_before_tip_change" if changed else "quality": _quality([q for q in view.quality if not changed or q.line < changed[0]], True),
         **({"quality_after_tip_change": _quality([q for q in view.quality if q.line >= view.events[0].line])} if changed else {}),
-        "tip_radius_nm_at_end": None if tip is None else _num(tip.effective_radius_nm, 1),
+        "tip_radius_nm_at_end": None if tip is None else _num(tip.effective_radius_nm, 1) if changed else
+        f"{tip.effective_radius_nm:g} as delivered; no change was found, so it was not measured again",
         "line_ranges": {k: None if r is None else {"first": r[0], "last": r[1], "count": r[1] - r[0] + 1} for k, r in ranges.items()},
         "lines_that_do_not_fit_their_neighbours": [m.line for m in view.messages if m.source == LINE_CHECK]}
 
@@ -112,7 +115,8 @@ def facts(views: list, folder) -> dict:
         "size_nm": None if hd is None else [hd.n_px * hd.pixel_size_nm, hd.n_lines * hd.pixel_size_nm],
         "scans": [_scan(v, i + 1) for i, v in enumerate(views)],
         "how_to_read": "Simulated scan. Quality 0 to 1 (1 = as good as a fresh tip) and all error sizes are estimates from the recorded lines, not "
-                       "comparisons with the true surface. Tip, lag and noise errors are nm rms and do not add up. Uncertain lines: the change "
+                       "comparisons with the true surface. Tip, lag and noise errors are nm rms and do not add up. The tip error says how much a "
+                       "changed tip costs; without a change it is not measured, and that is not the same as zero. Uncertain lines: the change "
                        f"can have happened up to {UNCERTAIN} lines before its first sign."}
 
 

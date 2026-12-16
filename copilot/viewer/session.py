@@ -143,6 +143,8 @@ def tip_shown(view: ScanView) -> tuple:
     if view.tip_maps:
         m = estimate_at(view, view.lines_done)
         few = any(m.first_line < e.line <= m.line for e in view.events)
+        if m.source == "blind reconstruction":
+            return m, "estimate from the objects since the change"
         return m, "estimate" + (", few lines since the change" if few else "")
     if not view.lines_done:
         return view.header.nominal_tip, "as delivered, not measured yet"
@@ -163,6 +165,13 @@ def second_tip_words(tip) -> str:
     """All that is claimed about the second apex: where its image lies and how much lower it is."""
     b = tip.lobes[0]
     return f"copy shifted by {math.hypot(b.du_nm, b.dv_nm):.0f} nm, {b.recess_nm:.1f} nm lower"
+
+
+def tip_width(tip_map, height_nm: float = 5.0) -> tuple[float, float]:
+    """(longest, shortest) width of a tip map `height_nm` above its lowest point, nm."""
+    y, x = np.nonzero(tip_map.kernel >= -min(height_nm, tip_map.valid_depth_nm))
+    widths = [np.ptp(x * math.cos(a) + y * math.sin(a)) + 1 for a in np.linspace(0, math.pi, 36, endpoint=False)]
+    return max(widths) * tip_map.pixel_size_nm, min(widths) * tip_map.pixel_size_nm
 
 
 def tip_radius(tip) -> float | None:
@@ -187,12 +196,13 @@ def quality_now(view: ScanView):
 
 
 def error_budget(view) -> dict | None:
-    """{"tip", "lag", "noise"}: nm rms, estimates on the lines since the last tip event, None for one that is not known; None
+    """{"tip", "lag", "noise"}: nm rms, estimates on the lines since the last tip event, None for one that is not known; tip "no change" while
+    the tip counts as delivered (its error would be 0 by definition); None
     without a score. Three sizes, not shares: they do not add up."""
     q = quality_now(view)
     if q is None or q.parts.get("state") != "scored" or "line_noise_nm" not in q.parts:
         return None
-    return {"tip": q.parts.get("tip_error_nm"), "lag": q.parts.get("tracking_nm"), "noise": q.parts["line_noise_nm"]}
+    return {"tip": q.parts.get("tip_error_nm") if view.events else "no change", "lag": q.parts.get("tracking_nm"), "noise": q.parts["line_noise_nm"]}
 
 
 def goal_now(session: Session) -> Command | None:

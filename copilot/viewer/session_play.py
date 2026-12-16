@@ -55,6 +55,7 @@ def _frame(pic: SessionFigure, session: Session, m: Moment, *, still: bool = Tru
 PAGE_FADE_S, PANEL_FADE_S, TRIALS_S = 0.4, 0.27, 3.4        # from page to page, within a page, the trial scans one after the other
 _IMAGES = (slice(140, 745), slice(36, 1250))               # rows and columns of the two scan images: they move on during a fade
 _TIP = (slice(146, 446), slice(1290, 1880))                # the tip moves by itself
+_CLOCK = (slice(25, 75), slice(600, 1340))
 
 
 def _frames(playback: Playback, pic: SessionFigure, fps: float):
@@ -74,7 +75,8 @@ def _frames(playback: Playback, pic: SessionFigure, fps: float):
             if not whole:
                 mixed[_IMAGES] = image[_IMAGES]
             if within:
-                mixed[_TIP] = image[_TIP]
+                for part in (_TIP, _CLOCK):
+                    mixed[part] = image[part]
             image = mixed
         else:
             old = None
@@ -282,6 +284,7 @@ class _Window:
         with matplotlib.rc_context({"toolbar": "None"}):
             self.fig = plt.figure(figsize=(W / 100, H / 100), dpi=dpi)
         self.pic = SessionFigure(fig=self.fig, **kw)
+        self.pic.body.fine = 1
         self.ms: list[float] = []                         # time per redraw
         if self.real:
             self.fig.canvas.manager.set_window_title("Scan co-pilot")

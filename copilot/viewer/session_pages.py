@@ -174,7 +174,7 @@ def report_frame(session: Session, folder) -> SessionFigure | None:
 
         limits, last = height_limits(session), len(session.views) - 1
         scans = [0, last] if last else [0]
-        side = 410 if last else 640
+        side = 410 if last else 540
         for j, k in enumerate(scans):
             view, left, top = session.views[k], 1030 + j * 440, 176
             rows = _Rows(view)
@@ -203,7 +203,7 @@ def report_frame(session: Session, folder) -> SessionFigure | None:
             detail = [f"Scan time {scan['scan_time_s'] // 60:.0f}:{scan['scan_time_s'] % 60:02.0f} min"] if scan["scan_time_s"] is not None else []
             after = scan.get("quality_after_tip_change") or scan.get("quality")
             if after:
-                detail += [f"{label} {after[key]:.2f} nm" if after[key] >= 0.005 else f"{label}: none found" for label, key in (("Tip error", "tip_error_nm"), ("Lag error", "feedback_lag_nm"), ("Noise", "noise_nm")) if after[key] is not None]
+                detail += ["Tip: as delivered, no change found" if key == "tip_error_nm" and isinstance(after[key], str) else f"{label} {after[key]:.2f} nm" for label, key in (("Tip error", "tip_error_nm"), ("Lag error", "feedback_lag_nm"), ("Noise", "noise_nm")) if after[key] is not None]
             y += 4
             for line in detail:
                 pic._text("", left, y, line, 14.5, colour=_INK2)

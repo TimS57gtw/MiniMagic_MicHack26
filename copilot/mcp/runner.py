@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import base64
 import dataclasses
+import html
 import json
 import math
 import sys
@@ -104,7 +105,7 @@ def check_command(kind: str, args: dict | None, header: c.ScanHeader | None = No
     if why is not None:
         if not isinstance(why, str) or not why.strip() or len(why) > MAX_REASON:
             raise ValueError(f"reason must be one sentence of at most {MAX_REASON} characters")
-        stamps["reason"] = " ".join(why.split())
+        stamps["reason"] = " ".join(html.unescape(why).split())      # some models write &lt; for <
     if kind == "rescan":
         args.setdefault("n_lines", RESCAN_LINES)
     extra = set(args) - allowed[kind]
@@ -398,6 +399,8 @@ class _Session:
                         tr = est.step(seen)
                         if tr.events and self.changed_line is None:
                             self.changed_line = tr.events[0].line
+                            if hasattr(self.tip_maps, "alarm"):
+                                self.tip_maps.alarm(rec.line)
                         q = self.quality(seen, tr, self.goal["min_quality"], header.nominal_tip)
                         if self.rate is None and hasattr(self.planner, "observe"):
                             self.planner.observe(tr)
@@ -461,7 +464,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
         `pop_messages()` (logged) where they exist.
     blind: estimator, quality and planner get `blind_header` and `blind_record` only; make_estimator is then called
         with the blind header instead of the world.
-    tip_maps: optional, `reset(header)` and `step(record) -> TipMap or None` (track T's `LiveTipMap`); its maps go into the
+    tip_maps: optional, `reset(header)`, `step(record) -> TipMap or None` and, if it wants it, `alarm(line)` (`copilot.mcp.live_tip`); its maps go into the
         log for the viewer and decide nothing.
     decide_after: (at least) lines to go on after a tip event before the hold (0: hold at once), see the module text.
     wait_start: the first scan holds before line 0 for up to this many seconds, for the choice of the settings (0: no hold).
@@ -525,8 +528,10 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--hold", type=float, default=120.0, help="longest wait for a decision in s (default 120)")
     ap.add_argument("--default-action", choices=("continue", "stop"), default="continue",
                     help="what happens when the hold time runs out (default continue)")
-    ap.add_argument("--tip-after", choices=("blunt", "double"), default="blunt",
-                    help="real: what the tip becomes at the change: blunt (15 nm) or with a second apex, drawn from the seed")
+    ap.add_argument("--tip-after", choices=("blunt", "double", "lopsided"), default="blunt",
+                    help="real: what the tip becomes at the change: blunt (15 nm), with a second apex drawn from the seed, or worn heavily on one side")
+    ap.add_argument("--tip-device", choices=("auto", "cuda", "cpu"), default="auto", help="real: where the network for the tip picture runs; "
+                    "auto: on the GPU if there is one, then a new picture every line instead of every 16")
     ap.add_argument("--tip-model", help="real: model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
                     "for a decision, to measure the new tip first; up to twice as many if there is no quality number yet "
@@ -549,19 +554,19 @@ def run_demo_scan(args, session, *, goal: dict | None = None) -> list[str]:
                    decide_after=args.decide_after, wait_start=args.wait_start,
                    say=lambda text: print(text, flush=True))
     if args.brain == "real":
+        from copilot.mcp.live_tip import LiveShape, lopsided_tip
         from copilot.mcp.real import double_tip, real_parts, real_scene
 
         make_world = real_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                                 change_line=args.change_line, seed=args.seed,
-                                tip_after=double_tip(args.seed) if args.tip_after == "double" else None)
+                                tip_after={"double": double_tip(args.seed), "lopsided": lopsided_tip()}.get(args.tip_after))
 
         def with_truth_file(i: int):                      # for the viewer only; nothing in the scan process reads it
             from copilot.viewer.tip_compare import write_truth
             write_truth(Path(session) / f"truth_{i:03d}.json", *make_world.truth(i))
             return make_world(i)
 
-        from copilot.learned.tip_map import LiveTipMap
-        return run_session(session, with_truth_file, *real_parts(args.tip_model), blind=True, tip_maps=LiveTipMap(), **options)
+        return run_session(session, with_truth_file, *real_parts(args.tip_model), blind=True, tip_maps=LiveShape(None if args.tip_device == "auto" else args.tip_device), **options)
     scene = demo_scene(n_lines=args.lines, n_px=args.pixels, line_rate_hz=args.line_rate,
                        change_line=args.change_line, seed=args.seed)
     return run_session(session, *scene, **options)

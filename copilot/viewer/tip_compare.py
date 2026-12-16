@@ -23,6 +23,9 @@ Without maps, the tip of the tracker records: one per stretch between tip events
 has a new one. Lines without an estimate only limit the surface at their own pixels, so they are shown as recorded.
 Lines between a tip change and its event are then corrected with the old tip.
 
+A tip reconstructed from the objects since the change (`copilot.mcp.live_tip`) describes all lines since the alarm, so each of them is
+corrected with the newest one.
+
 A second tip found by `copilot.doubletip` (event with source SECOND_TIP) comes before both: from its first doubled line
 on, every line is corrected with the newest tip of that check, the lines before it as above.
 
@@ -198,6 +201,8 @@ class TipRemover:
         image = _levelled(view.height_trace)
         if second_tip_event(view) is not None:
             return self._with_second(view, image, n, px)
+        if view.tip_maps and view.tip_maps[-1].source == "blind reconstruction":
+            return self._with_second(view, image, n, px)
         if view.tip_maps:
             return self._with_maps(view, image, n, px)
         starts = sorted({0, *(e.line for e in view.events if e.line < n)})
@@ -231,19 +236,21 @@ class TipRemover:
         return self._result(n)
 
     def _with_second(self, view, image, n, px):
+        event = second_tip_event(view)
+        found = event.onset_line if event is not None else view.tip_maps[-1].first_line
         if self._second is None:                          # the lines before the change once more, without the later ones
-            self._second = second_tip_event(view).onset_line
+            self._second = found
             self._closed[:] = np.inf
             self._open[:] = np.inf
             first = 0
-            for m in view.tip_maps or [None]:
+            for m in [m for m in view.tip_maps if m.source != "blind reconstruction"] or [None]:
                 last = min(self._second, self._second if m is None else m.line + 1)
                 self._add(image, first, last, m or view.tips[max(self._second - 1, 0)], px)
                 first = max(first, last)
             self._closed[:], self._open[:] = self._open, np.inf
             self._done, self._tip = self._second, None
-        tip = view.tips[n - 1]
-        if tip != self._tip:
+        tip = view.tips[n - 1] if event is not None else view.tip_maps[-1]
+        if tip is not self._tip and tip != self._tip:
             self._open[:] = np.inf
             self._done, self._tip = self._second, tip
         self._add(image, self._done, n, tip, px)

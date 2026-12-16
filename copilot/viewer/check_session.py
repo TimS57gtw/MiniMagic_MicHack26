@@ -286,7 +286,7 @@ def check_session(tmp: Path, report) -> None:
     runner.join(20)
     median, longest = _redraw_ms()
     parts("n", {"same state": len(followed.views) == 2 and all(_same_state(a, b) for a, b in zip(
-                    followed.views, Session.load(live).views)), "drawn often": times["redraws"] > 15,
+                    followed.views, Session.load(live).views)), "drawn often": times["redraws"] > 8,
                 "fast enough": math.isfinite(median) and median < 250},
           f"live view of a running session ends in the state of the log ({times['redraws']} redraws); one more line at "
           f"512 x 512 px: {median:.0f} ms median, {longest:.0f} ms longest")

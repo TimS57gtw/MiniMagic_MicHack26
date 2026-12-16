@@ -3,7 +3,7 @@
     conda run -n microhack python -m copilot.viewer --session FOLDER                     play it in a window
     conda run -n microhack python -m copilot.viewer --session FOLDER --out session.mp4   video, 1920 x 1080 (needs ffmpeg;
                                         without it PNG frames, a GIF and the ffmpeg command). Also .gif, .png, or a folder
-    conda run -n microhack python -m copilot.viewer --session FOLDER --stills FOLDER2    five PNG files for slides
+    conda run -n microhack python -m copilot.viewer --session FOLDER --stills FOLDER2    PNG files for slides
     conda run -n microhack python -m copilot.viewer --session FOLDER --follow            live, beside a running scan
 Add `--agent agent.jsonl` (Claude Code transcript) to show the agent's own words, marked as such. Speed: `--speedup`
 (instrument seconds per video second, default 8), `--slow` (factor before a tip event, default 4), `--pause` (seconds
@@ -308,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("log", nargs="?", help="scan log (JSON Lines, see copilot.contracts), or a session folder")
     parser.add_argument("--session", metavar="FOLDER", help="session folder; with --follow it may not exist yet")
     parser.add_argument("--agent", metavar="FILE", help="session: transcript of the agent, to show its own words")
-    parser.add_argument("--stills", metavar="FOLDER", help="session: write five PNG files 1920 x 1080 here")
+    parser.add_argument("--stills", metavar="FOLDER", help="session: write PNG files 1920 x 1080 here")
     parser.add_argument("--slow", type=float, default=4.0, help="session: the 24 lines up to a tip event run this much "
                         "slower (default 4, 1 = off)")
     parser.add_argument("--pause", type=float, nargs=2, default=(4.0, 8.0), metavar=("BEFORE", "WITH"),

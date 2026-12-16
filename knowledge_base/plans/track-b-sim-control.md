@@ -107,15 +107,20 @@ Full run with Claude Code, free-text goal: tuning, start, first opinion at the a
 - Text for the report and file list for the public repo: [report text](track-b-report-text.md).
 - Limits: simulation and one kind of sample; one agent model (Claude Code with `sonnet`); scan speed 5 times real time in the judgement test.
 
-### Look of the video (users' points of the evening of 2026-12-16; **waiting for their OK on the look**)
-Trial: `mcp_agent_runs/look_1.mp4` (whole) and `look_1_clip.mp4` (22 s), made from the unchanged recording `p3_double`; its old `video_55s.mp4` stays as fallback. No new recording is needed for the look.
-- Tip panel: `copilot/viewer/tip_body.py`. One body from the side, both points under one common top, true to scale with a 10 nm bar; the tip as delivered is a dashed outline on the same axes (the small reference tip is gone).
-  Pale = above what the sample reaches; drawn with the flank of the delivered tip, not measured.
-- Estimates change by a 0.7 s movement of the drawing only; numbers always belong to the newest estimate.
-- Constant playback speed (no slow part before an event), scan line moves between lines, soft change of pages and panels, labels keep their place, trial scans of the tuning appear one after the other,
-  rescanned lines are shown 2.5 s before the decision.
-- Update rates: network map every 16 lines, second-tip check every 8, tracker every line (its tip changes only at events). One map costs 0.35 s (median, 4 threads, PC Nick, other jobs running) against 0.2 s per
-  line at 5 lines per second: per-line maps do not fit, every second line would leave nothing to spare. Between neighbouring lines the map changes by 0.02 nm (median), so more calls would not look smoother.
+### Look of the video and second scene (users' points of 17:00 and 17:30 on 2026-12-16; **3D look waiting for their OK**)
+Runs with Claude Code on the GPU of PC Nick: `F:/MicroHack_3_ext/mcp_agent_runs/g1_double` (55 s, goal sizes, few tips left) and `g1_lopsided` (45 s, goal "only count the features": the agent chooses
+11 lines per second, keeps the heavily worn tip and says so in the report). Each with `video.mp4`, `stills`. Fallback: `p3_double` on D: (its report says "tip error 0.0 nm", see below).
+- Record again: `mcp_agent_runs/agent_run3.ps1` on D: (writes to F:), options as before; new `-TipAfter lopsided`. About 5 min per run, rendering 5 to 10 min. Rendering on a busy PC is slow: one at a time.
+- In the log of `g1_double` one `&lt;` in the agent's reason was changed by hand to `<`; the runner now does this itself.
+- Tip panel, `copilot/viewer/tip_body.py`: 3D body from a little below, turning gently; lines of equal height every 2 nm; outline = tip as delivered; 10 nm bar; pale = not measured. Two points are joined in the pale part.
+  The drawing follows the newest estimate within 0.8 s; only numbers are exact, and they are renewed every 16 lines.
+- `copilot/mcp/live_tip.py`: network map every line on the GPU (about 20 ms with its preparation), every 16 lines on the CPU; same numbers to 0.0003 nm. `--tip-device cpu|cuda`. After the alarm the first map with 40 lines
+  since the change stays. Then **blind reconstruction** (Villarrubia) from the lines since the alarm takes over when it is closed on all sides, about 110 lines after the alarm: the only estimate here that shows a lopsided tip.
+  Scene seed 6: tip error 7.7 nm (delivered tip) -> 5.3 (network) -> 2.1; image error 3.5 -> 2.2 nm. Five lopsided tips tried on two scenes each: the network stays nearly round on all.
+- **Trap:** PyTorch's fast path for transformer layers gives other numbers on CUDA than on the CPU (up to 1.2 nm in a map, torch 2.15, also in double precision).
+  `torch.backends.mha.set_fastpath_enabled(False)` cures it. Every GPU evaluation of track T's networks in eval mode needs it.
+- "Tip error 0.0 nm" in the report of `p3_double`: without a tip change the tracker keeps the delivered tip, which is then compared with itself. Report facts and panel now say "not measured" / "no change".
+- Constant playback speed, soft changes of pages and panels, trial scans one after the other, rescanned lines 2.5 s before the decision.
 
 ### Handoff: what to do next
 **Users' decisions for the demo** (2026-12-16, relayed by Hack_Supervisor and GrillMe_New): recording Thursday 08:00-10:00, chain
