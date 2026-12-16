@@ -3,13 +3,10 @@
 Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
 tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16 (version of the morning). Approved 14:45, through `Hack_Supervisor`:
 the long-form paragraph on tip degradation, and the wording on the score as a reward, with its limits. The short form was extended afterwards
-to the three asks of the challenge; its new parts, marked below, are not yet approved as a whole. First the short form, then the long
+to the three asks of the challenge and approved as a whole at 15:00. The sentence on lost contact was replaced at 16:00 (users). First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
-
-New since the approval: the grade values in "Score", and the paragraphs "Reward" (approved wording) and "Tip" (shortened from the approved
-long-form paragraph). Some approved sentences were shortened to make room.
 
 **Image quality without a reference (Nanosurf, 1.12).** *Score.* Nanosurf gave us 40 unlabelled scans of rough silicon. Each spot
 was scanned two or three times, and that is our label: detail on the sample comes back in the next scan, random noise does not.
@@ -30,7 +27,8 @@ tip counts as degraded when the resulting grade falls below the operator's goal.
 to between 0.51 and 0.78 for four kinds of damage. With an estimated tip it is a demonstration: the grade is often too good.
 
 *Limits: no labels exist; all files were taken with nearly the same settings, so the effect of worse settings is shown in
-simulation only; the tip is not assessed on these files; scans that lose contact are rejected with a signal only the simulator gives.*
+simulation only; the tip is not assessed on these files. Lost contact can be recognised from the recorded error signal and a short test strip; this is tested in
+simulation only.*
 
 **Figure, `summary_1_12.png`:** "A: agreement between two scans of one spot, predicted from the single scans and measured;
 each point is one scan pair at one detail size. B: lag grade of the 40 scans from two signals. Grey line: equal."
@@ -100,8 +98,8 @@ scans and are not a ranking.
 - Choosing the settings is tested in simulation only. (a) From sensible start settings the plain difference between forward and
   backward pass steers the search about as well as our score. From a bad start it fails on silicon (true error 2.1 times the
   default, reported as success) and on spikes (goal not met); on microstructures it does as well. (b) From the bad start our score keeps the
-  error, but on spikes 7 of 8 searches end at a scan slower than the default. (c) Scans that lose contact are rejected with a signal only
-  the simulator gives; on an instrument this rule is untested. (d) The score sees neither an oscillating loop nor force nor tip wear. (e) On
+  error, but on spikes 7 of 8 searches end at a scan slower than the default; tuning gain and speed first avoids this, but needs more scans.
+  (c) Lost contact can be recognised from the recorded error signal and a short test strip; this is tested in simulation only. (d) The score sees neither an oscillating loop nor force nor tip wear. (e) On
   microstructures the chosen gain lies 2 % below the stability limit of the simulated scanner; an instrument needs a margin. (f) Our default settings are cautious, which is part of the gain. (g) A search takes 33 to 38 scans and pays off
   only after 22 to 98 further scans with the same settings.
 
@@ -132,4 +130,4 @@ share scans, so they are not 33 independent tests), lag check (`lag_compare.py`)
 ("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun. Tip criterion ("Tip grade with the
 final alarm", `tip_damage.py`, alarm `model_v3`); demo sample: `results/track_b/demo_seeds_500_547_model_v3.txt`, goal 0.75; 0.95 after the
 exchange: track B's page, one recorded run per scenario. Choice of scan settings ("Optimisation loop"): `tune_report.py` and
-`tune_cost.py`, seeds 901-908, numbers in `tune_report.txt` and `.csv`.
+`tune_cost.py`, seeds 901-908, numbers in `tune_report.txt` and `.csv`. Lost contact and the order of tuning: `variants_report.py`, seeds 911-918.

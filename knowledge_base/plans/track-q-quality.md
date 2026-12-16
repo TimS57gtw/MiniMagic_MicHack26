@@ -73,9 +73,9 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Approved by the users
   as a whole (15:00).** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
 
-- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout a or b: the users choose.
-- **Two variants of the loop: done** (section below). Open for the users: keep the accepted numbers (recommended), and one new sentence in the limits about
-  lost contact. `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
+- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout: the users did not understand the two sliders; variant c shows structure and errors in nm on one axis. They choose between a, b and c.
+- **Two variants of the loop: done** (section below). Users, 16:00: accepted numbers stay, staged search in one clause only, the sentence on
+  lost contact is in the text. Running: the contact rule on other simulated scanners (`results/track_q/scanner_check.py`). `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -146,7 +146,25 @@ passes, no lag can be fitted, and the code took it as zero. In `score.py` now `l
 - The ranking stays in `bench.py` until the benches leave the package (users: later, before publishing). `rows.csv` from
   before name the old module and version hash, so `bench` warns when it resumes them.
 
-### Proposal: public files of the quality part (2026-12-16; nothing is cleared, the users decide)
+### Files for the public repo, current list (2026-12-16, 16:20; nothing is on the allowlist, the users clear it)
+**Program:** `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py`, `line_check.py`, `tune_settings.py`, `tune_variants.py`, `report_page.py`.
+**Evidence, real data** (`results/track_q/`): `repeat_pairs.py`, `report_card.py`, `report_card.csv`, `lag_compare.py`, `smoothing_control.py`, `repeat_figure.py`, `summary_figure.py`.
+**Evidence, simulation:** `copilot/quality/` `candidates.py`, `bench.py`, `repeat_bench.py`; `results/track_q/` `structured_misses.py`, `tip_damage.py`, `tune_report.py`, `.txt`, `.csv`,
+`.png`, `tune_cost.py`, `variants_report.py`, `.txt`, `.csv`, `scanner_check.py` (and its result when it is done).
+
+| Figure | Shows Nanosurf data? |
+|---|---|
+| `repeat_figure.png`, `repeat_still.png`, `report_page_example.png`, `_b.png`, `_c.png` (one of the three) | **yes, the recorded surface: needs the reference to the challenge data** |
+| `summary_1_12.png`, `report_card.png`, `lag_compare.png`, `report_card.csv` | values and file names from the files, no image: give the same reference |
+| `tune_report.png`, `structured_misses.png` | no, simulation |
+
+- Needed from other tracks: `copilot/contracts.py`, `copilot/sim/`, `copilot/samples/`, `copilot/mcp/real.py` (spike surface for `tune_settings` and `line_check`); for `segments.py` and
+  `tip_damage.py` also `copilot/tracker/`, `copilot/detect/`, `copilot/official/`.
+- Leave out: the `.nhf` files, `writeup_1_12_draft.md` (links into the KB), `placeholder.py`, `line_level.py`, `levelling_test.py`, `cleaning_test.py`, side tests not used in the text
+  (`reward_check.py`, `noise_lag_truth.py`, `line_check_real.py`, `two_change_scans.py`, `repeat_still.py`).
+- Before publishing: `nhf.py` names a KB page in its docstring (allowed by the users; the denylist entry has to be adjusted). List files one by one, not the folder.
+
+### Older proposal of the public files (2026-12-16 morning, replaced by the list above)
 | Group | Files | Why |
 |---|---|---|
 | Core | `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py` | the score, the repeat check, the loader, the link to the tip estimate |
@@ -322,8 +340,12 @@ run on 911-918. 8 surfaces per sample type.
 ### One page for a single `.nhf` file (2026-12-16, asked for by the supervisor)
 `conda run -n microhack python -I copilot/quality/report_page.py scan.nhf [page.png]`, 2 to 3 s; example `results/track_q/report_page_example.png`
 (Clara_B_3). **Redesigned for outsiders (users, 15:00):** image with scale bar, two sliders from poor to perfect, the smallest repeatable detail as one number, one
-sentence on what to change; all other numbers only in the terminal. `--variant b` (`report_page_example_b.png`) also magnifies a square that shows the detail size. Values unchanged. Needs no
-other file: the error factor is fitted from the scan itself, where the report card takes the median of a run.
+sentence on what to change; all other numbers only in the terminal. `--variant b` (`report_page_example_b.png`) also magnifies a square that shows the detail size. Values unchanged. `--variant c`: structure, noise and feedback lag in nm as bars.
+- **How far the nm values can be off on a single real file (40 files):** noise against the difference of two aligned repeat scans: median 1.02, range 0.88 to 1.57 (highest in Bob 19-26, there
+  about 1.4). Feedback lag against the value from the heights alone: median 1.06, range 0.81 to 1.19. Structure against the heights alone: 0.93 to 1.03. Own error factor against the median of the run: 0.92 to 1.03.
+  No independent truth exists for lag; in simulation it was right to about 10 %. So: about 20 % for lag and for most noise values, two digits on the page.
+
+- Needs no other file: the error factor is fitted from the scan itself, where the report card takes the median of a run.
 - **Shift against the report card, 40 files:** lag grade median 0.0025, 95 % below 0.007, largest +0.014 (Diana_C_7, 0.713). Noise grade at most 0.002. Detail
   equal, smoothing check equal, lag is named as the limit in all 40. The two tiers stay apart: Diana and Clara 0.681 to 0.713, Albert and Bob 0.600 to 0.648.
 - Smoothing check on single files: 40 of 40 recognised after 1 px smoothing in both directions, none as recorded.
