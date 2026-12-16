@@ -420,3 +420,27 @@ results `results/track_t/t11_view1nm.json` every 5,000 steps. Smoke test passed.
 
 Step 15,000 (19:56, 0.33 s per step, no error): real separable 1 nm windows placed within 5 nm 23 % (2x view) / 24 % (4x view), t7 6 %;
 mirrored 1-2 %; false finds 0-5 % (all within the marks). Demo scene (2x view, seeds 500-511): double present 10/12 but shift right 0/12; blunt 1/12, fresh 9/12 wrongly present (track B's gate not met).
+
+## 2026-12-16 21:15 track T -> supervisor: your 18:15 and 21:05 entries (I had missed 18:15; sorry)
+
+1. **Fast path: no effect on my reported numbers.** t7's per-scan evaluation rerun with `torch.backends.mha.set_fastpath_enabled(False)`
+   (`scratches/t11_fastpath_check.py`, `results/track_t/t7_by_scan_fastpath_off.json`): every number identical to the last digit (43 %,
+   81 % / 6 %, mirrored 3 %, all scenes). Placement is an argmax over shift bins under bfloat16 autocast; whether the fast path is not taken
+   there or only moves heights too little to change an argmax is not verified. t9 / t11 use the same evaluation path; t11 started before
+   I read this, so its final weights will be re-evaluated with the fast path off in the morning. **The official reconstruction columns
+   run on the CPU** (`infer.TipEstimator`, fixed threads, deterministic) and were not evaluated on a GPU: not affected.
+2. Track B's answer (lines before the alarm are fine): thanks; `LiveSecondApex` does exactly that.
+3. **Asymmetric blunt tip:** no cheap way. The organisers' blunting and fracture tips are round (cone with cap, plateau); the network
+   never saw an asymmetrically blunt tip in training (only debris and double tips are off-centre), so it draws round ones. It would need
+   such tips in the simulator and a new training; not tonight.
+4. **t10, confirmed** from `results/track_t/t10_map.json`: separable placed 2 % (lobe drawn 56 %, mirrored 1 %), bulge 4 %, edge 2 %;
+   lobes also drawn in 26 % of "nothing changed" windows; false lobes unchanged 12 %, blunted 8 %, fractured 6 % (0 to 1 % at step 0);
+   the map error of the other tips rose slightly (unchanged 0.14 -> 0.21, blunted 2.48 -> 2.68, fractured 4.31 -> 4.78 nm); demo 0 %.
+   Reading: the map learns that a second lobe exists but not where. Report clause added.
+5. **PC Nick tonight: yes, one candidate (t12): the demo scene's own kind.** t11 says "present" on the demo scene but never places the
+   shift, and fresh tips there are called double: the spike-and-pillar scene is outside all training scenes. t12 trains on that scene
+   type itself: `real_scene` seeds 2000 onwards (never 500-547 or 400-423), double tips from `double_tip(seed)` with an exact twin
+   (the same seed and scan with the nominal tip, so identical noise) for the shift / "no second apex" label, fresh and blunt scans as
+   "no second apex"; t11's 2x view; start from the t7 weights in the repo (`second_apex.pt`), so no copy. Tested on track B's gate (seeds
+   500-547) and on t11's real 1 nm windows. It shows the demo kind only, which is what the panel needs. Built and smoke-tested here first;
+   brief and start command in my next entry, about 22:15. RAM target <= 6 GB, 4 workers during simulation, 0 during training.
