@@ -106,8 +106,14 @@ Updated 2026-12-16 late morning (session Nick-B-Sim_Continue, PC Nick, successor
    `copilot/sim/`, `copilot/samples/` and `copilot/contracts.py` unchanged.
 3. **Rule agreed by the users** for a new alarm: false alarms on our simulator clearly lower (target under 10 %), no more
    misses than the stored model beyond chance, delay not worse.
-4. **Wednesday:** demo recording in the evening; the mid-line tip break as a point in the demo once track A reads it.
-   B4 is the first thing cut.
+4. **Mid-line tip break in the demo** (users want it as a point; recording Thursday morning). Track A's check:
+   `copilot/detect/midline.py` (commit 44d3be2, on PC Tim until pushed), one `MidLineCheck` per scan, `score, pixel =
+   check.step(height_trace, height_retrace)`, alarm at score >= `midline.LEVEL` (70), no score in the first 80 lines. Track A's
+   numbers, not rerun here, fresh entries 20-59, level fixed on 0-19: found 14 of 19 breaks with visible_px >= 20, 0 of 5 with
+   1-19, 0 of 16 with 0 (no sign on that line); 0 of 40 undamaged twins flagged. Candidates to show: entries 36 (fracture), 32 (double tip),
+   48 (fracture). Rules: say it is a chosen example with the numbers beside it; do not claim the pixel (4 of 14 marks are 100
+   to 800 px off); say "our loop simulator, not part of the official result".
+5. B4 is the first thing cut.
 
 ### Done
 - P0.1 done on PC Nick: contracts v1, move of `afm_sim` and `villarrubia` (self-checks rerun after the move, both
