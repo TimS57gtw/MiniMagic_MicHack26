@@ -295,3 +295,6 @@ Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/scanner
 
 ## [2026-12-16T18:01:18+01:00] decision | Public repo with history accepted by the users; git-publish workflow rewritten (PC Tim)
 [ADR-0004](decisions/0004-public-repo-filtered-copy-with-history.md) accepted, [ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md) superseded, [git-publish](workflows/git-publish.md) updated.
+
+## [2026-12-16T18:13:04+01:00] update | Track Q: contact rule matched to the resonance passes on unused seeds, quality page after the design brief (PC Nick)
+Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/matched_check.txt`, `results/track_q/matched_loop.txt`.

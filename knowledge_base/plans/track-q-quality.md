@@ -304,6 +304,28 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
 
+### Contact rule with the strip matched to the resonance: replaces the fixed strip (2026-12-16, 18:12, simulation)
+`matched_lost` in `copilot/quality/tune_variants.py` (option `contact="matched"`). Strip speed: pixels per second = 1.8 x resonance. Limits set on seeds 3 and 4, code committed (`d87f394`) before the checks.
+
+| 90 simulated scanners, unused seeds 951, 952, 12,960 scans | Fixed strip: missed / good rejected | Matched strip |
+|---|---|---|
+| all | 10.2 % / 15.5 % | **3.9 % / 5.7 %** |
+| silicon, usual noise / 3 x noise (missed) | 17 % / 44 % | 2 % / 22 % |
+| microstructure (good rejected) | 44 % | 7 % |
+| resonance 30 kHz (missed) | 28 % | 9 % |
+
+- **Loop, unused seeds 941-948** (`results/track_q/matched_loop.txt`): missed 2 of 1473 (fixed strip 23), good rejected 87 of 2127 (73). Accepted numbers reproduced from the default settings: 1.40 / 2.78 / 2.29, no
+  chosen setting loses contact. Third independent repeat of these numbers.
+- **Cause of the rejected microstructure scans:** the regular pattern of the sample (one repeat per 30 px) was taken for a vibration line. The matched rule looks only where the resonance must appear
+  (0.36 to 0.5 cycles per pixel) and asks for a size of at least 0.1 of the setpoint.
+- **What is left:** silicon at 3 x noise and strongly damped scanners: the vibration is smaller than the sensor noise of one pixel. Near the stability limit the vibration grows gradually, with and without loss of contact:
+  a lower limit finds more bad scans and rejects more good ones (tried: 12.5 % missed on noisy silicon at 14 % rejected). Half of the rejected good scans lose contact in 0.5 to 1 % of the pixels, just below the limit.
+  Next gain would need a signal faster than one value per pixel. A longer strip was not tried.
+- Practical: 22.5 Hz at 10 kHz and 400 px, above the 20 Hz of track B; more pixels per line make it slower (17.6 Hz at 512 px).
+
+**Height of the structure per width (18:05, five real files):** tallest at about 15 to 25 nm, lower on both sides. The sentence "wide bumps are tall and fine detail is low" in the 1.12 paragraph is wrong for these
+scans; replacement proposed to the users. Page layout f (design brief of the supervisor) draws both bumps equally tall.
+
 ### Variants of the loop: contact from recorded signals, staged search (2026-12-16, simulation, unused seeds 911-918)
 `copilot/quality/tune_variants.py` (self-check passes), `results/track_q/variants_report.py`, `.txt`, `.csv`. Rules set on seeds 1-4, code committed (`9ffb978`) before the
 run on 911-918. 8 surfaces per sample type.
