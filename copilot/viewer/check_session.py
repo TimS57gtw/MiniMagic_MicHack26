@@ -232,7 +232,7 @@ def check_session(tmp: Path, report) -> None:
           "paused": paused["state"] == "PAUSED" and "waiting" in paused["decision_main"].lower() and "note" in paused,
           "decided": decided["decision_main"] == DECISIONS["exchange_tip"],
           "no tip in the gap": "tip_now_none" in paused and "tip_now_radius" not in paused and "quality_value" not in paused,
-          "tip is an estimate": late.get("tip_now_tag") == "estimate" and late.get("quality_tag", "").startswith("estimate"),
+          "tip is an estimate": late.get("tip_now_tag") == "as delivered, no change found" and late.get("quality_tag", "").startswith("estimate"),
           "quality": late.get("quality_value") == "0.90", "no words without a transcript": not any(
               "quote" in name for k, t in text.items() if not k[0] for name in t),
           "words verbatim": told.get("decision_quote") == _SAID and "after 5 s" in told["decision_detail"],
@@ -321,7 +321,7 @@ def check_session(tmp: Path, report) -> None:
     same = {k: np.isclose(page.numbers[k], v, atol=1e-9, equal_nan=True) and page.texts[words_of[k][0]] == (
         "no estimate" if math.isnan(v) else words_of[k][1].format(v)) for k, v in want.items()}
     parts("o", {"only with a truth file": without, "shown last": phases[-many:] == ["truth"] * many and "truth" not in phases[:-many],
-                "same page after the fade": all(np.array_equal(i, shown[-1][1]) for _, i in shown[-many + int(PAGE_FADE_S * 5):]),
+                "same page after the fade": all(np.array_equal(i, shown[-1][1]) for _, i in shown[-many + int(round(PAGE_FADE_S * 5)):]),
                 "first line and last line": (page.numbers["first"], page.numbers["last"]) == (first, last),
                 "numbers": all(same.values()), "labels": page.texts["simulated"] == "SIMULATED SCAN" and "SIMULATION ONLY" in page.texts["truth"],
                 "truth not in the live picture": "true surface" not in live_texts and "nm rms" not in live_texts,

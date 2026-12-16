@@ -52,7 +52,7 @@ def _frame(pic: SessionFigure, session: Session, m: Moment, *, still: bool = Tru
                     front=m.front)
 
 
-PAGE_FADE_S, PANEL_FADE_S, TRIALS_S = 0.4, 0.27, 3.4        # from page to page, within a page, the trial scans one after the other
+PAGE_FADE_S, PANEL_FADE_S, TRIALS_S = 0.17, 0.1, 1.6        # from page to page, within a page, the trial scans one after the other
 _IMAGES = (slice(140, 745), slice(36, 1250))               # rows and columns of the two scan images: they move on during a fade
 _TIP = (slice(146, 446), slice(1290, 1880))                # the tip moves by itself
 _CLOCK = (slice(25, 75), slice(600, 1340))

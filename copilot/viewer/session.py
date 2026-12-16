@@ -139,19 +139,20 @@ def tip_shown(view: ScanView) -> tuple:
     from copilot.viewer.tip_compare import estimate_at
 
     if second_tip_event(view) is not None:
-        return tip_now(view)[0], "estimate, two tips"
+        return tip_now(view)[0], "two tips, from the doubled objects"
     if view.tip_maps:
         m = estimate_at(view, view.lines_done)
         few = any(m.first_line < e.line <= m.line for e in view.events)
         if m.source == "blind reconstruction":
-            return m, "estimate from the objects since the change"
-        return m, "estimate" + (", few lines since the change" if few else "")
+            return m, "by reconstruction"
+        return m, "from the network" + (", few lines since the change" if few else "")
     if not view.lines_done:
         return view.header.nominal_tip, "as delivered, not measured yet"
     tip, conf = tip_now(view)
     if tip is None:
         return None, ""
-    return tip, "true tip, demo value" if truth_known(view) else "as delivered, not measured yet" if conf is None else "estimate"
+    return tip, "true tip, demo value" if truth_known(view) else "as delivered, not measured yet" if conf is None else (
+        "as delivered, no change found" if tip == view.header.nominal_tip else "from the tracker")
 
 
 def suggestion(view: ScanView, event: TipEvent) -> str | None:

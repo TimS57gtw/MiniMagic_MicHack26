@@ -33,3 +33,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-16-210410 PC Nick, track Q: final optimisation report, quality page, contact rule](2026-12-16-210410-pc-nick-track-q-page-contact-rule.md)
 - [2026-12-16-211500 PC Tim, supervisor: consolidation against 3.10 and 1.12, decisions of the afternoon and evening](2026-12-16-211500-pc-tim-supervisor-consolidation-evening.md)
 - [2026-12-16-213800 PC Nick, track Q: report draft checked, cut version of the 1.12 text](2026-12-16-213800-pc-nick-track-q-report-check.md)
+- [2026-12-16-215000 PC Nick, track B: takeover, short page changes, gate for the new tip shape](2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md)
