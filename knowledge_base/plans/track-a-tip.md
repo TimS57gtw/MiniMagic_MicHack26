@@ -557,6 +557,53 @@ request).
   `d5_adoption.md` and `.png` into `d2/`; criteria fixed before any result).
 - **Verdict of the first retraining** (inserted below by the night job; empty = not finished)
   <!-- d2-verdict-1 -->
+  **Winner model C** (retraining 1 of the night job, 2026-12-16 00:15, PC Tim; `results/track_a/d2_mixed.py`, tables
+  `../HackathonNSF_ext/copilot_data/d2/summary.md`, numbers `../HackathonNSF_ext/copilot_data/d2/verdict1.json`).
+  Model file `copilot/detect/model_v2.npz`, sha256
+  `e54ffa7a55652f8a74082848b5ec4a610a4698190374c412f9b05bbd90552ed4`, 715372 bytes, commit: 3ee8626.
+  Alarm levels to use: track B's loop (common level: official and mixed clean scans, one half each): **0.88835**;
+  official scans, case 1: **0.937**; official scans, case 2: **0.87**.
+  Settings: double-tip weight 1, 600 detection trees, features v1.
+  Mean latency cost on `tune` / `tune_sparse` / mixed choosing list, each model at its own common level (5 % false
+  alarms, official and mixed clean scans one half each): model_v1 153.7 / 304.6 / 267.7; model A 134.5 / 287.5 /
+  241.9; model B 146.5 / 302.9 / 255.4; model C 123.6 / 272.9 / 224.2. Qualifying at both levels: A, C (common
+  level: A, B, C; level from official clean scans: A, C). Rule changed on 2026-12-15, before any result existed: the
+  5 % cost condition on `tune` and on `tune_sparse` must hold at both levels, the common one and the one set from
+  official clean scans only.
+  Official val as a check, offline path: case 1 not worse, case 2 not worse ("worse" = missed or mean latency above
+  the range of the six refits of n1).
+
+  | Number | model_v1 | model C |
+  | --- | --- | --- |
+  | common level: level | 0.94185 | 0.88835 |
+  | common level: mixed final list, false alarms % (official, official_wide, loop, loop_conf) | 2.0 / 3.8 / 14.4 / 6.5 | 5.0 / 3.4 / 5.6 / 5.0 |
+  | common level: mixed final list, missed of damaged; of double tips | 817 of 2000; 509 of 800 | 670 of 2000; 456 of 800 |
+  | case 1: level | 0.971 | 0.937 |
+  | case 1: val FAR; missed / premature of 40 | 0.20; 11 / 1 | 0.20; 8 / 1 |
+  | case 1: val latency median / mean; macro-F1 | 53.0 / 152.2; 0.626 | 36.5 / 130.9; 0.635 |
+  | case 1: mixed final list, false alarms % (official, official_wide, loop, loop_conf) | 1.0 / 2.1 / 8.8 / 3.1 | 1.7 / 1.0 / 1.4 / 2.2 |
+  | case 1: mixed final list, missed of damaged; of double tips | 964 of 2000; 569 of 800 | 786 of 2000; 507 of 800 |
+  | case 2: level | 0.886 | 0.87 |
+  | case 2: val FAR; missed / premature of 40 | 0.20; 7 / 2 | 0.20; 6 / 2 |
+  | case 2: val latency median / mean; macro-F1 | 35.0 / 138.1; 0.639 | 22.5 / 121.9; 0.631 |
+  | case 2: mixed final list, false alarms % (official, official_wide, loop, loop_conf) | 6.0 / 10.3 / 26.0 / 14.6 | 6.3 / 5.1 / 7.7 / 6.2 |
+  | case 2: mixed final list, missed of damaged; of double tips | 654 of 2000; 430 of 800 | 621 of 2000; 425 of 800 |
+- **Users' adoption rule applied (2026-12-16 01:15): not adopted, the stored alarm (0.886) stays "our best".**
+  Model C at 0.88835 against the stored alarm at 0.886, 3200 fresh scans (`d2/d5_adoption.md`, `.png`): false alarms
+  on track B's loop 26.0 -> 5.6 %, mean delay cost there 286 -> 256 lines, but missed there 33.9 -> 39.5 %
+  (p = 0.001), so the condition on misses fails. Organisers' simulator: no difference beyond chance (false alarms
+  6.0 / 5.0 %, missed 30.1 / 29.5 %). The second fresh list (14 million seeds, `results/track_a/d5_second_list.py`,
+  written after the verdict) confirms it: loop missed 24.7 -> 32.4 %, false alarms 28.7 -> 7.7 %.
+  - Lower level 0.87 for model C (exploratory): passes on the first list (loop missed 35.2 %, false alarms 7.7 %), not
+    on the second (missed 24.7 -> 29.5 %, p = 0.009; false alarms 10.8 %). No way round the rule.
+  - Detector alone, both at their own pooled level (stored 0.94185): model C is better. Loop false alarms 14.4 -> 5.6 %
+    and delay 303 -> 256; misses on the other three recorders lower by 5 to 15 points, on the loop not beyond chance;
+    worse only in false alarms on official scans (2.0 -> 5.0 %).
+  - The open choice is a trade for the users: about 20 fewer false alarms per 100 clean loop scans for about 6 to 8 more
+    missed per 100 damaged ones.
+- **Second retraining (sudden-jump and scene inputs), 2026-12-16 00:37: rejected.** No candidate met the selection
+  rule; best was C2 with mean cost 129.6 / 276.7 / 232.6 against 123.6 / 272.9 / 224.2 of model C (`d2/verdict2.md`).
+  The night job has ended (code 0, 2.1 h).
 - **Real SimuScan scenes cannot be generated with what we have:** the organisers' package holds neither the images nor
   the loader. SimuScan.exe is on Zenodo (doi 10.5281/zenodo.17957102, 139 MB, non-commercial academic use), not downloaded,
   users' decision; the authors' image set (10.5281/zenodo.17037229) is deleted. Substitute: `results/track_a/f1_clean_blobs.py`,
