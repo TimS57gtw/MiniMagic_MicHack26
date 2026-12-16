@@ -258,3 +258,6 @@ Snapshot: [session](sessions/2026-12-16-125130-pc-nick-track-b-demo-chain-final-
 
 ## [2026-12-16T13:55:23+01:00] update | Track B: size of each error in the demo, line warning, pause lifted (PC Nick)
 Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/error_budget_600_623.txt`.
+
+## [2026-12-16T14:12:50+01:00] update | Track A: one command and guide for the organisers' blind run, tested from a clean clone (PC Tim)
+Changed: [track A](plans/track-a-tip.md). Code: `copilot/detect/blind.py`, `copilot/detect/README.md`, `copilot/detect/environment-cpu.yml`.
