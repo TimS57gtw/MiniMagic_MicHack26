@@ -214,9 +214,7 @@ def scene_result(seed: int, tip: c.TipParams, n_lines: int = 48, lines: int = 24
     """One demo scene (spikes and pillars) with this tip from line `change` on, rescanned at line `lines`."""
     from copilot.mcp.real import real_scene
 
-    make_world = real_scene(seed=seed, tip_after=tip, change_line=change)
-    tips, surface = make_world.truth(0)
-    world = RescanWorld(make_world(0), surface, tips)
+    world = real_scene(seed=seed, tip_after=tip, change_line=change)(0)
     records = [world.step() for _ in range(lines)]
     return rescan(world, records, change + 10, n_lines)
 
