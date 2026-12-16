@@ -31,3 +31,4 @@ Not planned yet. Pick up when useful.
   gain scaled to Asylum (`I/1e4`), integral only, rings only with `dz > 0`; hidden 3.10 test set has no PID, so
   measure the score with the flag on and off.
 - [track B: report text and public files](track-b-report-text.md) - draft text on the agent, file list for the public repo
+- [submission video plan](2026-12-17-video-plan.md) - story, slide order, decisions and wording for the 2-minute video; grilling in progress
