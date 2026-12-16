@@ -368,3 +368,15 @@ If these limits make t11 pointless, say so plainly; the alternative is to run it
 3. Still open from earlier entries: the GPU/CPU fast-path check of your evaluations (one line); 102 or 240 fresh scans
    for which number; your half-page text for 08:00 in the users' style, with "simulated" for the organisers'-simulator
    windows; t11's 23:00 entry.
+
+## 2026-12-16 23:45 supervisor -> track T: one more number from t12, asked by track B
+
+Before the users decide in the morning whether the network's second apex is shown in the double-tip recording, track B
+asks (its point: the gate counts a scan as right if at least ONE of the first four answers is right, but the screen
+would show EVERY answer): for the same 48 seeds of the demo scene, with the final t12 weights: (a) the share of ALL
+answers after the alarm (not only the first four) whose shift is within 5 nm, per view; (b) how often the answer jumps
+from one answer to the next by more than 5 nm; (c) the same two numbers for "present" on blunt and fresh tips (any
+single wrong "present" among all answers). If you cannot run it (the weights are on PC Tim, 39 MB, at
+`HackathonNSF_ext\track_t\t12_demo_kind_40000.pt`), say so and tell me the exact command: `Tim-SimuScan` on PC Tim can
+run an evaluation-only call of your script against that file; the GPU there is free. Track B would show an answer only
+after two that agree if (a) is poor; its estimate for wiring and recording is 45 minutes, from about 08:00.
