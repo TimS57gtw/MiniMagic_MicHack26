@@ -73,7 +73,7 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - The 1.12 short form now covers the three asks of the challenge (score on the 40 files, reward, tip criterion). **Approved by the users
   as a whole (15:00).** New schedule: runs may go on until Thursday 08:00, everything is finalised during Thursday.
 
-- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout: the users did not understand the two sliders; variant c shows structure and errors in nm on one axis. They choose between a, b and c.
+- **One page for a single `.nhf` file: done** (`copilot/quality/report_page.py`, section below). Layout: the users did not understand the two sliders; variant c shows structure and errors in nm on one axis. They choose between c and d (d: budget in lateral size).
 - **Two variants of the loop: done** (section below). Users, 16:00: accepted numbers stay, staged search in one clause only, the sentence on
   lost contact is in the text. Running: the contact rule on other simulated scanners (`results/track_q/scanner_check.py`). `optimise()` and the numbers of seeds 901-908 are untouched. The 1.12 draft was approved as a whole (15:00).
 
@@ -147,14 +147,14 @@ passes, no lag can be fitted, and the code took it as zero. In `score.py` now `l
   before name the old module and version hash, so `bench` warns when it resumes them.
 
 ### Files for the public repo, current list (2026-12-16, 16:20; nothing is on the allowlist, the users clear it)
-**Program:** `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py`, `line_check.py`, `tune_settings.py`, `tune_variants.py`, `report_page.py`.
+**Program:** `copilot/quality/` `__init__.py`, `metrics.py`, `score.py`, `repeat.py`, `nhf.py`, `segments.py`, `line_check.py`, `tune_settings.py`, `tune_variants.py`, `report_page.py`, `lateral.py`.
 **Evidence, real data** (`results/track_q/`): `repeat_pairs.py`, `report_card.py`, `report_card.csv`, `lag_compare.py`, `smoothing_control.py`, `repeat_figure.py`, `summary_figure.py`.
 **Evidence, simulation:** `copilot/quality/` `candidates.py`, `bench.py`, `repeat_bench.py`; `results/track_q/` `structured_misses.py`, `tip_damage.py`, `tune_report.py`, `.txt`, `.csv`,
 `.png`, `tune_cost.py`, `variants_report.py`, `.txt`, `.csv`, `scanner_check.py` (and its result when it is done).
 
 | Figure | Shows Nanosurf data? |
 |---|---|
-| `repeat_figure.png`, `repeat_still.png`, `report_page_example.png`, `_b.png`, `_c.png` (one of the three) | **yes, the recorded surface: needs the reference to the challenge data** |
+| `repeat_figure.png`, `repeat_still.png`, `report_page_example.png`, `_b.png`, `_c.png`, `_d.png` (the one the users choose) | **yes, the recorded surface: needs the reference to the challenge data** |
 | `summary_1_12.png`, `report_card.png`, `lag_compare.png`, `report_card.csv` | values and file names from the files, no image: give the same reference |
 | `tune_report.png`, `structured_misses.png` | no, simulation |
 
@@ -336,6 +336,31 @@ run on 911-918. 8 surfaces per sample type.
 - True error never above the default by more than 1 %. The loop as reported gives on these seeds the same numbers as on 901-908: an independent repeat.
 - The gain of the staged search is the bad start on spikes (it halves the speed first until a scan meets the goal). It loses a little on silicon and needs about 50 % more scans.
 - **Recommendation: keep the accepted numbers** (1.4 to 2.8); staged would read 1.3 to 2.9. Use the staged search only where the start settings may be poor.
+
+### Error budget in lateral size, and a bound on the tip (2026-12-16 about 17:00, asked for by the users)
+`copilot/quality/lateral.py` (self-check passes), page `--variant d`, `results/track_q/report_page_example_d.png`. Users prefer length scales to 0-100 scores; they choose the layout.
+
+**Idea.** At each size along the scan line the structure has a height and so has each error. The limit is where the mean square error reaches half of the mean square structure (for
+the feedback the usual -3 dB bandwidth). Each error alone, then noise and feedback together. Size = one period, bump to bump.
+- **Against the truth, simulated silicon, 72 scans, 3 loop models:** noise 1.00, feedback 0.85 to 0.98, both 0.88 to 0.98 (medians per model); single scans 0.74 to 1.19. It tends to read too fine.
+- **40 real files, medians in nm:**
+
+| Run | Noise alone | Feedback alone | Both | Feedback from heights alone | Repeatable detail (older number) |
+|---|---|---|---|---|---|
+| Diana | 4.3 | 9.7 | 11.0 | 9.3 | 4.6 |
+| Clara | 5.6 | 12.4 | 14.5 | 10.9 | 5.7 |
+| Albert | 4.9 | 20.9 | 22.9 | 25.5 | 6.0 |
+| Bob 19-26 | at most 4.0 | 21.6 | 22.8 | 21.1 | 4.6 |
+| Bob 1-8 | at most 4.0 | 23.6 | 25.0 | 22.1 | 4.6 |
+
+- An error factor 10 % off moves the feedback and the combined size by about 10 %.
+- **The 5 to 6 nm of the text count the noise only:** a second scan repeats the error of a slow loop. "Repeatable" is right, "reliable" would not be. The reliable size is 11 to 25 nm.
+
+**Tip on real files.** An image made with a tip does not change when it is opened with that tip or a sharper one. Each candidate radius is compared with an image this tip could have made plus
+this scan's own noise. Simulation, seeds not used for the rule: 960 scans, tips 5 to 85 nm, **no bound below the true radius**. All 40 real files: **radius at most 40 nm** (data sheet: 10 nm), which would limit the
+detail to about 14 nm at most. A sharper tip cannot be told apart: only the last half nanometre touches, and there a 10 nm tip is 3 nm wide, about 1.5 pixels.
+- Limits: round tips, rough silicon, 2 nm pixels, structure below 1 nm rms; elsewhere the page says "not judged". Radii below 40 nm were tried and wrong (single pixels decide). On surfaces finer than
+  3.7 nm correlation length the size for the tip does not hold. For Diana and Clara the tip may limit as much as the feedback.
 
 ### One page for a single `.nhf` file (2026-12-16, asked for by the supervisor)
 `conda run -n microhack python -I copilot/quality/report_page.py scan.nhf [page.png]`, 2 to 3 s; example `results/track_q/report_page_example.png`

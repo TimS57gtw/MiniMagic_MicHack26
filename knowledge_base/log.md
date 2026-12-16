@@ -281,3 +281,6 @@ Snapshot: [session](sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-do
 
 ## [2026-12-16T15:52:00+01:00] update | Track Q: quality page redesigned, two variants of the optimisation loop tested on unused seeds (PC Nick)
 Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/variants_report.txt`. Code: `copilot/quality/tune_variants.py`, `copilot/quality/report_page.py`.
+
+## [2026-12-16T16:58:00+01:00] update | Track Q: error budget in lateral size and a bound on the tip radius for real scans (PC Nick)
+Changed: [track Q](plans/track-q-quality.md). Code: `copilot/quality/lateral.py`, `copilot/quality/report_page.py`.

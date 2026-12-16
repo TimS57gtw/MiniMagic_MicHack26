@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 
 from copilot.quality import nhf
+from copilot.quality.lateral import lateral_limits, tip_limit
 from copilot.quality.nhf import plane_level
 from copilot.quality.repeat import EDGES_NM, THRESHOLD, level, predict
 from copilot.quality.score import fit_error_scale, quality_score
@@ -89,6 +90,11 @@ def assess(scan: dict, error_scale: float | None = None) -> dict:
             out["detail_at_limit"] = bool(np.all(p["curve"][seen] >= THRESHOLD))
     out["detail_text"] = ("not available for this pixel or image size" if math.isnan(out["detail_nm"]) else "none: no detail size is expected to repeat"
                           if math.isinf(out["detail_nm"]) else ("at most " if out["detail_at_limit"] else "") + f"{out['detail_nm']:.1f} nm")
+    out.update({f"lateral_{k}": v for k, v in lateral_limits(*(chans if scale is not None else chans[:2]), pixel_size_nm=px, error_scale=scale or 1.0).items()})
+    out.update(tip_radius_nm=math.nan, tip_size_nm=math.nan)
+    if px <= 2.5 and out["signal_nm"] < 1.0 and abs((scan.get("pixel_size_y_nm") or px) / px - 1) < 0.01 and raw_ok is not False and not out["mostly_noise"]:      # nothing else was tested
+        tip = tip_limit(*chans[:2], px)
+        out.update(tip_radius_nm=tip["radius_nm"], tip_size_nm=tip["size_nm"])
     out["verdict"] = _verdict(out)
     return out
 
@@ -173,13 +179,62 @@ def _budget(fig, box, q: dict) -> None:
         ax.text(v + 0.025 * top, y, f"{v:.2f} nm" if v >= 0.01 else f"{v:.3f} nm", fontsize=14, weight="bold", color=INK, va="center")
 
 
+def _size_text(v: float, finest: float = 0.0) -> str:
+    return ("≤ " if v <= finest * 1.001 else "") + (f"{v:.0f} nm" if v >= 9.95 else f"{v:.1f} nm")
+
+
+def _page_d(fig, a, z, limits, q: dict, px: float, py: float) -> None:
+    """Right side of variant d: the budget in lateral size, a magnified square with the resulting size, the heights as a small line."""
+    from matplotlib.patches import Rectangle
+    both, finest, tip = q["lateral_both_nm"], q["lateral_finest_nm"], q["tip_size_nm"]
+    void = q["raw_ok"] is False or math.isnan(both)
+    coarse = not void and both >= 199.0
+    fig.text(0.565, 0.845, "Smallest reliable detail", fontsize=14)
+    fig.text(0.565, 0.815, "sideways (xy), bump to bump; noise and feedback together", fontsize=11, color=GREY)
+    fig.text(0.565, 0.715, "not judged" if void else "none" if coarse else _size_text(both, finest), fontsize=40, weight="bold", color=GREY if void or coarse else BLUE)
+    ax = fig.add_axes((0.565, 0.4, 0.395, 0.285))
+    rows = [("Limited by noise alone", q["lateral_noise_nm"], BLUE), ("Limited by slow feedback alone", q["lateral_feedback_nm"], BLUE), ("Limited by the tip alone", tip, None)]
+    top = max([v for _, v, _ in rows if math.isfinite(v) and v < 199.0] + [1.0])
+    ax.set(xlim=(0, 1.5 * top), ylim=(2.45, -0.6))
+    ax.set_axis_off()
+    for y, (name, v, color) in enumerate(rows):
+        ax.text(0, y - 0.2, name, fontsize=12.5, va="bottom")
+        if void or math.isnan(v) or v >= 199.0:
+            note = "surface too flat or too smooth to show it" if color is None and math.isinf(q["tip_radius_nm"]) else "no detail is free of it" if not void and v >= 199.0 else "not judged"
+            ax.text(0, y + 0.05, note, fontsize=11.5, color=GREY, va="center")
+        elif color is None:                                                        # only an upper bound is known
+            ax.barh(y + 0.05, v, height=0.26, facecolor="white", edgecolor=BLUE, lw=1.4, ls=(0, (4, 3)))
+            ax.text(v + 0.03 * top, y + 0.05, f"at most {v:.0f} nm", fontsize=13, weight="bold", va="center")
+            ax.text(1.5 * top, y - 0.2, f"tip radius at most {q['tip_radius_nm']:.0f} nm", fontsize=10.5, color=GREY, va="bottom", ha="right")
+        else:
+            ax.barh(y + 0.05, v, height=0.26, color=color)
+            ax.text(v + 0.03 * top, y + 0.05, _size_text(v, finest), fontsize=13, weight="bold", va="center")
+    lag = "?" if math.isnan(q["tracking_nm"]) else f"{q['tracking_nm']:.2f}"
+    if q["raw_ok"] is not False:
+        fig.text(0.565, 0.1, f"Heights (z, rms)\nsurface structure {q['signal_nm']:.2f} nm\nerror by noise {q['noise_nm']:.2f} nm\nerror by slow feedback {lag} nm", fontsize=11.5, color=GREY, linespacing=1.6, va="bottom")
+    if void or coarse:
+        return
+    ny, nx = z.shape
+    n = int(np.clip(round(8 * both / px), 24, min(nx, ny) // 3))
+    i, j, w = (ny - n) // 2, (nx - n) // 2, n * px
+    c = fig.add_axes((0.785, 0.1, 0.175, 0.29))
+    c.imshow(z[i:i + n, j:j + n], cmap="gray", vmin=limits[0], vmax=limits[1], origin="lower", extent=(0, w, 0, n * py), interpolation="nearest")
+    c.set(xticks=(), yticks=())
+    c.spines[:].set(color=BLUE, linewidth=2)
+    c.add_patch(Rectangle((0.04 * w, 0.04 * w), max(both, 0.28 * w) + 0.06 * w, 0.2 * w, color="white", lw=0))
+    c.add_patch(Rectangle((0.07 * w, 0.07 * w), both, 0.03 * w, color=BLUE, lw=0))
+    c.text(0.07 * w, 0.12 * w, _size_text(both), fontsize=11, color=INK, va="bottom")
+    a.add_patch(Rectangle((j * px, i * py), w, n * py, fill=False, ec=BLUE, lw=2))
+
+
 def _detail_number(q: dict) -> str:
     return "none" if math.isinf(q["detail_nm"]) else "?" if math.isnan(q["detail_nm"]) else ("\u2264 " if q["detail_at_limit"] else "") + f"{q['detail_nm']:.1f} nm"
 
 
 def page(scan: dict, q: dict, path, variant: str = "a") -> None:
     """variant a: image, two sliders, the detail size as a number. b: as a, with a magnified part of the image that shows this size.
-    c: instead of the sliders the structure and the errors in nm as bars on one axis."""
+    c: instead of the sliders the structure and the errors in nm as bars on one axis.
+    d: the budget in lateral size (`lateral`), a magnified square with the resulting size, the heights as a small line."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -193,10 +248,15 @@ def page(scan: dict, q: dict, path, variant: str = "a") -> None:
         fig = plt.figure(figsize=(12, 7.2), facecolor="white")
         fig.text(0.04, 0.955, f"Scan quality: {scan.get('name', 'scan')}", fontsize=12.5, color=GREY)
         fig.text(0.04, 0.9, q["verdict"], fontsize=20, weight="bold")
-        fig.text(0.04, 0.045, "Judged from this one scan, without a reference." + (" Typical heights (rms)." if variant == "c" else " Wear of the tip is not judged."), fontsize=11, color=GREY)
+        fig.text(0.04, 0.045, "Judged from this one scan, without a reference." + (" Typical heights (rms)." if variant == "c" else "" if variant == "d" else " Wear of the tip is not judged."), fontsize=11, color=GREY)
         a = fig.add_axes((0.04, 0.1, 0.465, 0.765))
         _image(a, z, px, py, limits)
         a.set_anchor("W")
+        if variant == "d":
+            _page_d(fig, a, z, limits, q, px, py)
+            fig.savefig(path, dpi=150)
+            plt.close(fig)
+            return
         if variant == "c":
             _budget(fig, (0.565, 0.335, 0.395, 0.54), q)
         else:
@@ -228,6 +288,7 @@ def show(name: str, q: dict) -> str:
     scale = "heights alone, " + q["note"] if q["error_scale"] is None else f"error factor {q['error_scale']:.3f}"
     return (f"{name}: noise grade {q['noise_grade']:.2f}, lag grade {q['lag_grade']:.2f}, smallest repeatable detail {q['detail_text']}\n"
             f"  rms: structure {q['signal_nm']:.3f} nm, noise {q['noise_nm']:.3f} nm, {lag}; line wander {q['wander_nm']:.2f} nm, not graded\n"
+            f"  lateral, limited by: noise {q['lateral_noise_nm']:.1f} nm, feedback {q['lateral_feedback_nm']:.1f} nm, both {q['lateral_both_nm']:.1f} nm; tip radius at most {q['tip_radius_nm']:.0f} nm, size at most {q['tip_size_nm']:.1f} nm\n"
             f"  check for smoothing { {True: 'passed', False: 'FAILED', None: 'not possible'}[q['raw_ok']]} ({scale})\n{q['verdict']}")
 
 
@@ -289,9 +350,9 @@ def _self_check(folder=None) -> int:
     report("coarse pixels", math.isfinite(w["detail_nm"]) and w["detail_nm"] > 15, f"10 nm per pixel: detail {w['detail_text']}")
     with tempfile.TemporaryDirectory() as tmp:
         for i, (x, y) in enumerate(((scan, q), (scan, f), (scan, r), ({k: v for k, v in scan.items() if not k.startswith("error")}, h))):
-            for v in "abc":
+            for v in "abcd":
                 page(x, y, Path(tmp) / f"{i}{v}.png", v)
-        report("pages", all((Path(tmp) / f"{i}{v}.png").stat().st_size > 20_000 for i in range(4) for v in "abc"), "12 pages written")
+        report("pages", all((Path(tmp) / f"{i}{v}.png").stat().st_size > 20_000 for i in range(4) for v in "abcd"), "16 pages written")
     if folder:
         _against_card(folder, report)
     print(f"FAILED: {', '.join(fails)}" if fails else "all checks passed")
@@ -303,7 +364,7 @@ def main(argv=None) -> int:
     ap.add_argument("scan", nargs="?", help="the .nhf file; with --check: folder with the 40 files (optional)")
     ap.add_argument("out", nargs="?", help="picture to write (.png or .pdf); default <scan>_quality.png in the current folder")
     ap.add_argument("--error-scale", type=float, help="nm of height per nm of the error signal; default: fitted from the scan")
-    ap.add_argument("--variant", choices=("a", "b", "c"), default="a", help="layout of the page")
+    ap.add_argument("--variant", choices=("a", "b", "c", "d"), default="a", help="layout of the page")
     ap.add_argument("--check", action="store_true", help="self-check")
     args = ap.parse_args(argv)
     if args.check:
