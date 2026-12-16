@@ -269,3 +269,6 @@ Snapshot: [session](sessions/2026-12-16-141525-pc-nick-track-b-agent-packages-be
 
 ## [2026-12-16T14:18:51+01:00] checkpoint | Track Q: optimisation loop in work, final report still to run (PC Nick)
 Changed: [track Q](plans/track-q-quality.md), [session](sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md).
+
+## [2026-12-16T14:45:00+01:00] update | Track Q: final report of the optimisation loop on unused seeds, text and limits drafted (PC Nick)
+Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md). Evidence: `results/track_q/tune_report.txt`, `results/track_q/tune_cost.py`.

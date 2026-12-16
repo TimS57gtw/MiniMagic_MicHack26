@@ -2,7 +2,7 @@
 
 Status: second draft, 2026-12-16, track Q. Users' decisions so far: both checks, repeat scan first, lag second; groups in two
 tiers, no ranking; half a page in the 2-page report. Wording of the short form approved 2026-12-16; the paragraph on tip
-degradation in the long form is new and not yet approved. First the short form, then the long
+degradation and the one on choosing scan settings (with its limits) in the long form are new and not yet approved. First the short form, then the long
 form (part A), captions (B) and sources (C).
 
 ## Short form (about half a page with the figure; for the 2-page report)
@@ -64,6 +64,12 @@ The limit is the tip estimate. On mixed samples and all four kinds of damage, th
 0.1 in 26 of the 49 damaged scans where it is shown. So the criterion holds when the tip is known; with an estimated tip it is a
 demonstration.
 
+**The score can choose the scan settings (simulation; new, not yet approved).** We let an optimiser change integral gain, scan speed,
+P gain and setpoint, scan by scan. It sees only the score's error estimate and looks for the fastest scan that is no worse than
+the first one. On unused surfaces (8 per sample type) it ended 1.4 times faster than our default settings on rough silicon, 2.8 times on
+microstructures and 2.3 times on spikes, where 1.4, 3.0 and 2.7 were possible; the true image error did not rise.
+Gain and speed do the work; P gain adds one small step on silicon and the setpoint nothing.
+
 **Guard against polished images.** Smoothing an image after the scan makes it look better. If the error signal was saved,
 we can detect it, because height and error must fit together at every detail size. All 40 files pass. When we smoothed
 them ourselves by one pixel along the scan line or in both directions, all 40 fell below the limit. Lighter smoothing, or smoothing only across the
@@ -83,6 +89,13 @@ scans and are not a ranking.
   agree file by file (0.48 and -0.60).
 - The tip is not assessed on the real files: we have no tip estimate for them. The criterion for tip degradation is tested in
   simulation only.
+- Choosing the settings is tested in simulation only. (a) From sensible start settings the plain difference between forward and
+  backward pass steers the search about as well as our score. From a bad start it fails on silicon (true error 2.1 times the
+  default, reported as success) and on spikes (goal not met); on microstructures it does as well. (b) From the bad start our score keeps the
+  error, but on spikes 7 of 8 searches end at a scan slower than the default. (c) Scans that lose contact are rejected with a signal only
+  the simulator gives; on an instrument this rule is untested. (d) The score sees neither an oscillating loop nor force nor tip wear. (e) On
+  microstructures the chosen gain lies 2 % below the stability limit of the simulated scanner; an instrument needs a margin. (f) Our default settings are cautious, which is part of the gain. (g) A search takes 33 to 38 scans and pays off
+  only after 22 to 98 further scans with the same settings.
 
 ## B. Figures and captions
 
@@ -96,6 +109,9 @@ scans and are not a ranking.
 4. Appendix, `lag_compare.png`: "Lag grade from the error signal against the same grade from the heights alone. Left:
    heights as recorded, r = 0.94. Right: scanner offset removed, r = 1.00. The right panel is not independent evidence,
    because offset and error scale come from one fit that makes both signals agree."
+5. `tune_report.png`: "Simulation. The score as a reward for choosing scan settings. Top: image error of each scan of one
+   search, estimated by the score (blue) and true (orange). Bottom: time saved by the best setting found so far, against the best
+   possible one (black)."
 
 For the short form: `summary_1_12.png`, two panels in one file. Long form with two figures: 1 and 3.
 
@@ -107,4 +123,5 @@ card (`report_card.py`), summary figure (`summary_figure.py`: r 0.996, median di
 share scans, so they are not 33 independent tests), lag check (`lag_compare.py`), smoothing by us (`smoothing_control.py`). Simulation: slow feedback
 ("Simulated repeat scans", `structured_misses.py`), from the job's own rows, not independently rerun. Tip criterion ("Tip grade with the
 final alarm", `tip_damage.py`, alarm `model_v3`); demo sample: `results/track_b/demo_seeds_500_547_model_v3.txt`, goal 0.75; 0.95 after the
-exchange: track B's page, one recorded run per scenario.
+exchange: track B's page, one recorded run per scenario. Choice of scan settings ("Optimisation loop"): `tune_report.py` and
+`tune_cost.py`, seeds 901-908, numbers in `tune_report.txt` and `.csv`.

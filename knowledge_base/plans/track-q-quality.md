@@ -52,32 +52,23 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T14:18:51+01:00 (session `Nick--Quality_Continue2`, PC Nick).
+Newest first. Updated: 2026-12-16T14:45:00+01:00 (session `Nick-Quality_Continue3`, PC Nick).
 
 ### Handoff: start here
 Snapshot: [session](../sessions/2026-12-16-141851-pc-nick-track-q-optimisation-loop.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
 costs more than noise in all 40 real scans; what repeats is not proven to be true; the score can steer a search for better scan settings.
 
-**State:** nothing of track Q is running, nothing is uncommitted. Open work is point 0. Recording Thursday 2026-12-17 08:00 to 10:00, numbers and clean-up until
+**State:** nothing of track Q is running, nothing is uncommitted. Point 0 is done; open are the approvals in it. Recording Thursday 2026-12-17 08:00 to 10:00, numbers and clean-up until
 12:00. Coordination through `Hack_Supervisor`. Push and pull without asking (user, 2026-12-16); publishing only by the users.
 
-**0. NOW: finish the optimisation loop** (users' decision 13:50 and 14:20; time box 3 h from 13:50).
-Task: an optimiser tunes integral gain, scan speed, P gain and setpoint on the simulator, same surface for every setting; reward =
-`within_error_nm` with an error target; settings that lose contact are rejected; no D gain. Report on unused seeds for three sample types:
-chosen against the true best and the default, which settings matter ("two matter, two hardly do" if so), one figure, two to four
-sentences for the 1.12 text, blind spots into the limits (also "contact-loss rule from the simulator, untested on a real instrument").
-- Done: `copilot/quality/tune_settings.py`, entry `optimise(surface, tip, *, pixel_size_nm, loop, line_rate_hz, noise=None, params=None, target_nm=None,
-  max_scans=60, seed=0)`, self-check passes (44 s). Track B has this signature and wraps it in an MCP tool: do not change it.
-- Goal of the loop: the fastest scan whose error is not above that of the start settings. Chosen instead of a fixed scan time because that
-  fixes the speed and leaves only the gain to tune.
-- **Next, one command (estimate 7 to 10 min, start it in the background):**
-  `conda run -n microhack python results/track_q/tune_report.py 901 8 results/track_q` writes `tune_report.csv`, `.txt`, `.png`. Seeds 901-908 are unused;
-  1-4 were used for development and 801-808 have been seen. Do not change the loop after looking at 901-908, or take new seeds. Look at the
-  figure (the legend was clipped once, shortened since, not checked again).
-- Then: numbers into "Optimisation loop" below; sentences and limits into `results/track_q/writeup_1_12_draft.md` (long form, marked as not
-  approved; the short form is approved, leave it); tell `Hack_Supervisor`, and tell track B that it is final (its session was about to be cleared at 14:15 too, look up the current name).
-- State honestly: from sensible start settings the plain difference of forward and backward pass steers the loop about as well as our
-  score. The score pays off from a bad start on silicon, where the plain difference picks a flattened image (true error 2.1 times the default).
+**0. Optimisation loop: done 2026-12-16** (final report on the unused seeds 901-908; numbers in "Optimisation loop" below).
+- Code: `copilot/quality/tune_settings.py`, entry `optimise(surface, tip, *, pixel_size_nm, loop, line_rate_hz, noise=None, params=None, target_nm=None,
+  max_scans=60, seed=0)`. Track B wraps it in an MCP tool: do not change the signature. The loop was not changed after seeing 901-908; a change
+  needs new seeds.
+- Rerun: `conda run -n microhack python results/track_q/tune_report.py 901 8 results/track_q` (PowerShell; Git Bash does not find `conda` on PC Nick) and
+  `results/track_q/tune_cost.py 901 8`.
+- **Waits for the users' approval** in `results/track_q/writeup_1_12_draft.md`, long form: the paragraph "The score can choose the scan settings" with
+  its limits, and the paragraph "A criterion for tip degradation". The approved short form is unchanged.
 
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
@@ -91,7 +82,7 @@ model name the default alarm is used): `conda run -n microhack python results/tr
 - Nanosurf still for the video: done, `results/track_q/repeat_still.png` (script beside it), handed to track B.
 - 1.12 text: paragraph "A criterion for tip degradation" in the long form, waits for the users' approval. The double-tip sentence stays out
   (users, postponed). The video only promotes the solution; weak points go into the outlook (users).
-- Optimisation loop with the score as reward: in work, point 0. Evidence for the choice of reward in "Score as a reward" below.
+- Optimisation loop with the score as reward: done, point 0. Evidence for the choice of reward in "Score as a reward" below.
 
 **2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
@@ -288,24 +279,56 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
 
-### Optimisation loop: results so far (2026-12-16, simulation; the final report on seeds 901-908 is still to run)
-Earlier version with two settings (gain, speed), seeds 801-808, 8 surfaces each, medians; the version with four settings came afterwards:
+### Optimisation loop: final report (2026-12-16, simulation, unused seeds 901-908)
+`results/track_q/tune_report.txt`, `.csv`, `.png`; 8 surfaces per sample type, medians. Goal: the fastest scan whose error is not above that of the
+default settings. Best possible: the fastest setting whose TRUE error is at most 2 % above the default's.
 
-| Sample | Faster than default | Best possible | True error over default | Scans | Plain difference: faster / true error |
-|---|---|---|---|---|---|
-| silicon | 1.29 | 1.29 | 0.99 (highest 1.01) | 19 | 1.40 / 1.03 |
-| microstructure | 2.78 | 3.02 | 0.92 (0.95) | 21 | 3.02 / 0.99 |
-| spikes | 2.69 | 2.69 | 0.94 (0.95) | 19 | 2.69 / 0.94 |
+| Sample | Default Ki / Hz | Chosen Ki / Hz / P gain / setpoint nm | Best possible Ki / Hz / P gain | Faster: chosen / possible | True error over default (highest) | Scans |
+|---|---|---|---|---|---|---|
+| silicon | 1400 / 2.00 | 2800 / 2.83 / 0.10 / 5 | 2927 / 2.83 / 0.10 | 1.40 / 1.40 | 1.00 (1.00) | 35 |
+| microstructure | 4000 / 1.00 | 12338 / 2.83 / 0 / 5 | 12338 / 3.08 / 0 | 2.78 / 3.02 | 0.92 (0.94) | 33 |
+| spikes | 4000 / 3.00 | 9514 / 7.14 / 0.09 / 5 | 12338 / 8.49 / 0 | 2.29 / 2.69 | 0.99 (0.99) | 38 |
 
-- Four settings, one development seed (2) only: the same result within one step of the search. P gain 0.1 gives silicon 1.40 instead of 1.29, setpoint
-  nothing; 31 to 35 scans instead of 19 or 20. Speed alone gains nothing (1.00 everywhere). To be confirmed on 901-908.
-- The best gain on structured samples (about 12300) lies just below the stability limit of the simulated scanner (12600): on an
-  instrument that is too close. The default settings are cautious, part of the gain in speed is that caution.
-- **Bad start** (quarter gain, 8 times the speed): the first version got stuck on structured samples, because every scan was rejected and no
-  direction was left. Now less contact loss counts as better. On seed 2 the goal is met on all three, but spikes end slower than the default (0.78).
+Default P gain 0 and setpoint 5 nm everywhere. The goal was met in 24 of 24 runs.
+
+**Which settings matter: two do, two hardly do.** Times faster than the default:
+
+| Tuned settings | silicon | microstructure | spikes |
+|---|---|---|---|
+| speed only | 1.00 | 1.00 | 1.00 |
+| gain + speed | 1.29 | 2.78 | 2.69 |
+| gain + speed + P gain | 1.40 | 2.78 | **2.29** |
+| gain + speed + setpoint | 1.29 | 2.78 | 2.69 |
+| all four | 1.40 | 2.78 | **2.29** |
+
+- P gain gains one search step on silicon and **costs one on spikes**: the search ends at a small P gain and a lower
+  gain (likely a local optimum, not checked). The setpoint changes nothing. Gain and speed alone need 19 or 20 scans instead of 33 to 38.
+
+**Our score against the plain forward/backward difference as the reward** (times faster / true error over default):
+
+| Start | Reward | silicon | microstructure | spikes |
+|---|---|---|---|---|
+| default settings | score | 1.40 / 1.00 | 2.78 / 0.92 | 2.29 / 0.99 |
+| default settings | plain difference | 1.40 / 1.01 | 3.02 / 0.99 (2.35 in 3 of 8) | 2.29 / 0.99 |
+| bad start | score | 1.40 / 1.00 | 2.78 / 0.92 | **0.78** / 0.97 (2.29 in 1 of 8) |
+| bad start | plain difference | **12.4 / 2.11, reported as met** | 3.02 / 0.99 | not met in 8 of 8 (6.5 times the error) |
+
+Bad start: a quarter of the default gain (silicon 500, the lower limit of the search) at 8 times the default speed, with the goal of the default scan.
+- From sensible settings the two rewards are equally good. The score is the better one from a bad start on silicon (the plain difference
+  accepts a flattened image without a warning) and on spikes (the plain difference finds nothing valid, but says so).
+- The score does not rescue everything: from the bad start on spikes it keeps the error but ends slower than the default in 7 of 8.
+
+**Limits**
+- Contact loss comes from the simulator; as a rule on an instrument it is untested. The score sees neither an oscillating loop nor force nor tip wear.
+- On microstructures the chosen gain lies 2 % below the stability limit of the simulated scanner (12600). The default settings are cautious,
+  part of the gain in speed is that caution.
+- The 8 surfaces of a type come from one generator and mostly give the same step of the search: read them as a repeat check, not as 8 different samples.
+- **Cost of the search** (`tune_cost.py`): won back after 98 (silicon), 22 (microstructure), 35 (spikes) further scans with the same settings.
+- **Speed (asked by the supervisor, track B needs less than 20 Hz):** from the default settings the highest chosen rate is 7.14 Hz (gain + speed only: 8.49), the
+  highest tried 12 Hz. From other start settings nothing holds it below 20: the range goes to 32 Hz. A cap goes in through the argument `params`, no code change:
+  `params=dict(PARAMS, line_rate_hz=Param(0.5, 20.0))`.
 - The result names `met`: if False, no setting reached the goal and `best` must not be used.
 - Setpoint limited to 10 nm, twice the default, because the score sees neither force nor tip wear.
-- Failed first: a fine grid over four settings for the best possible one took over 10 minutes per surface; now about 2.
 
 ### Noise, lag and tip value one by one against the truth (2026-12-16, simulation, question from track B)
 `results/track_q/noise_lag_truth.py`, 8 seeds, medians in nm, estimate / truth:

@@ -1,6 +1,6 @@
 # Current task
 
-Updated: 2026-12-16T14:18:51+01:00
+Updated: 2026-12-16T14:45:00+01:00
 
 ## State at 12:50 on Wednesday 2026-12-16: supervisor handoff, consolidation pending
 **Start here:** [supervisor handoff before clearing](sessions/2026-12-16-125000-pc-tim-supervisor-before-clear.md)
@@ -161,8 +161,8 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
-4. Track Q: finish the optimisation loop with the score as reward: run the final report on seeds 901-908, then text and limits
-   ([track Q](plans/track-q-quality.md), point 0).
+4. Track Q: optimisation loop finished, final report on seeds 901-908 done. Waits for the users: approval of two paragraphs of the 1.12 long
+   form ([track Q](plans/track-q-quality.md), point 0).
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
