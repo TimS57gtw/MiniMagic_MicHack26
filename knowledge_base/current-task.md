@@ -182,7 +182,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): agent packages done, run to show `p3_double`; users to confirm scene seed 6 and 55 s; rehearsal and recording Thursday
    ([track B](plans/track-b-sim-control.md)).
-4. Track Q: 1.12 text, quality page and contact rule done. Open: users look at the one-bump page; check the 1.12 part of the public README.
+4. Track Q: 1.12 text, page and contact rule done; report draft corrected. Waiting for the users: cut version of the 1.12 text, reward sentence, who cleared `line_level.py`.
    ([track Q](plans/track-q-quality.md), "Handoff: start here").
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).
@@ -201,5 +201,5 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-044500-pc-tim-supervisor-night.md](sessions/2026-12-16-044500-pc-tim-supervisor-night.md) (supervisor, PC Tim, night); before that:
 [sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md)
 (track T, PC 3, double-tip diagnosis, handoff); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
-track Q's latest: [sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md](sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md);
+track Q's latest: [sessions/2026-12-16-213800-pc-nick-track-q-report-check.md](sessions/2026-12-16-213800-pc-nick-track-q-report-check.md);
 track B's latest: [sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md](sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md)

@@ -15,8 +15,8 @@ Tim Seifert and Niclas Tim Przibylla. Microscopy Hackathon 3, December 2026.
 Submitted to challenge 3.10 "SPM Tip Degradation Detection" (Auburn University) and challenge 1.12 "Data quality" (Nanosurf).
 One code base answers both. Tags in square brackets name the expected output of the challenge that a paragraph answers.
 
-Scope: all results for challenge 3.10 and for the agent are from simulated scans. The quality score for challenge 1.12 runs on 40
-real Nanosurf files.
+Scope: all results for challenge 3.10 and for the agent are from simulated scans. The quality score for challenge 1.12 is
+tested on 40 real Nanosurf files; its use as a reward and for tip damage is shown in simulation.
 
 <!-- BODY START -->
 
@@ -53,20 +53,23 @@ is our label: detail on the sample comes back in the next scan, random noise doe
 scan we predict, with nothing fitted to the data, how well a repeat would agree at each detail size.
 
 **[1.12: surface detail against noise and artifacts]** The prediction follows the measured agreement of 33 scan pairs, typically
-within 0.01. Detail is repeatable here down to about 5 to 6 nm. Repeatable is not the same as true: slow feedback repeats its
+0.01 apart, slightly too optimistic for the finest detail. Detail is repeatable here down to about 5 to 6 nm, depending on the group. Repeatable is not the same as true: slow feedback repeats its
 own error (shown in simulation). The score therefore has two grades from 0 to 1. On the 40 scans noise gets 0.72 to 0.84
 and feedback lag 0.60 to 0.70: lag costs more than noise in every scan.
 
 Noise and lag are errors in height, detail is a width. We connect them by comparing error and structure at each width: slow feedback
 follows wide bumps and flattens narrow ones, so its error grows as detail gets finer, and the smallest reliable detail is the width
-at which the height error reaches 0.7 times the height of the structure (11 to 25 nm on these scans, depending on the group).
+at which noise and lag together reach 0.7 times the height of the structure (11 to 25 nm on these scans, depending on the group).
 
-**[1.12: reward for optimisation]** In simulation a search loop with the score as its reward finds settings that scan 1.4 (rough
-silicon), 2.8 (microstructure) and 2.3 (spikes) times faster than the default at equal true error (8 unused surfaces each).
+**[1.12: reward for optimisation]** The score works as a reward: the loop finds settings 1.4 to 2.8 times faster at equal error
+(simulation). A simpler reward does as well from good start settings; from a bad start on silicon only the score avoids accepting a
+worse image.
 
-**[1.12: criterion for tip degradation]** In simulation, with the known tip, the median tip grade drops from 1.00 to between 0.51 and 0.78 for four kinds of damage (20 scans each). On the demo
-sample a broken tip raises the alarm in 48 of 48 simulated scans, and none comes in 48 scans with a fresh tip. On the 40 real files
-the one-command page (Figure 2) says "No sign of a blunt tip": the sharpest bumps bound the radius at 40 nm.
+**[1.12: criterion for tip degradation]** The tip counts as degraded when its grade falls below the operator's goal. In simulation,
+with the known tip, the median tip grade drops from 1.00 to between 0.51 and 0.78 for four kinds of damage (20 scans each). With an
+estimated tip it is a demonstration: on a sample chosen to show the tip well, the grade falls below the goal in 48 of 48 simulated
+scans after a break from 2 to 15 nm, and in none of 48 with a fresh tip. On the 40 real files the one-command page (Figure 2) says
+"No sign of a blunt tip", radius at most 40 nm, judged from the sharpest bumps.
 
 ## 4 The agent
 
@@ -103,7 +106,7 @@ organisers' way, on the 10 undamaged scans. Black lines: 95 % range from resampl
 
 **Figure 2.** File: `results/track_q/report_page_example.png`.
 Caption (track Q's text, section B number 6): "Quality page of one scan, made from this scan alone. Cross-section, not to scale:
-real surface (brown), recorded line (blue) with its noise band, and the tip, which arrives late (feedback lag, orange). Heights are
+real surface (brown), recorded line (blue) with its noise band (plus and minus 0.07 nm), and the tip, which arrives late (feedback lag, orange). Heights are
 typical values (rms) over the whole scan. 15 nm is the smallest reliable detail, the width from foot to foot of a bump at which
 noise and lag together reach 0.7 of the structure's height. The tip is no blunter than 40 nm, judged from the sharpest bumps."
 Add: "Scan from the data of challenge 1.12, Nanosurf."
@@ -256,3 +259,22 @@ The open sentence of the session handoff (point 4). Method: classes from the org
    scans, writeup 1.12 lines 81-83). The approved short form says "with an estimated tip it is a demonstration"; the body and the
    outlook no longer say it. I would put it back if space allows.
 7. "On the demo sample a broken tip raises the alarm in 48 of 48": the demo sample was chosen because it shows the tip well.
+
+## Track Q's corrections, 2026-12-16 night
+
+Made by `Nick-Quality_Continue4` with the supervisor's word. Where sections A, C9 and E3, E6, E7 quote the 1.12 text, they describe the version before.
+Body length, same count before and after: 1067 and 1120 words.
+
+- Scope sentence: reward and tip damage are named as simulation; before, only the 40 real files were named.
+- "typically within 0.01" is now "typically 0.01 apart, slightly too optimistic for the finest detail": 0.01 is the median, 90 % are below 0.056.
+- "5 to 6 nm": "depending on the group" added.
+- Scale paragraph: "the height error" is now "noise and lag together". The 5 to 6 nm count noise only, the 11 to 25 nm (group medians) count both.
+- Reward: back to the wording the users approved, with the sentence on the simpler reward. **For the users:** the single values are 1.40 (rough silicon),
+  2.78 (microstructure) and 2.29 (spikes), medians over 8 unused simulated surfaces each, against our own cautious default settings. Use them instead?
+- Tip criterion: the criterion itself is now stated (grade below the operator's goal); the challenge asks for it.
+- Demo sample: now says that the tip is estimated, that the sample was chosen to show the tip well, and that the tip breaks from 2 to 15 nm. "Raises the alarm" is
+  now "the grade falls below the goal", because this is not the alarm of section 2. Goal 0.75, grades 0.35 to 0.41 (`results/track_b/demo_seeds_500_547_model_v3.txt`).
+- "With an estimated tip it is a demonstration" is back (E6). On mixed samples the grade from the estimated tip is more than 0.1 too good in 26 of 49 damaged scans.
+- "No sign of a blunt tip" stands directly beside its bound: it excludes a radius above 40 nm and does not show a sharp tip (data sheet: 10 nm).
+- Figure 2 caption: "plus and minus 0.07 nm" added, because the arrow in the figure spans the whole band.
+- Recomputed on the 40 files on PC Nick, unchanged: both grades, lag larger in 40 of 40, 11 to 25 nm, 40 nm in 40 of 40.

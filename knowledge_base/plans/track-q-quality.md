@@ -55,7 +55,7 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
 Newest first. Updated: 2026-12-16, late evening (session `Nick-Quality_Continue4`, PC Nick; predecessor `Nick-Quality_Continue3`).
 
 ### Handoff: start here
-Snapshot: [session](../sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
+Snapshot: [session](../sessions/2026-12-16-213800-pc-nick-track-q-report-check.md), before it [session](../sessions/2026-12-16-210410-pc-nick-track-q-page-contact-rule.md). In plain words: one real scan predicts which detail would come back in a repeat scan; feedback lag
 costs more than noise in all 40 real scans; what repeats is not proven to be true; the score can steer a search for better scan settings.
 
 **State:** nothing of track Q is running, nothing is uncommitted. Open: the users look at the one-bump page; check the 1.12 part of the public README (Tim-SimuScan drafts it). Recording Thursday 2026-12-17 08:00 to 10:00, numbers and clean-up until
@@ -65,7 +65,7 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - 1.12 numbers of the report draft recomputed on the 40 files: noise grade 0.72 to 0.84, lag grade 0.60 to 0.70, lag the larger part in 40 of 40, smallest reliable
   detail 11.0 to 25.0 nm as medians per group (single files 10.4 to 25.6), tip bound 40 nm in 40 of 40. `report_page.py --check` passes, with and without the files.
 - Cut version of the short form (322 words) beside the approved one (508 words) in `results/track_q/writeup_1_12_draft.md`; waits for the users.
-- Comments on the report draft and on `publish/README_public.md` sent to `Hack_Supervisor`. Main point: the README describes the older page with grades.
+- Report draft corrected (its section "Track Q's corrections"); comments on `publish/README_public.md` go to `Tim-SimuScan` through `Hack_Supervisor`. Main point: the README describes the older page with grades.
 - `line_level.py`, waits for the users: the note "For the public export" below is older than their clearance of 2026-12-16. Proposed wording: "`copilot/quality/line_level.py`
   is a small part of a larger project of one of the authors. The users cleared it for publication on 2026-12-16. Only `results/track_q/levelling_test.py` uses it."
   The clearance was decided later. It is now fully cleared.
