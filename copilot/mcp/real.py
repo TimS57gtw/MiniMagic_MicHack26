@@ -20,9 +20,10 @@ Quality (rules of the track Q page and of `copilot.quality.segments`)
 - The tip grade is withheld (None, with the reason in `parts["tip_state"]`) without a tip estimate, when the tracker's
   confidence is below MIN_CONFIDENCE (its fallback radius), and after an event of kind double tip or debris, which
   the tracker's round tip cannot describe (a tip with a second apex from the second-tip check can be graded; its lines count from
-  the first doubled line on, which is before the report). The kind of the first event is read again from the tracker's class
-  probabilities, averaged from MIN_LINES / 2 lines after it on (track A: much more often right than at the alarm
-  line); later events keep the kind they were raised with. After an event without a tip grade there is no `combined`:
+  the first doubled line on, which is before the report). The kind of damage the tip alarm names is not used: the alarm in use calls
+  most blunted tips double (track A, 2026-12-16), so its events are passed on with kind "unknown". After such an event the grade is
+  also withheld if it exceeds LOOKS_FRESH: the tip has changed, yet the estimated round tip shows no damage, so it
+  misses something (a second apex, as a rule, until the second-tip check finds it). After an event without a tip grade there is no `combined`:
   a number that leaves out the damaged tip would mislead. The alarm then looks at the error within the lines alone.
 
 The scene (`real_scene`): spikes and pillars 8 to 14 nm high at 1 nm/px, one per 64 nm cell, so that every stretch of
@@ -52,6 +53,7 @@ RADIUS_AFTER_NM = 15.0
 _SCENE, _REFERENCE = 1, 2               # separate random streams: a reference is never the scanned surface
 _CHANNELS = ("height_trace", "height_retrace", "error_trace", "error_retrace")
 _NO_ROUND_TIP = ("double_tip", "debris_pickup")
+LOOKS_FRESH = 0.9                       # tip grade; the fresh tip has 1
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -135,13 +137,10 @@ class SegmentQuality:
         self._grades: dict = {}                           # tip -> tip grade: the dilations are the slow part
         self._out: list[c.Message] = []
         self._said = None
-        self._n_events = 0
         self._start(0, None)
 
     def _start(self, line: int, kind: str | None) -> None:
-        self.first, self.kind, self._kind_known = line, kind, False
-        self._probs = np.zeros(len(c.CLASSES) - 1)
-        self._odd: bool | None = None
+        self.first, self.kind = line, kind
         self.rows: list[tuple] = []
         self.score: dict | None = None
         self.scored_tip = None
@@ -169,6 +168,8 @@ class SegmentQuality:
             if tr.tip not in self._grades:
                 self._grades[tr.tip] = tip_part(tr.tip, self.references, self.px, self.fresh)["tip"]
             grade = self._grades[tr.tip]
+            if self.kind == "unknown" and not tr.tip.lobes and grade > LOOKS_FRESH:
+                tip_state, grade = "withheld: the tip has changed, but the estimated round tip shows no damage", None
         # the worst grade, as in quality_score, which would dilate the references again at every call
         parts = {"within": _num(q["within"])} | ({} if grade is None else {"tip": _num(grade)})
         ok = q["limited_by"] != "invalid"
@@ -183,25 +184,13 @@ class SegmentQuality:
     def __call__(self, rec: c.LineRecord, tr: c.TrackerRecord, min_quality: float,
                  nominal: c.TipParams) -> c.QualityRecord:
         if tr.events:
-            self._n_events += len(tr.events)
             ev = tr.events[-1]
             if ev.source == SECOND_TIP:                   # dated back: the lines since then stay
                 rows, first = self.rows, max(self.first, ev.onset_line)
                 self._start(first, ev.kind)
-                self.rows, self._kind_known = [r for r in rows if r[0] >= first], True
+                self.rows = [r for r in rows if r[0] >= first]
             else:
                 self._start(rec.line, ev.kind)
-        elif self._n_events == 1 and not self._kind_known and rec.line - self.first >= MIN_LINES // 2:
-            # The class probabilities go on learning after the event; the kind at the alarm line is often wrong. They
-            # jump from line to line, so their mean since then counts, first for the question that matters here:
-            # is the damage one that a round tip describes?
-            self._probs = self._probs + np.asarray(tr.class_probs[1:])
-            if rec.line - self.first >= MIN_LINES - 1:
-                p = dict(zip(c.CLASSES[1:], self._probs))
-                # an answer once given stays unless the other one gets clearly more likely
-                share = sum(p[k] for k in _NO_ROUND_TIP) / sum(p.values())
-                odd = self._odd = share > (0.5 if self._odd is None else 0.4 if self._odd else 0.6)
-                self.kind = max((k for k in p if (k in _NO_ROUND_TIP) == odd), key=p.get)
         valid = tr.stripe_state != "invalid" and rec.error_trace is not None and rec.error_retrace is not None
         if valid:
             self.rows.append((rec.line, tuple(getattr(rec, name) for name in _CHANNELS)))
@@ -290,6 +279,8 @@ def real_parts(tip_model: str | None = None):
             tr, told = super().step(rec), self.second.finding is not None
             self.second.step(rec)
             f = self.second.finding
+            # the alarm says that the tip changed, not how: see the module text
+            tr = dataclasses.replace(tr, events=tuple(dataclasses.replace(e, kind="unknown") for e in tr.events))
             if f is None:
                 return tr
             new = () if told else (c.TipEvent(rec.line, f.first_line, "double_tip", f.share, tr.tip, f.tip, SECOND_TIP),)

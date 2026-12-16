@@ -30,9 +30,12 @@ Hold: after a tip event, or when the quality alarm goes from off to on, the runn
 continue, stop and exchange_tip end the hold; set_goal, set_speed and set_gains take effect and the hold goes on.
 After `hold_s` seconds without a decision the default is applied: "continue" (or "stop" with
 `default_action="stop"`). A tip is never exchanged by default.
-With `decide_after=N` a tip event does not hold at once: the scan goes on for N lines, so that the new tip and its quality
-can be measured, and holds then, or at a quality alarm before that. Until then the log has a `Command` of kind
-"hold_planned" {before_line, scan, reasons}; exchange_tip and stop work at any time. In the log a hold is a `Command` of kind "hold"
+With `decide_after=N` a tip event does not hold at once: the scan goes on, so that the new tip and its quality can be measured. It
+holds at a quality alarm, or after N lines as soon as there is a quality number again, at the latest after 2 N lines. Until then the
+log has a `Command` of kind "hold_planned" {before_line, at_latest, scan, reasons}; exchange_tip and stop work at any time.
+- suggest {decision}: only while a hold is planned: what the sender would do if it had to decide now. Logged for the viewer, which
+  marks it at the line of the alarm; it changes nothing in the scan.
+In the log a hold is a `Command` of kind "hold"
 {hold, scan, reasons, hold_s, until_unix, default}, its end one of kind "hold_end" {hold, by}, both with source
 "runner": contracts have no record type for it yet.
 """
@@ -83,7 +86,7 @@ def check_command(kind: str, args: dict | None, header: c.ScanHeader | None = No
     args = dict(args or {})
     stamps = {k: args.pop(k) for k in _STAMPS if k in args}
     allowed = {"set_goal": {"text", "min_quality"}, "continue": set(), "stop": set(), "exchange_tip": set(),
-               "set_speed": {"line_rate_hz"}, "set_gains": {"Ki", "Kp", "setpoint_nm"}}
+               "suggest": {"decision"}, "set_speed": {"line_rate_hz"}, "set_gains": {"Ki", "Kp", "setpoint_nm"}}
     if kind not in allowed:
         raise ValueError(f"unknown command {kind!r}; known: {', '.join(allowed)}")
     extra = set(args) - allowed[kind]
@@ -98,6 +101,9 @@ def check_command(kind: str, args: dict | None, header: c.ScanHeader | None = No
         if not isinstance(text, str) or not text.strip() or len(text) > 500:
             raise ValueError("text must be a non-empty string of at most 500 characters")
         args = {"text": text.strip(), "min_quality": _number(args, "min_quality", 0.0, 1.0)}
+    elif kind == "suggest":
+        if args["decision"] not in DECISIONS:
+            raise ValueError(f"decision must be one of {', '.join(DECISIONS)}")
     elif kind == "set_speed":
         hi = RATE_HZ[1] if header is None else min(RATE_HZ[1], 0.5 / (header.n_px * _DWELL_MIN_S))
         args = {"line_rate_hz": _number(args, "line_rate_hz", RATE_HZ[0], hi, " Hz")}
@@ -235,6 +241,8 @@ class _Session:
                 args = check_command(cmd.kind, cmd.args, header)
                 if args.get("scan", self.scan) != self.scan:
                     raise ValueError(f"it was meant for scan {args['scan']}, this is scan {self.scan}")
+                if cmd.kind == "suggest" and not self.planned:
+                    raise ValueError("no decision is planned: act instead, or wait for the next event")
                 if cmd.kind == "continue" and hold is None:
                     raise ValueError("the scan is not holding")
                 if cmd.kind == "continue" and args.get("hold", hold) != hold:
@@ -310,7 +318,7 @@ class _Session:
                 part.reset(seen)
         self.changed = self.rate is not None or bool(self.gains)
         line, last, alarm = 0, None, False
-        due, planned = None, []                           # a hold put off: before which line, and why
+        due, planned, self.planned = None, [], False      # a hold put off: before which line, and why
         reason = "complete"
         self.say(f"scan {self.scan} started: {header.n_lines} lines")
         with LogWriter(self.folder / f"scan_{self.scan:03d}.jsonl", header) as log:
@@ -344,12 +352,13 @@ class _Session:
                             if due is None:
                                 # the second-tip check dates the change back: the lines since then count
                                 since = min(e.onset_line if e.source == SECOND_TIP else e.line for e in tr.events)
-                                due = max(since + self.decide_after, line)
-                                log.write(c.Command("hold_planned", {"before_line": due, "scan": self.scan, "reasons": planned},
+                                due, latest, self.planned = max(since + self.decide_after, line), since + 2 * self.decide_after, True
+                                log.write(c.Command("hold_planned", {"before_line": due, "at_latest": max(due, latest), "scan": self.scan, "reasons": planned},
                                                     line=line, source=RUNNER))
-                                self.say(f"scan {self.scan} line {line}: {planned[0]}, decision wanted at line {due}")
-                        if due is not None and (reasons or line >= due):
-                            reasons, planned, due = planned + reasons, [], None
+                                self.say(f"scan {self.scan} line {line}: {planned[0]}, decision wanted from line {due} on")
+                        measured = (q.parts["combined"] if "combined" in q.parts else q.tip) is not None
+                        if due is not None and (reasons or line >= due and (measured or line >= latest)):
+                            reasons, planned, due, self.planned = planned + reasons, [], None, False
                         if reasons and line < header.n_lines:
                             decision = self.hold(log, header, line, reasons)
                     if decision in ("stop", "exchange_tip"):
@@ -382,7 +391,7 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
         with the blind header instead of the world.
     tip_maps: optional, `reset(header)` and `step(record) -> TipMap or None` (track T's `LiveTipMap`); its maps go into the
         log for the viewer and decide nothing.
-    decide_after: lines to go on after a tip event before the hold (0: hold at once), see the module text.
+    decide_after: (at least) lines to go on after a tip event before the hold (0: hold at once), see the module text.
     speedup: a line takes its instrument time divided by this; None: as fast as possible.
     goal: {"text", "min_quality"} in force from the start. say: progress lines for a person.
     """
@@ -447,7 +456,8 @@ def add_scan_options(ap: argparse.ArgumentParser) -> None:
                     help="real: what the tip becomes at the change: blunt (15 nm) or with a second apex, drawn from the seed")
     ap.add_argument("--tip-model", help="real: model file of the tip alarm, e.g. model_v1.npz (default: the one in use)")
     ap.add_argument("--decide-after", type=int, default=0, help="lines to go on after a tip change before the scan holds "
-                    "for a decision, to measure the new tip first (default 0: hold at once; the quality needs 64)")
+                    "for a decision, to measure the new tip first; up to twice as many if there is no quality number yet "
+                    "(default 0: hold at once; the quality needs 64)")
     ap.add_argument("--seed", type=int, help="sample and noise (default 0)")
 
 

@@ -31,7 +31,7 @@ from copilot.viewer.scan_view import ScanView
 __all__ = ["Session", "build_server", "main"]
 
 ENV_SESSION = "COPILOT_SESSION"
-ACTIONS = ("continue", "stop", "exchange_tip", "set_speed", "set_gains")
+ACTIONS = ("continue", "stop", "exchange_tip", "suggest", "set_speed", "set_gains")
 MAX_WAIT_S = 300.0
 _POLL_S = 0.1
 _EFFECT_WAIT_S = 4.0                    # how long a command call waits to see its command in the log
@@ -141,7 +141,10 @@ class Session:
             out.update(scan=len(self.views) - 1, lines_done=self.views[-1].lines_done,
                        lines_total=self.view.header.n_lines)
         if self.planned:
-            out["hold_planned"] = {k: self.planned[k] for k in ("before_line", "reasons")}
+            out["hold_planned"] = {k: self.planned[k] for k in ("before_line", "at_latest", "reasons")}
+            if not any(r.kind == "suggest" for r in self.views[-1].commands):
+                out["hold_planned"]["please"] = ("say first what you would do if you had to decide now: act with kind suggest and args "
+                                                 '{"decision": "exchange_tip"} or "continue"; it is only noted')
         if self.holding:
             h = self.holding
             out["hold"] = {"before_line": h["before_line"], "reasons": h["reasons"],
@@ -267,7 +270,7 @@ goes line by line, a tracker follows the shape of the tip, and the scan holds by
 the quality falls below the operator's minimum. Typical loop: set_goal once with what the operator wants, then \
 wait_for_event; when the scan holds, look at get_status and decide with act (exchange_tip, continue or stop); \
 repeat until the state is "finished". If an answer has hold_planned, the scan first goes on to measure the changed tip \
-and then holds for your decision: call wait_for_event again. A hold ends by itself after its hold time, so decide promptly."""
+and then holds for your decision: note your first suggestion at once (act, kind suggest), then call wait_for_event again. A hold ends by itself after its hold time, so decide promptly."""
 
 
 def build_server(session: Session) -> FastMCP:
@@ -282,8 +285,8 @@ def build_server(session: Session) -> FastMCP:
           under way, a new scan follows) or "finished" (session over).
         - scan (0 = first; each tip exchange starts the next), lines_done, lines_total.
         - hold (only while holding): reasons, seconds_left, and what happens then without a decision.
-        - hold_planned (only after a tip event, before its hold): the scan goes on until this line to measure the changed
-          tip, then holds for your decision. Waiting costs little; act before that only if you must.
+        - hold_planned (only after a tip event, before its hold): the scan goes on at least until before_line to measure
+          the changed tip, then holds for your decision. Note your first suggestion (act, kind suggest), then wait.
         - goal: the operator's text and min_quality (0 to 1).
         - tip: latest estimate of the tip: radius in nm, extra_contacts (a second apex or debris; each draws a ghost
           image of every feature at its offset in nm), and against_nominal, the change against the tip as delivered.
@@ -377,7 +380,7 @@ def build_server(session: Session) -> FastMCP:
     async def act(
             kind: Annotated[str, Field(description="one of: " + ", ".join(ACTIONS),
                                        json_schema_extra={"enum": list(ACTIONS)})],
-            args: Annotated[dict[str, Any] | None, Field(description="arguments of set_speed or set_gains; leave "
+            args: Annotated[dict[str, Any] | None, Field(description="arguments of suggest, set_speed or set_gains; leave "
                                                          "out for the other actions")] = None) -> str:
         """Act on the running scan. Takes effect before the next line; the answer says from which line.
 
@@ -387,6 +390,9 @@ def build_server(session: Session) -> FastMCP:
         - exchange_tip: end this scan, mount a fresh tip and scan the same area again from line 0 as a new scan. Costs
           the time of a whole scan and a tip; the lines so far stay in the old log. Cannot be undone.
         - stop: end the scan and the session. Cannot be undone.
+        First suggestion (only while hold_planned is shown, right after a tip event):
+        - suggest, args {"decision": "exchange_tip"} or {"decision": "continue"}: what you would do if you had to decide now, with the
+          operator's goal in mind. Only noted and shown to the operator; the scan goes on and asks you again once the tip is measured.
         Settings (they do not end a hold, and stay in force after a tip exchange):
         - set_speed, args {"line_rate_hz": 2.0}: lines (trace plus retrace) per second, 0.1 to 20, less for very long
           lines. Slower lines follow steep edges better and take longer. Replaces automatic speed planning if any.

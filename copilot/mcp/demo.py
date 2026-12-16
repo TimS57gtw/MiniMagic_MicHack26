@@ -237,6 +237,14 @@ def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
                                  f"{', '.join(map(str, ends))} (scenario {got['total_s']:.0f} s)")
 
 
+def _refused(f, *args) -> bool:
+    try:
+        f(*args)
+    except ValueError:
+        return True
+    return False
+
+
 def _check_default(check: _Check, folder: Path) -> None:
     """Without an agent the hold runs out; broken, refused and late commands do not stop the scan."""
     from copilot.mcp.runner import demo_scene, run_session
@@ -266,6 +274,11 @@ def _check_default(check: _Check, folder: Path) -> None:
           f"hold time ran out: default continue (or stop if chosen) applied and logged; {len(refused)} broken, late "
           f"or wrong commands refused with a message; a speed planner plugs in")
 
+    # a first suggestion is logged and changes nothing; without a planned hold it is refused
+    from copilot.mcp.runner import check_command
+    check("suggestion", {"kept": check_command("suggest", {"decision": "exchange_tip"}) == {"decision": "exchange_tip"},
+                         "wrong decision refused": _refused(check_command, "suggest", {"decision": "set_gains"})},
+          "suggest takes only the three decisions")
     # a hold put off until the new tip is measured: after decide_after lines, or at a quality alarm before that
     from copilot.mcp.server import Session
     got = {}

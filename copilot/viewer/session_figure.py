@@ -29,7 +29,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 from copilot.contracts import TipMap, TipParams, render_tip
 from copilot.viewer.replay import _font, _levelled
 from copilot.viewer.scan_view import SECOND_TIP, second_tip_event
-from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story,
+from copilot.viewer.session import (Session, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story, suggestion,
                                     tip_radius, tip_shown, truth_known)
 from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
 
@@ -241,7 +241,7 @@ class SessionFigure:
                 tip, label = tip_shown(view)
                 q = quality_now(view)
                 told = tuple(tuple(r.items()) for r in story(session, self.words))
-                key = ("scan", i, phase, scan_state(view), bool(note), told, tip, label, len(view.events), rows.limits,
+                key = ("scan", i, phase, scan_state(view), bool(note), told, tip, label, len(view.events), len(view.commands), rows.limits,
                        view.lines_done == 0, None if q is None else (q.alarm, q.goal, quality_value(q) is None,
                        q.parts.get("tip_state"), q.parts.get("limited_by")))
                 build, move = self._build_scan, self._move_scan
@@ -431,17 +431,20 @@ class SessionFigure:
             self._moving.append(im)
         for ev in view.events:
             self._mark_event(ax, ev, hd.n_px, moving=True)
-        if view.events:                                   # label beside the line, on the side with more room
-            ev = view.events[-1]
-            below = ev.line < 0.5 * hd.n_lines
-            t = ax.text(0.985 * hd.n_px, ev.line + 0.5, ("Second tip found" if ev.source == SECOND_TIP else "Tip change detected") + f", line {ev.line}", fontsize=14.5, ha="right",
+        for ev in view.events:                            # label beside the line, on the side with more room; the newest on the right
+            below, newest = ev.line < 0.5 * hd.n_lines, ev is view.events[-1]
+            would = {"exchange_tip": "the agent would exchange the tip here", "continue": "the agent would continue here",
+                     "stop": "the agent would stop here"}.get(suggestion(view, ev))
+            right = newest or would is not None and len(view.events) > 1 and abs(view.events[-1].line - ev.line) > 0.12 * hd.n_lines
+            t = ax.text((0.985 if right else 0.015) * hd.n_px, ev.line + 0.5, ("Second tip found" if ev.source == SECOND_TIP else "Tip change detected") + f", line {ev.line}" + (f":\n{would}" if would else ""), fontsize=14.5,
+                        ha="right" if right else "left",
                         va="top" if below else "bottom", fontweight="semibold", zorder=6, gid="event_label",
                         bbox={"boxstyle": "square,pad=0.3", "fc": "white", "ec": _ALERT, "lw": 1.6})
             t.set_transform(ax.transData + matplotlib.transforms.ScaledTranslation(0, (-0.12 if below else 0.12),
                                                                                   self.fig.dpi_scale_trans))
             t.set_visible(False)
             self._moving.append(t)
-            self.texts["event_label"] = t.get_text()
+            self.texts["event_label" if newest else f"event_label_{view.events.index(ev)}"] = t.get_text()
         self._tipline, = ax.plot([0, hd.n_px], [0, 0], color=_BLUE, lw=3, zorder=5, scalex=False, scaley=False)
         self._tipline.set_visible(False)
         self._moving.append(self._tipline)
@@ -798,7 +801,7 @@ def truth_frame(session: Session, truth, *, scan: int = 0, limits=None) -> Sessi
             pic._text("", 1504, y + 32, text, 14.5, colour=_INK2)
         if view.events:
             pic._rule(1450, 1490, 1008, colour=_ALERT, lw=2.2)
-            pic._text("event_note", 1504, 1008, "tip change detected" if second is None else "second tip found", 14.5, colour=_INK2)
+            pic._text("event_note", 1504, 1008, "tip change detected" if second is None else "second tip found" if view.events[0] is second else "tip change detected; then second tip found", 14.5, colour=_INK2)
         pic._text("sources", 40, 1054, "One simulated scan. The scan process, the estimates and the agent never read the true tip or surface."
                   + ("" if second is None else " The true second tip has the sharp shape that the check assumes; with a blunter one the error is larger."), 13.5,
                   colour=_INK2)

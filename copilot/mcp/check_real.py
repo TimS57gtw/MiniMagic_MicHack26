@@ -212,8 +212,9 @@ def _check_second_tip(check: _Check, folder: Path) -> None:
     problems = text_problems(pic) + text_problems(page)
     replayed, n = _replay(folder / "double" / "scan_000.jsonl")
     check("second tip", {
+        "no kind from the tip alarm": all(e.kind == "unknown" for e in v.events if e.source != SECOND_TIP),
         "reported once, after the change": len(ours) == 1 and line > CHANGE, "dated back": CHANGE <= first <= line,
-        "nothing on the fresh tip": not any(e.source == SECOND_TIP for e in fresh.events), "the scan holds for it": len(held) == 1,
+        "nothing on the fresh tip": not any(e.source == SECOND_TIP for e in fresh.events), "one hold, with the finding": len(held) == 1 and sum(r.kind == "hold" for r in v.commands) == 1,
         "tip better than the fresh one": error < 0.2 * nominal, "graded": graded is not None and graded.tip < 0.75,
         "image better than with the fresh tip": got < 0.8 * without, "line by line as all at once": ok,
         "on screen": "tip_second" in pic.texts and pic.texts["noticed_main"] == "Second tip found", "layout": not problems,
@@ -295,7 +296,8 @@ def _check_scenario(check: _Check, name: str, got: dict, session: Path) -> None:
 
 
 def _check_withheld(check: _Check) -> None:
-    """After an event of kind double tip or debris there is no tip grade, the reason is given, and no alarm follows."""
+    """After an event of kind double tip or debris there is no tip grade, the reason is given, and no alarm follows. After one of
+    unknown kind, as the tip alarm gives it, there is a grade, unless the estimated tip looks fresh."""
     from copilot.mcp.real import SegmentQuality, real_scene
 
     world = real_scene(n_lines=90, n_px=128, change_line=40)(0)
@@ -315,6 +317,15 @@ def _check_withheld(check: _Check) -> None:
                         and any(kind in m.text and m.level == "warning" for m in quality.pop_messages()))
         else:
             ok[kind] = q.tip is not None and q.alarm and q.parts["tip_state"] == "assessed"
+    for name, tip in (("unknown", blunt), ("unknown, tip looks fresh", c.TipParams(radius_nm=2.2))):
+        quality = SegmentQuality()
+        quality.reset(blind_header(world.header))
+        for rec in lines:
+            event = (c.TipEvent(line=0),) if rec.line == 0 else ()
+            q = quality(rec, c.TrackerRecord(rec.line, 1.0, tip=tip, tip_confidence=0.9, segment=1, events=event), 0.6, world.header.nominal_tip)
+        seen[name] = q
+        ok[name] = (q.tip is not None and q.alarm) if tip == blunt else (q.tip is None and q.parts["combined"] is None
+                                                                      and "shows no damage" in q.parts["tip_state"])
     check("tip grade withheld", ok, "same data and tip, only the kind differs: " + ", ".join(
         f"{k} {'none' if q.tip is None else format(q.tip, '.2f')}" for k, q in seen.items()))
 

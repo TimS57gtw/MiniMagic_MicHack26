@@ -133,6 +133,13 @@ def tip_shown(view: ScanView) -> tuple:
     return tip, "true tip, demo value" if truth_known(view) else "as delivered, not measured yet" if conf is None else "estimate"
 
 
+def suggestion(view: ScanView, event: TipEvent) -> str | None:
+    """What the agent said at this tip event it would do ("exchange_tip", ...), None if it has not been asked or has not answered."""
+    plan = next((r for r in view.commands if r.kind == "hold_planned" and r.line == event.line + 1), None)
+    later = [] if plan is None else view.commands[view.commands.index(plan):]
+    return next((r.args["decision"] for r in later if r.kind == "suggest"), None)
+
+
 def second_tip_words(tip) -> str:
     """All that is claimed about the second apex: where its image lies and how much lower it is."""
     b = tip.lobes[0]
@@ -254,14 +261,15 @@ def story(session: Session, words: AgentWords | None = None) -> list[dict]:
         for ev in v.events:
             sure = "" if ev.confidence is None or known else f", confidence {ev.confidence:.2f}"
             rows["noticed"].update(scan=i, line=ev.line, main="Tip change detected", alert=True,
-                                   detail=f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}")
+                                   detail=(f"{'Type' if known else 'Estimated type'}: {_plain(ev.kind)}{sure}" if ev.kind != "unknown"
+                                           else sure.removeprefix(", ").capitalize()))
             if ev.source == SECOND_TIP:
                 rows["noticed"].update(main="Second tip found", detail=f"Objects appear twice, from about line {ev.onset_line} on. "
                                        + second_tip_words(ev.tip_after).capitalize())
             rows["decision"].update(scan=None, line=None, main="", detail="", quote="")
         for r in v.commands:                              # replaced below as soon as its hold has begun
             if r.kind == "hold_planned":
-                rows["decision"].update(detail=f"Measuring the new tip, decision at line {r.args['before_line']}")
+                rows["decision"].update(detail="Measuring the new tip first")
         for h in holds(v):
             hold, decision = h["hold"], h["decision"]
             if hold is not None:
