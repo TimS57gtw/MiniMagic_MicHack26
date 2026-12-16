@@ -216,6 +216,16 @@ Dense inference checked 21:45: `python -m copilot.learned.infer <sanity_dense/be
 calls, fresh estimators and processes; causal).
 `environment.yml` update (scikit-learn, mcp) waits until no heavy job runs on this PC (rule of 19:20).
 
+**Night state (2026-12-16 05:07, hourly sync from PC 3):**
+- `t1_run1` (lobe model) ended at its 9 h budget at step 147,093 (about 02:37). Last eval: kernel error 2.69 nm
+  (nominal 4.88), class accuracy 0.665, radius MAE 3.89 nm. `best.pt` = step 125,000 (kernel error 2.62 nm).
+- `t2_dense1` (dense model) at step 195,000 of 200,000, ends about 05:15: bounded error 2.21 nm (nominal 5.06), radius
+  MAE 2.75 nm (5.05 at step 20,000: the radius head now learns), class accuracy 0.68. Train error 1.43 nm vs eval
+  2.21: overfitting begins; `best.pt` is kept by eval error.
+- Next (with a person, from 08:00): fair evaluation per class of both (`T2_NO_VILL=1 python results/track_t/t2_fair_eval.py
+  <runs>/<run>/best.pt 0 _<run>`), double tips as their own row; then decide on `t3_doubletip` (plan below).
+  `environment.yml` update once no training runs. The `train.py` options for `t3` are still uncommitted, untested.
+
 **`t3_doubletip` NOT queued (2026-12-15 about 23:40; supervisor's request relayed by the user at about 22:00, with
 "if this cannot be made safe in about an hour, do not queue it").** Why:
 - Memory: at 23:35 the PC had 1.1 of 31.7 GB RAM and 2.1 GB page file free with `t1_run1` and `t2_dense1` running;
