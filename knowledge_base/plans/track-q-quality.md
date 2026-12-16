@@ -52,10 +52,10 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T12:46:41+01:00 (session `Nick--Quality_Continue2`, PC Nick).
+Newest first. Updated: 2026-12-16T13:27:58+01:00 (session `Nick--Quality_Continue2`, PC Nick).
 
 ### Handoff: start here
-**Paused (12:45): start nothing new until the new supervisor session writes.** Snapshot: [session](../sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md). In plain words: one real scan predicts which detail would come back in a repeat scan;
+Snapshot: [session](../sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md). In plain words: one real scan predicts which detail would come back in a repeat scan;
 feedback lag costs more than noise in all 40 real scans; what repeats is not proven to be true.
 
 **State:** all material for 1.12 is done. Nothing of track Q is running. Deadlines: recording Thursday 2026-12-17 08:00 to 10:00,
@@ -66,23 +66,14 @@ noticed sooner, the tip grade is as often too good as before. Commands (need `AU
 model name the default alarm is used): `conda run -n microhack python results/track_q/tip_damage.py . <out.csv> [model_v1.npz]` and
 `two_change_scans.py . [model_v1.npz]`.
 
-**Next work, not before the users' regrouping ends** (decisions about 12:45, through `Hack_Supervisor`):
-- Yes: a warning for lines that fit neither neighbour in both passes, without effect on the grade.
-  Not as a grade: the tested measure `immerkaer_slow_nm` has rank correlation 0.54 (silicon) and -0.46 (structured) with the
-  true error, lines levelled, and improves when an image is smoothed (sweep `full`, simulation).
-- Yes in principle: error budget as three nm values, no percentages. Lag and noise from the scan itself; noise is not
-  "unavoidable", speed, gain and averaging change it. Tip: raw minus tip-removed image is not the tip's share, because removal
-  also improves fresh-tip scans (1.32 to 0.74 nm, track B); use the tip part on reference surfaces. Double tip: "not assessed".
-- Open: the double-tip sentence for the 1.12 limits (the users' two answers differ, the new supervisor clarifies). Text: "The score cannot
-  see a double tip by itself, because it doubles the objects in both passes and in every repeat: until the separate double-tip
-  check reports it, the score can still say 'goal met'."
-- Open: Nanosurf data in the video (users' wish). Proposal of track Q, nothing built: 10 to 15 s, one real spot scanned twice
-  (Diana_B_5 and Diana_C_6, cleaned) beside the curve "predicted from one scan / measured with the repeat", with a reference to the
-  challenge data. Parts exist in `repeat_figure.py`. Without images: panel A of `summary_1_12.png`.
-  Track B agrees (12:50): right after the live demo, about 10 s, time must come from another part; one PNG still, 1920 x 1080, white,
-  text at least 14 pt at 100 dpi, fonts and colours of `copilot/viewer/session_figure.py` (example `results/track_b/midline_page.py`), label
-  "REAL SCANS, Nanosurf", number of scan pairs (33) beside the curve.
-- The video only promotes the solution; weak points go into the outlook (users).
+**Work since the pause was lifted** (users' decisions 13:15, through the new `Hack_Supervisor`; details in the sections below):
+- Error budget: fields agreed with track B, who builds the display and checks it against the truth: lag `tracking_nm`, noise
+  `noise_nm`, tip `tip_error_nm` (reference surfaces, only when the tip is assessed). Three nm values, no percentages, no sum.
+- Line warning: done, `copilot/quality/line_check.py`, handed to track B.
+- Nanosurf still for the video: done, `results/track_q/repeat_still.png` (script beside it), handed to track B.
+- 1.12 text: paragraph "A criterion for tip degradation" in the long form, waits for the users' approval. The double-tip sentence stays out
+  (users, postponed). The video only promotes the solution; weak points go into the outlook (users).
+- Coming, waits for a specification: optimisation loop with the score as reward. Evidence in "Score as a reward" below.
 
 **2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers
@@ -278,6 +269,44 @@ and drift is matched, 33 of 35 pairs correlate at 0.94 to 0.98. In 2 pairs (Bob_
 - Noise and lag are shown separately since 2026-12-15 (`noise_grade`, `lag_grade` in `quality_score`; `within` is
   unchanged). Medians noise / lag: Bob 1-8 0.83 / 0.60, Diana 0.81 / 0.70, Bob 19-26 0.76 / 0.61, Clara 0.75 / 0.69,
   Albert 0.74 / 0.64. Bob 1-8 has the least noise and the most lag; the single grade hid that.
+
+### Score as a reward for choosing scan settings (2026-12-16, simulation)
+Full sweep rerun with the current code (4215 scans, rows on PC Nick in `q_bench/full_pixelmean`), read by `results/track_q/reward_check.py`:
+8 integral gains x 6 line rates, 35 groups (5 seeds x 7 noise levels) per sample class. The reward picks one setting per group.
+
+| Reward | Silicon: rank, median / worst | Silicon: true error of the pick over the best, median / 95 % / worst | Structured: best setting picked |
+|---|---|---|---|
+| **`within_error_nm`** | 0.99 / 0.98 | 1.00 / 1.37 / 1.43 | 35 of 35 |
+| error over structure (the grade) | 0.99 / 0.96 | 1.00 / 1.37 / 1.43 | 35 of 35 |
+| heights only | 0.99 / 0.67 | 1.21 / 2.12 / 2.12 | 35 of 35 |
+| forward minus backward | 0.37 / 0.29 | 1.18 / 3.67 / 3.67 | 35 of 35 |
+
+- With the speed fixed, `within_error_nm` finds a gain within 1 % of the best in at least 95 % of the silicon cases and the best one in all 210 structured ones.
+- **The structured result is an easy test:** the best setting is always the corner, highest gain and slowest scan. Without a cost for time every
+  search ends at the slowest scan, or near it. So the reward needs a time term or a fixed scan time.
+- **Where it errs:** (1) quiet silicon at slow scans: it reads too high (0.081 against 0.066 nm at 0.5 Hz) and can pick a faster scan than the best
+  one. Likely reason (inference): offsets between the passes count as noise, levelling removes them from the truth. (2) Contact
+  lost in more than 1 % of the pixels, structured: it reads too low (median 0.85 of the truth, down to 0.57). (3) It does not see an oscillating
+  loop: P gain 0.3 loses contact in 20 % of the pixels while the height error hardly changes (0.170 against 0.169 nm).
+- P gain alone changes the error by at most 8 % on silicon and not at all on structured samples: little to optimise.
+- Setpoint: no effect until the tip loses contact (table further down). Force and tip wear are not in the score.
+- Time: 0.38 s simulation and 0.16 s score for 500 x 500 px (median).
+
+### Warning for a line that does not fit its neighbours (2026-12-16)
+`copilot/quality/line_check.py`, no effect on any grade. Simulation, 24 scans of 512 lines per case, seeds 201-224, not used for the levels:
+no false warning in 96 scans (silicon, microstructure, spikes, spikes with a tip change from 2 to 15 nm). Faults added to both passes of one line,
+found of 192, sizes 0.5 / 1 / 2 times the structure's rms height:
+
+| | whole line shifted | 30 % of the line shifted |
+|---|---|---|
+| silicon | 3 / 25 / 134 | 0 / 0 / 192 |
+| microstructure | 192 / 192 / 192 | 81 / 164 / 192 |
+| spikes | 192 / 192 / 192 | 125 / 157 / 191 |
+
+- 40 Nanosurf files (`results/track_q/line_check_real.py`): 2 of 20,000 lines, Albert_C_7 line 272 and Clara_A_2 line 220, the same jump in both
+  passes (0.21 and about 0.28 nm). No label says whether they are faults.
+- Not seen: faults two or more lines long. Double tips and debris were not tested.
+- Failed first: scaling by the median of earlier lines gave dozens of false warnings per scan.
 
 ### Tip grade with the final alarm `model_v3` (2026-12-16, simulation)
 Same 100 scans and same code for all three alarms, each at its own level. Seeds from 40 million on; track A's training, level
