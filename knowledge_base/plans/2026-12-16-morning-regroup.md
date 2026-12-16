@@ -152,3 +152,7 @@ Corrected 2026-12-16 about 09:40 (the first version wrongly called it a simulato
   dependence of the grade on scan speed in the existing data; lag grade unusable on lattice scans. Found on the way:
   `copilot/quality/score.py` reports lag grade 1.0 when the lag could not be measured (passed to track Q to fix).
   Users' decision on graphite in the write-up is open (leave out / one sentence / measured series).
+- Graphite clearance (2026-12-16, reported by `GrillMe_New` as the users' statement: "open for us to use freely"): graphite
+  images, numbers and figures may go into the write-up, the video and the published results. Unchanged: the scan files
+  stay in the local folder on PC Tim and out of git; institute paths go into nothing published. The inventory had noted
+  that the scans belong to several people; the users confirm the clearance covers all sets used before publication.
