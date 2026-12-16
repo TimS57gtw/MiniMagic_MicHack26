@@ -338,7 +338,7 @@ class _Session:
                         q = self.quality(seen, tr, self.goal["min_quality"], header.nominal_tip)
                         if self.rate is None and hasattr(self.planner, "observe"):
                             self.planner.observe(tr)
-                        said = [m for p in parts if hasattr(p, "pop_messages") for m in p.pop_messages()]
+                        said = [m for p in (*parts, world) if hasattr(p, "pop_messages") for m in p.pop_messages()]
                         tip_map = self.tip_maps.step(seen) if self.tip_maps is not None else None
                         for r in (action, rec, tr, *tr.events, tip_map, q, *said):
                             if r is not None:
@@ -360,7 +360,11 @@ class _Session:
                         if due is not None and (reasons or line >= due and (measured or line >= latest)):
                             reasons, planned, due, self.planned = planned + reasons, [], None, False
                         if reasons and line < header.n_lines:
+                            if hasattr(world, "pause"):
+                                world.pause()
                             decision = self.hold(log, header, line, reasons)
+                            if hasattr(world, "resume"):
+                                world.resume()
                     if decision in ("stop", "exchange_tip"):
                         reason = "stopped" if decision == "stop" else "tip_exchange"
                         break
@@ -371,6 +375,9 @@ class _Session:
                                     source=RUNNER))
                 log.end(c.ScanEnd(line, why))
                 raise
+            finally:
+                if hasattr(world, "close"):
+                    world.close()
         self.say(f"scan {self.scan} ended after {line} lines: {reason}")
         return reason
 
@@ -382,7 +389,8 @@ def run_session(folder, make_world: Callable[[int], c.World], make_estimator: Ca
                 decide_after: int = 0) -> list[str]:
     """Run scans until one ends with anything but a tip exchange. Returns the end reasons.
 
-    make_world(i): the i-th scan of the same sample (0 = the tip as it is, 1, 2, ... = a fresh tip).
+    make_world(i): the i-th scan of the same sample (0 = the tip as it is, 1, 2, ... = a fresh tip). A world that drives an
+        instrument may have pause() and resume() (around every hold), close() (when its scan ends for any reason) and pop_messages().
     make_estimator(world): a tip tracker. quality(rec, tracker, min_quality, nominal_tip) -> QualityRecord.
     planner: optional, `plan(line, last_record) -> Action` as in `copilot.control.speed`; `reset(header)` is
         called before each scan where it exists, also on `quality`; `observe(tracker_record)` after each line and

@@ -290,6 +290,25 @@ def _check_default(check: _Check, folder: Path) -> None:
         w = server.views[0]
         got[name] = (w.events[0].line, [r.line for r in w.commands if r.kind == "hold"], [r.args["before_line"] for r in w.commands if
                      r.kind == "hold_planned"], [n["type"] for n in server.news if n["type"] != "scan_end"], server.planned)
+    # the optional methods of a world that drives an instrument
+    calls = []
+
+    class Instrument:
+        def __init__(self, world):
+            self.world, self.header = world, world.header
+
+        def step(self, action=None):
+            return self.world.step(action)
+
+        def pop_messages(self):
+            return [c.Message("from the world", source="world")] if self.world.line == 1 else []
+
+    for name in ("pause", "resume", "close"):
+        setattr(Instrument, name, lambda self, name=name: calls.append(name))
+    run_session(folder / "hooks", lambda i: Instrument(scene[0](i)), lambda w: scene[1](w.world), hold_s=0.0, speedup=None)
+    w = ScanView.from_log(folder / "hooks" / "scan_000.jsonl")
+    check("instrument hooks", {"order": calls == ["pause", "resume", "close"], "message logged": sum(m.source == "world" for m in w.messages) == 1},
+          f"calls {calls}")
     (e, held, due, news, left), (e2, held2, due2, _, _) = got["later"], got["alarm"]
     check("hold put off", {"waits": held == due == [e + 6], "agent told twice": news == ["tip_event", "decision_needed"],
                            "nothing left open": left is None, "an alarm holds at once": held2 == [e2 + 1] and due2 == []},

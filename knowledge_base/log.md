@@ -261,3 +261,6 @@ Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/err
 
 ## [2026-12-16T14:12:50+01:00] update | Track A: one command and guide for the organisers' blind run, tested from a clean clone (PC Tim)
 Changed: [track A](plans/track-a-tip.md). Code: `copilot/detect/blind.py`, `copilot/detect/README.md`, `copilot/detect/environment-cpu.yml`.
+
+## [2026-12-16T14:15:25+01:00] checkpoint | Track B: error panel and line warning done, agent packages designed, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-141525-pc-nick-track-b-agent-packages-before-clear.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
