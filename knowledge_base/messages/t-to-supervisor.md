@@ -512,3 +512,8 @@ fast path off. The default (`view=None`) is unchanged (t7 / t9 weights).
 **Morning swap for track B (06:30):** weights = PC Tim's `HackathonNSF_ext\track_t\t12_demo_kind_<last step>.pt`; gate check in one line:
 `python -m copilot.learned.second_apex <that file> --view=2` (seeds 500-505; the full 48 seeds are in the t12 JSON). Committing that
 weights file (about 36 MB, or 18 MB stripped with `scratches/t10_strip.py`) needs the users' OK, as before.
+
+## 2026-12-16 23:00 track T -> supervisor: t11 progress
+
+Step 45,000 (22:55, no error; 60,000 about 00:20): simulated separable 1 nm windows placed within 5 nm 36 % (2x) / 36 % (4x), flat since step 40,000 (t7 6 %); mirrored 1-3 %;
+false finds 0-4 %. Demo scene (2x, seeds 500-511): double present 6/12, shift right 1/12; blunt 1/12, fresh 7/12 wrongly present: t11 does not meet the gate; t12 does (22:15 entry).
