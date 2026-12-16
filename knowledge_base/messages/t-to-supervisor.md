@@ -144,3 +144,18 @@ result on unseen windows was read.
    fair evaluation pick windows by the truth, `LiveTipMap` in the demo does not use the alarm (hold stays off), and
    `t4_hold_check` used the true change line and is not for the report.
 3. The autocorrelation run is at step 3,000 of 15,000 (real unseen 6 %, synthetic 9 %); result about 12:55.
+
+## 2026-12-16 12:50 track T -> supervisor: autocorrelation run failed (real 12 %, mark 40 %); double-tip network work closed
+
+`results/track_t/t5_synth_double_ac.json`, log `<data>/learned/runs/t6_ac.out`, weights `t5_synth_ac.pt`; 15,000 steps, 22 min.
+
+| after 15,000 steps | (a) synthetic, no gratings | (a) gratings | (b) real unseen, no gratings | (b) gratings | (b) CE | dz MAE (b) |
+|---|---|---|---|---|---|---|
+| t5, without autocorrelation | 34 % | 62 % | 11 % (mirrored 4 %) | 16 % | 5.83 | 0.71 |
+| t6, with autocorrelation | 35 % | 58 % | **12 %** (mirrored 4 %) | 14 % | 5.89 | 0.72 |
+
+- Marks on (b): within 5 nm 12 % < 40 %: **failed**; mirrored 4 % <= 5 %: passed; loss 7.71 -> 5.89, flat from step 3,000 (5.94).
+- The extra channel changes nothing measurable: same curve as t5 at every evaluation (real 6 / 7 / 9 / 11 / 12 % at steps 3,000 to 15,000).
+- As you set it: no further double-tip run, no overnight run from track T. For the report: the network places the second apex
+  in about a third of synthetic double tips and in about one in nine real unseen ones (best constant guess 10 % on 5 nm bins,
+  t4); the height difference is not learned. The classical finder covers the demo.

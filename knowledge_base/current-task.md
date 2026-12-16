@@ -1,6 +1,24 @@
 # Current task
 
-Updated: 2026-12-16T12:46:41+01:00
+Updated: 2026-12-16T12:55:00+01:00
+
+## State at 12:50 on Wednesday 2026-12-16: supervisor handoff, consolidation pending
+**Start here:** [supervisor handoff before clearing](sessions/2026-12-16-125000-pc-tim-supervisor-before-clear.md)
+(initial command for the successor, state of the must-haves, users' decisions, open questions). The sections below this
+block are older (morning) and partly superseded.
+
+- **Final tip alarm:** `copilot/detect/model_v3.npz` (N1, one level 0.8743 in the file), accepted by the users. Official
+  table done and rerun by the supervisor (`python -m copilot.detect.submission`: missed 5, premature 4, F1 0.696, radius
+  7.83, surface 2.67); organisers' convention 10 missed against the baseline's 38. See [track A](plans/track-a-tip.md).
+- **Double tip:** classical finder `copilot/doubletip/` in track B's demo chain (24 of 24). Network route (track T): t4 7 %,
+  t5 11 %, t6 (autocorrelation channel) running at the handoff; the users want to go on with it.
+- **Quality score:** write-up approved by Nick; damage table rerun with model_v3; nothing open.
+- **Pause:** the users consolidate the project against the challenge texts of 3.10 and 1.12 with a new supervisor session
+  and a grilling session. All tracks were told at 12:47 to start nothing new. Approved but not started: error budget
+  panel (three values in nm), line-neighbour warning without effect on the grade.
+- **Next concrete action:** the successor answers the users' three open ideas, gives the state against the challenge
+  descriptions and award guidelines, then relays the grilling's decisions to the tracks.
+- Track T is reachable only through `knowledge_base/messages/supervisor-to-t.md` / `t-to-supervisor.md`.
 
 ## Morning briefing, Wednesday 2026-12-16 (supervisor, state 07:10)
 Full report with figures: `results/night_report_2026-12-16.html`. Times and details:
