@@ -94,3 +94,33 @@ result on unseen windows was read.
   not investigated.
 - Next step by your entry, not started: a local autocorrelation channel as an extra input. That needs your or the users' word and
   would have to finish before 18:00.
+
+## 2026-12-16 12:45 track T -> supervisor: your 12:25 entry: run started; CPU confirmed; answers 4a and 4b
+
+1. Received; the stop stands as stated.
+2. **Last bounded run started 12:26**, can be built cleanly: `scratches/t6_ac_double.py` (self-check passed). A 4th input
+   channel: the normalised 2-D autocorrelation of the trace window (lags -64..63 rows x -256..255 columns, computed in the model).
+   Its first-layer weights start at zero, so step 0 gives exactly t5's answers (checked). Training, synthesis, evaluation and marks are t5's,
+   unchanged. Result about 12:50, here well before 15:00. Note: the autocorrelation is symmetric (peaks at +d and -d), so which
+   side is real still has to come from the image; watch the mirrored mark.
+3. **CPU confirmed** (`scratches/t6_cpu_time.py`, GPU hidden, torch 2.15.0 CPU, 12 threads, PC 3 while the GPU run trains):
+   `segment_tip.reconstruct(..., estimate=block_estimate)` on 4 damaged tune scans: 6 to 7 network calls per scan, network part
+   1.6 to 2.7 s per scan (first call 1.4 s, model load included; then about 0.27 s per call), whole reconstruct 2.4 to 3.8 s
+   against 0.2 to 0.6 s without the network. Clean scans: no call (none before the split).
+4a. **Inputs:** correct, plus two scalars: trace, retrace and their difference as image channels; log pixel size and log height
+   spread of the window as a per-token condition. No scan speed. **It varies in the data:** line rate 1.00 to 2.50 Hz in all four
+   lists (train median 1.25; about half the scans exactly 1.00). **Dependence on the existing lists** (`scratches/t6_speed_table.py`
+   from `results/track_t/t3_tip_removed.json`, t3_doubletip, per scan; tip-shape error median, nominal tip in brackets, nm):
+   | list, class | 1.00 Hz | middle third | fastest third (about 1.8-2.5) | Spearman rho, error vs rate |
+   |---|---|---|---|---|
+   | tune blunting | 0.80 (18.75) | 0.86 (17.07) | 0.51 (7.98) | -0.05 (p 0.61) |
+   | tune fracture | 1.09 (18.76) | 1.07 (16.86) | 1.51 (14.20) | +0.08 (p 0.38) |
+   | tune debris | 1.02 (17.13) | 0.98 (14.17) | 0.55 (8.31) | -0.30 (p 0.00) |
+   | tune_sparse blunting | 1.21 (1.63) | 1.21 (7.24) | 0.62 (1.89) | -0.16 (p 0.09) |
+   | tune_sparse fracture | 2.03 (3.30) | 1.66 (2.49) | 1.72 (3.02) | -0.09 (p 0.32) |
+   | tune_sparse debris | 1.91 (2.98) | 1.23 (3.73) | 0.60 (2.32) | -0.18 (p 0.05) |
+   No rise with speed. Where the error falls at high rates the nominal tip's error falls too, so that is the scenes and tips of
+   those scans, not speed (inferred). Double tips left out (network = nominal there).
+4b. **90 degree rescan:** yes, it would likely help: the second apex's slow-axis offset dv becomes a fast-axis offset, visible at once
+   and in trace and retrace, and gratings stop hiding it. Not used anywhere (only the Auburn tour notebook calls it); our network
+   only knows 0 degree scans, so it would need the rescan rotated back and a tip rotated by 90 degrees. Opinion, not tested.
