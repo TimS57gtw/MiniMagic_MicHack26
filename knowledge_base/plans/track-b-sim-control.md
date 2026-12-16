@@ -1,6 +1,6 @@
 # Track B: simulator, control, viewer, agent layer
 
-Status: all packages done except B4; demo chain with the agent packages complete. Updated: 2026-12-16 15:25 (written by the planning session on PC Nick as
+Status: all packages done except B4; demo chain with the agent packages complete. Updated: 2026-12-16 21:50 (written by the planning session on PC Nick as
 the starting brief; "Interfaces" and "State" by the track session). This page is the handoff of track B. The session that runs the track keeps the "State"
 section current; other sessions do not edit this page.
 
@@ -82,8 +82,23 @@ Done checks and times are in the milestone plan.
   (`ScanView.tip_maps`). Track T writes one about every 16 lines; it helps for blunting, fracture and debris, not for double tips.
 
 ## State
-Updated 2026-12-16 15:25 (session Nick-B-Sim_Continue3, PC Nick).
-[Checkpoint](../sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md).
+Updated 2026-12-16 21:50 (session Nick-B-Sim_Continue4, PC Nick; took over from Continue3).
+[Checkpoint](../sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md), before it [checkpoint](../sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md).
+
+### Night of 2026-12-16 to 17: start here
+- **Recordings to use** (PC Nick, `F:/MicroHack_3_ext/mcp_agent_runs`): `g2_double/video.mp4` (55 s, replaces `g1_double`, no hand edit) and `g1_lopsided/video_2.mp4` (45 s, same run as `video.mp4`, new labels).
+  Both have the short page changes and name the source of the tip shape. Not yet seen by the users. Pages still stand as long as before: tuning 6 s, report 8 s, truth 6 s, pause and decision 10 s.
+- **Users, 2026-12-16 evening:** 3D look yes; the moving tip stays; all other changes on screen short. The lopsided scene is in the video in any case. All further video decisions come from `GrillMe_New` or the
+  users (copy to Hack_Supervisor). Adapter wording everywhere: "complete, untested on hardware".
+- **The GPU belongs to ToBeAnounced's training (t13, free tip shape) until 06:30.** Until then every run and self-check on the CPU: `agent_run3.ps1 ... -TipDevice cpu` (one map every 16 lines), and
+  `CUDA_VISIBLE_DEVICES=-1` before `--selfcheck-real`. With a full GPU that check ran into its 150 s limit; on the CPU it passes.
+- **Gate for the new network shape:** `results/track_b/tip_gate.py --candidate module:class`. Passed if, at the recording's speed and gains: video scene median tip error at most 2.1 nm, shoulder within 45 degrees of
+  the true side, and not worse than the present display in at least 5 of 10 test scans. Present display: `tip_gate_now.txt` (video 2.10 nm, test scans 2.05 to 4.26, delivered tip 7.4 to 7.9). If it fails, the reconstruction stays.
+  The five test tips are in the script; they and scene seeds 0 to 3 and 6 stay out of training.
+- The reconstruction depends on the loop: 3.1 nm on the video scene at 11 lines per second with the default gains, 2.1 nm with the gains the agent chose.
+- Track Q's contact rule `matched` in the tuning tool: not switched. `optimise_variant` has no argument for our limits, and Continue3 found the same settings for five targets (one kind of sample, not rerun).
+- Second-apex panel (track T) stays off unless blunt and fresh tips are wrongly "present" in at most 1 of 48 each.
+- Nick asked at 21:20 about restarting this PC: it would stop the night's training; ask before long runs.
 
 ### Agent packages (a) to (d): done 2026-12-16 15:25
 Full run with Claude Code, free-text goal: tuning, start, first opinion at the alarm, rescan as evidence, decision with a reason, second scan, report.
@@ -107,7 +122,7 @@ Full run with Claude Code, free-text goal: tuning, start, first opinion at the a
 - Text for the report and file list for the public repo: [report text](track-b-report-text.md).
 - Limits: simulation and one kind of sample; one agent model (Claude Code with `sonnet`); scan speed 5 times real time in the judgement test.
 
-### Look of the video and second scene (users' points of 17:00 and 17:30 on 2026-12-16; **3D look waiting for their OK**)
+### Look of the video and second scene (users' points of 17:00 and 17:30 on 2026-12-16; 3D look accepted by them at 19:00)
 Runs with Claude Code on the GPU of PC Nick: `F:/MicroHack_3_ext/mcp_agent_runs/g1_double` (55 s, goal sizes, few tips left) and `g1_lopsided` (45 s, goal "only count the features": the agent chooses
 11 lines per second, keeps the heavily worn tip and says so in the report). Each with `video.mp4`, `stills`. Fallback: `p3_double` on D: (its report says "tip error 0.0 nm", see below).
 - Record again: `mcp_agent_runs/agent_run3.ps1` on D: (writes to F:), options as before; new `-TipAfter lopsided`. About 5 min per run, rendering 5 to 10 min. Rendering on a busy PC is slow: one at a time.

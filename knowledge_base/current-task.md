@@ -180,7 +180,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 1. Users, 08:00: points 1 to 4 of the morning briefing at the top of this page.
 2. Track A (PC Tim): done: final alarm `model_v3.npz`, one level 0.8743, official table complete. Next: feature table in the code
    (critic H4) ([track A](plans/track-a-tip.md)).
-3. Track B (PC Nick): agent packages done, run to show `p3_double`; users to confirm scene seed 6 and 55 s; rehearsal and recording Thursday
+3. Track B (PC Nick): recordings `g2_double`, `g1_lopsided/video_2`; Thursday 06:30 gate for the new network tip shape (`results/track_b/tip_gate.py`), final recordings by 08:00
    ([track B](plans/track-b-sim-control.md)).
 4. Track Q: 1.12 text, page and contact rule done; report draft corrected. Cut version of the 1.12 text (322 words) and reward sentence ("1.4 to 2.8") approved. Waiting for the users: who cleared `line_level.py`.
    ([track Q](plans/track-q-quality.md), "Handoff: start here").
@@ -202,4 +202,4 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md)
 (track T, PC 3, double-tip diagnosis, handoff); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
 track Q's latest: [sessions/2026-12-16-213800-pc-nick-track-q-report-check.md](sessions/2026-12-16-213800-pc-nick-track-q-report-check.md);
-track B's latest: [sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md](sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md)
+track B's latest: [sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md](sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md)

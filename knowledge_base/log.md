@@ -310,3 +310,6 @@ Snapshot: [session](sessions/2026-12-16-213800-pc-nick-track-q-report-check.md).
 
 ## [2026-12-16T21:34:44+01:00] decision | Cut version of the 1.12 text approved, report keeps "1.4 to 2.8 times faster" (user, PC Nick)
 Changed: [track Q](plans/track-q-quality.md), [current task](current-task.md), `results/track_q/writeup_1_12_draft.md`, `results/supervisor/report_draft_2026-12-17.md`.
+
+## [2026-12-16T21:50:00+01:00] checkpoint | Track B: takeover by Continue4, short page changes, gate for the new tip shape (PC Nick)
+Snapshot: [session](sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
