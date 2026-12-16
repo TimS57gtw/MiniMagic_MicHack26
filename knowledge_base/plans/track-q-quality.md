@@ -52,10 +52,10 @@ the rough-silicon generator and `afm_sim`. Does not edit simulator, detector or 
   no sweeps, no tip change and no labels in it.
 
 ## State
-Newest first. Updated: 2026-12-16T12:34:32+01:00 (session `Nick--Quality_Continue2`, PC Nick).
+Newest first. Updated: 2026-12-16T12:46:41+01:00 (session `Nick--Quality_Continue2`, PC Nick).
 
 ### Handoff: start here
-Snapshot: [session](../sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md). In plain words: one real scan predicts which detail would come back in a repeat scan;
+**Paused (12:45): start nothing new until the new supervisor session writes.** Snapshot: [session](../sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md). In plain words: one real scan predicts which detail would come back in a repeat scan;
 feedback lag costs more than noise in all 40 real scans; what repeats is not proven to be true.
 
 **State:** all material for 1.12 is done. Nothing of track Q is running. Deadlines: recording Thursday 2026-12-17 08:00 to 10:00,
@@ -64,8 +64,22 @@ numbers and clean-up until 12:00. Coordination through `Hack_Supervisor`.
 **1. Damage table with the final alarm: done 2026-12-16** (`model_v3`, section "Tip grade with the final alarm" below). Result: damage is
 noticed sooner, the tip grade is as often too good as before. Commands (need `AUBURN_ROOT`, see `CLAUDE.local.md`; without a
 model name the default alarm is used): `conda run -n microhack python results/track_q/tip_damage.py . <out.csv> [model_v1.npz]` and
-`two_change_scans.py . [model_v1.npz]`. **Waiting for the users' yes, build nothing before:** a warning for lines that do not fit
-their neighbours (no effect on the grade); an error budget as three nm values; a sentence on double tips in the 1.12 limits.
+`two_change_scans.py . [model_v1.npz]`.
+
+**Next work, not before the users' regrouping ends** (decisions about 12:45, through `Hack_Supervisor`):
+- Yes: a warning for lines that fit neither neighbour in both passes, without effect on the grade.
+  Not as a grade: the tested measure `immerkaer_slow_nm` has rank correlation 0.54 (silicon) and -0.46 (structured) with the
+  true error, lines levelled, and improves when an image is smoothed (sweep `full`, simulation).
+- Yes in principle: error budget as three nm values, no percentages. Lag and noise from the scan itself; noise is not
+  "unavoidable", speed, gain and averaging change it. Tip: raw minus tip-removed image is not the tip's share, because removal
+  also improves fresh-tip scans (1.32 to 0.74 nm, track B); use the tip part on reference surfaces. Double tip: "not assessed".
+- Open: the double-tip sentence for the 1.12 limits (the users' two answers differ, the new supervisor clarifies). Text: "The score cannot
+  see a double tip by itself, because it doubles the objects in both passes and in every repeat: until the separate double-tip
+  check reports it, the score can still say 'goal met'."
+- Open: Nanosurf data in the video (users' wish). Proposal of track Q, nothing built: 10 to 15 s, one real spot scanned twice
+  (Diana_B_5 and Diana_C_6, cleaned) beside the curve "predicted from one scan / measured with the repeat", with a reference to the
+  challenge data. Parts exist in `repeat_figure.py`. Without images: panel A of `summary_1_12.png`.
+- The video only promotes the solution; weak points go into the outlook (users).
 
 **2. Write-up:** `results/track_q/writeup_1_12_draft.md`, short form (230 words, figure `summary_1_12.png`) and long form. Keep the
 short form in step with wording changes of the users. Their decisions: repeat scan first, lag check second, two tiers

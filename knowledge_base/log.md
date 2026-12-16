@@ -247,3 +247,8 @@ Changed: [track B](plans/track-b-sim-control.md). Evidence: `results/track_b/dou
 
 ## [2026-12-16T12:28:00+01:00] checkpoint | Track A: final alarm model_v3, official table, page shortened (PC Tim)
 Changed: [track A](plans/track-a-tip.md), [session](sessions/2026-12-16-124500-pc-tim-track-a-final-alarm.md).
+
+## [2026-12-16T12:55:00+01:00] checkpoint | Supervisor: handoff before clearing (PC Tim)
+Changed: [current task](current-task.md), [session](sessions/2026-12-16-125000-pc-tim-supervisor-before-clear.md), [messages to track T](messages/supervisor-to-t.md). Final alarm model_v3 accepted by the users; official table rerun by the supervisor; users pause to consolidate.
+## [2026-12-16T12:46:41+01:00] checkpoint | Track Q: damage table with model_v3, paused for regrouping (PC Nick)
+Changed: [track Q](plans/track-q-quality.md), [session](sessions/2026-12-16-124641-pc-nick-track-q-final-alarm.md).
