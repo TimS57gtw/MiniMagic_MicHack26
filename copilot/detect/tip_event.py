@@ -10,10 +10,9 @@
 Per line: the measurements of `copilot.features.lines.LineMeasurer` -> temporal features (`_temporal`:
 levels of the log drops over 2/8/32/128 informative lines against references from earlier in the same scan,
 a CUSUM per drop, spikes, ghost) -> boosted trees for "the tip has changed and it shows" -> p_deg = running
-maximum of the smoothed tree score (0 before line FIRST_LINE). Class probabilities come from a second set of
-trees. The trees are stored as node arrays: `model_v2.npz` (main alarm since 2026-12-16, fitted by
-`results/track_a/d2_mixed.py`) and `model_v1.npz` (backup, fitted by `copilot.detect.train`). The backup is selected
-with the environment variable COPILOT_TIP_MODEL=v1, which also selects its alarm levels (LEVELS). Inference
+maximum of the squashed tree score times the warm-up weight (`warm_up`). Class probabilities come from a second set of
+trees. A model file holds the trees as node arrays, the names of its inputs and its one alarm level (`calibrate`).
+Another file or level: TipEventDetector(scan_info, model="model_v1.npz", tau=0.886). Inference
 is numpy/numba only, deterministic, single-threaded, and keeps all state in the detector object.
 finalize (val only; never called in the blind test) splits the scan at the first alarm line and runs Villarrubia
 blind tip estimation per segment (`copilot.detect.segment_tip`); step keeps float32 copies of the rows for it.
@@ -21,7 +20,7 @@ blind tip estimation per segment (`copilot.detect.segment_tip`); step keeps floa
 from __future__ import annotations
 
 import math
-import os
+from collections.abc import Callable
 from pathlib import Path
 
 import numba
@@ -29,20 +28,12 @@ import numpy as np
 
 from copilot.features.lines import FEATURES, LAGS, LineMeasurer
 
-MODEL_NAME = os.environ.get("COPILOT_TIP_MODEL", "v2")
-# Alarm levels of each model. case1: at most 5 % false alarms on the official mix of clean scans (organisers'
-# constraints); case2: "our best" on official scans, median over 300 draws of the highest final p_deg of 10 of our
-# held-back clean scans (results/track_a/n1_refit_ci.py); loop: our own scan loop (v2: 5 % over official and loop
-# clean scans, one half each). Levels belong to one model file: never mix them, recompute after every refit.
-LEVELS = {"v1": {"case1": 0.971, "case2": 0.886, "loop": 0.886},
-          "v2": {"case1": 0.937, "case2": 0.87, "loop": 0.88835}}
-if MODEL_NAME not in LEVELS:
-    raise ValueError(f"COPILOT_TIP_MODEL={MODEL_NAME!r}: use one of {sorted(LEVELS)}")
+MODEL_NAME = "v2"
 MODEL = Path(__file__).with_name(f"model_{MODEL_NAME}.npz")
-FIRST_LINE = 103  # earliest onset the generator draws; p_deg is 0 before it
-# Level of the co-pilot's own alarm, and where `finalize` splits the scan. Submissions pass LEVELS[...]["case1"] or
-# ["case2"] as --tau (blind_submit.py). The two clean SimuScan bacteria val scans alarm at every level here.
-TAU = LEVELS[MODEL_NAME]["loop"]
+# Levels of the two older files, which do not carry their own (results/track_a/n1_refit_ci.py, d2_mixed.py). "loop" is the
+# one in use; "case1" and "case2" are earlier official settings that track B's benches and old tables still name.
+LEVELS = {"v1": {"case1": 0.971, "case2": 0.886, "loop": 0.886}, "v2": {"case1": 0.937, "case2": 0.87, "loop": 0.88835}}
+FIRST_LINE = 103  # older files only: p_deg is 0 before it (earliest onset the organisers' generator draws)
 N_DROP = 2 * len(LAGS)  # measured drops (drop2_h, drop1_h)
 N_ALL = 3 * len(LAGS)   # plus asym_h = log(drop2_h / rise2_h): top against valley sharpness
 _RISE = FEATURES.index("rise2_1")
@@ -243,34 +234,72 @@ def accumulate(score: np.ndarray, smooth: int) -> np.ndarray:
     return p
 
 
+def warm_up(n_lines: int) -> float:
+    """Weight of p after `n_lines` lines: the trees compare averages over 32 lines with a reference LAG lines back."""
+    return 1.0 - math.exp(-max(n_lines - LAG, 0) / 32.0)
+
+
+def calibrate(groups: list[np.ndarray], far: float = 0.05) -> float:
+    """The one alarm level: the smallest at which at most `far` of the clean scans alarm.
+
+    groups: final p_deg of clean scans, one array per kind of recording; every group weighs the same.
+    """
+    peaks = np.concatenate(groups)
+    weight = np.concatenate([np.full(g.size, 1.0 / (len(groups) * g.size)) for g in groups])
+    order = np.argsort(-peaks)
+    allowed = int((np.cumsum(weight[order]) <= far + 1e-12).sum())
+    return float(np.nextafter(peaks[order][allowed], np.inf))
+
+
 _models: dict[Path, dict] = {}
 
 
-def load_model(path: Path | None = None) -> dict:
-    """A fitted model (default MODEL), read once per process: tree arrays for detection ("det") and class ("cls")."""
+def load_model(path: Path | str | None = None) -> dict:
+    """A model file (default MODEL; a bare name is looked up here), read once per process.
+
+    "det" and "cls": tree arrays for detection and class; "use": which of NAMES they read; "tau": the alarm level;
+    "warm_up": whether p is weighted by `warm_up` (older files: 0 before FIRST_LINE).
+    """
     path = Path(path or MODEL)
+    path = path if path.parent != Path(".") else Path(__file__).with_name(path.name)
     if path not in _models:
         with np.load(path) as a:
-            if tuple(str(a["names"]).split("|")) != NAMES:
+            names = str(a["names"]).split("|")
+            if not set(names) <= set(NAMES):
                 raise ValueError(f"{path.name} was fitted on other features; rerun its fit")
-            _models[path] = {"smooth": int(a["smooth"]),
+            _models[path] = {"smooth": int(a["smooth"]), "use": np.array([NAMES.index(n) for n in names]),
+                             "tau": float(a["tau"]) if "tau" in a else LEVELS.get(path.stem.removeprefix("model_"), {}).get("loop"), "warm_up": "warm_up" in a,
                              **{part: tuple(np.ascontiguousarray(a[f"{part}_{key}"]) for key in
                                             ("feat", "thr", "left", "right", "value", "roots", "base"))
                                 for part in ("det", "cls")}}
     return _models[path]
 
 
+TAU = load_model()["tau"]  # level of the default model
+LEVELS.setdefault(MODEL_NAME, dict.fromkeys(("case1", "case2", "loop"), TAU))  # newer files have one level for all
+
+
 class TipEventDetector:
-    """Streaming detector of the challenge protocol. Make a fresh object for every scan."""
+    """Streaming detector of the challenge protocol. Make a fresh object for every scan.
 
-    model_path: Path | None = None  # None: the default MODEL
+    model: a model file (default MODEL). tau: alarm level (default: the file's own). reconstruct: what `finalize` calls
+    with (trace, retrace, alarm line, pixel size), default `copilot.detect.segment_tip.reconstruct`; another tip estimate
+    (track T) plugs in here and returns the same dict.
+    """
 
-    def __init__(self, scan_info: dict) -> None:
+    model_path: Path | None = None  # a subclass may name its model file here instead
+
+    def __init__(self, scan_info: dict, model: Path | str | None = None, tau: float | None = None,
+                 reconstruct: Callable[..., dict] | None = None) -> None:
         self._px = float(scan_info["pixel_size_nm"])
         self._measurer = LineMeasurer(int(scan_info["n_columns"]), self._px)
         self._S, self._g, self._x = new_state()
-        model = load_model(self.model_path)
-        self._det, self._cls, self._smooth = model["det"], model["cls"], model["smooth"]
+        model = model if model is not None else self.model_path
+        fitted = load_model(model)
+        self.tau = float(tau if tau is not None else TAU if model is None else fitted["tau"])
+        self._reconstruct = reconstruct
+        self._det, self._cls, self._smooth = fitted["det"], fitted["cls"], fitted["smooth"]
+        self._use, self._warm = fitted["use"], fitted["warm_up"]
         self._ring = np.zeros(self._smooth)
         self._total = 0.0
         self._p = 0.0
@@ -278,7 +307,7 @@ class TipEventDetector:
         self._raw_cls = np.zeros(4)
         self._trace: list[np.ndarray] = []    # kept for finalize only; step outputs never read them
         self._retrace: list[np.ndarray] = []
-        self._alarm = -1                       # first line with p_deg >= TAU
+        self._alarm = -1                       # first line with p_deg >= tau
 
     def step(self, y: int, row_trace: np.ndarray, row_retrace: np.ndarray) -> tuple[float, np.ndarray]:
         """(p_deg, class_probs) after line y."""
@@ -287,15 +316,15 @@ class TipEventDetector:
         # float32 like the cached training measurements, so offline and harness numbers are the same
         f = self._measurer.step(row_trace, row_retrace).astype(np.float32).astype(np.float64)
         _temporal(f, int(y), self._px, self._S, self._g, self._x)
-        x = self._x.astype(np.float32).astype(np.float64)
+        x = self._x[self._use].astype(np.float32).astype(np.float64)
         _trees(x, *self._det, self._raw)
         slot = y % self._smooth
         self._total += self._raw[0] - self._ring[slot]
         self._ring[slot] = self._raw[0]
-        if y >= FIRST_LINE:
+        if self._warm or y >= FIRST_LINE:
             m = min(max(self._total / min(y + 1, self._smooth), -30.0), 30.0)
-            self._p = max(self._p, 1.0 / (1.0 + math.exp(-m)))
-        if self._alarm < 0 and self._p >= TAU:
+            self._p = max(self._p, (warm_up(y + 1) if self._warm else 1.0) / (1.0 + math.exp(-m)))
+        if self._alarm < 0 and self._p >= self.tau:
             self._alarm = int(y)
         _trees(x, *self._cls, self._raw_cls)
         return self._p, class_probs(self._p, self._raw_cls)
@@ -303,12 +332,12 @@ class TipEventDetector:
     def finalize(self) -> dict[str, np.ndarray]:
         """After the last line: per-line tip radius and surface (nm) from Villarrubia per segment.
 
-        The scan is split at the first alarm line (one segment if p_deg never reached TAU); see
+        The scan is split at the first alarm line (one segment if p_deg never reached tau); see
         `copilot.detect.segment_tip`. Not causal, and not needed to be: the harness calls it after the scan.
         """
         from copilot.detect.segment_tip import reconstruct
         n = len(self._trace)
-        return reconstruct(np.stack(self._trace), np.stack(self._retrace),
+        return (self._reconstruct or reconstruct)(np.stack(self._trace), np.stack(self._retrace),
                            self._alarm if self._alarm >= 0 else n, self._px)
 
 
@@ -338,7 +367,7 @@ def _self_check() -> None:
 
     p, probs = run(trace.shape[0])
     assert p.shape == (trace.shape[0],) and probs.shape == (trace.shape[0], 5)
-    assert np.all(p[:FIRST_LINE] == 0.0), "p_deg must be 0 before the earliest possible onset"
+    assert np.all(p[:LAG] == 0.0), "p_deg must be 0 before there is a reference"
     assert np.all((p >= 0.0) & (p <= 1.0)) and np.all(np.diff(p) >= 0.0), "p_deg is a running maximum in [0, 1]"
     assert np.allclose(probs.sum(axis=1), 1.0) and np.all(probs >= 0.0)
     assert np.allclose(probs[:, 0], 1.0 - p), "clean probability is 1 - p_deg"
@@ -349,8 +378,13 @@ def _self_check() -> None:
     assert np.array_equal(p[:cut], p3) and np.array_equal(probs[:cut], probs3), "output depends on later lines"
     model = load_model()
     X = temporal_scan(measure_scan(trace, retrace, lab["pixel_size_nm"]).astype(np.float32), lab["pixel_size_nm"])
-    offline = accumulate(predict(X, model["det"])[:, 0], model["smooth"])
-    assert np.array_equal(p, offline), "the detector class and the training path differ"
+    score = predict(X[:, model["use"]], model["det"])[:, 0]
+    offline = (np.maximum.accumulate([warm_up(y + 1) / (1.0 + math.exp(-min(max(s, -30.0), 30.0))) for y, s in enumerate(score)])
+               if model["warm_up"] else accumulate(score, model["smooth"]))
+    assert np.allclose(p, offline, rtol=0, atol=1e-12), "the detector class and the training path differ"
+    old = TipEventDetector(info, model="model_v1.npz")
+    assert old.tau == 0.886 and TipEventDetector(info, tau=0.5).tau == 0.5 and TipEventDetector(info).tau == TAU
+    assert abs(calibrate([np.arange(100) / 100.0] * 2) - 0.94) < 1e-9, "level rule"
     import time
     from evaluation import metrics
     det = TipEventDetector(info)

@@ -105,10 +105,8 @@ class _SegmentDetector(TipEventDetector):
     Keeps the trees of model_v1: REARM_LEVEL was measured on their score scale (`results/track_a/b1_rearm.py`).
     """
 
-    model_path = Path(tip_event.__file__).with_name("model_v1.npz")
-
-    def __init__(self, scan_info: dict) -> None:
-        super().__init__(scan_info)
+    def __init__(self, scan_info: dict, tau: float) -> None:
+        super().__init__(scan_info, "model_v1.npz", tau)
         self._early: list[float] = []
         self._baseline = math.nan
 
@@ -121,7 +119,7 @@ class _SegmentDetector(TipEventDetector):
             if y == FIRST_LINE - 1:
                 self._baseline = float(np.median(self._early))
             return 0.0, class_probs(0.0, self._raw_cls)
-        excess = score - self._baseline - REARM_LEVEL + math.log(TAU / (1.0 - TAU))
+        excess = score - self._baseline - REARM_LEVEL + math.log(self.tau / (1.0 - self.tau))
         p = 1.0 / (1.0 + math.exp(-min(max(excess, -30.0), 30.0)))
         return p, class_probs(p, self._raw_cls)
 
@@ -203,8 +201,11 @@ def _invalid_reason(t: np.ndarray, r: np.ndarray, recent: list[float]) -> tuple[
 class TipTracker:
     """`copilot.contracts.Estimator` with any number of events, a tip per segment, redo and stripe states."""
 
-    def __init__(self, tau: float = TAU, refresh: int = REFRESH, free_mode: bool = False) -> None:
-        self.tau, self.refresh, self.free_mode = float(tau), int(refresh), bool(free_mode)
+    def __init__(self, tau: float | None = None, refresh: int = REFRESH, free_mode: bool = False,
+                 model: Path | str | None = None) -> None:
+        # model, tau of the first event's detector; None: the default model, the model's own level
+        self.model, self.refresh, self.free_mode = model, int(refresh), bool(free_mode)
+        self.tau = float(tau if tau is not None else TAU if model is None else tip_event.load_model(model)["tau"])
         self._carry: c.TipParams | None = None
 
     # ------------------------------------------------------------------------------------------------ protocol
@@ -217,7 +218,7 @@ class TipTracker:
         self._px = float(header.pixel_size_nm)
         self._h = max(2, int(round(st.HALF_NM / self._px)))
         self._info = {"pixel_size_nm": self._px, "n_columns": int(header.n_px)}
-        self._official = TipEventDetector(self._info)
+        self._official = TipEventDetector(self._info, self.model, self.tau)
         self._det = self._official
         self._seg = _Segment(0)
         self._segs = [self._seg]
@@ -346,7 +347,7 @@ class TipTracker:
         self._seg = new
         self._segs.append(new)
         self.segment_tips.append(None)
-        self._det = _SegmentDetector(self._info)
+        self._det = _SegmentDetector(self._info, self.tau)
         self._det.step(0, *(self._last_good if self._last_good is not None else (new.trace[0], new.retrace[0])))
         self._tip, self._conf = None, None
         return ev
