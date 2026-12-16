@@ -155,3 +155,33 @@ minutes for a 16:9 still or short clip from `repeat_figure.py`; cutting into the
 panel A of `summary_1_12.png`. Speaker: say "comes back", not "is true". Sent to track B by track Q; not yet agreed.
 Track Q: nothing running, nothing unpushed (origin at fab4a80); uncommitted files under `copilot/viewer/` on PC Nick are
 not track Q's.
+
+## Addendum 12:50: double-tip training data overview and t6 result
+
+**t6 failed** (track T, entry 12:50 in `t-to-supervisor.md`): with the 2-D autocorrelation as a 4th input channel the network
+places 12 % of real unseen double tips (t5 without it: 11 %; mark 40 %), synthetic 35 %, mirrored 4 %, height difference
+not learned. The extra channel changes nothing measurable. Track T closed its double-tip network work as I had set it.
+
+**Overview figure** (Opus subagent, 26 training scans simulated again with and without the second tip, 252 windows;
+parameter histograms over all 1,800 double tips): `results/supervisor/double_tip_training_overview.png`. Supervisor looked
+at the figure; numbers are the subagent's.
+- Ranges (organisers' simulator, `HackathonNSF_ext/auburn/src/code/simulator/tips.py:386-402`): distance between the
+  tips uniform 5 to 40 nm, any direction; second tip shorter by 0 to 3 nm (median 1.43); second tip radius 2 to 6 nm;
+  onset line 103 to 921; pixel size 1 or 5 nm, half of the scans each.
+- In pixels: median 23 px at 1 nm pixels, 4.5 px at 5 nm pixels (1.4 to 7.3). A network token is 4 lines x 16 columns,
+  a window 128 x 512; the whole shift fits inside one token for 63 % of the 5 nm tips.
+- Signal: difference image rms median 0.32 nm (90th percentile 9.9), noise rms median 0.45 nm; the ghost exceeds the
+  noise in 49 % of windows; median share of pixels changed by more than 1 nm: 0.9 %; visible (at least 1 nm on at
+  least 50 px) in 53 % of windows after the onset. The reviewer's 93 % held only after the relief filter. Many windows
+  have no ghost at all because the surface is too flat for the shorter tip to touch.
+- Removing row medians shifts whole rows of the difference image, so the ghost is not a clean added copy.
+- Self-correlation, one window checked: no peak at +d or -d; the structure's own correlation hides it.
+
+**Supervisor's reading (inference, untested):** the task as posed by the training data is much harder than "two copies
+at a reasonable distance": in half of the windows there is nothing to see, in half of the scans the shift is a few
+pixels, and the second tip is at most 3 nm shorter. The classical finder works on the demo scene because that scene has
+isolated sharp spikes at 1 nm pixels. A fair test of the users' hypothesis ("with a reasonable tip distance it should be
+straightforward") would be one run restricted to clearly visible ghosts: 1 nm pixels, distance 10 to 40 nm, windows where
+the ghost changes at least 1 nm on at least 50 px, spike and bead scenes, evaluated on the same restriction; plus a
+correlation layer over shifts instead of mean-pooled tokens if that still fails. The users want PC Nick used; data and
+code would have to be copied there. Not started; to be decided in the consolidation.
