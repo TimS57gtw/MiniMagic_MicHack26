@@ -30,3 +30,4 @@ Not planned yet. Pick up when useful.
   test (gain ringing must not read as tip damage), 1.12 test images with known truth (gain sweep). Caveats: DTM
   gain scaled to Asylum (`I/1e4`), integral only, rings only with `dz > 0`; hidden 3.10 test set has no PID, so
   measure the score with the flag on and off.
+- [track B: report text and public files](track-b-report-text.md) - draft text on the agent, file list for the public repo

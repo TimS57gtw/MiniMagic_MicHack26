@@ -103,6 +103,8 @@ Full run with Claude Code, free-text goal: tuning, start, first opinion at the a
   real objects have a wrong height; with that reading, looked at after the runs, 36 of 36. A fixed rule on the quality number reaches at most 24 (or 30) of 36 even with the best minimum per goal, chosen
   afterwards: blunt scores 0.42 and double 0.55, so no minimum keeps the blunt tip and exchanges the double one, as counting needs. Always quote both numbers.
 - (d) `act` kind rescan (`copilot/mcp/evidence.py` of Tim-SimuScan): once per decision; the rescanned heights are in the log entry `rescan_result` and the viewer shows them under their first scan.
+- Scenes of the test: taken from those where the second tip is found before the first stop (10 of 12 looked at), so it measures the judgement, not the detection. State this with the numbers.
+- Text for the report and file list for the public repo: [report text](track-b-report-text.md).
 - Limits: simulation and one kind of sample; one agent model (Claude Code with `sonnet`); scan speed 5 times real time in the judgement test.
 
 ### Handoff: what to do next
