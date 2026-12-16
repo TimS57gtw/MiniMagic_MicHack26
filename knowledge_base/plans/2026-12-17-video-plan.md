@@ -125,6 +125,21 @@ Notes for the users: (1) the approved who-does-what sentence is split in two (sc
 fit the pictures; its content is unchanged. (2) "it keeps the tip" is true for the chosen scene only; in 4 of 11 recordings
 the agent exchanged it. (3) The variable-speed result is on the tuning slide but not spoken; speaking it costs about 5 s.
 
+## State of the build (2026-12-16 about 22:40)
+- Animation version 1 exists: `video/anim/index.html` + `video/anim/anim.js` (whole 2:00, drawn anew for every time; all
+  words and times in `CONFIG` at the top of `anim.js`), `video/render.mjs` (frames by headless Chrome, then ffmpeg),
+  `video/join.ps1` (scene, webcam and voice laid over the animation), `video/README.md`. Commit `3a9bb0e`.
+- Checked on PC Nick: single frames over the whole length looked at; `render.mjs` end to end at 6 frames per second
+  ("done: 720 frames, 120.00 s"); `join.ps1` with the real `h24` scene on ffmpeg 7.1. Not yet run on PC Tim
+  (ffmpeg 4.0.2 there); the job was sent to the supervisor for `Tim-SimuScan`, output `F:\MicroHack_video` on PC Tim.
+- Scene videos in the repo: `video/scenes/h24.mp4` (commit `bcbee47`); the other five follow when track B has rendered them.
+- Known weak points of version 1: the quality slide shows track Q's page as it is (not redrawn); the tuning slide carries
+  much text; wording written by the session and not confirmed by the users: free lines "Live scan, simulated microscope",
+  "Compared with the truth, which the agent never sees", "Two separate results, each against a constant speed", and a
+  second quality bubble "Let's do better."; tip-shape numbers other than h24's are not in track B's wording; the
+  repository address is a placeholder.
+- A polish pass is running (real moves between stage and rail in place of cross-fades).
+
 ## Schedule (Thursday 2026-12-17)
 06:30 result of the free-shape network; about 07:45 network version of the scene if it passed; 08:00 final recordings;
 11:00 cut finished; until 12:00 voice and webcam (one user leaves at 12:00); afternoon report and public repository;
