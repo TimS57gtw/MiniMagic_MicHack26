@@ -84,8 +84,6 @@ Updated 2026-12-16 04:45 (session Nick-B-Sim_Continue, PC Nick, successor of Nic
 1. **False-alarm repeat: done 2026-12-16 04:26**, nothing runs any more; result under "Done", bullet C1b repeat. Open:
    - Which alarm is adopted is not track B's decision (supervisor and users). If it is model_v2, the demo, the planner
      bench and the C1b numbers must name the model and level they used; the demo numbers below are with the stored model.
-   - `copilot/detect/model_v2.npz` lies untracked on PC Nick (from tag `night-model-v2`, sha256 `e54ffa7a...`). The
-     merge that brings the tracked file may refuse to overwrite it: compare the sha256, move the copy aside, merge.
    - Another model: `conda run -n microhack python -m copilot.control.false_alarms_repeat --model <npz> --tau <level>
      --strict <level> --out <new folder> --detach` (1000 scans, 1 h 36 min on an idle PC); several runs in a row:
      `c1b_chain/chain.py` in the external data folder. Compare with `results/track_b/c1b_compare.py`. A model with new
@@ -216,7 +214,11 @@ Updated 2026-12-16 04:45 (session Nick-B-Sim_Continue, PC Nick, successor of Nic
     5.6 points [+3.1, +8.0] above constant speed: it still adds false alarms.
   - Limits: model_v2 was trained partly on our own loop at constant speed (`results/track_a/d2_mixed.py` in the tag; other
     seeds than ours), so this tests the kind of recording it was trained for. Planner recordings were not in its
-    training. Track A found more misses on its own fresh scans; why the two results differ is not checked.
+    training.
+  - **Valid for dense samples only:** all 1000 scans show dense kinds. Track A's split of its own fresh loop scans (exploratory,
+    not rerun here): on sparse samples, mostly empty background, model_v2 misses more, 177 -> 233 of 397; on dense kinds
+    no increase is shown, 116 -> 126 of 599 ([night log](2026-12-16-night-log.md)). Not repeated with this bench and its settings: `false_alarms.py` has no
+    option for sample kinds or a fresh seed range, so that needs a small wrapper (`SPARSE_KINDS`). Waits for the users.
   - Tables: `results/track_b/c1b_false_alarms_model_v2.txt`, `c1b_false_alarms_stored_model_pooled_level.txt`, scan-by-scan
     comparison `c1b_compare.txt` (script `c1b_compare.py`). Raw rows: PC Nick, external data folder, `c1b_retrained`,
     `c1b_stored_pooled`.
