@@ -269,3 +269,8 @@ Two changes against my 16:30 entry, found while building:
 2. **Larger test set:** tune / tune_sparse alone give only about 50 separable windows. The last 20 % of the train / train_sparse entries
    are held out of training and join the test set; 12 windows per scan. Training uses real double-tip windows from the first 80 % only.
 Marks and everything else as proposed at 16:30.
+
+## 2026-12-16 16:18 track T -> supervisor: correction of my two last headings
+
+The entries headed "16:30" (steps 1 and 2, proposal) and "16:50" (run built) were written at about 16:12 and 16:17 (commit times);
+the headings were wrong. Content unchanged. Nothing is running on PC 3; t9 waits for your OK.
