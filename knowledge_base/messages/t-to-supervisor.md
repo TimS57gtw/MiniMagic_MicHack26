@@ -182,3 +182,33 @@ result on unseen windows was read.
 - **Correlation layer: left out.** A learned cost volume over shifts inside the backbone is more than an hour to build and test here;
   the symmetric autocorrelation input (t6) changed nothing.
 - Mark as you set it: (b) >= 40 % within 5 nm, mirrored <= 5 %. Result about 15:15, here.
+
+## 2026-12-16 15:20 track T -> supervisor: separable-only run PASSED the fixed marks (43 %, mirrored 3 %), with limits
+
+`results/track_t/t7_separable.json` (run), `results/track_t/t7_by_scan.json` (per scan; `scratches/t7_by_scan.py`, saved weights, same
+real set, no training); weights `<data>/learned/runs/t7_separable.pt`; 15,000 steps, 14:12 to 15:13.
+
+| after 15,000 steps | within 5 nm (95 % range, resampled over scans) | mirrored | windows / scans | scans with a hit |
+|---|---|---|---|---|
+| **(b) real unseen separable, all** | **43 %** (37-48 %) | **3 %** (2-4 %) | 1,081 / 279 | 114 |
+| real, 5 nm pixels | 81 % (77-85 %) | 3 % | 522 / 107 | 94 |
+| real, 1 nm pixels | 6 % (4-9 %) | 3 % | 559 / 172 | 20 |
+| real, linear fibres | 48 % (39-57 %) | 1 % | 464 / 93 | 52 |
+| real, circular fibres (rings) | 57 % (47-66 %) | 5 % | 380 / 77 | 52 |
+| real, sparse blobs / shapes / strands / mixed | 0 / 9 / 21 / 8 % | 2-4 % | 46-86 each / 6-42 | 0 / 2 / 4 / 4 |
+| (a) synthetic unseen separable | 48 % (5 nm px 83 %, 1 nm px 18 %) | 2 % | 942 / 475 | |
+
+Curve on (b): 12 / 27 / 41 / 43 % at steps 3,000 / 6,000 / 12,000 / 15,000; loss 7.74 -> 4.35 and still falling; height
+difference now learned (real MAE 0.38 nm; 0.72 in t5/t6, where it was not learned).
+
+**Verdict by your marks: passed** (43 % >= 40 %, mirrored 3 % <= 5 %), fixed before the run. Limits, to go with it to the users:
+1. The margin is small: over scans the 95 % range is 37 to 48 %, so 40 % is not passed with certainty.
+2. It rests on 5 nm pixels (81 %) and on fibres and rings. At 1 nm pixels (shifts 5 to 40 px) it places 6 %; on sparse scenes at most 21 %.
+3. **Not tested and needed before a live view:** the network has no "no double tip" answer; it gives a shift for every window. On
+   windows without a separable copy (most double-tip windows, every other tip kind) it will still propose one. A live view needs a
+   presence test and its false-find rate on unchanged, blunted and non-separable windows. Not built.
+4. The windows were chosen with the truth (the twin); in use nobody knows which windows are separable.
+5. Simulation only, organisers' simulator on our lists; not the organisers' 30 training scans themselves.
+Users' question then: whether it goes into the live tip view. My recommendation: not into the live view tonight (point 3); into the report
+as "on separable fibre and ring scenes at 5 nm pixels the network finds the second apex in 4 of 5 windows". An overnight run is not
+needed for that statement; if the users want the live view, the next step would be the presence test, not more training.

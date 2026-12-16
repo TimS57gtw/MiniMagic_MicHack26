@@ -145,7 +145,7 @@ def real_scan(job):
         if not bool(separable(ncopy, nup)[0]):
             continue
         found.append((data.prepare(s["height_trace"], s["height_retrace"], L, c0), px, lobe.du_nm, lobe.dv_nm, lobe.recess_nm,
-                      lab["sample_category"], int(ncopy[0])))
+                      lab["sample_category"], int(ncopy[0]), f"{name}_{i}"))
     return name, i, found, tried
 
 
@@ -166,7 +166,7 @@ def real_eval(names, workers=6):
                 rows += found
     d = dict(x=torch.from_numpy(np.stack([r[0] for r in rows])), px=torch.tensor([r[1] for r in rows], dtype=torch.float32),
              du=torch.tensor([r[2] for r in rows], dtype=torch.float32), dv=torch.tensor([r[3] for r in rows], dtype=torch.float32),
-             dz=torch.tensor([r[4] for r in rows], dtype=torch.float32), cat=np.array([r[5] for r in rows]))
+             dz=torch.tensor([r[4] for r in rows], dtype=torch.float32), cat=np.array([r[5] for r in rows]), scan=np.array([r[7] for r in rows]))
     info = {"double_tip_scans_of_these_scenes": len(jobs), "scans_with_a_separable_window": scans,
             "windows": len(rows), "candidate_windows_tried": tried, "per_scene_scans_total_and_with_window": per,
             "per_pixel_size_windows": {str(p): int((d["px"] == p).sum()) for p in (1.0, 5.0)}}

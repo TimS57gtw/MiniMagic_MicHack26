@@ -15,7 +15,7 @@
 > "check messages". Recreate one hourly /git-sync job (only track T's own files by explicit path; do not stop or change
 > running trainings). Deadline 18:00: either a passed check and ONE overnight run with the result Thursday 07:00, or stop.
 
-Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) and the last one with an autocorrelation input (12:50) failed on real windows (11 and 12 % vs 40 %); double-tip network work closed, no track T overnight run. Updated: 2026-12-16 12:50 (first written by the
+Status: all three night runs done and fairly evaluated; live tip maps and track A's hook delivered; double tips diagnosed; position test on unseen windows failed (7 %), so the pilot is stopped by the plan's rule and there is no track T overnight run; hold option stays off; the supervisor's bounded synthetic run (12:15) and the last one with an autocorrelation input (12:50) failed on real windows (11 and 12 % vs 40 %); double-tip network work closed at 12:50, then reopened by the users (14:02): the separable-only run t7 passed the marks (43 %, mirrored 3 %; 81 % at 5 nm pixels, 6 % at 1 nm), waits for the users. Updated: 2026-12-16 15:20 (first written by the
 planning session on PC Nick as the starting brief). This page is the handoff of track T. The session that runs the
 track keeps the "State" section current; other sessions do not edit this page.
 
@@ -368,6 +368,18 @@ about a third of synthetic and one in nine real double tips placed, height diffe
 correctly; no track T number needs a rerun with model_v3 (none sits behind an alarm); the network has no scan-speed input, the
 line rate varies 1.0 to 2.5 Hz in all lists and the tip error does not rise with it (`scratches/t6_speed_table.py`); a 90 degree
 rescan would likely help the second apex's slow-axis offset (opinion, not built).
+
+**Double tips reopened by the users: separable-only run t7 (supervisor's 14:02 entry; 2026-12-16 14:12 to 15:13,
+`scratches/t7_separable.py`, `results/track_t/t7_separable.json`, per scan `t7_by_scan.json`, weights `<data>/learned/runs/t7_separable.pt`).**
+Users' hypothesis: most training double tips have no separate ghost copy (maximum rule; objects wider than the shift), see
+`results/supervisor/double_tip_organisers_examples.md`. Separable window: with-minus-without difference (real: clean twin = same label
+with class 0, exact, `scratches/t7_twin_check.py`) > 1 nm on >= 50 pixels that are background in the clean image and also halfway back
+along the shift, >= 3/4 of all raised pixels. Scenes: fibres, rings, four sparse kinds. Train: synthetic separable only (11 % of
+candidates), t3 backbone, 15,000 steps. Real test: 1,081 windows from 279 of 1,160 double-tip scans (tune and train lists, none in
+training). **Result: 43 % within 5 nm (95 % over scans 37-48 %), mirrored 3 %: passes the fixed marks**; 5 nm pixels 81 %, 1 nm pixels 6 %;
+fibres 48 %, rings 57 %, sparse kinds 0-21 %; height difference learned (MAE 0.38 nm). Not tested: a "no double tip" answer and the
+false-find rate (the network always proposes a shift); windows were chosen with the truth. Recommendation sent: report statement yes,
+live view not tonight; next step would be a presence test, not more training. Waits for the users via the supervisor.
 
 **Hold option result (2026-12-16 10:55, `results/track_t/t4_hold_check.json`):** demo scene new seeds 10-21 (12): 4.88 -> 3.86 nm,
 difference -1.02 (-1.45 to -0.62); gradual blunting (24): 2.89 -> 12.49, +9.61 (6.05 to 13.28), hold better in 4 of 24;
