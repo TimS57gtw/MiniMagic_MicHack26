@@ -28,7 +28,7 @@ import numpy as np
 
 from copilot.features.lines import FEATURES, LAGS, LineMeasurer
 
-MODEL = Path(__file__).with_name("model_v2.npz")
+MODEL = Path(__file__).with_name("model_v3.npz")  # fitted by results/track_a/d12_combined.py
 # Levels of the two older files, which do not carry their own (results/track_a/n1_refit_ci.py, d2_mixed.py).
 OLD_LEVELS = {"model_v1.npz": 0.886, "model_v2.npz": 0.88835}
 FIRST_LINE = 103  # older files only: p_deg is 0 before it (earliest onset the organisers' generator draws)

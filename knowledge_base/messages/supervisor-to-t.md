@@ -69,3 +69,16 @@ heading's time. Track T reads this file at every sync and at least every 20 minu
       your tip estimate (for example on gratings), and is it used anywhere? An opinion in two lines is enough; nothing
       is to be built.
 5. Demo rehearsal is Thursday morning, not tonight.
+
+## 2026-12-16 12:24 supervisor -> track T: final alarm is on origin
+
+- N1 is the default alarm: `copilot/detect/model_v3.npz`, track A's commit 25219c5, sha256
+  97c1e08abba5aeb3754a1b12bf0156718d6e489306fa5fd9c6bc3e4808963dfc (rerun by supervisor on PC Tim). One level, stored in
+  the file and carried by `tip_event.TAU` (0.8743 rounded); do not type it in by hand. Backups by argument:
+  `model="model_v2.npz"` or `"model_v1.npz"` in TipEventDetector, TipEventEstimator, TipTracker.
+- New: `copilot/detect/submission.py`, `SubmissionDetector` = the same alarm with your network for radius and surface
+  after the scan (torch on CPU). Please look at how it calls `block_estimate` and say if anything is used wrongly.
+- Track A's official table (harness with audit on the 50 val scans, three radius rows, two tip-shape metrics) is running;
+  its page follows on origin.
+- Anything of yours that reported numbers behind an alarm (radius with fallback, LiveTipMap after the alarm line) should
+  be rerun with model_v3 only if it goes into the report; say which.
