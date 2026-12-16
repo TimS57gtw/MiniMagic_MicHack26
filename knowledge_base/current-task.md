@@ -141,7 +141,8 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 2. Track A (PC Tim): fix both result cases once the users have chosen the alarm ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): sync; add "dense samples only" to its result; sparse-sample confirmation only if the users want it;
    demo recording with the new viewer in the evening ([track B](plans/track-b-sim-control.md)).
-4. Track Q: report card write-up; say what makes the group order hold ([track Q](plans/track-q-quality.md)).
+4. Track Q: write-up material done (short form waits for the users' wording); next the damage table with track A's
+   final alarm ([track Q](plans/track-q-quality.md)).
 5. Track T (PC 3): radius from the dense map done 09:56, beats the constant 18 nm on both lists (6.52 / 8.38 against 9.88 / 9.47, with a stated fallback); next: why double tips are not learned (users' request), overfit test first ([track T](plans/track-t-transformer.md)).
 6. Person: question to the organiser for the blind-test package (P0.6).
 
@@ -159,5 +160,5 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-044500-pc-tim-supervisor-night.md](sessions/2026-12-16-044500-pc-tim-supervisor-night.md) (supervisor, PC Tim, night); before that:
 [sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md)
 (track T, PC 3, t3 evaluated); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
-track Q's latest: [sessions/2026-12-15-224724-pc-nick-track-q-handover.md](sessions/2026-12-15-224724-pc-nick-track-q-handover.md);
+track Q's latest: [sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md](sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md);
 track B's latest: [sessions/2026-12-15-231500-pc-nick-track-b-handover.md](sessions/2026-12-15-231500-pc-nick-track-b-handover.md)

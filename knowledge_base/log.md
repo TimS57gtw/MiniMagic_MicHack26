@@ -226,3 +226,7 @@ Snapshot: [session](sessions/2026-12-16-094500-pc3-track-t-t3-evaluated.md). Nex
 ## [2026-12-16T09:56:00+01:00] result | Track T: radius from the dense map, tip-removed image
 Radius beats the constant 18 nm on both lists with a stated fallback; apex curvature rejected; tip-removed image better for
 blunting, fracture, debris, not for double tips. [Track T](plans/track-t-transformer.md)
+
+## [2026-12-16T10:36:05+01:00] checkpoint | Track Q: write-up material done, score fixes, handoff before clearing (PC Nick)
+Snapshot: [session](sessions/2026-12-16-103605-pc-nick-track-q-before-clear.md). A lag that cannot be measured is no longer graded perfect; the 40 real files are not affected.
+Next: damage table with track A's final alarm. [Track Q](plans/track-q-quality.md)
