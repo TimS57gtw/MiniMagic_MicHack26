@@ -31,6 +31,10 @@ then the quality score (`copilot.mcp.real`) gives no number and no alarm; the ti
 
 Package versions (looked at, 2026-12-16): 1.14.1 has `nanosurf.SPM`; 2.0.7 has the same class as `nanosurf.com_proxy.SPM`,
 but its description names only Studio and MobileS. 2.0.7 installs and imports without the instrument software.
+
+Tried on 2026-12-16 with the Naio software 3.10.0.36 on PC Tim, no instrument, its built-in simulated microscope: `connect()` with
+nanosurf-core 2.0.7 attaches to the program and reports that the scripting option is not active there. Without that option the
+program hands out no scan object, so U1 to U8 are all still open.
 """
 from __future__ import annotations
 

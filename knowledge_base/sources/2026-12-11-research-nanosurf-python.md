@@ -78,3 +78,6 @@ afm.param
 - The class `SPM` (both versions list `Naio` as a program name): `nanosurf.SPM` in 1.14.1, `nanosurf.com_proxy.SPM` in 2.0.7.
   `nanosurf-core` 2.0.7 installs and imports on Windows without the instrument software.
 - Adapter for the scan co-pilot: `copilot/mcp/nanosurf_world.py`. Checked against a fake only; open points U1 to U8 in its header.
+- Tried on PC Tim (Naio software 3.10.0.36, no instrument): it starts in simulation mode by itself, and `nanosurf-core` 2.0.7
+  attaches to it. The scripting option is NOT active there, so `Scan`, `ZController` and the others are `None`: no script can scan,
+  not even the simulated microscope. After closing its window the process stayed for over 10 minutes and had to be ended.
