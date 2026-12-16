@@ -1,6 +1,6 @@
 # ADR-0001: Public submission repo generated from an allowlist
 
-- Status: Accepted
+- Status: Superseded by [ADR-0004](0004-public-repo-filtered-copy-with-history.md) (2026-12-16)
 - Date: 2026-12-14
 - Decision basis: user decision, 2026-12-14 ("At challenge start, we will create a second git repo,
   public, to which we copy parts that are cleared for public. That should nowhere include the

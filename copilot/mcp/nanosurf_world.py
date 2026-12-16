@@ -1,4 +1,8 @@
-"""Outlook: a real Nanosurf microscope in place of the simulator. NEVER RUN ON AN INSTRUMENT, only against the fake below.
+"""A real Nanosurf microscope in place of the simulator.
+
+Ready to use, untested on hardware: an adapter written to Nanosurf's documented scripting interface; it connects to the
+Naio software; scanning through it could not be tested because scripting is a separate option that we do not have. The
+self-check runs against the fake instrument below. Before the first scan on an instrument, settle U1 to U8.
 
     conda run --no-capture-output -n microhack python -m copilot.mcp.nanosurf_world        (self-check, repo root)
 

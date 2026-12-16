@@ -292,3 +292,6 @@ New: [ADR-0004](decisions/0004-public-repo-filtered-copy-with-history.md) (users
 
 ## [2026-12-16T17:07:27+01:00] update | Track Q: contact rule tested on 90 simulated scanners, needs adjusting per scanner (PC Nick)
 Changed: [track Q](plans/track-q-quality.md). Evidence: `results/track_q/scanner_check.txt`.
+
+## [2026-12-16T18:01:18+01:00] decision | Public repo with history accepted by the users; git-publish workflow rewritten (PC Tim)
+[ADR-0004](decisions/0004-public-repo-filtered-copy-with-history.md) accepted, [ADR-0001](decisions/0001-public-repo-generated-from-allowlist.md) superseded, [git-publish](workflows/git-publish.md) updated.

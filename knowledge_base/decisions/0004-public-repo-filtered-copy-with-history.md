@@ -1,10 +1,10 @@
 # ADR-0004: Public repo as a filtered copy with the commit history
 
-- Status: Proposed (the users confirm)
+- Status: Accepted (accepted by the users 2026-12-16)
 - Date: 2026-12-16
-- Decision basis: user decision of 2026-12-16, 16:45, relayed by `Hack_Supervisor`; this text is a draft and not yet
-  confirmed by the users
-- Supersedes / superseded by: replaces [ADR-0001](0001-public-repo-generated-from-allowlist.md) once accepted
+- Decision basis: user decision of 2026-12-16, 16:45, and acceptance of this text at 18:00, both relayed by
+  `Hack_Supervisor`
+- Supersedes / superseded by: supersedes [ADR-0001](0001-public-repo-generated-from-allowlist.md)
 
 ## Context
 
@@ -43,8 +43,8 @@ keys, but organisers' share links with access tokens in two files and some notes
 - The existence of this repo is no longer hidden, unlike in ADR-0001.
 - Commit numbers quoted in knowledge-base pages do not match the public repo; numbers in commit messages are translated.
 - Links to removed pages are dead in the public copy.
-- On acceptance: set ADR-0001 to superseded, rewrite the [git-publish workflow](../workflows/git-publish.md), and update
-  `README.md` and the project instructions, which still describe the allowlist.
+- The [git-publish workflow](../workflows/git-publish.md) describes the new procedure. `README.md` and the project
+  instructions (`CLAUDE.md`) still describe the allowlist; the latter is for the users to change.
 - Revisit if an updated public version is needed after the strip list has changed: that would require a forced push to the
   public repo.
 
