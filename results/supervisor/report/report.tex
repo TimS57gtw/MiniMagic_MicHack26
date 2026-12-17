@@ -46,11 +46,13 @@ Niclas Tim Przibylla and Tim Seifert\\
   \node[inner sep=0pt, right=27mm of ip] (ia) {\includegraphics[height=9mm]{tool_alarm.png}};
   \node[inner sep=0pt, right=27mm of ia] (is) {\includegraphics[height=9mm]{tool_tipshape.png}};
   \node[inner sep=0pt, right=27mm of is] (ir) {\includegraphics[height=9mm]{tool_report.png}};
-  \node[lab, below=1mm of iq] (lq) {\textbf{Quality score}\\{\scriptsize spectral analysis}\\{\scriptsize\bfseries 1.12}};
-  \node[lab, below=1mm of ip] (lp) {\textbf{Parameter tuning,\\variable speed}\\{\scriptsize search, rule $|$ \textcolor{blue!70!black}{neural networks}}\\{\scriptsize\bfseries 1.12}};
-  \node[lab, below=1mm of ia] (la) {\textbf{Tip alarm}\\{\scriptsize\textcolor{blue!70!black}{tree ensemble}}\\{\scriptsize\bfseries 3.10}};
-  \node[lab, below=1mm of is] (ls) {\textbf{Tip shape}\\{\scriptsize\textcolor{blue!70!black}{transformer}}\\{\scriptsize\bfseries 3.10}};
-  \node[lab, below=1mm of ir] (lr) {\textbf{Report}\\{\scriptsize usable lines, reasons}\\{\scriptsize\bfseries both}};
+  \node[lab, below=1mm of iq] (lq) {\textbf{Quality score}\\{\scriptsize spectral analysis}};
+  \node[lab, below=1mm of ip] (lp) {\textbf{Parameter tuning,\\variable speed}\\{\scriptsize search, rule $|$ \textcolor{blue!70!black}{neural networks}}};
+  \node[lab, below=1mm of ia] (la) {\textbf{Tip alarm}\\{\scriptsize\textcolor{blue!70!black}{tree ensemble}}};
+  \node[lab, below=1mm of is] (ls) {\textbf{Tip shape}\\{\scriptsize\textcolor{blue!70!black}{transformer}}};
+  \node[lab, below=1mm of ir] (lr) {\textbf{Report}\\{\scriptsize usable lines, reasons}};
+  \foreach \n/\c in {iq/1.12,ip/1.12,ia/3.10,is/3.10,ir/{1.12, 3.10}}
+    \node[anchor=south west, inner sep=0pt, font=\scriptsize\bfseries, text=black!60] at ([xshift=1mm,yshift=-2.6mm]\n.north east) {\c};
   % MCP server
   \path (iq.north west) -- (ir.north east) coordinate[midway] (mid);
   \node[draw, rounded corners=2pt, minimum height=6.5mm, minimum width=168mm, above=4mm of mid, fill=black!6] (mcp) {};
@@ -63,12 +65,12 @@ Niclas Tim Przibylla and Tim Seifert\\
   \node[left=1.5mm of opp, align=right, inner sep=1pt] (opl) {\textbf{Operator}\\{\scriptsize states the goal}\\{\scriptsize in plain words}};
   \draw[->, thick] ([xshift=1.5mm]opp.east) -- node[above, font=\scriptsize] {goal} ([xshift=-1.5mm]agp.west);
   \draw[<->] (agp.south) -- (agp.south |- mcp.north);
-  \draw[<->, dashed] (opp.south) -- (opp.south |- mcp.north);
+  \draw[<->] (opp.south) -- (opp.south |- mcp.north);
   \foreach \n in {iq,ip,ia,is,ir} \draw[<->] (\n.north) -- (\n.north |- mcp.south);
 \end{tikzpicture}
-\captionof{figure}{System overview, with the symbols of the video. \textcolor{blue!70!black}{Blue}: trained model; black: classical
-method. For tuning and speed the classical method is in use and a trained variant was evaluated. Numbers: the challenge
-a tool addresses. Dashed: the operator can call the tools directly.}
+\captionof{figure}{System overview, with the symbols of the \href{https://youtu.be/oBjXDITYfa0}{\underline{demo}}. \textcolor{blue!70!black}{Blue}: trained model; black: classical
+method. For tuning and speed the classical method is in use and a trained variant was evaluated. Grey numbers: the
+challenge a tool addresses. Operator and agent call the same tools.}
 \label{fig:overview}
 \end{center}
 \vspace{2pt}
@@ -107,8 +109,9 @@ to 2.8 times faster at equal estimated error, using 33 to 38 trial scans. In com
 the outcomes of such searches proposes settings from a single scan with about the same time saving. Used alone it
 lost tip--sample contact in 2 of 142 simulated cases; we therefore use it to initialise the search.
 
-As an extension, the scan speed is varied within each line: the speed profile of a line is planned from the previous
-line with a first-order model of the feedback loop. At the error of a constant 4\,Hz scan, this planner saves 56 to
+As an extension, we present a tool that varies the scan speed within each line: the speed profile of a line is planned
+from the previous line with a first-order model of the feedback loop. At the error of a constant 4\,Hz scan, this live
+speed planner saves 56 to
 73\,\% of the scan time on microstructures, and 51 to 65\,\% at 8\,Hz; our implementation of the rule of Nguyen et
 al.~[1] saves 30 to 55\,\% and 27 to 51\,\% (simulated). A neural network trained to predict the next scan line
 matches the rule-based planner but does not exceed it, since the rule is already within a few percent of the limit
@@ -151,9 +154,9 @@ of the windows of an earlier test set, where our previous network reached 2\,\%,
 scene. One evaluation takes 0.29\,s on a CPU. The model also returns an estimate of its own error, which ranks the
 true errors well within each kind of scene (rank correlation 0.87 to 0.89) and is high on flat scenes that carry no
 information on the tip. A further day of training gave a small, consistent gain (0.05 to 0.1\,nm), within the noise of
-the test. On the organisers' validation scans, an earlier version of the network (the one used by the blind-test
-command) reaches a radius error of 7.8\,nm (baseline: 12.1\,nm; 20 scans); deconvolving the image with the estimated
-tip leaves an image error of 2.7\,nm (baseline: 3.6\,nm; 34 scans).
+the test. On the organisers' validation scans, the network version used by the blind-test command reaches a radius
+error of 7.8\,nm (baseline: 12.1\,nm) and, after deconvolution with the estimated tip, an image error of 2.7\,nm
+(baseline: 3.6\,nm).
 
 \tagl{Multi-tip.} A double tip duplicates a feature only where the feature is narrower than the distance between the
 two apexes. According to the organisers' labels, about one double tip in eight leaves the image unchanged. Of the 9
@@ -170,7 +173,7 @@ the case with the median error of the held-out set. Simulated; the true tip is k
 \end{figure}
 
 \section{All tools in one scan}
-The alarm is scored on the organisers' validation scans, which are complete recordings. The live demonstration
+The alarm is scored on the organisers' validation scans, which are complete recordings. The live \href{https://youtu.be/oBjXDITYfa0}{\underline{demo}}
 requires a scan that responds to the agent's actions; it therefore runs on our own simulator (digital twin), a
 time-domain model of the z feedback loop acting on the tip-dilated surface. The same tools are used in both cases.
 Before the recorded scan the agent called the tuning tool once: 25 simulated trial scans on a test patch raised the
@@ -186,13 +189,13 @@ The next step is hardware: the adapter for Nanosurf instruments is complete but 
 model trained on parameter searches could propose settings from a single scan and save the trial scans. Scans of one
 sample at varied speed and gain would test the score and the tuning on real data, since the 40 files share nearly
 the same settings. The tip network performs best on the kinds of scene it was trained on; a single network for all
-sample types is the next step. A tip change is observable only where the tip meets structure: on nearly empty
-samples about half of the changes remain undetected.
+sample types is the next step. A change of the tip shape is observable only where the tip meets structure; on nearly
+empty samples about half of the changes remain undetected.
 
 \vspace{3pt}
 {\footnotesize
 \textbf{Code and data.} % OPEN: repository address, to be confirmed after the push.
-\url{https://github.com/TimS57gtw/MiniMagic_MicHack26}.
+\url{https://github.com/TimS57gtw/MiniMagic_MicHack26}.\\
 \textbf{Credits.} Simulator, scans, scoring code and baseline for challenge 3.10: Mohtadin Hashemi, Auburn
 University. The 40 scans of challenge 1.12: H\'ector Corte-Le\'on and Hans Gunstheimer, Nanosurf. Written together
 with Claude (Anthropic).
