@@ -52,7 +52,9 @@ const CONFIG = {
       h25: { alarm: 10.6, hold: 13.5, decision: [16.5, 20.0], shape: 21.9, truth: 31.0, error: [7.5, 2.1] },
       h29: { alarm: 10.2, hold: 13.1, decision: [16.1, 19.6], shape: 21.8, truth: 31.0, error: [6.7, 2.5] },
       h22: { alarm: 10.0, hold: 15.8, decision: [18.8, 22.3], shape: 15.4, truth: 31.0, error: [7.5, 3.0] },
-      g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] }
+      g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] },
+      // network versions (free-shape network, new runs of the agent, 2026-12-17); tip: source named on the free line
+      h24_net: { alarm: 11.0, hold: 14.2, decision: [15.2, 18.7], shape: 12.0, truth: 31.0, error: [7.5, 0.9], tip: "network" }
     },
     lineBefore: "Live scan, simulated microscope",
     lineAlarm: "",
@@ -474,6 +476,7 @@ function build(t) {
 const QUERY = new URLSearchParams(location.search);
 const known = (table, key) => key !== null && Object.prototype.hasOwnProperty.call(table, key);     // only keys we wrote ourselves
 if (known(CONFIG.scene.runs, QUERY.get("run"))) CONFIG.scene.run = QUERY.get("run");
+if (CONFIG.scene.runs[CONFIG.scene.run].tip) CONFIG.scene.tipSource = CONFIG.scene.runs[CONFIG.scene.run].tip;   // a run can name its tip source
 if (known(CONFIG.scene.tipSourceText, QUERY.get("tip"))) CONFIG.scene.tipSource = QUERY.get("tip");
 const SCENEDIR = QUERY.get("scenedir") || "";
 const frameEl = document.getElementById("frame");
