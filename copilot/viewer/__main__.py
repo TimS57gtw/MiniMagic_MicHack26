@@ -297,10 +297,10 @@ def _session(parser, args) -> int:
         parser.error("--times needs --seconds")
     try:
         if args.stills:
-            for path in stills(args.session, args.stills, words=words, **timing):
+            for path in stills(args.session, args.stills, words=words, style=args.style, **timing):
                 print(f"wrote {path}")
         if args.out:
-            got = export(args.session, args.out, words=words, fps=args.fps or 30.0, **timing,
+            got = export(args.session, args.out, words=words, fps=args.fps or 30.0, style=args.style, **timing,
                          say=lambda text: print(text, flush=True))
             print(f"wrote {got['path']}: {got['frames']} frames, {got['seconds']:.1f} s, {got['ms_per_frame']:.0f} ms per "
                   f"frame to draw")
@@ -323,6 +323,8 @@ def main(argv: list[str] | None = None) -> int:
                         "slower (default 4, 1 = off)")
     parser.add_argument("--pause", type=float, nargs=2, default=(4.0, 8.0), metavar=("BEFORE", "WITH"),
                         help="session: seconds a pause is shown before and with the decision (default 4 8)")
+    parser.add_argument("--style", choices=("full", "video"), default="full", help="session: video = the scene of the video (no source line, "
+                        "agent's decisions in a box, line numbers; users, 2026-12-17)")
     parser.add_argument("--times", nargs="+", default=[], metavar="NAME=S", help="session, with --seconds: seconds of single pages and pauses, e.g. "
                         "setup_s=3 evidence_s=2.5 decided_s=5 report_s=3 truth_s=4 (0 leaves a page out)")
     parser.add_argument("--seconds", type=float, help="session: length of the whole video, with short pauses; the playback speed follows "

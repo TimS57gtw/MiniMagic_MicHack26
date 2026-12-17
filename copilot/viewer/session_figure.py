@@ -36,6 +36,7 @@ __all__ = ["SessionFigure", "height_limits", "W", "H"]
 
 W, H = 1920, 1080                                         # px at dpi 100
 _INK, _INK2, _LINE, _AXIS = "#191919", "#5a5a5a", "#e3e3e3", "#c2c2c2"
+_DELIVERED_RGB = np.array([0.62, 0.64, 0.67])            # video style: the tip as delivered, an assumption, not a measurement
 _BLANK = "#ececec"
 _ALERT, _WARN, _GOOD, _BLUE, _GREY = "#dc3c3d", "#fbb315", "#0a8a1c", "#257de0", "#8d8d8d"
 _HEIGHT = LinearSegmentedColormap.from_list("height", ["#20140b", "#55310f", "#9a5f16", "#d9982f", "#f6d27d", "#fffbe9"])
@@ -140,10 +141,14 @@ def height_limits(session: Session) -> tuple[float, float]:
 # ----------------------------------------------------------------------------------------------------------
 class SessionFigure:
     """limits: fixed colour limits in nm, None for a running scan. words: `AgentWords` or None. fig: a pyplot
-    figure for a window (its size is set by the caller), None for export."""
+    figure for a window (its size is set by the caller), None for export. style: "full", or "video" for the scene of the video (users,
+    2026-12-17): no source line and no pause note, the alarm says "the agent gets notified", the delivered tip grey, thin lines between the
+    parts, line numbers beside the scan, the moment of the new quality marked green, the agent's decisions in a box marked AGENT."""
 
-    def __init__(self, *, limits=None, words=None, fig=None, dpi: float = 100.0):
-        self.limits, self.words = limits, words
+    def __init__(self, *, limits=None, words=None, fig=None, dpi: float = 100.0, style: str = "full"):
+        if style not in ("full", "video"):
+            raise ValueError("style must be 'full' or 'video'")
+        self.limits, self.words, self.video = limits, words, style == "video"
         self.fig = Figure(figsize=(W / 100, H / 100), dpi=dpi) if fig is None else fig
         if fig is None:
             FigureCanvasAgg(self.fig)
@@ -180,6 +185,8 @@ class SessionFigure:
             else:
                 self._removed[i].update(view, rows.limits)
                 tip, label = tip_shown(view)
+                if self.video:
+                    self.body.main = _DELIVERED_RGB if label.startswith("as delivered") else None
                 self.body.aim(tip, view.header.nominal_tip, view.tip_maps[-1].valid_depth_nm if view.tip_maps else None)
                 if self.body.ready:
                     self.body.advance(math.inf if t is None else t)
@@ -365,6 +372,9 @@ class SessionFigure:
         hd, state = view.header, "paused" if phase == "decided" else scan_state(view)
         sub = "first tip" if i == 0 else "same area, fresh tip"
         self._header(session, f"Scan {i + 1}", sub, state)
+        if self.video:
+            left = 40 + self._width(f"Scan {i + 1}", 29, "bold") + 22 + self._width(sub, 18) + 28
+            self._chip("challenge", left + self._width("CHALLENGE 3.10", 14.5, "semibold") + 32, 50, "CHALLENGE 3.10", fill=("white", _INK), ink=_INK)
         self._note = None
         self._clock = self._text("clock", 968, 50, "", 18, ha="center", colour=_INK2, moving=True)
 
@@ -387,6 +397,8 @@ class SessionFigure:
             below = second and ev.line < 0.9 * hd.n_lines or ev.line < 0.15 * hd.n_lines      # fixed places, so that no label jumps when the next one comes
             would = {"exchange_tip": "the agent would exchange the tip here", "continue": "the agent would not exchange it yet",
                      "stop": "the agent would stop here"}.get(suggestion(view, ev))
+            if self.video and ev.source != SECOND_TIP:
+                would = "the agent gets notified"
             right = second
             t = ax.text((0.985 if right else 0.015) * hd.n_px, ev.line + 0.5, ("Second tip found" if ev.source == SECOND_TIP else "Tip change detected") + f", line {ev.line}" + (f":\n{would}" if would else ""), fontsize=14.5,
                         ha="right" if right else "left",
@@ -422,7 +434,7 @@ class SessionFigure:
                           (told["main"], f"Decision by: {told['detail']}"))
             self._text("banner", box[0] + box[2] / 2, y - 22, big, 25, weight="bold", ha="center", moving=True)
             self._text("banner_detail", box[0] + box[2] / 2, y + 24, small, 17, ha="center", moving=True)
-            if note:
+            if note and not self.video:
                 self._note = self._text("note", box[0] + box[2] / 2, y + 64, note, 13.5, ha="center", colour=_INK2, moving=True)
             self._again(view, rows, 64 + _IMAGE, top + _IMAGE * view.lines_done / hd.n_lines, top + _IMAGE)
         self._scale_strip(view, rows.limits, box[0], top + _IMAGE + 28, box[2] / hd.n_px)
@@ -431,7 +443,37 @@ class SessionFigure:
         self._story(session)
         self._tips(view, 120)
         self._quality(session, i)
-        self._sources(view, 40, 1052, _RIGHT - 80)
+        if self.video:
+            self._video_marks(view, ax, box)
+        else:
+            self._sources(view, 40, 1052, _RIGHT - 80)
+
+    def _new_quality_line(self, view) -> int | None:
+        """Line at which the scan held for the decision about the tip: the new quality is known there."""
+        held = [h["hold"] for h in holds(view) if h["hold"] is not None and h["hold"].args.get("reasons") != ["start"]]
+        return held[0].line if held else None
+
+    def _video_marks(self, view, ax, box):
+        """Video style: line numbers beside the scan, thin lines between the parts, the moment of the new quality."""
+        hd = view.header
+        for k in range(0, hd.n_lines + 1, 128):
+            self._text(f"line_{k}", box[0] - 6, box[1] + box[3] * k / hd.n_lines, str(k), 11.5, ha="right", colour=_AXIS)
+        x_mid, x_right = 40 + _IMAGE + 12, _RIGHT - 23
+        for x0, y0, x1, y1 in ((x_mid, 104, x_mid, box[1] + box[3] + 8), (x_right, 104, x_right, _STORY_END + 30)):
+            self.fig.add_artist(Line2D([x0 / W, x1 / W], [1 - y0 / H, 1 - y1 / H], color=_LINE, lw=1.2, transform=self.fig.transFigure))
+        line = self._new_quality_line(view)
+        if line is None or view.lines_done < line:
+            return
+        out = [ax.plot([0, hd.n_px], [line + 0.5] * 2, color=c, lw=w, zorder=z, gid="quality_marker", scalex=False, scaley=False)[0]
+               for c, w, z in (("white", 5.5, 3), (_GOOD, 2.6, 4))]
+        t = ax.text(0.985 * hd.n_px, line + 0.5, f"New quality determined, line {line}", fontsize=14.5, ha="right", va="bottom", fontweight="semibold",
+                    zorder=6, gid="quality_label", bbox={"boxstyle": "square,pad=0.3", "fc": "white", "ec": _GOOD, "lw": 1.6})
+        t.set_transform(ax.transData + matplotlib.transforms.ScaledTranslation(0, 0.12, self.fig.dpi_scale_trans))
+        for a in (*out, t):
+            a.set_visible(False)
+            self._moving.append(a)
+        self.texts["quality_label"] = t.get_text()
+        self._quality_ax.axvline(line, color=_GOOD, lw=2.2, zorder=3, gid="quality_marker")
 
     def _again(self, view, rows, x, y0, y1):
         """The early lines that were scanned again with the tip of now, below their first scan, as many as fit in the free part of the right image."""
@@ -507,6 +549,11 @@ class SessionFigure:
                                                   transform=self.fig.transFigure))
                     self.texts[f"{name}_quote"] = " ".join(lines)
                 y += 14
+            if self.video and column[0] == "decision":
+                self.fig.add_artist(FancyBboxPatch(((x - 14) / W, 1 - (y - 4) / H), (width + 20) / W, (y - _STORY_Y + 16) / H,
+                                                   boxstyle=f"round,pad=0,rounding_size={8 / W}", fc="none", ec=_BLUE, lw=1.6,
+                                                   transform=self.fig.transFigure))
+                self._chip("agent_chip", x + width - 4, _STORY_Y + 14, "AGENT", fill=(_BLUE, _BLUE), ink="white", size=13)
 
     def _tips(self, view, y):
         """The tip as one body, seen from the side, over the outline of the tip as delivered."""
@@ -582,7 +629,7 @@ class SessionFigure:
         tag = "demo value" if truth_known(view) else "estimate"
         self._text("quality_tag", _RIGHT + self._width("Quality", 17, "semibold") + 12, y - 33,
                    f"{tag}, 1 is perfect", 14.5, colour=_INK2)
-        ax = self.fig.add_axes(_px(x, y, w, h), label="quality")
+        ax = self._quality_ax = self.fig.add_axes(_px(x, y, w, h), label="quality")
         ax.set(xlim=(0, n), ylim=(0, 1.04), yticks=[0, 0.5, 1])
         ax.tick_params(labelsize=13.5, colors=_INK2, length=0)
         ax.grid(True, axis="y", color=_LINE, lw=1)

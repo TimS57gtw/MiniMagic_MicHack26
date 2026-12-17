@@ -97,6 +97,7 @@ class TipBody:
         self.nominal = None
         self._still = self._ghost = None
         self._at_rest = False
+        self.main = None                                  # colour of the main body (RGB 0 to 1); None: blue
         self.fine = 2                                     # rays per pixel side; 1 is four times faster, for a window beside a running scan
 
     @property
@@ -208,7 +209,7 @@ class TipBody:
         ring = np.abs((height / 2.0 + 0.5) % 1.0 - 0.5) * 2.0
         rings = np.clip(1.3 - ring / np.maximum(slope, 1e-4), 0, 1) * (slope < 0.6)
         part = np.where(body, ndimage.map_coordinates(warm, at, order=1, mode="nearest"), 0.0)[..., None]
-        rgb = (1 - part) * _MAIN + part * _SECOND
+        rgb = (1 - part) * (_MAIN if self.main is None else self.main) + part * _SECOND
         rgb = rgb * (0.30 + 0.66 * light)[..., None] + (0.30 * light ** 14)[..., None]
         rgb = rgb * (0.80 + 0.20 * facing)[..., None] * (1 - 0.20 * rings)[..., None]
         pale = np.clip((height - now["known"]) / 1.5, 0, 1)[..., None]

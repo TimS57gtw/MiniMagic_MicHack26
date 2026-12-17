@@ -149,12 +149,12 @@ def _save_png(path: Path, image: np.ndarray) -> None:
 
 
 def export(folder, out, *, words: AgentWords | None = None, fps: float = 30.0, ffmpeg: str | None = "auto",
-           say=lambda text: None, **timing) -> dict:
+           say=lambda text: None, style: str = "full", **timing) -> dict:
     """Write the session as `out`: .mp4, .gif, .png (last frame), or a folder name for a PNG sequence. `timing`:
     the options of `Playback`. Returns {"path", "frames", "seconds", "ms_per_frame", "redraws"}."""
     out = Path(out)
     playback = Playback(folder, **timing)
-    pic = SessionFigure(limits=height_limits(playback.full), words=words)
+    pic = SessionFigure(limits=height_limits(playback.full), words=words, style=style)
     kind = out.suffix.lower()
     if kind not in (".mp4", ".gif", ".png", ""):
         raise ValueError("out must end in .mp4, .gif or .png, or name a folder")
@@ -236,7 +236,7 @@ def count_frames(path, ffmpeg: str | None = None) -> tuple[int, tuple[int, int]]
     return len(tiny) // (32 * 18), size
 
 
-def stills(folder, out, *, words: AgentWords | None = None, **timing) -> list[Path]:
+def stills(folder, out, *, words: AgentWords | None = None, style: str = "full", **timing) -> list[Path]:
     """Five PNG files 1920 x 1080 (`STILLS`), and `0_setup.png`, `6_report.png`, `7_truth.png` if the session has the tuning, the report, a truth file: shortly before the first event, paused, decided, well after it, end (the
     comparison if there are two scans). Without a pause: five moments spread over the session."""
     out = Path(out)
@@ -252,7 +252,7 @@ def stills(folder, out, *, words: AgentWords | None = None, **timing) -> list[Pa
         picks = [fast[-1], paused[0], decided[0], later[int(0.7 * (len(later) - 1))], len(seen) - 1]
     else:
         picks = [int(f * (len(seen) - 1)) for f in (0.2, 0.4, 0.6, 0.8, 1.0)]
-    pic = SessionFigure(limits=height_limits(playback.full), words=words)
+    pic = SessionFigure(limits=height_limits(playback.full), words=words, style=style)
     paths = []
     for k, m in enumerate(playback.moments(10)):
         for name in (name for name, pick in zip(STILLS, picks) if pick == k):
