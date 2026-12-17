@@ -1,4 +1,6 @@
 % Two-page report, Microscopy Hackathon 3, challenges 3.10 and 1.12.
+% Version 011, 2026-12-17: source of the radius and surface numbers named correctly (an earlier version of the network,
+% t3_doubletip.pt; the blind-test command uses no network). Nothing else changed against version 010.
 % Version 010, 2026-12-17: comments of T. Seifert (%TS) worked in; figure 2 without the small grey text (make_report_figures.py).
 % For Overleaf: upload this file and all PNG files of this folder (results/supervisor/report/) into one project folder.
 % OPEN points are marked with "% OPEN".
@@ -159,7 +161,7 @@ of the windows of an earlier test set, where our previous network reached 2\,\%,
 scene. One evaluation takes 0.29\,s on a CPU. The model also returns an estimate of its own error, which ranks the
 true errors well within each kind of scene (rank correlation 0.87 to 0.89) and is high on flat scenes that carry no
 information on the tip. A further day of training gave a small, consistent gain (0.05 to 0.1\,nm), within the noise of
-the test. On the organisers' validation scans, the network version used by the blind-test command reaches a radius
+the test. On the organisers' validation scans, an earlier version of the network (t3\_doubletip.pt) reaches a radius
 error of 7.8\,nm (baseline: 12.1\,nm) and, after deconvolution with the estimated tip, an image error of 2.7\,nm
 (baseline: 3.6\,nm).
 
@@ -198,7 +200,7 @@ empty samples about half of the changes remain undetected.
 
 \vspace{3pt}
 {\footnotesize
-\textbf{Code and data.} % OPEN: repository address, to be confirmed after the push.
+\textbf{Code and data.}
 \url{https://github.com/TimS57gtw/MiniMagic_MicHack26}.\\
 \textbf{Credits.} Simulator, scans, scoring code and baseline for challenge 3.10: Mohtadin Hashemi, Auburn
 University. The 40 scans of challenge 1.12: H\'ector Corte-Le\'on and Hans Gunstheimer, Nanosurf. MCP symbol in Figure~1: Model Context Protocol project (MIT licence; a trademark of its
