@@ -30,7 +30,8 @@ from copilot.viewer.scan_view import LINE_CHECK, SECOND_TIP, second_tip_event
 from copilot.viewer.session import (Session, error_budget, holds, is_simulated, quality_now, quality_value, scan_state, second_tip_words, story, suggestion,
                                     tip_radius, tip_shown, tip_width, truth_known)
 from copilot.viewer.tip_body import PX_PER_NM, TipBody
-from copilot.viewer.tip_compare import TipRemover, error_curve, image_error_nm
+from copilot.contracts import TipMap
+from copilot.viewer.tip_compare import TipRemover, error_curve, estimate_at, image_error_nm
 
 __all__ = ["SessionFigure", "height_limits", "W", "H"]
 
@@ -336,8 +337,12 @@ class SessionFigure:
     # ---- header shared by both layouts
     def _header(self, session, title, sub, state):
         view = session.views[-1]
-        self._text("title", 40, 50, title, 29, weight="bold")
-        self._text("subtitle", 40 + self._width(title, 29, "bold") + 22, 54, sub, 18, colour=_INK2)
+        if self.video:                                    # users, 2026-12-17: no scan title; what the picture is, in the middle
+            self._chip("challenge", 40 + self._width("CHALLENGE 3.10", 14.5, "semibold") + 32, 50, "CHALLENGE 3.10", fill=("white", _INK), ink=_INK)
+            self._text("title", 968, 50, "Application on a digital-twin scan", 22, weight="semibold", ha="center")
+        else:
+            self._text("title", 40, 50, title, 29, weight="bold")
+            self._text("subtitle", 40 + self._width(title, 29, "bold") + 22, 54, sub, 18, colour=_INK2)
         x = W - 40
         if is_simulated(view):
             x = self._chip("simulated", x, 50, "SIMULATED SCAN", fill=("white", _INK), ink=_INK) - 14
@@ -372,11 +377,9 @@ class SessionFigure:
         hd, state = view.header, "paused" if phase == "decided" else scan_state(view)
         sub = "first tip" if i == 0 else "same area, fresh tip"
         self._header(session, f"Scan {i + 1}", sub, state)
-        if self.video:
-            left = 40 + self._width(f"Scan {i + 1}", 29, "bold") + 22 + self._width(sub, 18) + 28
-            self._chip("challenge", left + self._width("CHALLENGE 3.10", 14.5, "semibold") + 32, 50, "CHALLENGE 3.10", fill=("white", _INK), ink=_INK)
         self._note = None
-        self._clock = self._text("clock", 968, 50, "", 18, ha="center", colour=_INK2, moving=True)
+        self._clock = (self._text("clock", 40, 1060, "", 14.5, colour=_INK2, moving=True) if self.video else
+                       self._text("clock", 968, 50, "", 18, ha="center", colour=_INK2, moving=True))
 
         top = 148
         self._text("recorded_title", 40, 120, "As recorded", 17, weight="semibold")
@@ -549,11 +552,14 @@ class SessionFigure:
                                                   transform=self.fig.transFigure))
                     self.texts[f"{name}_quote"] = " ".join(lines)
                 y += 14
-            if self.video and column[0] == "decision":
-                self.fig.add_artist(FancyBboxPatch(((x - 14) / W, 1 - (y - 4) / H), (width + 20) / W, (y - _STORY_Y + 16) / H,
-                                                   boxstyle=f"round,pad=0,rounding_size={8 / W}", fc="none", ec=_BLUE, lw=1.6,
-                                                   transform=self.fig.transFigure))
-                self._chip("agent_chip", x + width - 4, _STORY_Y + 14, "AGENT", fill=(_BLUE, _BLUE), ink="white", size=13)
+        if self.video:                                    # goal, what was noticed and the decision: what goes into and out of the agent
+            top, bottom = _STORY_Y - 8, _STORY_END + 12
+            self.fig.add_artist(FancyBboxPatch((30 / W, 1 - bottom / H), (64 + 2 * _IMAGE - 18) / W, (bottom - top) / H,
+                                               boxstyle=f"round,pad=0,rounding_size={8 / W}", fc="none", ec=_BLUE, lw=1.6, transform=self.fig.transFigure))
+            self.fig.add_artist(FancyBboxPatch((6 / W, 1 - bottom / H), 22 / W, (bottom - top) / H, boxstyle=f"round,pad=0,rounding_size={6 / W}",
+                                               fc=_BLUE, ec=_BLUE, lw=1.0, transform=self.fig.transFigure))
+            self.fig.text(17 / W, 1 - (top + bottom) / 2 / H, "AGENT", rotation=90, ha="center", va="center", color="white", fontsize=13,
+                          fontweight="semibold")
 
     def _tips(self, view, y):
         """The tip as one body, seen from the side, over the outline of the tip as delivered."""
@@ -818,6 +824,29 @@ class SessionFigure:
         return int(np.argmax(total[nx:] - total[:-nx])), y0, nx, ny
 
 
+def _tips_at_end(pic, view, truth, n) -> None:
+    """The estimated tip of the last line beside the true tip, the same 3D view, on the right of the truth page (users, 2026-12-17)."""
+    est, true = estimate_at(view, n - 1), truth.tip(n - 1)
+    x0, y0, w, h = 1190, 836, 330, 168                     # drawn as in the tip panel (590 x 300 px), shown smaller
+    big = (590, 300)
+    pic._text("tips_title", x0, 800, "Tip at the end", 18, weight="semibold")
+    for k, (tip, colour, label) in enumerate(((est, None, "estimated"), (true, _DELIVERED_RGB, "true (simulation only)"))):
+        if tip is None:
+            continue
+        body = TipBody()
+        body.main = colour
+        body.aim(tip, view.header.nominal_tip, est.valid_depth_nm if isinstance(est, TipMap) else None)
+        body.advance(math.inf)
+        ax = pic.fig.add_axes(_px(x0 + k * (w + 20), y0, w, h), label=f"tip_end_{k}")
+        ax.set(xlim=(0, w), ylim=(0, h))
+        ax.set_axis_off()
+        ax.imshow(body.picture(*big), extent=(0, w, 0, h), aspect="auto", interpolation="antialiased")
+        pic._text(f"tip_end_{label.split()[0]}", x0 + k * (w + 20) + w / 2, y0 + h + 16, label, 14.5, ha="center", colour=_BLUE if k == 0 else _INK2)
+    bar = 10 * PX_PER_NM * w / big[0]
+    pic._rule(x0 + 2 * w + 20 - bar, x0 + 2 * w + 20, y0 - 10, colour=_INK, lw=3)
+    pic._text("", x0 + 2 * w + 20 - bar - 10, y0 - 10, "10 nm", 13.5, ha="right")
+
+
 # ----------------------------------------------------------------------------------------------------------
 # check against the truth: a page of its own, never part of the live picture
 # ----------------------------------------------------------------------------------------------------------
@@ -863,10 +892,10 @@ def truth_frame(session: Session, truth, *, scan: int = 0, limits=None) -> Sessi
                 ax.plot([0, view.header.n_px], [first] * 2, color="white", lw=1.6, ls=(0, (5, 4)), zorder=5, scalex=False, scaley=False)
         pic._scale_strip(view, rows.limits, 40, 756, side / view.header.n_px)
         pic._text("image_note", W - 40, 756, f"Image error: {span}, after the tip change (dashed line)", 14.5, ha="right", colour=_INK2)
-        pic._text("curve_title", 40, 800, "Tip error over the scan", 18, weight="semibold")
-        pic._text("curve_note", 40 + pic._width("Tip error over the scan", 18, "semibold") + 16, 801,
+        pic._text("curve_title", 40, 800, "Tip estimation accuracy", 18, weight="semibold")
+        pic._text("curve_note", 40 + pic._width("Tip estimation accuracy", 18, "semibold") + 16, 801,
                   f"rms height difference to the true tip, apex on apex, down to {truth.depth_nm:.0f} nm", 14.5, colour=_INK2)
-        ax = pic.fig.add_axes(_px(84, 826, 1330, 186), label="tip_error")
+        ax = pic.fig.add_axes(_px(84, 826, 700, 186), label="tip_error")
         line = np.arange(view.header.n_lines)
         ax.plot(line, curve["nominal"], color=_GREY, lw=2.4, ls=(0, (5, 3)), gid="tip_error_nominal")
         ax.plot(line, curve["estimate"], color=_BLUE, lw=3.2, gid="tip_error_estimate")
@@ -882,12 +911,14 @@ def truth_frame(session: Session, truth, *, scan: int = 0, limits=None) -> Sessi
         for k, (name, colour, text, value) in enumerate((("tip_nm", _BLUE, "estimated tip, median after the change" if second is None else f"estimated tip, from line {second.line} on", numbers["tip_nm"]),
                                                         ("tip_nominal_nm", _GREY, "fresh tip assumed, median after the change", numbers["tip_nominal_nm"]))):
             y = 846 + 84 * k
-            pic._rule(1450, 1490, y, colour=colour, lw=3.2)
-            pic._text(name, 1504, y, "no estimate" if math.isnan(value) else f"{value:.1f} nm", 24, weight="semibold")
-            pic._text("", 1504, y + 32, text, 14.5, colour=_INK2)
+            pic._rule(810, 850, y, colour=colour, lw=3.2)
+            pic._text(name, 864, y, "no estimate" if math.isnan(value) else f"{value:.1f} nm", 24, weight="semibold")
+            for j, part in enumerate(pic._wrap(text, 14.5, 300, 2)):
+                pic._text("", 864, y + 30 + 21 * j, part, 14.5, colour=_INK2)
+        _tips_at_end(pic, view, truth, n)
         if view.events:
-            pic._rule(1450, 1490, 1008, colour=_ALERT, lw=2.2)
-            pic._text("event_note", 1504, 1008, "tip change detected" if second is None else "second tip found" if view.events[0] is second else "tip change detected; then second tip found", 14.5, colour=_INK2)
+            pic._rule(810, 850, 1008, colour=_ALERT, lw=2.2)
+            pic._text("event_note", 864, 1008, "tip change detected" if second is None else "second tip found" if view.events[0] is second else "tip change detected; then second tip found", 14.5, colour=_INK2)
         pic._text("sources", 40, 1054, "One simulated scan. The scan process, the estimates and the agent never read the true tip or surface."
                   + ("" if second is None else " The true second tip has the sharp shape that the check assumes; with a blunter one the error is larger."), 13.5,
                   colour=_INK2)
