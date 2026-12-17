@@ -4,6 +4,7 @@
 %   official_figure_slide.png        (results/track_a/)
 %   report_page_example.png          (results/track_q/)
 %   fig_tip_estimated_vs_true.png    (results/report_grill/)
+%   fig_tip_gallery_without_double_tip.png (results/report_grill/)
 % OPEN points are marked with "% OPEN".
 \documentclass[9pt]{extarticle}
 \usepackage[a4paper,margin=1.5cm,top=1.2cm,bottom=1.2cm]{geometry}
@@ -167,10 +168,12 @@ observable double tips in the validation scans the alarm detects 5, the baseline
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_tip_estimated_vs_true.png}
-\caption{Recorded run: error of the tip estimate over the scan (estimated tip 0.9\,nm; if the intact tip were assumed,
-7.5\,nm) and the tip at the end of the scan, estimated beside true. One simulated scan; the true tip is known in
-simulation only.}
+\includegraphics[width=0.55\textwidth]{fig_tip_estimated_vs_true.png}\\[2pt]
+\includegraphics[width=0.92\textwidth]{fig_tip_gallery_without_double_tip.png}
+\caption{Top, recorded run: error of the tip estimate over the scan (estimated tip 0.9\,nm; if the intact tip were assumed,
+7.5\,nm) and the tip at the end of the scan, estimated beside true. Bottom: estimated beside true tip for three kinds
+of worn tip not seen in training; for each kind the window with the median error of the held-out set. Simulated;
+the true tip is known in simulation only.}
 \label{fig:tip}
 \end{figure}
 
