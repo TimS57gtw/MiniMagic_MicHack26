@@ -37,6 +37,7 @@ up to date, a morning briefing page, and one night report as a single HTML file.
 6. Viewer, second version: an autonomous task for one session during the night.
 7. Line wander is noted in the quality report card and does not change the grade.
 8. `copilot/quality/line_level.py` may be committed to the private repo.
+   Update 2026-12-17: The clearance was decided later. It is now fully cleared (publishing round, answer 15).
 9. Usage: sessions that hit the limit are told to continue after each reset. If usage runs low, the order is
    tip alarm, then quality score, then simulator and demo.
 10. The knowledge base is kept up to date during the night, not only at the end. PC 3 syncs every 2 hours;

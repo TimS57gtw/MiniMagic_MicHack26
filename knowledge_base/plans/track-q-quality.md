@@ -69,6 +69,7 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
 - `line_level.py`, waits for the users: the note "For the public export" below is older than their clearance of 2026-12-16. Proposed wording: "`copilot/quality/line_level.py`
   is a small part of a larger project of one of the authors. The users cleared it for publication on 2026-12-16. Only `results/track_q/levelling_test.py` uses it."
   The clearance was decided later. It is now fully cleared.
+  Update 2026-12-17: The clearance was decided later. It is now fully cleared (publishing round, answer 15).
 
 **2026-12-17, users (10:20, through `Hack_Supervisor`):** a learned settings predictor (one scan in, Ki, Kp, setpoint, line rate out; labels from `optimise()`, which stays
 unchanged) is built by session `Shonak-Cont` on PC 3. Track Q sent it ranges, start settings, how `tune_report.py` measures, hard cases, used seeds and what must not
@@ -615,6 +616,7 @@ and keeps steps that do not cross the full width. Test, rms error with 0.3 nm li
 mixed microstructure 0.08 nm against 1.6 (line mean) and 3.6 (line median); flat silicon 0.12 for all three. On the real
 silicon pairs it is slightly worse than the median (0.052 against 0.046 nm). So: median on flat samples, this code on
 structured ones. 
+Update 2026-12-17: The clearance was decided later. It is now fully cleared (publishing round, answer 15).
 
 Updated: 2026-12-15 about 18:55 (session `Nick-Q-Quality`, PC Nick).
 

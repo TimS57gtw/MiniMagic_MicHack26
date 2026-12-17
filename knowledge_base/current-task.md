@@ -235,7 +235,7 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
    (critic H4) ([track A](plans/track-a-tip.md)).
 3. Track B (PC Nick): recordings `g2_double`, `g1_lopsided/video_2`; Thursday 06:30 gate for the new network tip shape (`results/track_b/tip_gate.py`), final recordings by 08:00
    ([track B](plans/track-b-sim-control.md)).
-4. Track Q: 1.12 text, page and contact rule done; report draft corrected. Cut version of the 1.12 text (322 words) and reward sentence ("1.4 to 2.8") approved. Waiting for the users: who cleared `line_level.py`.
+4. Track Q: 1.12 text, page and contact rule done; report draft corrected. Cut version of the 1.12 text (322 words) and reward sentence ("1.4 to 2.8") approved. `line_level.py`: the clearance was decided later; it is now fully cleared (2026-12-17).
    ([track Q](plans/track-q-quality.md), "Handoff: start here").
 5. Track T (PC 3): radius, live tip maps and track A's hook delivered; double tips: cause found, plan OKed by the supervisor, decision by 18:00. Start prompt at the top of [track T](plans/track-t-transformer.md); [messages](messages/t-to-supervisor.md).
 6. Person: question to the organiser for the blind-test package (P0.6).

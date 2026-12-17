@@ -14,6 +14,7 @@
 2. Reward sentence in the report: approved wording "1.4 to 2.8", or the three single values.
 3. `copilot/quality/line_level.py`: who cleared it? The users said it was cleared; the old note also names the institute, and no record of that was found.
    The note on the track page and item 8 of the [night plan](../plans/2026-12-15-night-plan.md) stay until they answer. Proposed wording: track page, handoff.
+   Update 2026-12-17: The clearance was decided later. It is now fully cleared (publishing round, answer 15).
 
 ## Evidence and validation (run in this session, PC Nick)
 - `report_page.py --check` passes, with and without the 40 files. Recomputed: noise grade 0.72 to 0.84, lag grade 0.60 to 0.70, lag larger in 40 of 40, smallest reliable
