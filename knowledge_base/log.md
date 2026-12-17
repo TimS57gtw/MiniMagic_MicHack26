@@ -328,3 +328,6 @@ Snapshot: [session](sessions/2026-12-17-195000-pc-nick-grillme-handoff-before-cl
 
 ## [2026-12-17T21:05:00+01:00] checkpoint | Guide grilling round finished: change list for `tour/index.html`, stop by stop (PC Nick)
 Snapshot: [session](sessions/2026-12-17-210500-pc-nick-guide-grill-change-list.md). Changed: [current task](current-task.md). The guide becomes the project page (the report told visually, plus a few extras); 23 stops become 21.
+
+## [2026-12-17T22:30:00+01:00] checkpoint | GrillMe_New before clearing: guide round done, guide rebuilt by other sessions, publishing round next (PC Nick)
+Snapshot: [session](sessions/2026-12-17-223000-pc-nick-grillme-handoff-after-guide-round.md). Changed: [current task](current-task.md).
