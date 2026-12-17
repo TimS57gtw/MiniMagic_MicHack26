@@ -316,3 +316,6 @@ Snapshot: [session](sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate
 
 ## [2026-12-17T01:10:00+01:00] update | Track B: ten lopsided recordings ranked, six scene videos final, switch for the new tip network (PC Nick)
 Changed: [track B](plans/track-b-sim-control.md), section "Night of 2026-12-16 to 17".
+
+## [2026-12-17T06:58:00+01:00] checkpoint | Track B: free-shape network passed the gate, two network scene videos qualify (PC Nick)
+Snapshot: [session](sessions/2026-12-17-065800-pc-nick-track-b-network-scenes.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).

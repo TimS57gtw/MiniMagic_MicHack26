@@ -85,7 +85,16 @@ Done checks and times are in the milestone plan.
 Updated 2026-12-16 21:50 (session Nick-B-Sim_Continue4, PC Nick; took over from Continue3).
 [Checkpoint](../sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md), before it [checkpoint](../sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md).
 
-### Night of 2026-12-16 to 17: start here
+### Morning of 2026-12-17: state at 06:58 (start here)
+- **Free-shape network t13 passed the gate** (`results/track_b/tip_gate_t13.txt`): video scene 1.16 nm against 2.10 for the reconstruction, shoulder 1 degree off, better in 10 of 10 test scans. GPU and CPU agree
+  (0.002 nm in height on the 25 maps of `n24`, `results/track_b/net_gpu_cpu.py`). Weights `copilot/learned/models/t13_free_shape.pt` on PC Nick, **not committed** (supervisor's decision).
+- Six scenes recorded again with `-TipShape free` (`n24`, `n25`, `n21`, `n29`, `n22`, `n6`): only **n24 (0.90 nm) and n21 (0.80 nm)** qualify; in the other four the agent exchanged the tip. Table `lopsided_net_6_runs.txt`.
+  Pushed: `video/scenes/h24_net.mp4`, `h21_net.mp4`; `h25_net.mp4` was pushed by a loop before the check and does not qualify. Recommended: `h24_net` (quality number shown throughout; h21 shows "No number").
+- The agent does not see the network's maps; with this goal it kept the tip in 9 of 17 recordings in all.
+- `copilot.viewer --selfcheck` passes again (06:55, quieter PC); the failure at 23:49 was the load.
+- Users choose in the morning: classical or network version, and which scene.
+
+### Night of 2026-12-16 to 17
 - **Scene videos, final with the present display (01:00):** PC Nick, `F:/MicroHack_3_ext/mcp_agent_runs/<run>/video_scan35.mp4` for `h24`, `h21`, `h25`, `h29`, `h22`, `g1_lopsided` (35 s: 31 s scan view, 4 s truth page;
   no tuning or report page, users' decision). `GrillMe_New` copies them to `video/scenes/`. Recommended: `h24` (tip error 1.8 nm, image error 2.9 -> 1.6 nm), then `h25`. `h21` shows "No number" for the quality most of the time.
   `g2_double/video.mp4` (55 s, with all pages) is for the HTML tour only.

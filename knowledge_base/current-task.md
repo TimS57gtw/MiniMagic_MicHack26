@@ -202,4 +202,4 @@ about 14:15; shared interfaces, simulator, samples, viewer, speed planner and ag
 [sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md](sessions/2026-12-16-104436-pc3-track-t-double-tip-diagnosis.md)
 (track T, PC 3, double-tip diagnosis, handoff); track A's latest: [sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md](sessions/2026-12-15-183645-pc-tim-track-a-probes-handoff.md);
 track Q's latest: [sessions/2026-12-16-213800-pc-nick-track-q-report-check.md](sessions/2026-12-16-213800-pc-nick-track-q-report-check.md);
-track B's latest: [sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md](sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md)
+track B's latest: [sessions/2026-12-17-065800-pc-nick-track-b-network-scenes.md](sessions/2026-12-17-065800-pc-nick-track-b-network-scenes.md)
