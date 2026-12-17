@@ -6588,6 +6588,5919 @@
      "unchanged": 4.557318210601807
     }
    }
+  },
+  {
+   "step": 50000,
+   "time": "2026-12-17T12:13:27",
+   "windows_made": 950739,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.4151173830032349,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7989300443895327,
+      "mean_error_nm": 3.308501122146157,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9076923076923077,
+      "side_right_and_half_the_size": 0.7282051282051282
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.237497091293335,
+     "48-127": 1.3419650793075562,
+     "128-128": 1.2445927858352661
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.3345305919647217,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5318511523664663,
+      "mean_error_nm": 5.716665655811036,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.7865853658536586,
+      "side_right_and_half_the_size": 0.3719512195121951
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.6651675701141357,
+     "48-127": 3.356668710708618,
+     "128-128": 3.245461940765381
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.4084603786468506,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6346288503903834,
+      "mean_error_nm": 6.866490515483513,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.7789473684210526,
+      "side_right_and_half_the_size": 0.35789473684210527
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.1878721714019775,
+     "48-127": 3.5281264781951904,
+     "128-128": 3.3599722385406494
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.7188606262207031,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8424858446449505,
+      "mean_error_nm": 4.834857350248443,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9161073825503355,
+      "side_right_and_half_the_size": 0.6778523489932886
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9518665075302124,
+     "48-127": 1.62076735496521,
+     "128-128": 1.7053594589233398
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7749000787734985,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 2.473550390377696,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.0786244869232178,
+     "48-127": 0.848415195941925,
+     "128-128": 0.6541448831558228
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.2157752960920334,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.024204458600390243,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.8058651089668274,
+     "48-127": 0.08310215920209885,
+     "128-128": 0.06984235346317291
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.2280328273773193,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.3816840226937693,
+      "mean_error_nm": 2.194088027433232,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.541525363922119,
+     "48-127": 2.2645537853240967,
+     "128-128": 2.154465913772583
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9808143973350525,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9072695155071485,
+      "mean_error_nm": 3.9026711454965155,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.5588821172714233,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5354984998703003,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8288046056325364,
+      "mean_error_nm": 3.5869619071859757,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8181818181818182
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8916600942611694,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3701258897781372,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8877830964369712,
+      "mean_error_nm": 3.889401912250014,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.7857142857142857
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8492573499679565,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.7609687447547913,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9122137800715893,
+      "mean_error_nm": 2.8351165716511386,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.1208665370941162,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.220481038093567,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8755466347225482,
+      "mean_error_nm": 2.6571294643302434,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.5397533178329468,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.261311411857605,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7935137904020444,
+      "mean_error_nm": 4.232091557228724,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9523809523809523,
+      "side_right_and_half_the_size": 0.7142857142857143
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7939848899841309,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.7705461978912354,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.866397834670877,
+      "mean_error_nm": 3.264631091065142,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9666666666666667,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.1703567504882812,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1167999505996704,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.9016926546175132,
+      "mean_error_nm": 2.4251546696721946,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8636363636363636
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.5072749853134155,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2094472646713257,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.807838584604978,
+      "mean_error_nm": 3.8359505290438958,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9047619047619048,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6993554830551147,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 55000,
+   "time": "2026-12-17T12:49:27",
+   "windows_made": 1003930,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.4076834917068481,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.82058444487139,
+      "mean_error_nm": 3.1585095741949614,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9179487179487179,
+      "side_right_and_half_the_size": 0.7538461538461538
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.2748889923095703,
+     "48-127": 1.3190035820007324,
+     "128-128": 1.2373794317245483
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.3271594047546387,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5267353211108728,
+      "mean_error_nm": 5.7350016686884935,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.7926829268292683,
+      "side_right_and_half_the_size": 0.36585365853658536
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.458941698074341,
+     "48-127": 3.3512773513793945,
+     "128-128": 3.282435655593872
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.4435946941375732,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6121106244866528,
+      "mean_error_nm": 7.078249523154966,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.7684210526315789,
+      "side_right_and_half_the_size": 0.3368421052631579
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.2057080268859863,
+     "48-127": 3.4659688472747803,
+     "128-128": 3.4586777687072754
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.6876734495162964,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8354844419513558,
+      "mean_error_nm": 4.836649031793117,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9261744966442953,
+      "side_right_and_half_the_size": 0.6812080536912751
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9188814163208008,
+     "48-127": 1.6010637283325195,
+     "128-128": 1.6657925844192505
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7571753859519958,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 1.8118007107137497,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.9792587161064148,
+     "48-127": 0.8366659283638,
+     "128-128": 0.6506147980690002
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.20616701245307922,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.01962551594553382,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.7029067873954773,
+     "48-127": 0.09814391285181046,
+     "128-128": 0.08028025925159454
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.206641912460327,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.36787370266665803,
+      "mean_error_nm": 2.327118082810413,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.78116512298584,
+     "48-127": 2.265777111053467,
+     "128-128": 2.076050043106079
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9593771696090698,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9102977971862891,
+      "mean_error_nm": 3.7468299995960295,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.4971965551376343,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5734118223190308,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8182960783754681,
+      "mean_error_nm": 3.604180317768146,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.7954545454545454
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8928332328796387,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3722538948059082,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8933543437478182,
+      "mean_error_nm": 3.8191136898191718,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9761904761904762,
+      "side_right_and_half_the_size": 0.8095238095238095
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8259735107421875,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8115555047988892,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9178906740739771,
+      "mean_error_nm": 2.7344092387121366,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.14753258228302,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2792905569076538,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8353851298161047,
+      "mean_error_nm": 2.9215873575845324,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9090909090909091,
+      "side_right_and_half_the_size": 0.8409090909090909
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.5558534860610962,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2358258962631226,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8096968477982779,
+      "mean_error_nm": 4.147428382010235,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9523809523809523,
+      "side_right_and_half_the_size": 0.7380952380952381
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7754714488983154,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8230656385421753,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8663194831284575,
+      "mean_error_nm": 3.1389666443599236,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9666666666666667,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.195540189743042,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1121941804885864,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8972614933227304,
+      "mean_error_nm": 2.423819085505668,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.4734450578689575,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2012325525283813,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8137330047200567,
+      "mean_error_nm": 3.7178995339663463,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8571428571428571
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.7011600732803345,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 60000,
+   "time": "2026-12-17T13:08:31",
+   "windows_made": 1058082,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.4021481275558472,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7904397602933805,
+      "mean_error_nm": 3.3070952125076354,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9076923076923077,
+      "side_right_and_half_the_size": 0.7538461538461538
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.195936679840088,
+     "48-127": 1.3210383653640747,
+     "128-128": 1.2462103366851807
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.2791383266448975,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5412660072726548,
+      "mean_error_nm": 5.685138164512454,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.7926829268292683,
+      "side_right_and_half_the_size": 0.40853658536585363
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.3622195720672607,
+     "48-127": 3.352811813354492,
+     "128-128": 3.2156829833984375
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.4855191707611084,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.624139949950938,
+      "mean_error_nm": 6.900760141950706,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.8,
+      "side_right_and_half_the_size": 0.3684210526315789
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.421806573867798,
+     "48-127": 3.5494191646575928,
+     "128-128": 3.4529850482940674
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.7071759700775146,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8418101533424704,
+      "mean_error_nm": 4.731797781557249,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9261744966442953,
+      "side_right_and_half_the_size": 0.6912751677852349
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9743643999099731,
+     "48-127": 1.6125637292861938,
+     "128-128": 1.6775590181350708
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.756597101688385,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 2.0080069690780933,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.9708861112594604,
+     "48-127": 0.804460346698761,
+     "128-128": 0.674241840839386
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.2623937726020813,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.03852266540497527,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.9227434992790222,
+     "48-127": 0.14063531160354614,
+     "128-128": 0.07690940797328949
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.247464895248413,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.412468712775961,
+      "mean_error_nm": 2.3502915336559695,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.9119014739990234,
+     "48-127": 2.2539620399475098,
+     "128-128": 2.130034923553467
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9609094262123108,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9238432132638986,
+      "mean_error_nm": 3.6866305357772924,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.4519284963607788,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5474075078964233,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8182774957101524,
+      "mean_error_nm": 3.6448236562517127,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.75
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8511664867401123,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3526721000671387,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8977119179679399,
+      "mean_error_nm": 3.761466233414175,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9761904761904762,
+      "side_right_and_half_the_size": 0.7619047619047619
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.799440860748291,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.819227397441864,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9193074851925316,
+      "mean_error_nm": 2.9655187420693587,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.170917272567749,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.264811635017395,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.856889966560246,
+      "mean_error_nm": 2.834973375564777,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9090909090909091,
+      "side_right_and_half_the_size": 0.8636363636363636
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.5031685829162598,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2727197408676147,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7868874805985782,
+      "mean_error_nm": 4.21343673297441,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.6904761904761905
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7913464307785034,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8252753019332886,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8740973163007077,
+      "mean_error_nm": 3.192650481051729,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9666666666666667,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.2026971578598022,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1262460947036743,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8974479554806762,
+      "mean_error_nm": 2.440210776543835,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.4816391468048096,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2271620035171509,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8221625485450825,
+      "mean_error_nm": 3.6685951651178823,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6871696710586548,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 65000,
+   "time": "2026-12-17T13:27:26",
+   "windows_made": 1113419,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.3884869813919067,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7819151191434762,
+      "mean_error_nm": 3.3454061314296952,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9179487179487179,
+      "side_right_and_half_the_size": 0.7487179487179487
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.242854595184326,
+     "48-127": 1.293325662612915,
+     "128-128": 1.2271307706832886
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.29666805267334,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5535445508169987,
+      "mean_error_nm": 5.665545696452754,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.8048780487804879,
+      "side_right_and_half_the_size": 0.40853658536585363
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.4355804920196533,
+     "48-127": 3.3516628742218018,
+     "128-128": 3.2316908836364746
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.399155855178833,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6255586210019051,
+      "mean_error_nm": 6.95567833848173,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.8105263157894737,
+      "side_right_and_half_the_size": 0.37894736842105264
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.2670135498046875,
+     "48-127": 3.491487979888916,
+     "128-128": 3.3570685386657715
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.7040059566497803,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8411797246564309,
+      "mean_error_nm": 4.73958664911589,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9395973154362416,
+      "side_right_and_half_the_size": 0.6845637583892618
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9527950286865234,
+     "48-127": 1.620749592781067,
+     "128-128": 1.6726001501083374
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7615010142326355,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 2.2239643616839837,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.0467495918273926,
+     "48-127": 0.8347622156143188,
+     "128-128": 0.6450980305671692
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.23482608795166016,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.03198870701246638,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.8364967107772827,
+     "48-127": 0.10234181582927704,
+     "128-128": 0.083710677921772
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.273247241973877,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.384120856179225,
+      "mean_error_nm": 2.3963552856369263,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.9588463306427,
+     "48-127": 2.3613197803497314,
+     "128-128": 2.107905387878418
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9410431385040283,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.923630652333159,
+      "mean_error_nm": 3.6308119916987414,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.4711710214614868,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5103029012680054,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8179476205708298,
+      "mean_error_nm": 3.672348718686552,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.7727272727272727
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8665411472320557,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3416216373443604,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8990747627818947,
+      "mean_error_nm": 3.70503741197034,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9761904761904762,
+      "side_right_and_half_the_size": 0.8095238095238095
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.802474856376648,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.7886975407600403,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9329689301888174,
+      "mean_error_nm": 2.5125583264316154,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.0905817747116089,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.208147406578064,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8588394742695502,
+      "mean_error_nm": 2.8255278989668775,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8181818181818182
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.5050255060195923,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2687413692474365,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7734989825524707,
+      "mean_error_nm": 4.220239590404615,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9047619047619048,
+      "side_right_and_half_the_size": 0.7380952380952381
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7719157934188843,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8281856179237366,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8951508888501969,
+      "mean_error_nm": 2.92359084918854,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.1535447835922241,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1239607334136963,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8875168817111517,
+      "mean_error_nm": 2.5642146360719673,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9772727272727273,
+      "side_right_and_half_the_size": 0.8636363636363636
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.5197595357894897,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1692086458206177,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8057039906724102,
+      "mean_error_nm": 3.7851156221050304,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6605792045593262,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 70000,
+   "time": "2026-12-17T13:45:59",
+   "windows_made": 1169168,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.3932006359100342,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7912636909495182,
+      "mean_error_nm": 3.265237523776485,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9179487179487179,
+      "side_right_and_half_the_size": 0.764102564102564
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.2479195594787598,
+     "48-127": 1.3069634437561035,
+     "128-128": 1.2243869304656982
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.330469846725464,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.559942485911062,
+      "mean_error_nm": 5.6548690617977435,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.774390243902439,
+      "side_right_and_half_the_size": 0.3780487804878049
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.498080253601074,
+     "48-127": 3.369084596633911,
+     "128-128": 3.268798589706421
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.423598289489746,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6128799570558204,
+      "mean_error_nm": 7.021542311210712,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.8,
+      "side_right_and_half_the_size": 0.37894736842105264
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.9759624004364014,
+     "48-127": 3.5125234127044678,
+     "128-128": 3.4224071502685547
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.6889907121658325,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8456266350449196,
+      "mean_error_nm": 4.691090233830547,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9328859060402684,
+      "side_right_and_half_the_size": 0.6946308724832215
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9220069646835327,
+     "48-127": 1.6021614074707031,
+     "128-128": 1.6665762662887573
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7475395202636719,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 1.7551197465534003,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.9877500534057617,
+     "48-127": 0.8405075669288635,
+     "128-128": 0.6273209452629089
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.2500085234642029,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.025438402624302303,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.8562581539154053,
+     "48-127": 0.1071636900305748,
+     "128-128": 0.10550718754529953
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.3142242431640625,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.3903826654865219,
+      "mean_error_nm": 2.4471023504969267,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.2609775066375732,
+     "48-127": 2.3446695804595947,
+     "128-128": 2.1353962421417236
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9681685566902161,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9179509899837507,
+      "mean_error_nm": 3.756463650846226,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.481986403465271,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5475754737854004,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8113179486310915,
+      "mean_error_nm": 3.6710685932067912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8181818181818182
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8825753927230835,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3574832677841187,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8917952263461567,
+      "mean_error_nm": 3.8087760680923517,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9761904761904762,
+      "side_right_and_half_the_size": 0.7857142857142857
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8140314817428589,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8068263530731201,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9286890047480731,
+      "mean_error_nm": 2.5765294850049543,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.0832477807998657,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2281763553619385,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8665930344941805,
+      "mean_error_nm": 2.7351876592299416,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8636363636363636
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.4855107069015503,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.268094778060913,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7507135120958622,
+      "mean_error_nm": 4.327655194293606,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.8809523809523809,
+      "side_right_and_half_the_size": 0.7380952380952381
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7746280431747437,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8404397368431091,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8937982551610273,
+      "mean_error_nm": 2.8705260730230373,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.1241554021835327,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1430867910385132,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8873786698646784,
+      "mean_error_nm": 2.526613347140882,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8409090909090909
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.5124776363372803,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.158916711807251,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8058728447253756,
+      "mean_error_nm": 3.8248740203884353,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6686055660247803,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 75000,
+   "time": "2026-12-17T14:04:33",
+   "windows_made": 1226408,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.3954716920852661,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7934956437273623,
+      "mean_error_nm": 3.2644203232376303,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9230769230769231,
+      "side_right_and_half_the_size": 0.764102564102564
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.2059030532836914,
+     "48-127": 1.3252949714660645,
+     "128-128": 1.2258473634719849
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.248256206512451,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5510407892767701,
+      "mean_error_nm": 5.653189241896103,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.8292682926829268,
+      "side_right_and_half_the_size": 0.3902439024390244
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.38277268409729,
+     "48-127": 3.325958251953125,
+     "128-128": 3.1705920696258545
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.3987433910369873,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6389859236651044,
+      "mean_error_nm": 6.894628054542377,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.7789473684210526,
+      "side_right_and_half_the_size": 0.4
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.035757303237915,
+     "48-127": 3.4315690994262695,
+     "128-128": 3.422588586807251
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.6985687017440796,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8478859103228185,
+      "mean_error_nm": 4.649290841749022,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9395973154362416,
+      "side_right_and_half_the_size": 0.697986577181208
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9410291910171509,
+     "48-127": 1.6043059825897217,
+     "128-128": 1.6783419847488403
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7325981855392456,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 1.8388102718259047,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.044105887413025,
+     "48-127": 0.8309195041656494,
+     "128-128": 0.5924813151359558
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.20404352247714996,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.037937492680409544,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.7681568264961243,
+     "48-127": 0.0711713507771492,
+     "128-128": 0.069548599421978
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.257584571838379,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.40684645661213714,
+      "mean_error_nm": 2.279785602335228,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.0790462493896484,
+     "48-127": 2.4138147830963135,
+     "128-128": 2.031951427459717
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9775213003158569,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9123427388367872,
+      "mean_error_nm": 3.870649615071112,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8666666666666667
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.5282845497131348,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5585206747055054,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8239635873742638,
+      "mean_error_nm": 3.6205400684763944,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.7727272727272727
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8879151344299316,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3601418733596802,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8948050099901252,
+      "mean_error_nm": 3.873269630621216,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9523809523809523,
+      "side_right_and_half_the_size": 0.7619047619047619
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8160821199417114,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8487926721572876,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9228260252066851,
+      "mean_error_nm": 2.7410914290314037,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.1435935497283936,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.22419011592865,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8751218184652407,
+      "mean_error_nm": 2.55460824601725,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.542243242263794,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2589449882507324,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7783783973112787,
+      "mean_error_nm": 4.343858433574579,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.6904761904761905
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7700889110565186,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8656387329101562,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8891157929885583,
+      "mean_error_nm": 2.9681536209083936,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.182645320892334,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1164809465408325,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8934804436258558,
+      "mean_error_nm": 2.445201873689376,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.4892501831054688,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1769967079162598,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8222680147095495,
+      "mean_error_nm": 3.7787302156025495,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6828986406326294,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 80000,
+   "time": "2026-12-17T14:23:44",
+   "windows_made": 1281340,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.3909077644348145,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7948528475227059,
+      "mean_error_nm": 3.245232452196906,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9230769230769231,
+      "side_right_and_half_the_size": 0.764102564102564
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.1842761039733887,
+     "48-127": 1.3146826028823853,
+     "128-128": 1.2310601472854614
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.2259647846221924,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5438550682572665,
+      "mean_error_nm": 5.640721740026375,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.823170731707317,
+      "side_right_and_half_the_size": 0.4024390243902439
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.409430980682373,
+     "48-127": 3.300527811050415,
+     "128-128": 3.138984441757202
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.489241600036621,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6418791805320367,
+      "mean_error_nm": 6.863594563284608,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.7894736842105263,
+      "side_right_and_half_the_size": 0.37894736842105264
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.2275943756103516,
+     "48-127": 3.5180163383483887,
+     "128-128": 3.5032002925872803
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.6946367025375366,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8449784308063563,
+      "mean_error_nm": 4.707577537566272,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9395973154362416,
+      "side_right_and_half_the_size": 0.6946308724832215
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9320863485336304,
+     "48-127": 1.6129019260406494,
+     "128-128": 1.6664601564407349
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7484617829322815,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 1.8848567339989712,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.9611546397209167,
+     "48-127": 0.8708053827285767,
+     "128-128": 0.6136097311973572
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.19279667735099792,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.028924403881612517,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.7360087633132935,
+     "48-127": 0.06304886937141418,
+     "128-128": 0.06477829813957214
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.1672744750976562,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.4520429272041053,
+      "mean_error_nm": 1.9977032678183817,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.5813233852386475,
+     "48-127": 2.261251449584961,
+     "128-128": 2.045279026031494
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9750818014144897,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9171078949619188,
+      "mean_error_nm": 3.706744812699679,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.4990569353103638,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5556252002716064,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8285773987702482,
+      "mean_error_nm": 3.567538242609458,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.7727272727272727
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.9039459228515625,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.365956425666809,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8970776944994449,
+      "mean_error_nm": 3.7846348744595946,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9523809523809523,
+      "side_right_and_half_the_size": 0.7857142857142857
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.792289137840271,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8283128142356873,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9190156128818339,
+      "mean_error_nm": 2.8901539305359303,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.1619622707366943,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2215839624404907,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8672951725118557,
+      "mean_error_nm": 2.7306720777893796,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9090909090909091,
+      "side_right_and_half_the_size": 0.8636363636363636
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.4971139430999756,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.28322172164917,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7760368401892997,
+      "mean_error_nm": 4.289633708502617,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.7142857142857143
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7800565958023071,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8440595269203186,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8877230061947983,
+      "mean_error_nm": 3.0654279115412466,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9666666666666667,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.1966767311096191,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1320377588272095,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8949134644888459,
+      "mean_error_nm": 2.4418482112962834,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.5098038911819458,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.169554352760315,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8185280252478876,
+      "mean_error_nm": 3.7439567806116427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6779409646987915,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 85000,
+   "time": "2026-12-17T14:42:53",
+   "windows_made": 1336152,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.3873571157455444,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7953227095230112,
+      "mean_error_nm": 3.252831402434785,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9230769230769231,
+      "side_right_and_half_the_size": 0.7589743589743589
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.191650390625,
+     "48-127": 1.3048845529556274,
+     "128-128": 1.229594349861145
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.262491464614868,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5549832743429274,
+      "mean_error_nm": 5.633560589730731,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.8109756097560976,
+      "side_right_and_half_the_size": 0.38414634146341464
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.3878610134124756,
+     "48-127": 3.303201913833618,
+     "128-128": 3.2092294692993164
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.409055471420288,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6396238801257051,
+      "mean_error_nm": 6.846900390023364,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.8,
+      "side_right_and_half_the_size": 0.3894736842105263
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.290248394012451,
+     "48-127": 3.4988105297088623,
+     "128-128": 3.3669581413269043
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.7031073570251465,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8474909173755953,
+      "mean_error_nm": 4.658023821261793,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9362416107382551,
+      "side_right_and_half_the_size": 0.7013422818791947
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9300267696380615,
+     "48-127": 1.6165772676467896,
+     "128-128": 1.6828396320343018
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.7400456666946411,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 2.257803031643339,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.0192341804504395,
+     "48-127": 0.8148512244224548,
+     "128-128": 0.6239153146743774
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.21953973174095154,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.03304098986285057,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.8246873617172241,
+     "48-127": 0.07881837338209152,
+     "128-128": 0.07375379651784897
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.2091221809387207,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.4428213288561617,
+      "mean_error_nm": 2.069995630940377,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.878713846206665,
+     "48-127": 2.2653210163116455,
+     "128-128": 2.0638270378112793
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9820277094841003,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9171711496149425,
+      "mean_error_nm": 3.5556627695366916,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.4876221418380737,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5700416564941406,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8243427163971883,
+      "mean_error_nm": 3.6267599071084784,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.8181818181818182
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.911099910736084,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.3839529752731323,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8972713274186226,
+      "mean_error_nm": 3.7916095442103535,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9523809523809523,
+      "side_right_and_half_the_size": 0.8095238095238095
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8191624879837036,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8074437379837036,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9187698107388584,
+      "mean_error_nm": 2.8233785717966953,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.1373487710952759,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2213785648345947,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8653965421870212,
+      "mean_error_nm": 2.7876253533261033,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9090909090909091,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.500649333000183,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2905725240707397,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7738728882015626,
+      "mean_error_nm": 4.284752516147327,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9047619047619048,
+      "side_right_and_half_the_size": 0.7142857142857143
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.779604196548462,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8448229432106018,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8861272046397708,
+      "mean_error_nm": 3.023131245533649,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.179189920425415,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1322784423828125,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8974078629331678,
+      "mean_error_nm": 2.395289885094561,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.4968397617340088,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.171843409538269,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8133867098724121,
+      "mean_error_nm": 3.7652137387548406,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6816329956054688,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
+  },
+  {
+   "step": 89600,
+   "time": "2026-12-17T15:00:13",
+   "windows_made": 1388185,
+   "lopsided tips, spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.3887919187545776,
+     "unchanged": 7.3201141357421875,
+     "best_round": 2.409698963165283,
+     "t3": 5.2124857902526855
+    },
+    "lopsided": {
+     "network": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": 0.7938736906897538,
+      "mean_error_nm": 3.2507604255128717,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.9230769230769231,
+      "side_right_and_half_the_size": 0.7589743589743589
+     },
+     "t3": {
+      "n": 476,
+      "n_clear": 195,
+      "correlation": -0.03993764396023113,
+      "mean_error_nm": 6.533581684089278,
+      "mean_true_size_nm": 6.073673517627615,
+      "side_right": 0.5076923076923077,
+      "side_right_and_half_the_size": 0.015384615384615385
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.1754794120788574,
+     "48-127": 1.3077291250228882,
+     "128-128": 1.2348086833953857
+    }
+   },
+   "lopsided tips, organisers' surfaces": {
+    "n": 240,
+    "error_nm": {
+     "network": 3.2270853519439697,
+     "unchanged": 9.87109375,
+     "best_round": 3.044372797012329,
+     "t3": 6.051815509796143
+    },
+    "lopsided": {
+     "network": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.5559101077997548,
+      "mean_error_nm": 5.612977837331501,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.8170731707317073,
+      "side_right_and_half_the_size": 0.38414634146341464
+     },
+     "t3": {
+      "n": 356,
+      "n_clear": 164,
+      "correlation": 0.08511573364572118,
+      "mean_error_nm": 7.662182406626267,
+      "mean_true_size_nm": 7.02047378241835,
+      "side_right": 0.5182926829268293,
+      "side_right_and_half_the_size": 0.08536585365853659
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.3051860332489014,
+     "48-127": 3.2537965774536133,
+     "128-128": 3.193091630935669
+    }
+   },
+   "lopsided tips, sparse surfaces": {
+    "n": 100,
+    "error_nm": {
+     "network": 3.4364757537841797,
+     "unchanged": 8.836515426635742,
+     "best_round": 2.9558725357055664,
+     "t3": 6.4155683517456055
+    },
+    "lopsided": {
+     "network": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": 0.6404681198435618,
+      "mean_error_nm": 6.848724493472714,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.8,
+      "side_right_and_half_the_size": 0.3894736842105263
+     },
+     "t3": {
+      "n": 184,
+      "n_clear": 95,
+      "correlation": -0.04774375480125733,
+      "mean_error_nm": 9.267397686858974,
+      "mean_true_size_nm": 8.76290633407093,
+      "side_right": 0.5263157894736842,
+      "side_right_and_half_the_size": 0.042105263157894736
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 3.2949671745300293,
+     "48-127": 3.4903066158294678,
+     "128-128": 3.4198555946350098
+    }
+   },
+   "pyramid tips (kind never trained), spikes and pillars": {
+    "n": 240,
+    "error_nm": {
+     "network": 1.702202558517456,
+     "unchanged": 6.616726398468018,
+     "best_round": 2.7704310417175293,
+     "t3": 4.976619243621826
+    },
+    "lopsided": {
+     "network": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.8476753790360781,
+      "mean_error_nm": 4.661341860331211,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.9362416107382551,
+      "side_right_and_half_the_size": 0.6946308724832215
+     },
+     "t3": {
+      "n": 479,
+      "n_clear": 298,
+      "correlation": 0.05832649629031172,
+      "mean_error_nm": 9.658536870791409,
+      "mean_true_size_nm": 9.504256081121362,
+      "side_right": 0.5033557046979866,
+      "side_right_and_half_the_size": 0.02348993288590604
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 1.9261438846588135,
+     "48-127": 1.609239935874939,
+     "128-128": 1.6881870031356812
+    }
+   },
+   "round tips, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.731747031211853,
+     "unchanged": 8.415175437927246,
+     "best_round": 0.5235024690628052,
+     "t3": 5.232529640197754
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 1.7793998283932841,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.48118405954254384,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.9856539368629456,
+     "48-127": 0.811927080154419,
+     "128-128": 0.6175113320350647
+    }
+   },
+   "tip unchanged, spikes and pillars": {
+    "n": 120,
+    "error_nm": {
+     "network": 0.22912944853305817,
+     "unchanged": 0.0022498180624097586,
+     "best_round": 0.0022498180624097586,
+     "t3": 5.149317741394043
+    },
+    "lopsided": {
+     "network": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.03594212826292415,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     },
+     "t3": {
+      "n": 240,
+      "n_clear": 0,
+      "correlation": null,
+      "mean_error_nm": 0.19217951579039247,
+      "mean_true_size_nm": 0.0,
+      "side_right": null,
+      "side_right_and_half_the_size": null
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 0.8274307250976562,
+     "48-127": 0.1019575372338295,
+     "128-128": 0.07506592571735382
+    }
+   },
+   "organisers' damaged tips, their surfaces": {
+    "n": 120,
+    "error_nm": {
+     "network": 2.178088426589966,
+     "unchanged": 5.342996120452881,
+     "best_round": 1.4291950464248657,
+     "t3": 2.899319887161255
+    },
+    "lopsided": {
+     "network": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.3922905065682061,
+      "mean_error_nm": 2.3910718981082124,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     },
+     "t3": {
+      "n": 120,
+      "n_clear": 1,
+      "correlation": 0.9197807081899795,
+      "mean_error_nm": 0.600584420833335,
+      "mean_true_size_nm": 0.445061804701696,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 1.0
+     }
+    },
+    "network_error_by_lines_since_change": {
+     "16-47": 2.9281022548675537,
+     "48-127": 2.2303519248962402,
+     "128-128": 2.0211429595947266
+    }
+   },
+   "demo scene, track B's tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.9706942439079285,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 2.986457347869873,
+     "blind": 12.261649131774902
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9203400134159975,
+      "mean_error_nm": 3.425073552493863,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.47275849453320085,
+      "mean_error_nm": 7.271229478894432,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.7333333333333333,
+      "side_right_and_half_the_size": 0.4666666666666667
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": null,
+      "mean_error_nm": 9.316738007140192,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.473354697227478,
+     "blind": 7.142579078674316,
+     "t3": 2.833224296569824,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.5593174695968628,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.181515693664551,
+     "blind": 12.609623908996582
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8256030402116301,
+      "mean_error_nm": 3.6432001546984703,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9318181818181818,
+      "side_right_and_half_the_size": 0.7954545454545454
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.13894909322933974,
+      "mean_error_nm": 8.818516342740171,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.6590909090909091,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": null,
+      "mean_error_nm": 8.466640164100617,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.9195748567581177,
+     "blind": 7.415135860443115,
+     "t3": 3.8136508464813232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 48 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.373096227645874,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.204661846160889,
+     "blind": 12.153284072875977
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.9002982952414484,
+      "mean_error_nm": 3.7423215682294613,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9761904761904762,
+      "side_right_and_half_the_size": 0.8095238095238095
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": -0.08435340256543834,
+      "mean_error_nm": 9.154843101715212,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6190476190476191,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": null,
+      "mean_error_nm": 9.125443885235056,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.0,
+      "side_right_and_half_the_size": 0.0
+     }
+    },
+    "blind_closed_share": 0.0,
+    "rms_error_to_8nm": {
+     "network": 1.8157464265823364,
+     "blind": 7.225479602813721,
+     "t3": 3.8602590560913086,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8191735744476318,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.018444776535034,
+     "blind": 3.2498202323913574
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.9229200208472211,
+      "mean_error_nm": 2.7368125462259325,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5647186845756214,
+      "mean_error_nm": 6.622965205928322,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.5666666666666667,
+      "side_right_and_half_the_size": 0.3333333333333333
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5862932671130574,
+      "mean_error_nm": 5.993575151174997,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.9,
+      "side_right_and_half_the_size": 0.8666666666666667
+     }
+    },
+    "blind_closed_share": 0.5,
+    "rms_error_to_8nm": {
+     "network": 1.1423946619033813,
+     "blind": 2.0120105743408203,
+     "t3": 3.0232672691345215,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.211376428604126,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 4.510371685028076,
+     "blind": 4.6749587059021
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8677666173270157,
+      "mean_error_nm": 2.7604574514609777,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9090909090909091,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.16394860410651999,
+      "mean_error_nm": 8.276617134545994,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5454545454545454,
+      "side_right_and_half_the_size": 0.06818181818181818
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.40945429902557035,
+      "mean_error_nm": 10.56883306689109,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.5909090909090909,
+      "side_right_and_half_the_size": 0.5227272727272727
+     }
+    },
+    "blind_closed_share": 0.26666666666666666,
+    "rms_error_to_8nm": {
+     "network": 1.497111201286316,
+     "blind": 3.9695982933044434,
+     "t3": 3.5942063331604004,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 128 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.2830880880355835,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 4.728547096252441,
+     "blind": 4.343394756317139
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.7752185957404094,
+      "mean_error_nm": 4.256341290048569,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9047619047619048,
+      "side_right_and_half_the_size": 0.7142857142857143
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.11265464461507375,
+      "mean_error_nm": 8.946813602159445,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5,
+      "side_right_and_half_the_size": 0.023809523809523808
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.22739241756599615,
+      "mean_error_nm": 11.845575368348745,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.5952380952380952,
+      "side_right_and_half_the_size": 0.47619047619047616
+     }
+    },
+    "blind_closed_share": 0.43333333333333335,
+    "rms_error_to_8nm": {
+     "network": 1.7778137922286987,
+     "blind": 3.5590481758117676,
+     "t3": 3.6898927688598633,
+     "unchanged": 4.557318210601807
+    }
+   },
+   "demo scene, track B's tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 0.8489370942115784,
+     "unchanged": 6.397398471832275,
+     "best_round": 2.126516580581665,
+     "t3": 3.0751841068267822,
+     "blind": 1.802082896232605
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8887618599173895,
+      "mean_error_nm": 2.9729140272787364,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.5881411976019817,
+      "mean_error_nm": 6.699945751207954,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 0.6666666666666666,
+      "side_right_and_half_the_size": 0.36666666666666664
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 30,
+      "correlation": 0.8597093172879673,
+      "mean_error_nm": 3.6345061776689342,
+      "mean_true_size_nm": 9.316738007140192,
+      "side_right": 1.0,
+      "side_right_and_half_the_size": 0.9666666666666667
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.1863607168197632,
+     "blind": 1.6464619636535645,
+     "t3": 3.0129191875457764,
+     "unchanged": 4.147882461547852
+    }
+   },
+   "demo scene, new tips, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1241376399993896,
+     "unchanged": 6.778825759887695,
+     "best_round": 2.434798240661621,
+     "t3": 5.339018821716309,
+     "blind": 2.341325521469116
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.8968833651613363,
+      "mean_error_nm": 2.413989569902148,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.9545454545454546,
+      "side_right_and_half_the_size": 0.8863636363636364
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.09617676348246652,
+      "mean_error_nm": 8.734987832185912,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.45454545454545453,
+      "side_right_and_half_the_size": 0.045454545454545456
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 44,
+      "correlation": 0.35162588128519473,
+      "mean_error_nm": 9.116896294486496,
+      "mean_true_size_nm": 8.466640164100617,
+      "side_right": 0.7045454545454546,
+      "side_right_and_half_the_size": 0.5454545454545454
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.5021767616271973,
+     "blind": 3.637347936630249,
+     "t3": 3.8558871746063232,
+     "unchanged": 4.409182548522949
+    }
+   },
+   "demo scene, new tips, fast scan, 308 lines after the alarm": {
+    "n": 30,
+    "error_nm": {
+     "network": 1.1684483289718628,
+     "unchanged": 7.021405220031738,
+     "best_round": 2.36738920211792,
+     "t3": 5.265370845794678,
+     "blind": 2.3471481800079346
+    },
+    "lopsided": {
+     "network": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.8121438677520502,
+      "mean_error_nm": 3.768545633070391,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.9285714285714286,
+      "side_right_and_half_the_size": 0.8333333333333334
+     },
+     "t3": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.1791023770995927,
+      "mean_error_nm": 9.067788131393858,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.6428571428571429,
+      "side_right_and_half_the_size": 0.047619047619047616
+     },
+     "blind": {
+      "n": 60,
+      "n_clear": 42,
+      "correlation": 0.5987091323573341,
+      "mean_error_nm": 7.921647848387427,
+      "mean_true_size_nm": 9.125443885235056,
+      "side_right": 0.7142857142857143,
+      "side_right_and_half_the_size": 0.5476190476190477
+     }
+    },
+    "blind_closed_share": 1.0,
+    "rms_error_to_8nm": {
+     "network": 1.6829912662506104,
+     "blind": 3.2010812759399414,
+     "t3": 3.799201011657715,
+     "unchanged": 4.557318210601807
+    }
+   }
   }
  ]
 }
