@@ -145,6 +145,25 @@ A re-recorded network version will have other times.
   size on screen changes from 28 x 16 nm (73 s) to 27 x 19 nm (78 s), taken to be the estimate refining, not confirmed
   with track B; the truth page keeps track B's own small line about the true tip.
 
+## Second review by the users, 2026-12-17 about 10:05 (through the supervisor), and its state at 10:35
+- Animation (this session), all built, commit `250db4e`: one symbol per tool with a small wrench in the tile's corner
+  (Quality check: noisy profile line; Tuning: stopwatch; Tip shape: tip; Tip alarm: warning triangle; Report: written
+  page); quality slide: heading "Image quality score" over our own 15 nm box, placed lower, and the note "tip error
+  unknown" in place of "No sign of a blunt tip / radius at most 40 nm" (users' wording; tour and report keep track Q's);
+  tuning slide reworded after the supervisor's fact check (tuning is a search loop guided by the quality score, variable
+  speed a rule-based planner; neither is a trained model, nothing is called "live"): "Tuning, goal: same quality in less
+  scan time" / "Our tuning loop sets gains (Ki, Kp), setpoint and scan speed, guided by the quality score" / "same error,
+  1.4 to 2.8 times less scan time"; "Variable speed" / "Our speed planner decides line by line where to scan slow and
+  where fast" / "about half the scan time"; bubble at 100 s centred over the agent; wave from 114 s.
+- Scene (track B), announced for about 10:45, event times unchanged: AGENT box also around goal and noticed, word vertical
+  at the left; "Scan 1 first tip" replaced by a title such as "Application on a digital-twin scan"; line, scan time and
+  playback at the bottom; truth page "Tip estimation accuracy" with the estimated tip at the end against the true one.
+- Track B on the tip size changing on screen (28 x 16 to 27 x 19 nm): the estimate sharpens as more lines are scanned with
+  the new tip; do not say "converges" (error about 1.1 nm from line 240 on, 0.65 at line 320, 1.1 at line 511).
+- Asked of `Tim-SimuScan` at 10:30: render `F:\MicroHack_video\h24_net_v4`, join with the present scene to
+  `final_h24_net_v4.mp4`, and join again with track B's next scene to `final_h24_net_v5.mp4`. A 15 fps join on PC Nick
+  with the present scene was looked at (frame at 78 s: five different symbols on the rail, AGENT box, bubble).
+
 ## Voice keywords, version 2 (sent to the supervisor for the users, 09:55; replaces draft 1 below for `h24_net`)
 | Seconds | Part | Who | Keywords |
 | --- | --- | --- | --- |
