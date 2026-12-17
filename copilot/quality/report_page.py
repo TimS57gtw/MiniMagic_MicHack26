@@ -246,7 +246,7 @@ def _draw(scan: dict, q: dict, z, limits, px: float, py: float, path) -> None:
             text(after, y0 + 0.64, "reliable detail", fontsize=LABEL)
             r = q["tip_radius_nm"]
             if math.isfinite(r):
-                text(tx, y0 + 0.24, "No sign of a blunt tip" if r <= 40 else "Tip shape: hardly known", fontsize=LABEL + 1, weight="bold")
+                text(tx, y0 + 0.24, "Tip error unknown" if r <= 40 else "Tip shape: hardly known", fontsize=LABEL + 1, weight="bold")
                 text(tx, y0 + 0.07, f"radius at most {r:.0f} nm", fontsize=SMALL, color=F_GREY)
             else:
                 text(tx, y0 + 0.24, "Tip shape: not known", fontsize=LABEL + 1, weight="bold")
