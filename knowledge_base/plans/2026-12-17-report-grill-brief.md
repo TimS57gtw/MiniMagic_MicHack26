@@ -89,7 +89,10 @@ do not open it here.
 - Tuning search (`copilot/quality/tune_settings.py`): a search, 33 to 38 scans in full; "1.4 to 2.8 times faster" is track
   Q's measure. Do NOT mix with q1's measure below.
 - Speed planner (`copilot/control/speed.py`, rule-based): on fresh seeds saves 56 to 73 % scan time at 4 Hz, 51 to 65 % at
-  8 Hz, 38 to 43 % at 16 Hz on microstructures; tuned rule from the literature (Nguyen, Actuators 14:262, 2025) 27 to 55 %.
+  8 Hz, 38 to 43 % at 16 Hz on microstructures; our implementation of the tuned rule from the literature (Nguyen, Actuators
+  14:262, 2025) 30 to 55 % at 4 Hz, 27 to 51 % at 8 Hz, 18 to 35 % at 16 Hz (`results/speed_net/s1_test_w1.txt`, default
+  gains; corrected 15:45 after `GrillMe_New`'s check: the earlier "27 to 55 %" covered 4 and 8 Hz only). Quote ONE rate as
+  a pair, e.g. 8 Hz: planner 51 to 65 %, rule 27 to 51 %. On rough silicon the planner saves nothing (outlook).
 ### Today's ML side runs (tracks' own)
 - q1 settings predictor (`results/q1_tune_net/q1_text.md`, `test_result.txt`): 142 cases; times faster against each case's
   own start, median: search 2.14 with 33 scans, network alone 2.08 with 1 scan, network plus short search 1.98 with 7
