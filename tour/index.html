@@ -819,7 +819,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
       <li>It was evaluated once on a held-out set, defined in advance, of tips not seen in training. For faceted pyramidal tips, a family absent from the training data, the error is 1.8 nm, compared with 3.0 nm for the best-fitting round tip.</li>
       <li>In our demonstration scene the error is 0.9 to 1.1 nm from 48 lines after the alarm onwards (round tip: 2.4 nm); the side of the asymmetry is correct in 100 % of the scans, and side and at least half of its size in 93 %.</li>
       <li>One evaluation takes 0.29 s on a CPU.</li>
-      <li>On the organisers' validation scans, the network version used by the blind-test command reaches a radius error of 7.8 nm (baseline: 12.1 nm) and, after deconvolution with the estimated tip, an image error of 2.7 nm (baseline: 3.6 nm).</li>
+      <li>On the organisers' validation scans, an earlier version of the network (<code>t3_doubletip.pt</code>) reaches a radius error of 7.8 nm (baseline: 12.1 nm) and, after deconvolution with the estimated tip, an image error of 2.7 nm (baseline: 3.6 nm).</li>
     </ul>
     <p class="cond">Simulated scans. The full held-out table is on the next stop.</p>
   </div>
@@ -827,7 +827,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <h2>Error of the tip estimate on the held-out set</h2>
     <p class="hint">Simulated scans, mean absolute deviation of the tip height map after the best sideways shift, in nm. Less is better.</p>
     <div id="held-chart"></div>
-    <h2 style="margin-top:2rem">On the organisers' validation scans, the network version used by the blind-test command</h2>
+    <h2 style="margin-top:2rem">On the organisers' validation scans, an earlier version of the network (<code>t3_doubletip.pt</code>)</h2>
     <p class="hint">Scored with the organisers' code. Less is better in both.</p>
     <div id="tip-chart"></div>
   </div>
@@ -950,7 +950,7 @@ python -m copilot.detect.blind</code></pre>
 
 <article class="view stop" data-route="guide" data-short="The demo video" hidden>
   <div class="stop-text">
-    <p class="tag"><b>Video</b> the project in about three minutes</p>
+    <p class="tag"><b>Video</b> the project in about two minutes</p>
     <h1 tabindex="-1">The demo video</h1>
     <ul class="lines">
       <li>Its live scene is the recorded run of the stop "The recorded scene", on a simulated scan.</li>
@@ -987,7 +987,7 @@ python -m copilot.detect.blind</code></pre>
     <p class="tag"><b>Credits</b> data, code and help from others</p>
     <h1 tabindex="-1">Credits and references</h1>
     <ul class="lines">
-      <li>Challenge 3.10: simulator, scans, scoring code and baseline by Mohtadin Hashemi, Auburn University. Some of the organisers' scans are based on images from afMLevel (CC BY 4.0) and SimuScan, as provided in their package.</li>
+      <li>Challenge 3.10: simulator, scans, scoring code and baseline by Mohtadin Hashemi, Auburn University. Some of the organisers' scans are derived from Heath-AFM-Lab/afMLevel-data (<a href="https://huggingface.co/datasets/Heath-AFM-Lab/afMLevel-data">huggingface.co/datasets/Heath-AFM-Lab/afMLevel-data</a>, doi:10.57967/hf/11026), licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; original AFM data: Pyne Lab, University of Sheffield (Pyne et al., Nat. Commun. 12, 1053 (2021); Diggines et al., Phys. Chem. Chem. Phys. 26, 25798 (2024)). Changed by the organisers (cropped, resampled, simulated acquisition and tip state) and by us (levelled, coloured, annotated). Other scans are based on SimuScan (Millan-Solsona et al., 2025).</li>
       <li>Challenge 1.12: the 40 scans "Roughness silicon" by H&eacute;ctor Corte-Le&oacute;n and Hans Gunstheimer, Nanosurf.</li>
       <li>MCP symbol in the overview figure and the video: Model Context Protocol project (MIT licence), via Wikimedia Commons; a trademark of its owner.</li>
       <li>Code, texts and figures were written together with Claude (Anthropic).</li>
@@ -1259,7 +1259,7 @@ const DTCAP = {
 tabs($('#dt-tabs'), k => {
   $('#dt-img').src = ASSETS[k] || '';
   $('#dt-zoom').dataset.zoom = k;
-  $('#dt-cap').innerHTML = DTCAP[k] + ' Scans from the organisers\' simulator, challenge 3.10 (Mohtadin Hashemi, Auburn University); some are based on images from afMLevel (CC BY 4.0) and SimuScan, as provided in their package.';
+  $('#dt-cap').innerHTML = DTCAP[k] + ' Scans from the organisers\' simulator, challenge 3.10 (Mohtadin Hashemi, Auburn University); some are derived from Heath-AFM-Lab/afMLevel-data (doi:10.57967/hf/11026, CC BY 4.0; original data Pyne Lab, University of Sheffield), others are based on SimuScan; full credit on the stop "Credits and references".';
 });
 
 /* ---------- start illustration ---------- */
