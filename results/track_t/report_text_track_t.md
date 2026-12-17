@@ -1,5 +1,18 @@
 # Track T for the report: tip shape from a network (2026-12-17, for the report draft)
 
+> **Note 2026-12-17 16:00 (ToBeAnounced, t13): for the free-shape network the report quotes the HELD-OUT set**
+> (`results/track_t/t13_free_shape_heldout.json`: new random streams and demo seeds 800-859, fixed in the code before scoring, scored once).
+> The figures below come from the development test sets, which were looked at during training. Held-out, demo scene, new tips, at
+> 48 / 128 / 308 lines after the alarm:
+> - error 1.13 / 0.91 / 1.03 nm (at 11 lines per second 1.22 / 1.10 / 1.07); best possible round tip 2.44; earlier network 4.96 / 4.49 / 5.13;
+>   blind reconstruction 4.39 / 2.10 at 128 / 308 lines;
+> - side right 98 / 100 / 93 %; side and at least half the size 87 / 93 / 89 %; blind at 128 / 308 lines 76 / 73 % and 51 / 58 %.
+> So "within 1.1 to 1.5 nm from 48 lines on" reads 0.9 to 1.2 nm held-out, and "9 of 10" reads at least 93 % held-out (the held-out tips
+> were slightly easier). Spikes and pillars 1.36 (round 2.33), pyramids, a kind never trained, 1.78 (3.05); organisers' surfaces 2.87 and
+> sparse surfaces 1.92, where the best round tip is better (2.46 / 1.71): outlook. A further day of training (t13b, t13c) gave a small,
+> consistent gain of 0.05 to 0.1 nm, within the noise; the 06:30 network t13 stays.
+
+
 Status: by track T, revised 2026-12-17 morning (PC 3) with t11 final, t12 and t13 (free shape, run on PC Nick), in the
 users' framing (what works and what it gives the user; limits as a short outlook). All numbers are from simulated scans (the
 organisers' simulator on our own seed lists, or the official val set where stated).
