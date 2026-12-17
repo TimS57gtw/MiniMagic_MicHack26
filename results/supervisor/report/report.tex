@@ -164,11 +164,10 @@ observable double tips in the validation scans the alarm detects 5, the baseline
 
 \begin{figure}[t]
 \centering
-\includegraphics[height=4.1cm]{fig_tip_estimated_vs_true.png}\hfill
-\includegraphics[height=4.1cm]{fig_tip_second_example.png}
-\caption{Left, recorded run: error of the tip estimate over the scan (estimated tip 0.9\,nm; if the intact tip were assumed,
-7.5\,nm) and the tip at the end of the scan, estimated beside true. Right: a second asymmetric tip, not seen in training;
-the case with the median error of the held-out set. Simulated; the true tip is known in simulation only.}
+\includegraphics[width=\textwidth]{fig_tip_combined.png}
+\caption{Left: error of the tip estimate over a recorded simulated scan, and the tip at its end, estimated (blue) beside true (grey).
+Right: a second asymmetric tip not seen in training, the median case of the held-out set. The two errors use different measures
+(left: rms over the tip, median after the change; right: mean absolute deviation). The true tip is known in simulation only.}
 \label{fig:tip}
 \end{figure}
 
