@@ -143,15 +143,15 @@ class TuneNet:
 
     def save(self, path) -> None:
         import torch
-        torch.save({"mu": self.mu, "sd": self.sd, "ymu": self.ymu, "ysd": self.ysd, "hidden": self.nets[0][0].out_features,
-                    "nets": [n.state_dict() for n in self.nets]}, path)
+        stats = {k: torch.as_tensor(np.asarray(getattr(self, k), np.float32)) for k in ("mu", "sd", "ymu", "ysd")}
+        torch.save({**stats, "hidden": int(self.nets[0][0].out_features), "nets": [n.state_dict() for n in self.nets]}, path)
 
     @classmethod
     def load(cls, path) -> "TuneNet":
         import torch
-        d = torch.load(path, map_location="cpu", weights_only=False)
+        d = torch.load(path, map_location="cpu", weights_only=True)       # plain tensors only: a crafted file cannot run code
         t = cls(len(d["mu"]), d["hidden"], len(d["nets"]))
-        t.mu, t.sd, t.ymu, t.ysd = d["mu"], d["sd"], d["ymu"], d["ysd"]
+        t.mu, t.sd, t.ymu, t.ysd = (d[k].numpy() for k in ("mu", "sd", "ymu", "ysd"))
         for n, s in zip(t.nets, d["nets"]):
             n.load_state_dict(s)
         return t
