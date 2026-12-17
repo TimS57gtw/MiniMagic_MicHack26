@@ -1,46 +1,61 @@
-# Track T for the report: tip shape from a network (draft 2026-12-16, for Thursday 08:00)
+# Track T for the report: tip shape from a network (2026-12-17, for the report draft)
 
-Status: draft by track T, revised 2026-12-16 17:50 to the users' framing rule (lead with what works and what it gives the
-user; limits as a short outlook). All numbers are simulation (the organisers' simulator on our own seed lists, or the official
-val set where stated). The second-apex paragraph gets the overnight results (t9, t10) on Thursday morning.
+Status: by track T, revised 2026-12-17 morning (PC 3) with t11 final, t12 and t13 (free shape, run on PC Nick), in the
+users' framing (what works and what it gives the user; limits as a short outlook). All numbers are from simulated scans (the
+organisers' simulator on our own seed lists, or the official val set where stated).
 
 ## Half page
 
-**The tip, read from the scan itself.** A small transformer (`copilot/learned/`, runs on a CPU) reads the last 128 lines of trace
-and retrace and draws the tip as a height map, live during the scan (a new map every 16 lines) and after it for the repaired image.
-In the organisers' official reconstruction it fills the tip radius and the repaired image after the tip alarm. On the official
-validation scans its radius error (RMSE) is 7.83 nm, against 9.65 nm for the constant 18 nm tip and 9.96 nm for Villarrubia's blind
-estimate, and its tip-shape error (median rms height difference, apexes aligned) is 1.71 nm against 6.95 and 6.38 nm. On fresh
-simulated scans: radius 7.79 nm (10.27, 11.99; 240 scans), tip shape 3.44 nm (7.32, 4.27; 102 scans). Numbers: track A, with the final alarm; 2.4 to 3.8 s of CPU
-per damaged scan. Where the tip change is visible in the image, the drawn tip lies within 1.1 to 1.8 nm of the true one for blunting,
-fracture and debris (nominal tip: 12 to 14 nm), and removing it from the image brings the image error from 0.99 / 1.41 / 2.08 nm to
-0.71 / 0.69 / 0.99 nm, close to removing the true tip (0.60 / 0.56 / 0.77 nm; `results/track_t/t3_tip_removed.json`, 182 to 195
-scans per kind, medians).
+**The tip, read from the scan itself.** A small transformer (`copilot/learned/`, CPU, 2.4 to 3.8 s per damaged scan) reads
+the last 128 lines of trace and retrace and draws the tip as a height map, live during the scan; after the tip alarm it supplies
+the tip radius of the organisers' reconstruction. On 240 fresh simulated damaged scans its tip-shape error is 3.44 nm, against
+7.32 nm for a constant 18 nm tip and 4.27 nm for Villarrubia's blind estimate; on the 102 of them with a blunted or fractured
+tip (the kinds whose radius is scored) its radius error is 7.79 nm against 10.27 and 11.99 nm. On the official validation scans:
+tip shape 1.71 nm (6.95, 6.38), radius 7.83 nm (9.65, 9.96). Removing the drawn tip from the image brings it almost as close to
+the true surface as removing the true tip (0.71 / 0.69 / 0.99 against 0.60 / 0.56 / 0.77 nm for blunting, fracture, debris).
 
-**A second apex, found where it can be seen.** With a double tip every object gets a lower copy, shifted by the distance between
-the two apexes; under the organisers' maximum rule that copy stands apart from its object only when the shift is larger than the
-object (thin fibres, rings, spikes). By the organisers' own labels, about one double tip in eight changes nothing in the image
-(5 of 40 in their train and val sets). Where a second apex is observable, the network places it within 5 nm in 4 of 5 windows at
-5 nm pixels (81 %; 43 % of 1,081 simulated unseen windows over both pixel sizes, 95 % range over 279 scans 37 to 48 %), on the wrong side in
-3 %, and gives its height difference to 0.38 nm. The key was to train it only where the copy is actually there, checked against the
-same scan simulated without the second apex. A second version also answers "no second apex": it reports a second apex where there is none in only 1 to 4 % of
-windows with an unchanged, blunted, fractured or debris-carrying tip. A dedicated shift output is the right form for this: a tip map
-trained on the same cases learns that a second apex is there but not where it sits (placed in 2 % of windows). In the demo the second
-apex is found by the classical finder (24 of 24 demo runs). The network matches a copy best when it lies within about 8 pixels;
-a view that first averages a 1 nm image over 4 x 4 pixels raises placement on simulated 1 nm scans from 6 % to 40 % (58 to 64 % on
-fibres and rings). Trained on simulated scenes of the demo's own kind (spikes and pillars, scans not used in training), the network
-finds and places the second apex in 48 of 48 demo runs and never reports one on a blunt or fresh tip (0 of 48 each).
+**Worn and double tips, drawn as they are.** A second network draws the tip freely, without a round form. On simulated scenes
+of the demo's kind with tips it has not seen, its tip lies within 1.1 to 1.5 nm of the true one from 48 lines after the alarm
+on, closer than the best possible round tip (2.4 nm), and it shows to which side a lopsided tip wore in 9 of 10 cases. It also
+draws a second apex: in the demo scene within 5 nm in 80 % of windows; on the earlier tip map's test (same windows, same rule)
+35 % against 2 %. The demo video uses this network. For the organisers' fibres and rings a dedicated shift output places an
+observable second apex within 5 nm in 4 of 5 windows at 5 nm pixels and in 40 % at 1 nm pixels, and reports one where there is
+none in 1 to 4 % of windows; trained on the demo's kind it finds it in 48 of 48 demo runs.
 
-**Outlook.** All results are simulation. The second-apex network is strongest on the kind of sample it was trained on; one network
-for all sample kinds is the next step. Its own error estimate ranks tip maps; as a number it is too small. On sparse scenes
-Villarrubia's estimate is the better partner (track A).
+**Outlook.** All results are simulated. Each tip network is strongest on the kind of scene it was trained on; one network for
+all sample kinds is the next step. On sparse scenes Villarrubia's estimate is the better partner (track A).
+
+### Fixed wordings for numbers that appear twice
+- **102 and 240:** 240 fresh simulated damaged scans (track A's `d16_tip_table.py`, first 240 of `mix_final4`). Tip shape and
+  surface: all 240. Radius RMSE: the 102 of them with class 1 or 2 (blunted, fractured), because the organisers score the radius
+  only there. Track A's "102 new scans" is the radius claim. Same split on val: radius 20 scans, tip shape 34 scans. (The previous
+  version of this text had the two counts the wrong way round.)
+- **Radius on val:** 7.83 against 9.65 nm on 20 official scans; the gain over the constant tip is not settled there
+  (-1.8 nm [-4.1, +0.4]). The claim rests on the fresh scans (-2.5 nm [-3.2, -1.8], 102 scans), as in track A's write-up.
+- **Second apex, which number is which:** "4 of 5 windows at 5 nm pixels" = t7 (shift output), 81 % of the 5 nm part of 1,081
+  unseen windows (43 % over both pixel sizes); "40 % at 1 nm pixels" = t11 (4 x 4 averaging view) on 559 separable 1 nm windows
+  of the organisers' scenes; "1 to 4 %" = t9's false finds; "35 % against 2 %" = t13 against t10 on t10's 205 separable
+  windows with t10's map rule; "80 %" = t13 on t10's 225 demo-scene windows. Not to be set against each other across sets.
+- **Demo:** "48 of 48 demo runs" = t12 on track B's gate (12 seeds x 4). Track B's own gate for t13 = 10 of 10 test scans not
+  worse. The classical finder's "24 of 24" is a third test and is no longer in the half page.
 
 ## Internal notes (not for the report text)
+- t13 comparison (06:30 read): t13 on t10's set is fair against t10: the t3 check reproduces t10's step-0 numbers exactly and the
+  score is t10's unchanged code. Against t9 the windows are the same (205) but the read-out differs (map peak vs shift head):
+  t9 places 33 % (69 % at 5 nm, 0 % at 1 nm), t13 35 % (44 % at 5 nm, 25 % at 1 nm). Against t7 (1,081 windows) and t11 (559
+  windows) the sets differ: no direct comparison. False second peaks differ by definition too (t13 map peaks on unchanged tips
+  17 %, at 5 nm pixels 24 %; t9 presence 0.7 %; t10 12 %).
+- t13 weak points: on organisers' surfaces and sparse surfaces with lopsided tips it is worse than the best round tip (3.32 vs
+  3.04, 3.42 vs 2.96 nm); on t10's set it draws an unchanged tip 5.6 nm off (t3 0.14, t10 0.22); on organisers' damaged tips
+  2.34 vs best round 1.43 nm. Separate pieces in its maps: cutting them never helped (`t13_pieces.txt`).
+- t13 code (`copilot/learned/free_shape.py`, `scratches/t13_*.py`) was built by session `ToBeAnounced` on PC Nick from track T's
+  advice; track T read and checked the numbers, did not rerun them.
 - Live tip error rises after about line 330 of the demo scan (the window no longer holds lines from before the change).
 - The double-tip test windows were chosen with the truth (twin); in use nobody knows which windows hold a separate copy.
-- Failed runs t4 to t6 (7 to 12 % on all visible double tips, chance 10 %), t8 (presence from t7's outputs insufficient):
-  `t-to-supervisor.md` entries 11:00 to 16:30.
-- The "5 of 40" and scoring facts are the supervisor's subagent's reading of the organisers' code and notes (entry 17:45), not rerun.
+- Failed runs t4 to t6 (7 to 12 % on all visible double tips, chance 10 %), t8 (presence from t7's outputs insufficient), t10
+  (map route, 2 %): `t-to-supervisor.md`.
+- The "one in eight" (5 of 40) and scoring facts are the supervisor's subagent's reading of the organisers' code (entry
+  2026-12-16 17:45), not rerun.
 
 ## Track T files for the public repo (proposal; nothing is published until the users say so)
 Code and model (needed by the official reconstruction and the viewer):
@@ -54,4 +69,7 @@ Evidence behind the numbers above:
   `t7_separable.py`, `t7_by_scan.py`, `t8_binned.py`, `t8_presence.py`, `t9_overnight.py` with `results/track_t/t5_*.json`, `t7_*.json`,
   `t8_*.json` (and `t9_overnight.json` after the run). These scratch scripts would move to `results/track_t/` before publishing.
 - `scratches/t6_cpu_time.py`, `t6_speed_table.py` (CPU time, scan-speed table)
+- t11, t12, t13: `scratches/t11_*.py`, `t12_*.py`, `t13_*.py`, `copilot/learned/free_shape.py` with `results/track_t/t11_view1nm.json`,
+  `t12_demo_kind.json`, `t13_free_shape.json`, `t13_on_t10.json`, `t13_gate.txt`, `t13_pieces.txt`; weights of the network the video
+  uses (t13) only if the users want the demo reproducible (ask PC Nick for path and size).
 Not to publish: training logs and windows in `<data>/` (regenerable), the t1/t2 night models, `t2_fair_eval_sanity*`.
