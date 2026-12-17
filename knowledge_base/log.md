@@ -322,3 +322,6 @@ Snapshot: [session](sessions/2026-12-17-065800-pc-nick-track-b-network-scenes.md
 
 ## [2026-12-17T17:00:00+01:00] checkpoint | Report grilling round finished: outline and numbers for the 2-page report (PC Nick)
 Snapshot: [session](sessions/2026-12-17-170000-pc-nick-report-grill-outline.md). New: `results/report_grill/` (two pictures cut from the scene video). Changed by the user: no sentence on step 5,000 in the report.
+
+## [2026-12-17T19:50:00+01:00] checkpoint | GrillMe_New before clearing: report round done, next the landing page and the HTML guide (PC Nick)
+Snapshot: [session](sessions/2026-12-17-195000-pc-nick-grillme-handoff-before-clear.md). Changed: [current task](current-task.md). New since the last entry: `results/report_grill/pictograms/`.

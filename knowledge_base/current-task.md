@@ -1,6 +1,15 @@
 # Current task
 
-Updated: 2026-12-16T21:15:00+01:00
+Updated: 2026-12-17T19:50:00+01:00
+
+## State at 19:50 on Thursday 2026-12-17: report nearly finished, next the landing page and the HTML guide
+Written by the session `GrillMe_New` (PC Nick) before it was cleared; the supervisor's own state may be newer.
+- **Report:** `results/supervisor/report/` (version 008, commit `67fc085`), drafted by `Hack_Supervisor` from the
+  [agreed outline](sessions/2026-12-17-170000-pc-nick-report-grill-outline.md); the user calls it more or less finished.
+- **Next concrete action:** the user starts the GitHub landing page (README) and the HTML guide (tour) from
+  `Hack_Supervisor`. What the user asked for there: [handoff](sessions/2026-12-17-195000-pc-nick-grillme-handoff-before-clear.md).
+- **Open:** the final name ("AI-Lab Copilot" as draft title, README draft and tour say "Scan co-pilot"), the publishing
+  round with its open questions, a plot from the 3.10 jury command.
 
 ## State at 21:15 on Wednesday 2026-12-16: consolidation done, development until Thursday 08:00
 **Start here:** [supervisor checkpoint of the evening](sessions/2026-12-16-211500-pc-tim-supervisor-consolidation-evening.md)
