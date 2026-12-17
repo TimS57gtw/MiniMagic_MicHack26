@@ -105,7 +105,7 @@ bound on the tip radius.
 
 \tagl{Reward for optimisation (simulation).} The score serves as the reward of a parameter search over scan rate,
 feedback gains and setpoint. Relative to our conservative default settings, the search finds settings that are 1.4
-to 2.8 times faster at equal estimated error, using 33 to 38 trial scans. In comparison, a neural network trained on
+to 2.8 times faster at equal true image error, using 33 to 38 trial scans. In comparison, a neural network trained on
 the outcomes of such searches proposes settings from a single scan with about the same time saving. Used alone it
 lost tip--sample contact in 2 of 142 simulated cases; we therefore use it to initialise the search.
 
