@@ -171,8 +171,14 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
 - Track B's view for the users: `h24` first (tip error 1.8 nm, quality number on screen nearly throughout; image error on
   the truth page 2.9 nm recorded, 1.6 nm with the tip removed), `h25` second (2.1 nm, lopsided shape clearest, 3.0 to
   1.7 nm), `h21` weaker on screen (quality panel says "No number" after the alarm until close to the end).
-- Network version: track B tests the free-shape network from 06:30; if it passes, new run folders with `video_net35.mp4`,
-  new event times and new words of the agent.
+- **Network version: the free-shape network passed track B's gate** (track B, 2026-12-17 morning): on the video scene
+  1.16 nm tip error against 2.10 nm for the classical reconstruction (delivered tip 7.65), shoulder 1 degree off, better on
+  10 of 10 test tips. Track B records six network versions (seeds 24, 25, 21, 29, 22, 6; run folders `n<seed>`, files
+  `video_net35.mp4`, same 35 s split), videos between about 07:30 and 07:50. They are new runs of the agent: decision,
+  timing and words may differ. The screen names the source ("Tip now: from the network", footer "free shape by our neural
+  network (GPU)"). Final-screen line for a network version: "Worn tip, shape error: 7.5 nm without estimate, 1.2 nm with it
+  (chosen simulated scan)", number to be set to the chosen video's. To do when track B reports: copy to
+  `video/scenes/<run>_net.mp4`, put the times into `CONFIG.scene.runs`, render and join on PC Tim with `tip=network`.
 - Public copy: `video/scenes/` and the pictures of the real scan under `video/` are not cleared for publishing; question for
   the users: is `video/` part of the public repository at all (sent to the supervisor).
 
