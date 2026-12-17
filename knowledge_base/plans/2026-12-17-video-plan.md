@@ -1,7 +1,8 @@
 # Submission video: plan
 
-Updated: 2026-12-16T22:35:00+01:00 (session `GrillMe_New`, PC Nick). Status: **in progress**, grilling with the users
-(Tim and Nick) not closed; decisions below were given by them on 2026-12-16 between 21:30 and 22:35 unless marked open.
+Updated: 2026-12-17T13:15:00+01:00 (session `GrillMe_New`, PC Nick). Status: **done**: version 9 is the final video, accepted by
+the users on 2026-12-17 (section "FINAL" below). The sections further down are the history in the order they were
+written; where they differ from the FINAL section, the FINAL section holds.
 The users' own written plan (story and slide order) is the base; it replaces the earlier outline
 (introduction, concept slide, live demo, results slide).
 
@@ -188,7 +189,22 @@ A re-recorded network version will have other times.
   it / simulation: same error, 1.4 to 2.8 times less scan time" (or no number spoken, if the numbers may change); do not
   speak "loop", "planner", "trained", "model" or "live".
 
-## CURRENT: version 8, the complete video with the users' voice and webcam (2026-12-17, 12:53)
+## FINAL: version 9 (2026-12-17, 13:10); status of this plan: **video done, accepted by the users**
+- The users watched version 8 and accepted it, including the mismatch at the decision. One last change made version 9: the
+  note "The recorded scene uses a constant, tuned speed." is removed from the tuning slide (the report states it instead;
+  track B's condition is dropped by the users). Nothing else in the video changes any more.
+- **`final_h24_net_v9.mp4`** (PC Nick, external data folder `video_render` on F:; 12.3 MB): h264 1920 x 1080, 30 fps, 3504
+  frames, 116.800 s; sound aac 48 kHz mono, identical to version 8's (difference of the tracks -91 dB), so version 8's
+  sync check holds. Frames at 51.5 s (no note) and 70.7 s (alarm, webcam in the box) looked at. Sent to the users' devices.
+- **`final_h24_net_v9_picture.mp4`** beside it (8.7 MB, no sound, no webcam, the empty webcam box painted white; join option
+  `-HideBox`): candidate for the public repository, where the users want the animation without their recording; they choose
+  between it and `final_h24_net_v7.mp4`. No video file is in the repository; the session `Publish` on PC Tim says where
+  the chosen file goes.
+- Sources: commit `d236145` (`note: ""` in `CONFIG.tuning`, `-HideBox` in `video/join.ps1`).
+- Still open by the users' rule: a swap of the scene after 15:00 by track B's replay, only if it passes; then the timing
+  of version 9 and the two holds must be kept (see version 8 below), and the `error` pair of the run if the numbers change.
+
+## Version 8, the complete video with the users' voice and webcam (2026-12-17, 12:53): method and checks
 - **`final_h24_net_v8.mp4`** on PC Nick (external data folder `video_render` on F:; 12.3 MB), sent to the users' devices;
   sources at commit `63a3181`. By ffprobe: h264 1920 x 1080, 30 fps, 3504 frames, 116.800 s; sound aac 48 kHz mono.
   Version 7 is untouched as the fallback without sound.
