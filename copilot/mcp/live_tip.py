@@ -137,13 +137,13 @@ class FreeShape:
     After the tip alarm the maps carry no radius: the viewer then shows how wide the shape is, as for a reconstruction. Used only if it
     has passed `results/track_b/tip_gate.py`."""
 
-    def __init__(self, device: str | None = None, checkpoint=None):
+    def __init__(self, device: str | None = None, checkpoint=None, every: int | None = None):
         import torch
         from copilot.learned.free_shape import LiveFreeShape
 
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.name = f"free shape by our neural network ({'GPU' if self.device == 'cuda' else 'CPU'})"
-        self.live = LiveFreeShape(checkpoint, every=1 if self.device == "cuda" else 16, device=self.device)
+        self.live = LiveFreeShape(checkpoint, every=every or (1 if self.device == "cuda" else 16), device=self.device)
         self.reset()
 
     def reset(self, header=None) -> None:

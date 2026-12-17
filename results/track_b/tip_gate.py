@@ -62,7 +62,7 @@ def judge(shapes: dict, tip, surface_depth: float) -> dict:
 
 
 def job(args):
-    (name, seed), candidate = args
+    (name, seed), candidate, checkpoint = args
     import torch
     from copilot import contracts as c
     from copilot.mcp.live_tip import LiveShape
@@ -72,7 +72,7 @@ def job(args):
     live = {"now": LiveShape("cpu")}
     if candidate:
         module, cls = candidate.split(":")
-        live["candidate"] = getattr(importlib.import_module(module), cls)()
+        live["candidate"] = getattr(importlib.import_module(module), cls)(**({"checkpoint": checkpoint} if checkpoint else {}))
     world, shapes = make(0), {k: {} for k in live}
     depth = float(np.ptp(np.percentile(make.truth(0)[1], [0.1, 99.9])))
     for shape in live.values():
@@ -91,6 +91,8 @@ def job(args):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--candidate")
+    ap.add_argument("--checkpoint", help="weights file, given to the candidate class as checkpoint=")
+    ap.add_argument("--against", help="an earlier output of this script (e.g. tip_gate_t13.txt): swap rule of 2026-12-17 against its candidate")
     ap.add_argument("--workers", type=int, default=2)
     args = ap.parse_args()
     # what the measure must do: the true tip has no error, its mirror image points the other way
@@ -99,7 +101,7 @@ def main() -> int:
     good, mirrored = (judge({0: c.TipMap(0, 0, 1.0, z, 14.0)}, true_tip("video"), 14.0) for z in (k, k[::-1, ::-1].copy()))
     assert good["median"] < 1e-5 and good["angle"] < 1 and mirrored["median"] > 2 and mirrored["angle"] > 170, (good, mirrored)
     with ProcessPoolExecutor(args.workers) as pool:
-        rows = list(pool.map(job, [(j, args.candidate) for j in JOBS]))
+        rows = list(pool.map(job, [(j, args.candidate, args.checkpoint) for j in JOBS]))
     print("tip error in nm, median over lines 200 to 511; offset of the cut 5 nm above the apex: angle to the true one, its length / true length in nm")
     for name, seed, got in rows:
         for k, r in got.items():
@@ -113,6 +115,16 @@ def main() -> int:
         for text, ok in parts.items():
             print("pass" if ok else "FAIL", text)
         print("GATE PASSED" if all(parts.values()) else "GATE NOT PASSED: the reconstruction stays")
+        if args.against:                                  # swap rule (supervisor and users, 2026-12-17 morning): gate, better on the video scene, not worse on 6 of 10
+            before = {(w[0], int(w[2])): float(w[w.index("shown") + 1]) for w in (l.split() for l in Path(args.against).read_text().splitlines())
+                      if len(w) > 4 and w[1] == "seed" and w[3] == "candidate"}
+            now = {(n, s): round(g["candidate"]["median"], 2) for n, s, g in rows}       # as printed, so that equal weights give equal numbers
+            kept = sum(now[k] <= before[k] for k in now if k[0] != "video")
+            swap = {f"video scene {now[('video', 6)]:.2f} nm, below {before[('video', 6)]:.2f}": now[("video", 6)] < before[("video", 6)],
+                    f"not worse than before in {kept} of 10 test scans, at least 6": kept >= 6, "gate passed": all(parts.values())}
+            for text, ok in swap.items():
+                print("pass" if ok else "FAIL", text)
+            print("SWAP: yes" if all(swap.values()) else "SWAP: no, the earlier weights stay")
     print("all checks passed")
     return 0
 
