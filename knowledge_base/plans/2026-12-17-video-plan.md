@@ -103,6 +103,7 @@ A re-recorded network version will have other times.
 2. Final wording of the voice track per part (keypoints accepted; draft 1 below waits for the users).
 3. Which of the six scenes, and classical or network version: users, Thursday morning.
 5. Whether `video/` (sources, scene videos, pictures of the real scan) goes into the public repository.
+6. Two tip sources named in one video (network at the decision, reconstruction after it): keep or not.
 4. Fallback if a recording fails: `g1_lopsided` (classical version) is the fallback scene; animation version 1 with simple
    moves is the fallback cut.
 
@@ -155,8 +156,18 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
   `g1_lopsided.mp4` (commit `6853a2c`; each 1920 x 1080, 1050 frames, 35.000 s; checked with ffprobe). Four were rendered
   again because the strips "same lines scanned again" had been missing during the hold; in the new `h24` they are visible
   (frame looked at). Event times are unchanged.
-- Asked of PC Tim (through the supervisor, 00:55, not yet confirmed): one complete candidate video per run,
-  `F:\MicroHack_video\final_<run>.mp4`; every run other than `h24` needs its own animation render (`--query "run=<run>"`).
+- **Six complete candidate videos exist on PC Tim** (supervisor's report, `Tim-SimuScan`, finished 01:19):
+  `F:\MicroHack_video\final_<run>.mp4`, each 120.00 s, 1920 x 1080, 30 fps, 3600 frames; the decision frame shows "Continue
+  with this tip" with the bubble "I decide what to do." in all six. Two frames per video were looked at, not whole videos.
+  Comparison pictures `c_h24.png`, `c_1.png`, `c_2.png` in the same folder. Remarks: `h24` cleanest "Tip removed" picture,
+  quality 0.39, goal met; `h25` and `h29` joined double spots in "Tip removed" at 86 s; `g1_lopsided` clear decision,
+  quality 0.40, some artefacts; `h21` quality "No number" at the decision and still at 87 s; `h22` decision late (line 334),
+  widest tip estimate. In `h21` and `h22` the Tip shape wrench appears before the decision (rail shows four tools there).
+  `Tim-SimuScan` recommends `h24`, second `g1_lopsided`.
+- Two tip sources in one video: at the decision the scene's own page says the tip is from the network (in `h24`, `h25`,
+  `h29`, `g1_lopsided`); from the lopsided shape on, the free line says "reconstructed from the scan lines". Both are true
+  for their moment. Question for the users (recommendation of the session: keep, it is what happens; the voice speaks of
+  the tip view only once, after the change of source).
 - Track B's view for the users: `h24` first (tip error 1.8 nm, quality number on screen nearly throughout; image error on
   the truth page 2.9 nm recorded, 1.6 nm with the tip removed), `h25` second (2.1 nm, lopsided shape clearest, 3.0 to
   1.7 nm), `h21` weaker on screen (quality panel says "No number" after the alarm until close to the end).
