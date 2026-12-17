@@ -70,6 +70,11 @@ costs more than noise in all 40 real scans; what repeats is not proven to be tru
   is a small part of a larger project of one of the authors. The users cleared it for publication on 2026-12-16. Only `results/track_q/levelling_test.py` uses it."
   The clearance was decided later. It is now fully cleared.
 
+**2026-12-17, users (10:20, through `Hack_Supervisor`):** a learned settings predictor (one scan in, Ki, Kp, setpoint, line rate out; labels from `optimise()`, which stays
+unchanged) is built by session `Shonak-Cont` on PC 3. Track Q sent it ranges, start settings, how `tune_report.py` measures, hard cases, used seeds and what must not
+be claimed; it answers its questions. No heavy job on PC Nick (t13b trains there). Video slide: "No sign of a blunt tip" replaced by a short note such as "tip error unknown";
+report page and tour keep the track's wording.
+
 **0. Optimisation loop: done 2026-12-16** (final report on the unused seeds 901-908; numbers in "Optimisation loop" below).
 - Code: `copilot/quality/tune_settings.py`, entry `optimise(surface, tip, *, pixel_size_nm, loop, line_rate_hz, noise=None, params=None, target_nm=None,
   max_scans=60, seed=0)`. Track B wraps it in an MCP tool: do not change the signature. The loop was not changed after seeing 901-908; a change
