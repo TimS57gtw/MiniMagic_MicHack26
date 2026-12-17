@@ -29,7 +29,7 @@ const CONFIG = {
     steps: [4.0, 9.0],                        // the sketch appears, then the 15 nm box with the headline
     bubbles: [{ lines: ["Trust this", "down to 15 nm."], size: 24, from: 9.3, to: 17.5 },
               { lines: ["Let's do", "better."], size: 24, from: 18.2, to: 20.6 }],
-    highlight: { box: [1064, 628, 446, 96], from: 9.6, to: 17.5 },     // around "15 nm smallest reliable detail"
+    score: { title: "Image quality score", value: "15 nm", words: ["smallest", "reliable detail"], note: "tip error unknown" },   // our box, third step
     zoomOut: { centre: [1510, 290], to: 3, time: 0.8 }                 // into the feedback-lag label, as the tuning slide comes
   },
   overview: {                                 // the quality slide once more, then into the tip of its sketch
@@ -39,9 +39,11 @@ const CONFIG = {
     wrenchAt: 0.5,
     badge: "SIMULATION",
     line: "Two separate results, each against a constant speed",
-    a: { title: "Tuning", tunes: "The agent tunes: feedback gains (Ki, Kp), setpoint, scan speed", rows: ["default settings", "tuned by the agent"],
+    a: { title: "Tuning", sub: "goal: same quality in less scan time", rows: ["default settings", "tuned"],
+         tunes: "Our tuning loop sets gains (Ki, Kp), setpoint and scan speed, guided by the quality score",
          range: [1.4, 2.8], inner: ["2.8 times less", "1.4 times less"], value: ["same error,", "1.4 to 2.8 times less scan time"], axis: "scan time, default settings = 1", grow: [1.2, 3.2] },
     b: { title: "Variable speed", sub: "equal error, structured samples", rows: ["constant speed", "variable speed"], factor: 2,
+         tunes: "Our speed planner decides line by line where to scan slow and where fast",
          value: "about half the scan time", axis: "scan time, constant speed = 1", grow: [5.0, 7.0] },
     note: "The recorded scene uses a constant, tuned speed.", noteAt: 7.5,
     bubbles: [{ lines: ["Same quality,", "faster."], size: 24, from: 8.5, to: 12.4 }]
@@ -86,7 +88,7 @@ const CONFIG = {
     tipRow: "Worn tip, shape error {without} nm without estimate, {with} nm with it (chosen simulated scan)",
     order: [0, 1, 3, 2, 4],                   // rows of the last slide, as indices into tools: tip shape before tip alarm
     challenge: ["1.12", "1.12", "3.10", "3.10", "3.10"],     // small box right of each tool name, in the order of tools
-    wave: 2.0,                                // seconds at the very end in which Hector and the agent wave
+    wave: 6.0,                                // seconds at the very end in which Hector and the agent wave, one swing a second
     tour: "Details: guided tour in the repository",
     repo: "github.com/TimS57gtw/MiniMagic_MicHack26",
     names: "Tim Seifert, Niclas Tim Przibylla",
@@ -204,16 +206,24 @@ function mcpLogo() {                          // origin: centre; 180 wide at sca
     + `<path d="M102.853 33.9411L52.6482 84.1457C43.2756 93.5183 43.2756 108.714 52.6482 118.087V118.087C62.0208 127.459 77.2167 127.459 86.5893 118.087L136.794 67.8822"/></g>`;
 }
 
-function wrenchGlyph(ink) {                   // the wrench alone, for a tile 124 wide; origin: centre of the tile
-  let s = `<g transform="translate(-4,4) rotate(-45)" ${st("#ffffff", ink)}>`;
-  s += `<rect x="-62" y="-11" width="80" height="22" rx="11"/><circle cx="34" cy="0" r="28"/>`;
-  s += `<rect x="-2" y="-8.5" width="18" height="17" stroke="none"/><rect x="34" y="-11" width="36" height="22" stroke="none"/>`;
-  return s + `<path d="M60,-11 L34,-11 L34,11 L60,11" fill="none"/></g>`;
+// What is drawn inside a tool's tile (124 wide, origin at its centre): the tool's own symbol, bold enough for the rail,
+// and a small wrench in the bottom right corner. Order as CONFIG.tools: quality check, tuning, tip alarm, tip shape, report.
+function toolMarks(i, ink) {
+  const p = (d, w = 7) => path(d, ink, w);
+  let s = "";
+  if (i === 0) s = p("M-46,-6 L-35,-28 L-24,8 L-13,-36 L-2,12 L9,-22 L19,2 L29,-28 L40,-8");                 // noisy profile
+  else if (i === 1) s = `<circle cx="-10" cy="-4" r="28" ${st("#ffffff", ink, 7)}/>` + p("M-10,-32 V-45 M-20,-47 H0") + p("M-10,-4 L4,-19");   // stopwatch
+  else if (i === 2) s = `<path d="M-8,-44 L27,17 L-43,17 Z" ${st("#ffffff", ink, 7)}/>` + p("M-8,-23 V-4") + `<circle cx="-8" cy="7" r="4.5" fill="${ink}"/>`;   // warning
+  else if (i === 3) s = `<path d="M-32,-46 L16,-46 L-3,4 Q-8,13 -13,4 Z" ${st("#ffffff", ink, 7)}/>` + p("M-46,26 H18");   // tip over a surface
+  else s = `<path d="M-42,-48 H0 L14,-34 V22 H-42 Z" ${st("#ffffff", ink, 7)}/>` + p("M0,-48 V-34 H14", 5) + p("M-30,-18 H2 M-30,-4 H2 M-30,10 H-12", 6);   // written page
+  s += `<g transform="translate(39,39) rotate(-45)">` + path("M-17,0 H4", ink, 9) + `<circle cx="10" cy="0" r="9.5" ${st("#ffffff", ink, 6)}/>`
+    + path("M11,0 H23", "#ffffff", 7) + `</g>`;                                                                // small wrench
+  return s;
 }
 
-function wrenchTile(active) {                 // origin: centre; 124 wide at scale 1
+function toolTile(i, active) {                // origin: centre; 124 wide at scale 1
   const ink = active ? BLUE : INK;
-  return `<rect x="-62" y="-62" width="124" height="124" rx="28" ${st("#ffffff", ink, active ? 7 : W)}/>` + wrenchGlyph(ink);
+  return `<rect x="-62" y="-62" width="124" height="124" rx="28" ${st("#ffffff", ink, active ? 7 : W)}/>` + toolMarks(i, ink);
 }
 
 function bubble(x, y, w, h, lines, size, tail) {          // tail = point the bubble speaks from; above, below or left of the box
@@ -301,7 +311,7 @@ function tuningContent(t) {
 
   const pa = ramp(t, T0 + C.a.grow[0], T0 + C.a.grow[1]), da = lin(t, T0 + C.a.grow[1] - 0.2, T0 + C.a.grow[1] + 0.4);
   const w1 = lerp(WB, WB / C.a.range[0], pa), w2 = lerp(WB, WB / C.a.range[1], pa);
-  s += text(90, 130, C.a.title, 46, 700) + text(90, 178, C.a.tunes, 28, 400, SOFT);
+  s += head(130, C.a) + text(90, 178, C.a.tunes, 28, 400, SOFT);
   s += text(x0 - 22, 264, C.a.rows[0], 28, 400, INK, "end") + bar(226, WB, GREY);
   s += text(x0 - 22, 342, C.a.rows[1], 28, 600, INK, "end") + bar(304, w1, PALE) + bar(304, w2, BLUE);
   s += G(text(x0 + w1 + 26, 328, C.a.value[0], 30, 700, BLUE) + text(x0 + w1 + 26, 364, C.a.value[1], 30, 700, BLUE), { a: da });
@@ -310,11 +320,11 @@ function tuningContent(t) {
 
   const pb = ramp(t, T0 + C.b.grow[0], T0 + C.b.grow[1]), db = lin(t, T0 + C.b.grow[1] - 0.2, T0 + C.b.grow[1] + 0.4);
   const wb = lerp(WB, WB / C.b.factor, pb), bIn = lin(t, T0 + C.b.grow[0] - 1.0, T0 + C.b.grow[0] - 0.4);
-  let b = head(540, C.b) + text(x0 - 22, 628, C.b.rows[0], 28, 400, INK, "end") + bar(590, WB, GREY);
-  b += text(x0 - 22, 706, C.b.rows[1], 28, 600, INK, "end") + bar(668, wb, BLUE);
-  b += G(text(x0 + wb + 28, 708, C.b.value, 36, 700, BLUE), { a: db }) + axis(752, C.b.axis);
+  let b = head(530, C.b) + text(90, 578, C.b.tunes, 28, 400, SOFT) + text(x0 - 22, 660, C.b.rows[0], 28, 400, INK, "end") + bar(622, WB, GREY);
+  b += text(x0 - 22, 738, C.b.rows[1], 28, 600, INK, "end") + bar(700, wb, BLUE);
+  b += G(text(x0 + wb + 28, 740, C.b.value, 36, 700, BLUE), { a: db }) + axis(784, C.b.axis);
   s += G(b, { a: bIn });
-  s += G(text(90, 884, C.note, 28, 400, SOFT), { a: lin(t, T0 + C.noteAt, T0 + C.noteAt + 0.5) });
+  s += G(text(90, 896, C.note, 28, 400, SOFT), { a: lin(t, T0 + C.noteAt, T0 + C.noteAt + 0.5) });
   return s;
 }
 
@@ -324,17 +334,20 @@ function sceneUrl(t) { return `${SCENEDIR.replace(/[\\/]$/, "")}/scene_${String(
 // Track Q's page for Clara_B_3. It builds up in steps: white covers over parts of the picture fade away. whole = all
 // parts at once, without the blue frame (the overview before the scene).
 function qualityContent(t, whole) {
-  const Qc = CONFIG.quality, T0 = P.quality, hl = Qc.highlight;
+  const Qc = CONFIG.quality, T0 = P.quality, sc = Qc.score;
   const cover = (x, y, w, h, a) => (a <= 0.003 ? "" : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"${a < 0.997 ? ` opacity="${f(a)}"` : ""}/>`);
   const c2 = whole ? 0 : 1 - lin(t, T0 + Qc.steps[0], T0 + Qc.steps[0] + 0.5), c3 = whole ? 0 : 1 - lin(t, T0 + Qc.steps[1], T0 + Qc.steps[1] + 0.5);
   let q = `<rect width="${CONTENT.w}" height="${CONTENT.h}" fill="#ffffff"/><use href="#img_report"/>`;
   q += cover(40, 36, 440, 54, 1) + cover(40, 886, 900, 48, 1);            // the picture's own label and its footer sentence, for good
+  q += cover(1050, 596, 630, 282, 1);                                      // the picture's 15 nm box and its tip sentence, for good
   q += cover(750, 180, 930, 393, c2);                                      // sketch with noise, typical height, feedback lag
   q += cover(750, 573, 930, 305, c3) + cover(40, 96, 1320, 80, c3);        // 15 nm box, inset, "No sign of a blunt tip"; headline
   const bw = Qc.challenge.length * 13.6 + 40;
   q += badge(61 + bw, 30, Qc.challenge) + text(61 + bw + 22, 63, Qc.label, 28, 400, SOFT) + badge(CONTENT.w - 36, 30, Qc.badge);
-  if (!whole) q += G(`<rect x="${hl.box[0]}" y="${hl.box[1]}" width="${hl.box[2]}" height="${hl.box[3]}" rx="16" fill="none" stroke="${BLUE}" stroke-width="6"/>`,
-    { a: win(t, T0 + hl.from, T0 + hl.to, 0.4) });
+  let o = text(1066, 648, sc.title, 30, 700) + `<rect x="1064" y="672" width="470" height="112" rx="16" fill="#ffffff" stroke="${BLUE}" stroke-width="6"/>`;
+  o += text(1090, 752, sc.value, 68, 700) + text(1318, 720, sc.words[0], 28, 400) + text(1318, 756, sc.words[1], 28, 400);
+  o += text(1066, 824, sc.note, 24, 400, SOFT);
+  q += G(o, { a: 1 - c3 });
   return q;
 }
 
@@ -382,7 +395,7 @@ function sceneLine(t) {
 
 function freeLine(t) {                        // the line below the content: active tool and one short sentence
   const row = (tool, words) => (tool === null ? text(60, 1030, words, 30, 400, SOFT)
-    : G(wrenchTile(true), { x: 60, y: 1016, s: 64 / 124 }) + text(110, 1030, CONFIG.tools[tool], 38, 600, BLUE) + text(400, 1030, words, 26, 400, SOFT));
+    : G(toolTile(tool, true), { x: 60, y: 1016, s: 64 / 124 }) + text(110, 1030, CONFIG.tools[tool], 38, 600, BLUE) + text(400, 1030, words, 26, 400, SOFT));
   if (t >= P.scene && t < sceneEnd()) { const [tool, words] = sceneLine(t); return row(tool, words); }
   const tuneIn = ramp(t, P.tuning, P.tuning + CONFIG.quality.zoomOut.time), over = ramp(t, P.overview, P.overview + 0.5);
   const qa = ramp(t, P.quality - 0.5, P.quality + 0.5) * (1 - tuneIn), ta = tuneIn * (1 - over);
@@ -455,7 +468,7 @@ function chain(t) {                           // the agent, the MCP logo, the wr
     const k = ease(lin(t, Wt, Wt + 0.5)), bw = lerp(260, 124, k), bh = lerp(88, 124, k);
     let box = `<rect x="${f(-bw / 2)}" y="${f(-bh / 2)}" width="${f(bw)}" height="${f(bh)}" rx="${f(lerp(14, 28, k))}" ${st("#ffffff")}/>`;
     box += G(text(0, 11, CONFIG.tools[0], 32, 600, INK, "middle"), { a: 1 - lin(k, 0, 0.35) });
-    box += G(wrenchGlyph(INK), { a: lin(k, 0.4, 1), s: lerp(0.7, 1, k) });
+    box += G(toolMarks(0, INK), { a: lin(k, 0.4, 1), s: lerp(0.7, 1, k) });
     s += G(box, { x: STAGE_A.wrench[0], y: STAGE_A.wrench[1], s: pop(t, B) });
   }
 
@@ -472,7 +485,7 @@ function chain(t) {                           // the agent, the MCP logo, the wr
     } else g = RAIL.wrench(slot(i));
     if (i > 0) k = t < times[i] + 0.5 ? pop(t, times[i]) : 1;
     const active = !late && mv.wrench > 0.5 && (t >= P.scene ? i === sceneLine(t)[0] : i === newest);   // in the scene: the tool named on the free line
-    s += G(wrenchTile(active), { x: g[0], y: g[1], s: (g[2] / 124) * k, a: out });
+    s += G(toolTile(i, active), { x: g[0], y: g[1], s: (g[2] / 124) * k, a: out });
   }
   return s;
 }
@@ -486,7 +499,7 @@ function bubbles(t) {
   for (const b of CONFIG.tuning.bubbles) s += railBubble(win(t, P.tuning + b.from, P.tuning + b.to), b.lines, b.size || 24);
   const d = run().decision;
   s += railBubble(win(t, P.scene + d[0] - S.bubble.before, P.scene + d[1] + S.bubble.after), S.bubble.lines, S.bubble.size || 24);
-  s += bubbleAt(win(t, P.final + Fn.bubble.from, P.final + Fn.bubble.to), 640, 392, 470, 92, Fn.bubble.lines, 34, [815, 532]);
+  s += bubbleAt(win(t, P.final + Fn.bubble.from, P.final + Fn.bubble.to), 628, 392, 470, 92, Fn.bubble.lines, 34, [862, 538]);
   return s;
 }
 
@@ -503,12 +516,12 @@ function finalList(t) {
     const a = ramp(t, T0 + i * Fn.rowStep, T0 + i * Fn.rowStep + 0.5), y = 118 + i * 124;
     const bx = 206 + CONFIG.tools[tool].length * 20.5 + 18, ch = (Fn.challenge || [])[tool];
     const box = ch ? `<rect x="${f(bx)}" y="${y - 37}" width="78" height="38" rx="8" ${st("#ffffff", INK, 3)}/>` + text(bx + 39, y - 10, ch, 23, 600, INK, "middle") : "";
-    s += G(G(wrenchTile(false), { x: 132, y, s: 84 / 124 }) + text(206, y - 6, CONFIG.tools[tool], 38, 700) + box + text(206, y + 34, finalRow(tool), 29, 400), { x: lerp(40, 0, a), a });
+    s += G(G(toolTile(tool, false), { x: 132, y, s: 84 / 124 }) + text(206, y - 6, CONFIG.tools[tool], 38, 700) + box + text(206, y + 34, finalRow(tool), 29, 400), { x: lerp(40, 0, a), a });
   });
   const below = ramp(t, T0 + 5 * Fn.rowStep, T0 + 5 * Fn.rowStep + 0.6);
   let b = text(90, 782, Fn.tour, 34, 700) + text(90, 832, Fn.repo, 30, 600, BLUE) + text(90, 880, Fn.names, 30, 400);
   b += text(90, 1012, Fn.credit, 22, 400, SOFT) + text(90, 1044, Fn.credit2 || "", 22, 400, SOFT);
-  const w0 = CONFIG.duration - (Fn.wave || 0), up = lin(t, w0, w0 + 0.3), swing = t >= w0 ? 15 * Math.sin(2 * Math.PI * (t - w0) * 2 / (Fn.wave || 1)) : 0;   // two swings
+  const w0 = CONFIG.duration - (Fn.wave || 0), up = lin(t, w0, w0 + 0.3), swing = t >= w0 ? 15 * Math.sin(2 * Math.PI * (t - w0)) : 0;   // one swing a second
   b += G(hectorBody(true, swing), { x: 1500, y: 760, s: 0.6 }) + G(hectorName(), { x: 1500, y: 760 }) + G(agentFigure(0, 1, -35 * up + swing), { x: 1700, y: 760, s: 0.6 });
   return s + G(b, { a: below });
 }
