@@ -164,6 +164,18 @@ A re-recorded network version will have other times.
   `final_h24_net_v4.mp4`, and join again with track B's next scene to `final_h24_net_v5.mp4`. A 15 fps join on PC Nick
   with the present scene was looked at (frame at 78 s: five different symbols on the rail, AGENT box, bubble).
 
+## State at 10:45 on 2026-12-17: current candidates
+- `F:\MicroHack_video\final_h24_net_v4.mp4` on PC Tim (10:33, `Tim-SimuScan`): animation `250db4e`, scene `6387659`;
+  120.00 s, 1920 x 1080, 30 fps; seven frames looked at there, all as specified. Usable as the picture for the voice
+  recording.
+- Track B's scene with the second-review points is pushed: `video/scenes/h24_net.mp4`, commit `6625730` (10:36), same
+  event times. `Tim-SimuScan` joins it into `F:\MicroHack_video\final_h24_net_v5.mp4` without a new render (not yet
+  reported). The same join was made on PC Nick with the 15 fps animation and looked at in frames at 66, 73, 78 and 93.5 s:
+  badge "CHALLENGE 3.10", title "Application on a digital-twin scan", grey tip before the first estimate, blue box with
+  "AGENT" around goal, noticed and decision, counters small at the bottom, truth page with "Tip estimation accuracy" and
+  "Tip at the end" (estimated, blue, beside true, grey), all present; rail and free line match the scene at each time.
+- Nobody has watched a candidate whole except the users; no sound and an empty webcam box until their recording is joined.
+
 ## Voice keywords, version 2 (sent to the supervisor for the users, 09:55; replaces draft 1 below for `h24_net`)
 | Seconds | Part | Who | Keywords |
 | --- | --- | --- | --- |
