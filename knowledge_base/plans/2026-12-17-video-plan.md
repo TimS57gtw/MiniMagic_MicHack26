@@ -179,6 +179,14 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
   network (GPU)"). Final-screen line for a network version: "Worn tip, shape error: 7.5 nm without estimate, 1.2 nm with it
   (chosen simulated scan)", number to be set to the chosen video's. To do when track B reports: copy to
   `video/scenes/<run>_net.mp4`, put the times into `CONFIG.scene.runs`, render and join on PC Tim with `tip=network`.
+- **Network run `h24_net`** (track B's `n24`, 06:35): alarm 11.0, hold 14.2, decision 15.2 to 18.7, truth page 31.0 s;
+  playback 2.0 times. The lopsided shape is on screen right after the alarm. **The agent did not ask for the rescan in this
+  run** (no evidence strips during the hold); it kept the tip: "Tip is blunter (24 nm) but has no second apex, so no ghost
+  features; blobs are widened but still separate, and quality 0.39 stays above 0.3." Final-screen line: "Worn tip, shape
+  error: 7.5 nm without estimate, 0.9 nm with it (chosen simulated scan)". In the config since commit `42d104e`; the scene
+  file is pushed by track B as `video/scenes/h24_net.mp4`; render and join asked of `Tim-SimuScan` at 06:40
+  (`F:\MicroHack_video\final_h24_net.mp4`). Voice: the line "the agent has early lines scanned again" is not true for this
+  run and must go if it is chosen.
 - Public copy: `video/scenes/` and the pictures of the real scan under `video/` are not cleared for publishing; question for
   the users: is `video/` part of the public repository at all (sent to the supervisor).
 
