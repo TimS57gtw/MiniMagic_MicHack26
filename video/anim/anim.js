@@ -9,33 +9,38 @@ const CONFIG = {
   fps: 30,
   duration: 120,
   // start of each part, seconds; the scene is laid over by join.ps1 from part.scene for scene.length seconds
-  part: { hook: 0, agent: 13, mcp: 20, quality: 29, tuning: 48, scene: 61, final: 96 },
+  part: { hook: 0, agent: 10, mcp: 15.5, quality: 24, tuning: 45, overview: 58, scene: 61, final: 96 },
   tools: ["Quality check", "Tuning", "Tip alarm", "Tip shape", "Report"],
   hectorName: "Hector",                       // label below Hector's feet; "" hides it
   webcamBox: true,                            // empty box where the webcam inset is laid over later
 
   // all times below are seconds after the start of their part
-  hook: { marks: [{ word: "Tip", at: 3.0 }, { word: "Noise", at: 5.5 }, { word: "Settings", at: 8.0 }] },
+  hook: { marks: [{ word: "Tip", at: 2.3 }, { word: "Noise", at: 4.2 }, { word: "Settings", at: 6.2 }] },
   agent: {
-    enter: [0.2, 1.8],
-    hector: { lines: ["Help me!"], from: 1.7, to: 3.7 },
-    reply: { lines: ["Say no more."], from: 3.9, to: 7.3 }
+    enter: [0.15, 1.4],
+    hector: { lines: ["Help me!"], from: 1.35, to: 2.9 },
+    reply: { lines: ["Say no more."], from: 3.05, to: 5.7 }
   },
-  mcp: { logoAt: 0.8, word: "MCP", boxAt: 2.3, wrenchAt: 3.8, shrink: [5.6, 8.2] },
+  mcp: { logoAt: 0.75, word: "MCP", boxAt: 2.15, wrenchAt: 3.6, shrink: [5.1, 7.7] },
   quality: {
     badge: "REAL SCAN, Nanosurf",
+    challenge: "Challenge 1.12", label: "Scan quality\u2003Clara_B_3",       // drawn over the picture's own small label
     line: "Scan from the data of challenge 1.12, Nanosurf",
-    bubbles: [{ lines: ["Trust this", "down to 15 nm."], size: 24, from: 4.0, to: 12.0 },
-              { lines: ["Let's do", "better."], size: 24, from: 14.5, to: 18.2 }],
-    highlight: { box: [1064, 628, 446, 96], from: 4.0, to: 12.0 }      // around "15 nm smallest reliable detail"
+    steps: [4.0, 9.0],                        // the sketch appears, then the 15 nm box with the headline
+    bubbles: [{ lines: ["Trust this", "down to 15 nm."], size: 24, from: 9.3, to: 17.5 },
+              { lines: ["Let's do", "better."], size: 24, from: 18.2, to: 20.6 }],
+    highlight: { box: [1064, 628, 446, 96], from: 9.6, to: 17.5 },     // around "15 nm smallest reliable detail"
+    zoomOut: { centre: [1510, 290], to: 3, time: 0.8 }                 // into the feedback-lag label, as the tuning slide comes
+  },
+  overview: {                                 // the quality slide once more, then into the tip of its sketch
+    zoomAt: 1.6, centre: [1290, 250], to: 6
   },
   tuning: {
     wrenchAt: 0.5,
     badge: "SIMULATION",
     line: "Two separate results, each against a constant speed",
-    a: { title: "Tuning", sub: "same image error", rows: ["default settings", "tuned by the agent"], range: [1.4, 2.8],
-         inside: ["structured sample", "rough silicon"], value: "1.4 to 2.8 times faster", axis: "scan time, default settings = 1",
-         grow: [1.2, 3.2] },
+    a: { title: "Tuning", tunes: "The agent tunes: feedback gains (Ki, Kp), setpoint, scan speed", rows: ["default settings", "tuned by the agent"],
+         range: [1.4, 2.8], inner: ["2.8 times less", "1.4 times less"], value: ["same error,", "1.4 to 2.8 times less scan time"], axis: "scan time, default settings = 1", grow: [1.2, 3.2] },
     b: { title: "Variable speed", sub: "equal error, structured samples", rows: ["constant speed", "variable speed"], factor: 2,
          value: "about half the scan time", axis: "scan time, constant speed = 1", grow: [5.0, 7.0] },
     note: "The recorded scene uses a constant, tuned speed.", noteAt: 7.5,
@@ -43,7 +48,7 @@ const CONFIG = {
   },
   scene: {
     length: 35.0,
-    run: "h24",
+    run: "h24_net",
     // seconds from the start of the scene video (track B); shape = lopsided shape visible; error = tip shape error in nm
     // without and with the estimate, for the final screen. Only h24's pair is track B's wording; h29's delivered tip is 6.7.
     runs: {
@@ -54,29 +59,34 @@ const CONFIG = {
       h22: { alarm: 10.0, hold: 15.8, decision: [18.8, 22.3], shape: 15.4, truth: 31.0, error: [7.5, 3.0] },
       g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] },
       // network versions (free-shape network, new runs of the agent, 2026-12-17); tip: source named on the free line
-      h24_net: { alarm: 11.0, hold: 14.2, decision: [15.2, 18.7], shape: 12.0, truth: 31.0, error: [7.5, 0.9], tip: "network" },
+      h24_net: { alarm: 11.0, hold: 14.2, decision: [15.2, 18.7], shape: 6.9, truth: 31.0, error: [7.5, 0.9], tip: "network" },
+      // h21_net: shape is NOT confirmed for the new scene style (tip grey until the first estimate)
       h21_net: { alarm: 11.4, hold: 17.8, decision: [18.8, 22.3], shape: 12.4, truth: 31.0, error: [7.6, 0.8], tip: "network" }
     },
     lineBefore: "Live scan, simulated microscope",
-    lineAlarm: "",
+    lineAlarm: "The agent gets notified",
     tipSource: "classical",
     tipSourceText: { classical: "Tip picture: reconstructed from the scan lines",
                      network: "Tip picture: estimated by our neural network" },
-    lineTruth: "Compared with the truth, which the agent never sees",
+    lineTruth: "The true tip is used only on this page, as a check",
+    lineDecision: "The agent decides and says why",
     bubble: { lines: ["I decide", "what to do."], size: 25, before: 0.2, after: 0.5 }
   },
   final: {
-    grow: [0.0, 2.0], wrenchAt: 2.5,
+    grow: [0.0, 2.0],
     bubble: { lines: ["I decide, with your tools."], from: 3.0, to: 7.0 },
     fly: [7.0, 9.4], happyAt: 9.0, listAt: 11.8, rowStep: 0.45,
     rows: [
       "Noise estimate checked on 33 pairs of real repeat scans",
-      "Same image error, 1.4 to 2.8 times faster (simulation)",
+      "Same image error, 1.4 to 2.8 times less scan time (simulation)",
       "30 of 40 tip changes found, organisers' baseline 2 (simulated validation scans)",
       null,                                   // tip shape: built from the scene run's error pair, see finalRow()
       "Right decision in 30 of 36 runs, fixed rule 24 (simulation)"
     ],
     tipRow: "Worn tip, shape error {without} nm without estimate, {with} nm with it (chosen simulated scan)",
+    order: [0, 1, 3, 2, 4],                   // rows of the last slide, as indices into tools: tip shape before tip alarm
+    challenge: ["1.12", "1.12", "3.10", "3.10", "3.10"],     // small box right of each tool name, in the order of tools
+    wave: 2.0,                                // seconds at the very end in which Hector and the agent wave
     tour: "Details: guided tour in the repository",
     repo: "github.com/TimS57gtw/MiniMagic_MicHack26",
     names: "Tim Seifert, Niclas Tim Przibylla",
@@ -124,7 +134,7 @@ const text = (x, y, s, size, weight = 400, fill = INK, anchor = "start") =>
 const partLine = (a, b, p, ink, w) => (p <= 0 ? "" : path(`M${a[0]},${a[1]} L${f(lerp(a[0], b[0], p))},${f(lerp(a[1], b[1], p))}`, ink, w));
 
 // ---------------------------------------------------------------------------------------------- figures (style A)
-function hectorBody(happy) {                  // origin: between the feet
+function hectorBody(happy, wave = 0) {        // origin: between the feet; wave = degrees the raised forearm swings
   let s = limb("M-22,-150 L-24,-16", INK, 30) + limb("M22,-150 L24,-16", INK, 30);
   s += `<ellipse cx="-34" cy="-8" rx="27" ry="12" ${st(INK)}/><ellipse cx="34" cy="-8" rx="27" ry="12" ${st(INK)}/>`;
   s += limb("M-52,-318 L-68,-236 L-60,-172", "#ffffff", 28) + `<circle cx="-60" cy="-160" r="13" ${st("#ffffff")}/>`;
@@ -135,7 +145,9 @@ function hectorBody(happy) {                  // origin: between the feet
   s += `<circle cx="-18" cy="-390" r="5.5" fill="${INK}"/><circle cx="17" cy="-390" r="5.5" fill="${INK}"/>`;
   if (happy) {
     s += path("M-17,-370 q17,17 34,0", INK, 4.5);
-    s += limb("M52,-318 L92,-268 L112,-330", "#ffffff", 28) + `<circle cx="115" cy="-342" r="13" ${st("#ffffff")}/>`;
+    const c = Math.cos(wave * Math.PI / 180), n = Math.sin(wave * Math.PI / 180), turn = (x, y) => [f(92 + x * c - y * n), f(-268 + x * n + y * c)];
+    const e = turn(20, -62), h = turn(23, -74);
+    s += limb(`M52,-318 L92,-268 L${e[0]},${e[1]}`, "#ffffff", 28) + `<circle cx="${h[0]}" cy="${h[1]}" r="13" ${st("#ffffff")}/>`;
   } else {
     s += path("M-29,-408 l16,-6", INK, 4.5) + path("M8,-413 l18,6", INK, 4.5) + path("M-15,-366 q7,-8 15,0 q7,8 15,0", INK, 4.5);
     s += limb("M52,-318 L92,-268 L66,-398", "#ffffff", 28) + `<circle cx="62" cy="-410" r="13" ${st("#ffffff")}/>`;
@@ -162,7 +174,7 @@ const HEAD_Y = 179;                           // height of the centre of the age
 
 // The agent as ONE figure. m = 0: whole body as on a stage; m = 1: only the round head as on the rail (drawn at
 // BODY_TO_HEAD it is the head of the layout sketch). extras = opacity of arms and feet. Origin: between the feet.
-function agentFigure(m = 0, extras = 1) {
+function agentFigure(m = 0, extras = 1, wave = 0) {     // wave = degrees by which the right arm is turned up
   const top = lerp(-292, -271, m), wide = lerp(-142, -179, m), low = lerp(-20, -87, m);
   const c1 = lerp(70, 56, m), up = lerp(70, 41, m), dn = lerp(80, 51, m), c2 = lerp(62, 56, m);
   const sw = lerp(W, 8.2, m), se = lerp(W, 7.4, m), sa = lerp(7, 8.2, m);      // lines grow as the figure gets small
@@ -170,7 +182,7 @@ function agentFigure(m = 0, extras = 1) {
   if (extras > 0.003) {
     let x = `<ellipse cx="-40" cy="-9" rx="31" ry="14" ${st("#ffffff")}/><ellipse cx="40" cy="-9" rx="31" ry="14" ${st("#ffffff")}/>`;
     x += limb("M-82,-170 Q-138,-190 -130,-252", "#ffffff", 24) + `<circle cx="-130" cy="-258" r="15" ${st("#ffffff")}/>`;
-    x += limb("M82,-170 Q132,-176 152,-206", "#ffffff", 24) + `<circle cx="154" cy="-211" r="15" ${st("#ffffff")}/>`;
+    x += `<g transform="rotate(${f(wave)} 82 -170)">` + limb("M82,-170 Q132,-176 152,-206", "#ffffff", 24) + `<circle cx="154" cy="-211" r="15" ${st("#ffffff")}/></g>`;
     s += G(x, { a: extras });
   }
   const stalks = [[-45, lerp(-268, -251, m), lerp(-72, -76, m), lerp(-338, -317, m)], [0, lerp(-286, -268, m), 0, lerp(-366, -340, m)],
@@ -251,7 +263,7 @@ function furniture() {                        // table, AFM and monitor of the f
 const P = CONFIG.part;
 const run = () => CONFIG.scene.runs[CONFIG.scene.run];
 const sceneEnd = () => P.scene + CONFIG.scene.length;
-const toolTimes = () => [P.mcp + CONFIG.mcp.wrenchAt, P.tuning + CONFIG.tuning.wrenchAt, P.scene + run().alarm, P.scene + run().shape, P.final + CONFIG.final.wrenchAt];
+const toolTimes = () => [P.mcp + CONFIG.mcp.wrenchAt, P.tuning + CONFIG.tuning.wrenchAt, P.scene + run().alarm, P.scene + run().shape, P.scene + run().decision[0]];
 const shrink = t => ramp(t, P.mcp + CONFIG.mcp.shrink[0], P.mcp + CONFIG.mcp.shrink[1]);     // stage A to rail
 const grow = t => ramp(t, P.final + CONFIG.final.grow[0], P.final + CONFIG.final.grow[1]);   // rail to stage B
 const fly = t => ramp(t, P.final + CONFIG.final.fly[0], P.final + CONFIG.final.fly[1]);      // wrenches to Hector
@@ -289,11 +301,12 @@ function tuningContent(t) {
 
   const pa = ramp(t, T0 + C.a.grow[0], T0 + C.a.grow[1]), da = lin(t, T0 + C.a.grow[1] - 0.2, T0 + C.a.grow[1] + 0.4);
   const w1 = lerp(WB, WB / C.a.range[0], pa), w2 = lerp(WB, WB / C.a.range[1], pa);
-  s += head(150, C.a) + text(x0 - 22, 238, C.a.rows[0], 28, 400, INK, "end") + bar(200, WB, GREY);
-  s += text(x0 - 22, 316, C.a.rows[1], 28, 600, INK, "end") + bar(278, w1, PALE) + bar(278, w2, BLUE);
-  s += G(text(x0 + w2 / 2, 314, C.a.inside[0], 24, 600, "#ffffff", "middle") + text(x0 + (w1 + w2) / 2, 314, C.a.inside[1], 24, 600, INK, "middle")
-       + text(x0 + w1 + 28, 318, C.a.value, 36, 700, BLUE), { a: da });
-  s += axis(362, C.a.axis);
+  s += text(90, 130, C.a.title, 46, 700) + text(90, 178, C.a.tunes, 28, 400, SOFT);
+  s += text(x0 - 22, 264, C.a.rows[0], 28, 400, INK, "end") + bar(226, WB, GREY);
+  s += text(x0 - 22, 342, C.a.rows[1], 28, 600, INK, "end") + bar(304, w1, PALE) + bar(304, w2, BLUE);
+  s += G(text(x0 + w1 + 26, 328, C.a.value[0], 30, 700, BLUE) + text(x0 + w1 + 26, 364, C.a.value[1], 30, 700, BLUE), { a: da });
+  if (C.a.inner) s += G(text(x0 + w2 / 2, 341, C.a.inner[0], 24, 600, "#ffffff", "middle") + text(x0 + (w1 + w2) / 2, 341, C.a.inner[1], 24, 600, INK, "middle"), { a: da });   // the two ends of the range, inside the bar
+  s += axis(388, C.a.axis);
 
   const pb = ramp(t, T0 + C.b.grow[0], T0 + C.b.grow[1]), db = lin(t, T0 + C.b.grow[1] - 0.2, T0 + C.b.grow[1] + 0.4);
   const wb = lerp(WB, WB / C.b.factor, pb), bIn = lin(t, T0 + C.b.grow[0] - 1.0, T0 + C.b.grow[0] - 0.4);
@@ -308,19 +321,42 @@ function tuningContent(t) {
 function sceneFrame(t) { return Math.min(Math.round(CONFIG.scene.length * CONFIG.fps), Math.floor((t - P.scene) * CONFIG.fps + 1e-6) + 1); }
 function sceneUrl(t) { return `${SCENEDIR.replace(/[\\/]$/, "")}/scene_${String(sceneFrame(t)).padStart(5, "0")}.jpg`; }
 
+// Track Q's page for Clara_B_3. It builds up in steps: white covers over parts of the picture fade away. whole = all
+// parts at once, without the blue frame (the overview before the scene).
+function qualityContent(t, whole) {
+  const Qc = CONFIG.quality, T0 = P.quality, hl = Qc.highlight;
+  const cover = (x, y, w, h, a) => (a <= 0.003 ? "" : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"${a < 0.997 ? ` opacity="${f(a)}"` : ""}/>`);
+  const c2 = whole ? 0 : 1 - lin(t, T0 + Qc.steps[0], T0 + Qc.steps[0] + 0.5), c3 = whole ? 0 : 1 - lin(t, T0 + Qc.steps[1], T0 + Qc.steps[1] + 0.5);
+  let q = `<rect width="${CONTENT.w}" height="${CONTENT.h}" fill="#ffffff"/><use href="#img_report"/>`;
+  q += cover(40, 36, 440, 54, 1) + cover(40, 886, 900, 48, 1);            // the picture's own label and its footer sentence, for good
+  q += cover(750, 180, 930, 393, c2);                                      // sketch with noise, typical height, feedback lag
+  q += cover(750, 573, 930, 305, c3) + cover(40, 96, 1320, 80, c3);        // 15 nm box, inset, "No sign of a blunt tip"; headline
+  const bw = Qc.challenge.length * 13.6 + 40;
+  q += badge(61 + bw, 30, Qc.challenge) + text(61 + bw + 22, 63, Qc.label, 28, 400, SOFT) + badge(CONTENT.w - 36, 30, Qc.badge);
+  if (!whole) q += G(`<rect x="${hl.box[0]}" y="${hl.box[1]}" width="${hl.box[2]}" height="${hl.box[3]}" rx="16" fill="none" stroke="${BLUE}" stroke-width="6"/>`,
+    { a: win(t, T0 + hl.from, T0 + hl.to, 0.4) });
+  return q;
+}
+
+// Content area, zoomed by z around the point c; whatever leaves the area is cut off.
+const zoomed = (inner, c, z) => `<g clip-path="url(#contentArea)"><g transform="translate(${c[0]},${c[1]}) scale(${f(z)}) translate(${-c[0]},${-c[1]})">${inner}</g></g>`;
+
 function content(t) {
+  const Qc = CONFIG.quality, Ov = CONFIG.overview;
   let s = "";
-  const qa = ramp(t, P.quality - 0.5, P.quality + 0.5) * (t < P.tuning + 0.5 ? 1 : 0);
-  if (qa > 0.003) {
-    const Qc = CONFIG.quality, hl = Qc.highlight, ha = win(t, P.quality + hl.from, P.quality + hl.to, 0.4);
-    let q = `<rect width="${CONTENT.w}" height="${CONTENT.h}" fill="#ffffff"/><use href="#img_report"/>` + badge(CONTENT.w - 36, 30, Qc.badge);
-    q += G(`<rect x="${hl.box[0]}" y="${hl.box[1]}" width="${hl.box[2]}" height="${hl.box[3]}" rx="16" fill="none" stroke="${BLUE}" stroke-width="6"/>`, { a: ha });
-    s += G(q, { a: qa });
+  // quality slide; at its end the view goes into the feedback-lag label while the tuning slide comes
+  const zo = Qc.zoomOut, tuneIn = ramp(t, P.tuning, P.tuning + zo.time);
+  const qa = ramp(t, P.quality - 0.5, P.quality + 0.5) * (t < P.tuning + zo.time ? 1 : 0);
+  if (qa > 0.003) s += G(zoomed(qualityContent(t, false), zo.centre, lerp(1, zo.to, tuneIn)), { a: qa });
+  // overview: the whole quality slide again, then into the tip of its sketch; the scene fades in over it (join.ps1)
+  if (t >= P.overview && t < P.scene + SCENE_FADE.in) {
+    const z = Math.pow(Ov.to, ease(lin(t, P.overview + Ov.zoomAt, P.scene + SCENE_FADE.in)));
+    s += zoomed(qualityContent(t, true), Ov.centre, z);
   }
-  // The scene fades in over the tuning slide and fades out over the last stage (join.ps1 fades the scene video the same
-  // way), so the tuning slide stays until the scene is fully there, and the picture is never plain white.
-  const ta = ramp(t, P.tuning - 0.5, P.tuning + 0.5) * (t < P.scene + SCENE_FADE.in ? 1 : 0);
-  if (ta > 0.003) s += G(tuningContent(t), { a: ta });
+  const ta = tuneIn * (1 - ramp(t, P.overview, P.overview + 0.5));
+  if (ta > 0.003 && t < P.overview + 0.5) s += G(tuningContent(t), { a: ta });
+  // The scene fades out over the last stage (join.ps1 fades the scene video the same way); the grey placeholder
+  // shows only between the fades.
   if (t >= P.scene && t < sceneEnd()) {
     const u = t - P.scene, len = CONFIG.scene.length;
     if (SCENEDIR) s += G(`<image href="${esc(sceneUrl(t))}" x="0" y="0" width="${CONTENT.w}" height="${CONTENT.h}" preserveAspectRatio="none"/>`,
@@ -331,20 +367,26 @@ function content(t) {
   return s;
 }
 
+// Which tool the scene is about at time t, and the sentence beside it; the same tool is lit on the rail.
+function sceneLine(t) {
+  const r = run(), u = t - P.scene, S = CONFIG.scene, src = S.tipSourceText[S.tipSource] || "";
+  const shape = u >= r.shape, alarm = u >= r.alarm, decided = u >= r.decision[1] + S.bubble.after;
+  if (u >= r.truth) return [3, S.lineTruth];
+  if (u >= r.decision[0] && !decided) return [4, S.lineDecision];
+  if (decided) return shape ? [3, src] : [2, S.lineAlarm];
+  if (alarm && shape) return r.alarm >= r.shape ? [2, S.lineAlarm] : [3, src];      // the later of the two
+  if (alarm) return [2, S.lineAlarm];
+  if (shape) return [3, src];
+  return [null, S.lineBefore];
+}
+
 function freeLine(t) {                        // the line below the content: active tool and one short sentence
   const row = (tool, words) => (tool === null ? text(60, 1030, words, 30, 400, SOFT)
     : G(wrenchTile(true), { x: 60, y: 1016, s: 64 / 124 }) + text(110, 1030, CONFIG.tools[tool], 38, 600, BLUE) + text(400, 1030, words, 26, 400, SOFT));
-  if (t >= P.scene && t < sceneEnd()) {
-    const r = run(), u = t - P.scene, S = CONFIG.scene, src = S.tipSourceText[S.tipSource] || "";
-    const early = Math.min(r.alarm, r.shape), late = Math.max(r.alarm, r.shape);
-    if (u >= r.truth) return row(3, S.lineTruth);
-    if (u >= late) return row(3, src);
-    if (u >= early) return r.alarm <= r.shape ? row(2, S.lineAlarm) : row(3, src);
-    return row(null, S.lineBefore);
-  }
-  const qa = ramp(t, P.quality - 0.5, P.quality + 0.5) * (1 - ramp(t, P.tuning - 0.5, P.tuning + 0.5));
-  const ta = ramp(t, P.tuning - 0.5, P.tuning + 0.5) * (t < P.scene ? 1 : 0);
-  return G(row(0, CONFIG.quality.line), { a: qa }) + G(row(1, CONFIG.tuning.line), { a: ta });
+  if (t >= P.scene && t < sceneEnd()) { const [tool, words] = sceneLine(t); return row(tool, words); }
+  const tuneIn = ramp(t, P.tuning, P.tuning + CONFIG.quality.zoomOut.time), over = ramp(t, P.overview, P.overview + 0.5);
+  const qa = ramp(t, P.quality - 0.5, P.quality + 0.5) * (1 - tuneIn), ta = tuneIn * (1 - over);
+  return G(row(0, CONFIG.quality.line), { a: Math.max(qa, t < P.scene ? over : 0) }) + G(row(1, CONFIG.tuning.line), { a: ta });
 }
 
 // From a to b along a slight curve: bend = how far (px) the middle bulges to the upper left of a line going right and up.
@@ -369,13 +411,14 @@ function chain(t) {                           // the agent, the MCP logo, the wr
   if (t < P.agent + A.enter[0]) return "";
   const mv = moves(t), u = fly(t), out = t >= P.final ? stageBOut(t) : 1, late = t >= P.final;
   const onRail = Math.min(mv.agent, mv.logo, mv.wrench), onStage = 1 - Math.max(mv.agent, mv.logo, mv.wrench);
-  const times = toolTimes(), shown = times.filter(x => t >= x).length;
+  const times = toolTimes(), order = [0, 1, 2, 3, 4].sort((a, b) => times[a] - times[b] || a - b), slot = i => order.indexOf(i);
+  const shown = times.filter(x => t >= x).length, newest = shown ? order[shown - 1] : -1;
   let s = "";
 
   // lines first, so that everything else lies on them
   if (onRail > 0.85 && shown > 0) {
     const last = RAIL.wrench(shown - 1)[1], prev = shown > 1 ? RAIL.wrench(shown - 2)[1] : RAIL.logo[1];
-    const yEnd = lerp(prev, last, lin(t, times[shown - 1], times[shown - 1] + 0.4));
+    const yEnd = lerp(prev, last, lin(t, times[newest], times[newest] + 0.4));
     s += G(path(`M${RAIL.x},150 V${f(yEnd)}`, BLUE, 5), { a: lin(onRail, 0.85, 1) });      // only once all three have arrived
   }
   const L = P.mcp + M.logoAt, B = P.mcp + M.boxAt, Wt = P.mcp + M.wrenchAt;
@@ -384,7 +427,7 @@ function chain(t) {                           // the agent, the MCP logo, the wr
     s += G(partLine([1364, 719], [1462, 645], lin(t, L - 0.5, L + 0.1), BLUE, 6) + partLine([1578, 540], [1688, 472], lin(t, B - 0.5, B + 0.1), BLUE, 6), { a: la });
   }
   if (late) {
-    const xLast = lerp(STAGE_B.wrench(0)[0], STAGE_B.wrench(shown - 1)[0], shown < 5 ? 1 : lin(t, times[4], times[4] + 0.4) * 0.25 + 0.75);
+    const xLast = STAGE_B.wrench(Math.max(shown - 1, 0))[0];
     const la = lin(onStage, 0.97, 1) * out;
     s += G(path("M1014,719 L1118,642", BLUE, 6), { a: la });
     s += G(path(`M1256,600 H${f(xLast)}`, BLUE, 6), { a: la * (1 - lin(u, 0, 0.3)) });
@@ -422,13 +465,13 @@ function chain(t) {                           // the agent, the MCP logo, the wr
     let g, k = 1;
     if (late) {
       const w = mv.wrench, th = (Math.PI / 2) * w, x0 = lerp(STAGE_B.wrench(0)[0], RAIL.wrench(0)[0], w), y0 = lerp(STAGE_B.wrench(0)[1], RAIL.wrench(0)[1], w);
-      g = lerp3([x0 + 92 * i * Math.cos(th), y0 + 92 * i * Math.sin(th), 76], STAGE_B.fly(i), u);
+      g = lerp3([x0 + 92 * slot(i) * Math.cos(th), y0 + 92 * slot(i) * Math.sin(th), 76], STAGE_B.fly(slot(i)), u);
     } else if (i === 0) {
       const wp = arc(STAGE_A.wrench, RAIL.wrench(0), mv.wrench, 0);
       g = [wp[0], wp[1], lerp(STAGE_A.wrench[2], RAIL.wrench(0)[2], mv.wrench)];
-    } else g = RAIL.wrench(i);
+    } else g = RAIL.wrench(slot(i));
     if (i > 0) k = t < times[i] + 0.5 ? pop(t, times[i]) : 1;
-    const active = !late && mv.wrench > 0.5 && i === shown - 1 && !(t >= P.scene && i < 2);   // in the scene only its own tools light up
+    const active = !late && mv.wrench > 0.5 && (t >= P.scene ? i === sceneLine(t)[0] : i === newest);   // in the scene: the tool named on the free line
     s += G(wrenchTile(active), { x: g[0], y: g[1], s: (g[2] / 124) * k, a: out });
   }
   return s;
@@ -438,7 +481,7 @@ function bubbles(t) {
   const A = CONFIG.agent, Fn = CONFIG.final, S = CONFIG.scene;
   let s = "";
   s += bubbleAt(win(t, P.agent + A.hector.from, P.agent + A.hector.to), 1000, 474, 190, 80, A.hector.lines, 32, [962, 524]);
-  s += bubbleAt(win(t, P.agent + A.reply.from, P.agent + A.reply.to), 1050, 400, 330, 92, A.reply.lines, 36, [1165, 532]);
+  s += bubbleAt(win(t, P.agent + A.reply.from, P.agent + A.reply.to), 1050, 400, 330, 92, A.reply.lines, 36, [1212, 538]);
   for (const b of CONFIG.quality.bubbles) s += railBubble(win(t, P.quality + b.from, P.quality + b.to), b.lines, b.size || 24);
   for (const b of CONFIG.tuning.bubbles) s += railBubble(win(t, P.tuning + b.from, P.tuning + b.to), b.lines, b.size || 24);
   const d = run().decision;
@@ -456,19 +499,23 @@ function finalList(t) {
   const Fn = CONFIG.final, T0 = P.final + Fn.listAt;
   if (t < T0) return "";
   let s = "";
-  for (let i = 0; i < 5; i++) {
+  (Fn.order || [0, 1, 2, 3, 4]).forEach((tool, i) => {
     const a = ramp(t, T0 + i * Fn.rowStep, T0 + i * Fn.rowStep + 0.5), y = 118 + i * 124;
-    s += G(G(wrenchTile(false), { x: 132, y, s: 84 / 124 }) + text(206, y - 6, CONFIG.tools[i], 38, 700) + text(206, y + 34, finalRow(i), 29, 400), { x: lerp(40, 0, a), a });
-  }
+    const bx = 206 + CONFIG.tools[tool].length * 20.5 + 18, ch = (Fn.challenge || [])[tool];
+    const box = ch ? `<rect x="${f(bx)}" y="${y - 37}" width="78" height="38" rx="8" ${st("#ffffff", INK, 3)}/>` + text(bx + 39, y - 10, ch, 23, 600, INK, "middle") : "";
+    s += G(G(wrenchTile(false), { x: 132, y, s: 84 / 124 }) + text(206, y - 6, CONFIG.tools[tool], 38, 700) + box + text(206, y + 34, finalRow(tool), 29, 400), { x: lerp(40, 0, a), a });
+  });
   const below = ramp(t, T0 + 5 * Fn.rowStep, T0 + 5 * Fn.rowStep + 0.6);
   let b = text(90, 782, Fn.tour, 34, 700) + text(90, 832, Fn.repo, 30, 600, BLUE) + text(90, 880, Fn.names, 30, 400);
   b += text(90, 1012, Fn.credit, 22, 400, SOFT) + text(90, 1044, Fn.credit2 || "", 22, 400, SOFT);
-  b += G(hectorBody(true), { x: 1500, y: 760, s: 0.6 }) + G(hectorName(), { x: 1500, y: 760 }) + G(agentBody(), { x: 1700, y: 760, s: 0.6 });
+  const w0 = CONFIG.duration - (Fn.wave || 0), up = lin(t, w0, w0 + 0.3), swing = t >= w0 ? 15 * Math.sin(2 * Math.PI * (t - w0) * 2 / (Fn.wave || 1)) : 0;   // two swings
+  b += G(hectorBody(true, swing), { x: 1500, y: 760, s: 0.6 }) + G(hectorName(), { x: 1500, y: 760 }) + G(agentFigure(0, 1, -35 * up + swing), { x: 1700, y: 760, s: 0.6 });
   return s + G(b, { a: below });
 }
 
 function build(t) {
-  let s = stageA(t) + content(t) + freeLine(t) + stageB(t) + chain(t) + bubbles(t) + finalList(t);
+  let s = `<defs><clipPath id="contentArea"><rect width="${CONTENT.w}" height="${CONTENT.h}"/></clipPath></defs>`;
+  s += stageA(t) + content(t) + freeLine(t) + stageB(t) + chain(t) + bubbles(t) + finalList(t);
   if (CONFIG.webcamBox) s += `<rect x="1702" y="956" width="212" height="119" rx="8" fill="#ffffff" stroke="${FAINT}" stroke-width="3"/>`;
   return s;
 }
