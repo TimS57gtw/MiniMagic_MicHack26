@@ -54,7 +54,8 @@ const CONFIG = {
       h22: { alarm: 10.0, hold: 15.8, decision: [18.8, 22.3], shape: 15.4, truth: 31.0, error: [7.5, 3.0] },
       g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] },
       // network versions (free-shape network, new runs of the agent, 2026-12-17); tip: source named on the free line
-      h24_net: { alarm: 11.0, hold: 14.2, decision: [15.2, 18.7], shape: 12.0, truth: 31.0, error: [7.5, 0.9], tip: "network" }
+      h24_net: { alarm: 11.0, hold: 14.2, decision: [15.2, 18.7], shape: 12.0, truth: 31.0, error: [7.5, 0.9], tip: "network" },
+      h21_net: { alarm: 11.4, hold: 17.8, decision: [18.8, 22.3], shape: 12.4, truth: 31.0, error: [7.6, 0.8], tip: "network" }
     },
     lineBefore: "Live scan, simulated microscope",
     lineAlarm: "",

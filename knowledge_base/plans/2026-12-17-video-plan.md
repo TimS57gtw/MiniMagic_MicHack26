@@ -187,6 +187,18 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
   file is pushed by track B as `video/scenes/h24_net.mp4`; render and join asked of `Tim-SimuScan` at 06:40
   (`F:\MicroHack_video\final_h24_net.mp4`). Voice: the line "the agent has early lines scanned again" is not true for this
   run and must go if it is chosen.
+- **Network runs, result (track B, 06:55):** of six recordings only two qualify, `h24_net` and `h21_net`; in the other four
+  the agent exchanged the tip. `video/scenes/h25_net.mp4` was pushed automatically and does NOT qualify: do not use it.
+  `h21_net` (track B's `n21`): tip error 0.8 nm (7.6 without estimate); alarm 11.4, hold 17.8, decision 18.8 to 22.3, truth
+  31.0 s; no rescan; words at the decision: "Tip is blunter (about 18 nm vs 2 nm) with no second apex, so features are
+  wider but still separate and countable." Final-screen line: "Worn tip, shape error: 7.6 nm without estimate, 0.8 nm with
+  it (chosen simulated scan)". Track B recommends `h21_net` or `h24_net`. In neither network run did the agent ask for the
+  rescan.
+- For the voice text (track B): the agent does not see the network's tip picture (its status picture and numbers do not
+  contain it), so do not say it decides from that picture. With this goal and wear the agent kept the tip in 9 of 17
+  recordings (7 of 11 classical, 2 of 6 network).
+- Preview of `h24_net` joined on PC Nick (15 frames per second, frames at 74, 78 and 93 s looked at): the lopsided shape is
+  clearly visible at the decision; the truth page shows 0.9 nm against 7.5 nm.
 - Public copy: `video/scenes/` and the pictures of the real scan under `video/` are not cleared for publishing; question for
   the users: is `video/` part of the public repository at all (sent to the supervisor).
 
