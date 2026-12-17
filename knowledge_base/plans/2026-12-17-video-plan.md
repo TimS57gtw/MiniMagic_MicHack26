@@ -188,6 +188,24 @@ A re-recorded network version will have other times.
   it / simulation: same error, 1.4 to 2.8 times less scan time" (or no number spoken, if the numbers may change); do not
   speak "loop", "planner", "trained", "model" or "live".
 
+## CURRENT: version 7 (users' fourth change, 2026-12-17 about 11:10) and its keyword times
+- **`final_h24_net_v7.mp4`**, rendered and joined on PC Nick at 11:43 (external data folder `video_render` on D:; 8.7 MB;
+  1920 x 1080, 30 fps, 3600 frames, 120.000 s by ffprobe), sent to the users' devices; sources at commit `58215db`. Eight
+  frames looked at (55.5, 57.4, 58.2, 58.7, 63.5, 75, 91, 95.7 s), all as intended; not watched whole by a session.
+- Change: the scene starts at 58.0 s (3 s earlier) and its truth page lasts 6 s (90 to 96 s). The 3 s come from the end of
+  the tuning slide (1.5 s; it now ends at 56.5 s) and from the way back to the quality slide (1.5 s left: back and straight
+  into the tip). Timeline: hook 0, agent 10, MCP 15.5, quality 24, tuning 45, overview 56.5, scene 58, final 96.
+- Scene file `video/scenes/h24_net_v7.mp4` (38 s) = track B's `h24_net.mp4` (`6625730`) with a 1 s still start and the last
+  picture held 2 s more. Join: `join.ps1 ... -Scene video\scenes\h24_net_v7.mp4 -SceneStart 58 -SceneLength 38`. The
+  afternoon replay of track B must be treated the same way.
+- Scene events in the video: still 58 to 59; first quality number 62.7; tip blue 65.9; alarm 70.0; new quality 73.2;
+  decision 74.2 to 77.7; truth page 90.0.
+- Keyword times (texts as in version 3 below; sent to the supervisor at 11:38): tuning 45 to 56.5; back to the scan 56.5
+  to 58 (no words, or "and the tip?"); scene start with the goal sentence 58 to 63; quality number 63 to 66; tip turns
+  blue 66 to 70; alarm 70 to 74; decision 74 to 78; tip view 78 to 90; truth page 90 to 96 ("checked against the truth,
+  simulation only / estimated tip beside the true tip / error much smaller with the estimate"); stage 96 to 108; last
+  slide 108 to 120. Parts before 45 s unchanged.
+
 ## Third review by the users, 2026-12-17 about 10:55, and voice keywords version 3 (FINAL TIMES)
 Built and pushed at 10:50 (origin `9ff7b14`); `Tim-SimuScan` asked for `F:\MicroHack_video\final_h24_net_v6.mp4`.
 **`final_h24_net_v6.mp4` exists since 10:57, rendered on PC Nick** (external data folder `video_render` on D:; 9 MB; 1920 x
