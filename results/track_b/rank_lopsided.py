@@ -10,6 +10,8 @@ Fixed 2026-12-16 22:00, before the ten runs with seeds 20 to 29 were made. A run
    least a third of the true sideways offset (cut 5 nm above the apex).
 Qualified runs are ranked by the median tip error over lines 200 to 511, the number on the page "check against the truth". This uses the true tip, so the
 text must say: chosen from 11 recorded scans, by how close the estimate came to the truth.
+Added 2026-12-17 06:40, before the runs with the free-shape network: in those there is no reconstruction, so in point 4 "the reconstruction takes over" reads
+"the network's shape first meets the side and offset conditions after the alarm"; the rest is unchanged.
 """
 import json
 import sys
@@ -45,11 +47,18 @@ def look(run: Path) -> dict:
     tip, last = truth.tip(view.lines_done - 1), estimate_at(view, view.lines_done - 1)
     out = {"run": run.name, "error": np.nan, "nominal": np.nan, "from": None, "angle": np.nan, "offset": np.nan, "alarm": events, "numbers": n, "odd": odd,
            "rate": view.actions[0].line_rate_hz if view.actions else None, "quality": view.quality[-1].score if view.quality and hasattr(view.quality[-1], "score") else None}
+    true_at = offset(c.render_tip(tip, 1.0, (40, 72)))
+
+    def shows(k) -> bool:
+        a = offset(k)
+        return np.degrees(np.arccos(np.clip(a @ true_at / max(np.linalg.norm(a) * np.linalg.norm(true_at), 1e-9), -1, 1))) <= 45 and np.linalg.norm(a) >= np.linalg.norm(true_at) / 3
+
     by = next((m.line for m in view.tip_maps if m.source == "blind reconstruction"), None)
+    if any(m.source == "t13_free_shape" for m in view.tip_maps) and events:
+        by = next((m.line for m in view.tip_maps if m.line >= events[0] and shows(m.kernel)), None)
     curve = error_curve(view, truth)
     if view.lines_done > CHANGE:
         out |= {"error": float(np.nanmedian(curve["estimate"][CHANGE:])), "nominal": float(np.nanmedian(curve["nominal"][CHANGE:])), "from": by}
-    true_at = offset(c.render_tip(tip, 1.0, (40, 72)))
     if isinstance(last, c.TipMap):
         a = offset(last.kernel)
         out |= {"offset": float(np.linalg.norm(a)), "angle": float(np.degrees(np.arccos(np.clip(a @ true_at / max(np.linalg.norm(a) * np.linalg.norm(true_at), 1e-9), -1, 1))))}
@@ -67,7 +76,7 @@ def main() -> int:
     rows.sort(key=lambda r: (not all(r["parts"].values()), r["error"] if np.isfinite(r["error"]) else 99))
     for k, r in enumerate(rows, 1):
         missing = [name for name, ok in r["parts"].items() if not ok]
-        print(f"{k:2d} {r['run']:14s} tip error {r['error']:5.2f} nm (delivered tip {r['nominal']:.2f})  reconstruction from line {r['from']}  shoulder {r['angle']:3.0f} degrees off, "
+        print(f"{k:2d} {r['run']:14s} tip error {r['error']:5.2f} nm (delivered tip {r['nominal']:.2f})  shape shown from line {r['from']}  shoulder {r['angle']:3.0f} degrees off, "
               f"offset {r['offset']:.1f} nm  alarm {r['alarm']}  {r['rate']} lines/s  numbers {r['numbers']}, not found {r['odd']}  "
               + ("qualified" if not missing else "NOT: " + ", ".join(missing)))
     print("all checks passed")
