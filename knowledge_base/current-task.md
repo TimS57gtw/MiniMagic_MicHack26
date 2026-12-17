@@ -1,8 +1,23 @@
 # Current task
 
-Updated: 2026-12-17T21:05:00+01:00
+Updated: 2026-12-17T22:30:00+01:00
 
-## State at 21:05 on Thursday 2026-12-17: change list for the HTML guide agreed, next its implementation
+## State at 22:30 on Thursday 2026-12-17: HTML guide rebuilt from the change list and reviewed once, publishing round next
+Written by the session `GrillMe_New` (PC Nick) before it was cleared, from its own round and the commit history; the
+supervisor's own state may be newer.
+- **Guide:** `tour/index.html` at `b0b0249`: the [agreed change list](sessions/2026-12-17-210500-pc-nick-guide-grill-change-list.md)
+  is in (`c4217fe`), then the user's review round (`38e025b`), a design pass (`bb38181`) and the wording of report version
+  010 (`b0b0249`). The page is newer than the list (scene video on agent/2 from `video/scenes/h24_net_v8.mp4`; "six tools,
+  seven functions"). Spot check and what was not checked: [handoff](sessions/2026-12-17-223000-pc-nick-grillme-handoff-after-guide-round.md).
+- **Report:** version 010 in `results/supervisor/report/` (`698d810`); copy for the guide's button at
+  `report/AI-Lab_Copilot_report.pdf`.
+- **Next concrete action:** the publishing round (README, repository clean-up, filtered copy), after the second user has
+  finished his changes. Start files: `publish/README_public.md`, `publish/public_checklist.md`.
+- **Open:** the public repository is still empty (not checked); the README draft is behind the guide (name, author order,
+  tool count, a video link to a file outside the repository; last read at 20:00); the scene video of agent/2 must be in the
+  public copy.
+
+## State at 21:05 (superseded by the block above) on Thursday 2026-12-17: change list for the HTML guide agreed, next its implementation
 Written by the session `GrillMe_New` (PC Nick); the supervisor's own state may be newer.
 - **Done:** grilling round on `tour/index.html` with the user on PC Nick. Result:
   [agreed change list, stop by stop](sessions/2026-12-17-210500-pc-nick-guide-grill-change-list.md). The guide becomes the
