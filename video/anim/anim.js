@@ -9,7 +9,7 @@ const CONFIG = {
   fps: 30,
   duration: 120,
   // start of each part, seconds; the scene is laid over by join.ps1 from part.scene for scene.length seconds
-  part: { hook: 0, agent: 10, mcp: 15.5, quality: 24, tuning: 45, overview: 58, scene: 61, final: 96 },
+  part: { hook: 0, agent: 10, mcp: 15.5, quality: 24, tuning: 45, overview: 56.5, scene: 58, final: 96 },   // users, 2026-12-17 11:10: scene 3 s earlier, truth page 3 s longer
   tools: ["Quality check", "Tuning", "Tip alarm", "Tip shape", "Report"],
   hectorName: "Hector",                       // label below Hector's feet; "" hides it
   webcamBox: true,                            // empty box where the webcam inset is laid over later
@@ -33,7 +33,7 @@ const CONFIG = {
     zoomOut: { centre: [1510, 290], to: 3, time: 0.8 }                 // into the feedback-lag label, as the tuning slide comes
   },
   overview: {                                 // the quality slide once more, then into the tip of its sketch
-    zoomAt: 1.6, centre: [1290, 250], to: 6
+    zoomAt: 0.5, centre: [1290, 250], to: 6
   },
   tuning: {
     wrenchAt: 0.5,
@@ -46,10 +46,10 @@ const CONFIG = {
          tunes: "Our speed planner decides line by line where to scan slow and where fast",
          value: "about half the scan time", axis: "scan time, constant speed = 1", grow: [5.0, 7.0] },
     note: "The recorded scene uses a constant, tuned speed.", noteAt: 7.5,
-    bubbles: [{ lines: ["Same quality,", "faster."], size: 24, from: 8.5, to: 12.4 }]
+    bubbles: [{ lines: ["Same quality,", "faster."], size: 24, from: 8.0, to: 11.2 }]
   },
   scene: {
-    length: 35.0,
+    length: 38.0,                             // h24_net_v7.mp4: 1 s still start, track B's 35 s, truth page held 2 s more
     run: "h24_net",
     // seconds from the start of the scene video (track B); shape = lopsided shape visible; error = tip shape error in nm
     // without and with the estimate, for the final screen. Only h24's pair is track B's wording; h29's delivered tip is 6.7.
@@ -61,8 +61,8 @@ const CONFIG = {
       h22: { alarm: 10.0, hold: 15.8, decision: [18.8, 22.3], shape: 15.4, truth: 31.0, error: [7.5, 3.0] },
       g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] },
       // network versions (free-shape network, new runs of the agent, 2026-12-17); tip: source named on the free line
-      // h24_net: times of track B's file plus 1 s, because the scene file `h24_net_hold.mp4` stands still for its first second
-      // (and its truth page is 1 s shorter); quality = first quality number on screen
+      // h24_net: times of track B's file plus 1 s, because the scene file `h24_net_v7.mp4` stands still for its first second
+      // (and its truth page lasts 6 s); quality = first quality number on screen
       h24_net: { quality: 4.7, alarm: 12.0, hold: 15.2, decision: [16.2, 19.7], shape: 7.9, truth: 32.0, error: [7.5, 0.9], tip: "network" },
       // h21_net: shape is NOT confirmed for the new scene style (tip grey until the first estimate)
       h21_net: { alarm: 11.4, hold: 17.8, decision: [18.8, 22.3], shape: 12.4, truth: 31.0, error: [7.6, 0.8], tip: "network" }
