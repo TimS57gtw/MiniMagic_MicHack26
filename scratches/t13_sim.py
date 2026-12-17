@@ -30,6 +30,7 @@ MAX_DEPTH = 30.0                                                     # nm; deepe
 FAMILIES = ("nominal", "round", "organisers", "free", "pyramid", "fixed")
 SCENES = ("organisers", "sparse", "spikes")
 MIX = (0.10, 0.12, 0.18, 0.60)                                       # training shares of the first four families
+DAY_MIX = {"mix": (0.20, 0.20, 0.15, 0.45), "scenes": (0.30, 0.25, 0.45), "min_relief": 1.0}   # t13b: more unchanged / round tips, flat scenes
 
 
 # ---------------------------------------------------------------- tips
@@ -128,9 +129,9 @@ def from_params(tip, px):
     return np.maximum(k, -200.0).astype(np.float32)
 
 
-def draw_tip(rng, px, family=None):
+def draw_tip(rng, px, family=None, mix=MIX):
     """(kernel, family index)."""
-    f = int(rng.choice(4, p=MIX)) if family is None else FAMILIES.index(family)
+    f = int(rng.choice(4, p=mix)) if family is None else FAMILIES.index(family)
     if f == 0:
         return from_params(c.NOMINAL_TIP, px), 0
     if f == 1:
@@ -246,13 +247,15 @@ def record(ideal, px, rng, loop):
 
 
 def windows(job):
-    """job = (stream, number, windows, family or None, scene or None). -> dict of arrays, one row per window."""
-    stream, number, n, family, scene = job
+    """job = (stream, number, windows, family or None, scene or None[, options]). -> dict of arrays, one row per window.
+    options (training only): "mix" (shares of the families), "scenes" (shares of the scene kinds), "min_relief" (nm); default: the night run's."""
+    stream, number, n, family, scene = job[:5]
+    opt = job[5] if len(job) > 5 else {}
     if str(datasets.REPO / "scripts") not in sys.path:
         sys.path.insert(0, str(datasets.REPO / "scripts"))
     numba.set_num_threads(1)
     rng = np.random.default_rng([1313, stream, number])
-    sc = int(rng.choice(3, p=[0.25, 0.2, 0.55])) if scene is None else SCENES.index(scene)
+    sc = int(rng.choice(3, p=opt.get("scenes", (0.25, 0.2, 0.55)))) if scene is None else SCENES.index(scene)
     px = 1.0 if rng.random() < (0.75 if sc == 2 else 0.5) else 5.0
     z = surface_of(rng, sc, px)
     big = np.pad(z, ((HY, HY), (HX, HX)), constant_values=-1e9)
@@ -266,9 +269,9 @@ def windows(job):
         seen = pad[onset:]
         seen = seen[seen > -1e8]
         relief = float(seen.max() - seen.min())
-        if relief < 2.0:
+        if relief < opt.get("min_relief", 2.0):
             continue
-        tip, f = draw_tip(rng, px, family)
+        tip, f = draw_tip(rng, px, family, opt.get("mix", MIX))
         ideal = contact(pad, tip, (onset, CONTEXT))
         if onset:
             before = from_params(c.NOMINAL_TIP, px) if rng.random() < 0.75 else draw_tip(rng, px, "round")[0]

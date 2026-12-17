@@ -10,9 +10,11 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-END = datetime.fromisoformat("2026-12-17T06:30")
+END = datetime.fromisoformat(sys.argv[sys.argv.index("--until") + 1] if "--until" in sys.argv else "2026-12-17T06:30")
 ROOT = Path(__file__).resolve().parents[1]
-JSON = ROOT / "results/track_t/t13_free_shape.json"
+TAG = sys.argv[sys.argv.index("--tag") + 1] if "--tag" in sys.argv else "t13"
+JSON = ROOT / f"results/track_t/{TAG}_free_shape.json"
+LOSS = "loss.csv" if TAG == "t13" else f"{TAG}_loss.csv"
 DEMO = "demo scene, new tips, 128 lines after the alarm"
 WIN = "lopsided tips, spikes and pillars"
 
@@ -56,8 +58,8 @@ tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.styl
 def build(folder):
     hist = json.loads(JSON.read_text())["history"]
     loss = {}
-    if (folder / "loss.csv").is_file():
-        for line in (folder / "loss.csv").read_text().splitlines():
+    if (folder / LOSS).is_file():
+        for line in (folder / LOSS).read_text().splitlines():
             q = line.split(",")
             if len(q) == 3:
                 loss[int(q[0])] = (float(q[1]), q[2])                # after a resume the newer value of a step counts
@@ -82,7 +84,7 @@ def build(folder):
     side = lambda r, q: r["lopsided"][q]["side_right"]               # noqa: E731
     charts = [
         {"title": "Training error (the loss curve)", "unit": "nm",
-         "text": "Height error of the drawn tip on fresh training windows, mean of 200 steps. Recorded from step 5,000 on. No epochs: new images are simulated all the time.",
+         "text": "Height error of the drawn tip on fresh training windows, mean of 200 steps (the night run: of 4 batches only, hence the noise). No epochs: new images are simulated all the time.",
          "series": [{"name": "training error", "color": "--s1", "pts": [[s, loss[s][0]] for s in steps[::max(len(steps) // 400, 1)]]}]},
         {"title": "Error on lopsided tips never trained", "unit": "nm", "text": "Demo scene, 128 lines after the alarm. Lower is better; below the dashed green line no round tip can follow.",
          "series": [{"name": "this network", "color": "--s1", "pts": [[h["step"], err(h[DEMO], "network")] for h in real]},
@@ -104,9 +106,9 @@ def build(folder):
              ["Training error now", f"{loss[steps[-1]][0]:.2f} nm" if steps else "–", "mean of 200 steps"],
              ["Lopsided side right", pc(side(d, "network")) if real else "–", f"blind reconstruction {pc(side(d, 'blind'))}, demo network so far {pc(side(d, 't3'))}"]]
     data = dict(sub=f"Updated {now:%H:%M:%S}, reloads every minute. Evaluations every 5,000 steps.", tiles=tiles, charts=charts, head=head, rows=rows)
-    part = folder / "status.part"
+    part = folder / f"{TAG}_status.part"
     part.write_text(PAGE.replace("/*DATA*/", json.dumps(data).replace("</", "<\\/")), encoding="utf-8")
-    part.replace(folder / "status.html")
+    part.replace(folder / ("status.html" if TAG == "t13" else f"{TAG}_status.html"))
 
 
 if __name__ == "__main__":

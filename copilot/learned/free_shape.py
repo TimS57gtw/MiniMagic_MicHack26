@@ -13,6 +13,7 @@ PyTorch's fast path for transformer layers is switched off in this module's forw
 """
 from __future__ import annotations
 
+import os
 from collections import deque
 from functools import lru_cache
 from pathlib import Path
@@ -26,7 +27,7 @@ from copilot.contracts import TipMap
 from copilot.learned.data import CONTEXT, WIDTH, prepare
 from copilot.learned.tipnet import KERNEL_HALF, TipNet, TipNetDense
 
-MODEL = Path(__file__).with_name("models") / "t13_free_shape.pt"
+MODEL = Path(os.environ.get("T13_MODEL", Path(__file__).with_name("models") / "t13_free_shape.pt"))       # env T13_MODEL: other weights (gate)
 HY, HX = KERNEL_HALF
 CROPS = 12
 CY, CX = 44, 76                                                      # half size of a crop: 88 x 152 px, divisible by 8

@@ -4,6 +4,10 @@
     conda run -n microhack --no-capture-output python scratches/t13_free_shape.py run --until 2026-12-17T06:30 [--plain] [--workers 4] [--out F:/track_t13]
     ... run --until 2026-12-17T06:30 --resume       # after a restart: from the last saved weights (every 5,000 steps) and the JSON
     conda run -n microhack --no-capture-output python scratches/t13_free_shape.py eval <checkpoint>      # final table once more
+Day runs (2026-12-17), from the night's weights, a new learning-rate cycle at a third of the peak, the error head weighted 4x:
+    ... run --tag t13b --start copilot/learned/models/t13_free_shape.pt --lr 0.33 --err 0.2 --mix day --until 2026-12-17T15:00   # PC Nick
+    ... run --tag t13c --start copilot/learned/models/t13_free_shape.pt --lr 0.33 --err 0.2 --mix night --until 2026-12-17T15:00 # PC 3
+    ... heldout <checkpoint>     # the held-out test set (new streams 201-207, demo seeds 800-859): ONLY for the final weights of the day runs
 
 Network: `copilot/learned/free_shape.py` (`--plain`: without the crop branch), transformer part from `t3_doubletip.pt`.
 Data: `t13_sim.windows`, made by low-priority workers during the whole run; POOL windows in RAM, the oldest replaced first.
@@ -111,8 +115,9 @@ def demo_job(job):
     return rows
 
 
-def demo_set(workers, small):
-    jobs = [("track B's tips", s, n) for s in B_SEEDS for n in B_TIPS] + [("new tips", s, "new") for s in range(700, 730)] + [("new tips, fast scan", s, "new") for s in range(730, 760)]
+def demo_set(workers, small, heldout=False):
+    a = 800 if heldout else 700
+    jobs = [("track B's tips", s, n) for s in B_SEEDS for n in B_TIPS] + [("new tips", s, "new") for s in range(a, a + 30)] + [("new tips, fast scan", s, "new") for s in range(a + 30, a + 60)]
     if small:
         jobs = jobs[:2] + jobs[30:32] + jobs[-2:]
     with ProcessPoolExecutor(workers, initializer=low_priority) as ex:
@@ -124,8 +129,8 @@ def demo_set(workers, small):
 class Pool:
     """Windows in RAM; a thread collects finished jobs and writes them over the oldest ones."""
 
-    def __init__(self, size, workers, first=0):
-        self.size, self.n, self.made, self.error, self.first = size, 0, 0, None, first
+    def __init__(self, size, workers, first=0, options=None):
+        self.size, self.n, self.made, self.error, self.first, self.options = size, 0, 0, None, first, options or {}
         self.x = np.zeros((size, 2, CONTEXT, 512), np.float16)
         self.map = np.zeros((size, 2 * HY + 1, 2 * HX + 1), np.float16)
         self.relief, self.px = np.zeros(size, np.float32), np.zeros(size, np.float32)
@@ -138,7 +143,7 @@ class Pool:
         try:
             while not self.stop:
                 while len(todo) < 2 * self.workers:
-                    todo.add(self.ex.submit(sim.windows, (1, number, PER_JOB, None, None)))
+                    todo.add(self.ex.submit(sim.windows, (1, number, PER_JOB, None, None, self.options)))
                     number += 1
                 done, todo = wait(todo, timeout=5, return_when=FIRST_COMPLETED)
                 for f in done:
@@ -260,8 +265,8 @@ def lopsided(K, true, px, relief):
             "side_right_and_half_the_size": float(((b * np.sign(a) >= 0.5 * np.abs(a)) & clear).sum() / clear.sum()) if clear.any() else None}
 
 
-def make_eval(workers, small):
-    k = 1 if small else 20
+def make_eval(workers, small, heldout=False):
+    k, o = (1 if small else 20), (100 if heldout else 0)
     sets = {"lopsided tips, spikes and pillars": (101, k, "free", "spikes"), "lopsided tips, organisers' surfaces": (102, k, "free", "organisers"),
             "lopsided tips, sparse surfaces": (103, k // 2 or 1, "free", "sparse"), "pyramid tips (kind never trained), spikes and pillars": (104, k, "pyramid", "spikes"),
             "round tips, spikes and pillars": (105, k // 2 or 1, "round", "spikes"), "tip unchanged, spikes and pillars": (106, k // 2 or 1, "nominal", "spikes"),
@@ -269,9 +274,9 @@ def make_eval(workers, small):
     out = {}
     with ProcessPoolExecutor(workers, initializer=low_priority) as ex:
         for name, (stream, n, fam, sc) in sets.items():
-            ds = list(ex.map(sim.windows, [(stream, i, 12, fam, sc) for i in range(n)]))
+            ds = list(ex.map(sim.windows, [(stream + o, i, 12, fam, sc) for i in range(n)]))
             out[name] = {q: np.concatenate([d[q] for d in ds if len(d["x"])]) for q in ds[0]}
-    rows = demo_set(workers, small)
+    rows = demo_set(workers, small, heldout)
     for L in LINES:
         for g in ("track B's tips", "new tips", "new tips, fast scan"):
             rs = [r for r in rows if r["line"] == L and r["group"] == g]
@@ -392,37 +397,40 @@ def start_net(plain):
     return net.to(DEV)
 
 
-def train(until, smoke, plain, workers, folder, resume=False):
+def train(until, smoke, plain, workers, folder, resume=False, name="t13", start=None, lr=1.0, err_w=0.05, options=None):
     torch.manual_seed(0)
     t0 = time.time()
     folder.mkdir(parents=True, exist_ok=True)
     tag = ("_plain" if plain else "") + ("_smoke" if smoke else "")
-    out = ROOT / "results/track_t" / f"t13_free_shape{tag}.json"
+    out = ROOT / "results/track_t" / f"{name}_free_shape{tag}.json"
+    tag = name + tag                                                 # weight files: <name>[_plain][_smoke]_<step>.pt
     ev = make_eval(workers, smoke)
     print(f"test sets: { {k: len(d['x']) for k, d in ev.items()} }; {time.time() - t0:.0f} s", flush=True)
     hist, s0, begin = [], 0, None
     if resume:                                                       # the mean weights; the optimiser starts anew with a short warm-up
-        saved = torch.load(folder / f"t13{tag}_last.pt", map_location="cpu", weights_only=True)
+        saved = torch.load(folder / f"{tag}_last.pt", map_location="cpu", weights_only=True)
         s0 = saved["step"]
         hist = [h for h in json.loads(out.read_text())["history"] if h["step"] <= s0] if out.is_file() else []
         begin = datetime.fromisoformat(hist[0]["time"]).timestamp() if hist else None
         print(f"resumed at step {s0}, {len(hist)} earlier evaluations", flush=True)
     made0 = hist[-1]["windows_made"] if hist else 0
-    pool = Pool(256 if smoke else POOL, workers, made0 // PER_JOB + 1000 if resume else 0)
+    pool = Pool(256 if smoke else POOL, workers, (made0 // PER_JOB + 1000 if resume else 0) + (10 ** 7 if start else 0), options)
     while pool.n < (128 if smoke else 4000) and not pool.error:
         time.sleep(1)
     print(f"{pool.n} training windows after {time.time() - t0:.0f} s", flush=True)
     net = start_net(plain)
     ema = start_net(plain).requires_grad_(False)
-    if resume:
+    if start and not resume:                                          # a day run: the night's weights, never overwritten (new file names)
+        saved = torch.load(start, map_location="cpu", weights_only=True)
+    if resume or start:
         for m in (net, ema):
             m.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in saved["model"].items()})
     new = [p for n, p in net.named_parameters() if not n.startswith("base.")]
     old = [p for n, p in net.named_parameters() if n.startswith("base.")]
-    peak = [2e-4] + ([6e-4] if new else [])
+    peak = [2e-4 * lr] + ([6e-4 * lr] if new else [])
     opt = torch.optim.AdamW([{"params": old}] + ([{"params": new}] if new else []), 2e-4, weight_decay=.02)
     rng, flip = np.random.default_rng(3), np.random.default_rng(4)
-    s, run, every = s0, [], (30 if smoke else 5000)
+    s, run, every, acc = s0, [], (30 if smoke else 5000), 0
     begin = begin or time.time()                                     # a resumed run keeps the old timetable of the learning rate
     started = time.time()
     reader, ahead = ThreadPoolExecutor(1), deque()
@@ -433,13 +441,14 @@ def train(until, smoke, plain, workers, folder, resume=False):
         if (s % every == 0 and (s > s0 or not resume)) or last:
             r = evaluate(ema, ev)
             hist.append({"step": s, "time": datetime.now().isoformat(timespec="seconds"), "windows_made": made0 + pool.made, **r})
-            out.write_text(json.dumps({"about": __doc__.split("\n")[0], "with_crops": not plain, "history": hist}, indent=1))
+            out.write_text(json.dumps({"about": __doc__.split("\n")[0], "with_crops": not plain, "start": str(start), "lr": lr, "err_weight": err_w,
+                                       "options": {k: list(v) if isinstance(v, tuple) else v for k, v in (options or {}).items()}, "history": hist}, indent=1))
             print(f"step {s} {datetime.now():%H:%M:%S} windows made {pool.made}, train loss {np.mean(run) if run else float('nan'):.2f} nm, GPU "
                   f"{torch.cuda.max_memory_reserved() / 1e9 if DEV == 'cuda' else 0:.1f} GB\n{fmt(r)}", flush=True)
             run = []
-            save(folder / f"t13{tag}_last.pt", ema, s)
+            save(folder / f"{tag}_last.pt", ema, s)
             if s % 20000 == 0 or last:
-                save(folder / f"t13{tag}_{s}.pt", ema, s)
+                save(folder / f"{tag}_{s}.pt", ema, s)
         if last:
             break
         part = min((now - begin) / max(end - begin, 1), 1.0)         # cosine over the time that is left, short warm-up
@@ -453,7 +462,7 @@ def train(until, smoke, plain, workers, folder, resume=False):
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=DEV == "cuda"):
             o = net(x, px)
         e = aligned_error(o["kernel"].float(), true, relief, px)
-        loss = (0.5 * e + apex_error(o["kernel"].float(), true, relief) + 0.05 * (o["log_err"].float() - torch.log(e.detach() + 0.05)).abs()).mean()
+        loss = (0.5 * e + apex_error(o["kernel"].float(), true, relief) + err_w * (o["log_err"].float() - torch.log(e.detach() + 0.05)).abs()).mean()
         opt.zero_grad(); loss.backward()
         g = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
         if torch.isfinite(g):
@@ -462,11 +471,12 @@ def train(until, smoke, plain, workers, folder, resume=False):
         with torch.no_grad():
             m = min(0.999, (s + 1) / (s + 20))
             torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), 1 - m)
-        if s % 50 == 0:
-            run.append(e.mean().item())
-            if not smoke and len(run) % 4 == 0:                      # every 200 steps, for the status page (t13_status.py)
-                with open(folder / "loss.csv", "a") as f:
-                    f.write(f"{s},{np.mean(run[-4:]):.4f},{datetime.now().isoformat(timespec='seconds')}\n")
+        acc = e.detach().mean() + (acc if s % 200 != 1 else 0)
+        if s % 200 == 0:                                             # mean of every step of the last 200, for the status page (t13_status.py)
+            run.append(acc.item() / 200)
+            if not smoke:
+                with open(folder / ("loss.csv" if name == "t13" else f"{name}_loss.csv"), "a") as f:
+                    f.write(f"{s},{run[-1]:.4f},{datetime.now().isoformat(timespec='seconds')}\n")
         if s - s0 in (20, 200, 1000):
             print(f"  step {s}: {(time.time() - started) / (s - s0) * 1000:.0f} ms per step, loss {e.mean().item():.2f} nm", flush=True)
     reader.shutdown()
@@ -479,12 +489,22 @@ if __name__ == "__main__":
     torch.backends.mha.set_fastpath_enabled(False)
     folder, workers = Path(arg("--out", "F:/track_t13")), int(arg("--workers", 4))
     BATCH = int(arg("--batch", BATCH))
+    day = dict(name=arg("--tag", "t13"), start=arg("--start", None), lr=float(arg("--lr", 1.0)), err_w=float(arg("--err", 0.05)),
+               options=sim.DAY_MIX if arg("--mix", "night") == "day" else None)
     if "smoke" in sys.argv:
-        if "--resume" not in sys.argv:
+        if "--resume" not in sys.argv and "--start" not in sys.argv:
             self_check()
-        train(None, True, "--plain" in sys.argv, workers, folder, "--resume" in sys.argv)
+        train(None, True, "--plain" in sys.argv, workers, folder, "--resume" in sys.argv, **day)
         print("all checks passed")
     elif "run" in sys.argv:
-        train(datetime.fromisoformat(arg("--until", "2026-12-17T06:30")), False, "--plain" in sys.argv, workers, folder, "--resume" in sys.argv)
+        train(datetime.fromisoformat(arg("--until", "2026-12-17T06:30")), False, "--plain" in sys.argv, workers, folder, "--resume" in sys.argv, **day)
+    elif "heldout" in sys.argv:                                      # final weights only; the same windows on every PC (printed digest)
+        ckpt = Path(arg("heldout", None))
+        ev = make_eval(workers, "--small" in sys.argv, heldout=True)              # --small: only to test this path, with smoke weights
+        import hashlib
+        digest = hashlib.sha256(b"".join(np.ascontiguousarray(d["x"]).tobytes() for d in ev.values())).hexdigest()[:16]
+        r = evaluate(fs.load(ckpt, DEV), ev)
+        print(f"held-out set digest {digest}\n{fmt(r)}")
+        (ROOT / "results/track_t" / f"{ckpt.stem}_heldout.json").write_text(json.dumps({"checkpoint": str(ckpt), "digest": digest, **r}, indent=1))
     elif "eval" in sys.argv:
         print(fmt(evaluate(fs.load(arg("eval", None), DEV), make_eval(workers, False))))
