@@ -85,6 +85,17 @@ Done checks and times are in the milestone plan.
 Updated 2026-12-16 21:50 (session Nick-B-Sim_Continue4, PC Nick; took over from Continue3).
 [Checkpoint](../sessions/2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md), before it [checkpoint](../sessions/2026-12-16-152500-pc-nick-track-b-agent-packages-done.md).
 
+### Afternoon of 2026-12-17: swap of the tip network (users' decision 08:55)
+If the day training t13b (PC Nick, a variant on PC 3, until 15:00) is better, the scene h24_net is made again as a REPLAY: same recording n24, only the tip maps from the new
+weights (they decide nothing; the agent never sees them). Rule agreed with the supervisor before any result: gate passed, video scene below 1.16 nm, not worse than t13 on
+at least 6 of 10 test scans. Weights come as a new file; `t13_free_shape.pt` stays. About 15 minutes after the weights:
+1. `conda run -n microhack python results/track_b/tip_gate.py --candidate copilot.learned.free_shape:LiveFreeShape --checkpoint <t13b.pt> --against results/track_b/tip_gate_t13.txt`
+   (ends with "SWAP: yes" or "SWAP: no"; the t13 weights against themselves give "no", checked).
+2. If yes: `python results/track_b/replay_tip_maps.py F:/MicroHack_3_ext/mcp_agent_runs/n24 F:/MicroHack_3_ext/mcp_agent_runs/n24b --checkpoint <t13b.pt>` (about 2 min on the CPU; writes REPLAY.txt).
+   Checked: with the t13 weights the replay gives the recorded maps to 0.003 nm, all 1559 other log lines byte for byte, tip error 0.90 nm and the same times.
+3. Rank (`rank_lopsided.py`), times (`video_times.py`), render as before (`--seconds 35 --times ...`); push over `video/scenes/h24_net.mp4` only after the users' yes, else under a new name.
+Wording: "tip pictures recomputed from the recorded scan with the improved network".
+
 ### Morning of 2026-12-17: state at 06:58 (start here)
 - **Free-shape network t13 passed the gate** (`results/track_b/tip_gate_t13.txt`): video scene 1.16 nm against 2.10 for the reconstruction, shoulder 1 degree off, better in 10 of 10 test scans. GPU and CPU agree
   (0.002 nm in height on the 25 maps of `n24`, `results/track_b/net_gpu_cpu.py`). Weights `copilot/learned/models/t13_free_shape.pt` on PC Nick, **not committed** (supervisor's decision).
