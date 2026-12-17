@@ -40,3 +40,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-17-195000 PC Nick, GrillMe_New: handoff before clearing, wishes for the landing page and the HTML guide](2026-12-17-195000-pc-nick-grillme-handoff-before-clear.md)
 - [2026-12-17-210500 PC Nick, guide grilling round: agreed change list for the HTML guide, stop by stop](2026-12-17-210500-pc-nick-guide-grill-change-list.md)
 - [2026-12-17-223000 PC Nick, GrillMe_New: handoff before clearing, guide round done, change list implemented by other sessions](2026-12-17-223000-pc-nick-grillme-handoff-after-guide-round.md)
+- [2026-12-17-231500 PC Nick, publishing grilling round: every question with the answer, order of the final run, report version 011](2026-12-17-231500-pc-nick-publishing-grill-result.md)

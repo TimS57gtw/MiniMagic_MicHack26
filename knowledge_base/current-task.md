@@ -1,8 +1,23 @@
 # Current task
 
-Updated: 2026-12-17T22:30:00+01:00
+Updated: 2026-12-17T23:15:00+01:00
 
-## State at 22:30 on Thursday 2026-12-17: HTML guide rebuilt from the change list and reviewed once, publishing round next
+## State at 23:15 on Thursday 2026-12-17: publishing round answered, final run next
+Written by the session `GrillMe_New` (PC Nick); the supervisor's own state may be newer.
+- **Done:** the publishing grilling round with the user on PC Nick: 51 questions, all answered but one (the "About" box).
+  [Every question with the answer, texts fixed word by word, work list, order of the final run](sessions/2026-12-17-231500-pc-nick-publishing-grill-result.md).
+- **Report:** version 011 (`a658cfc`): the 7.8 nm and 2.7 nm come from "an earlier version of the network
+  (t3_doubletip.pt)"; the blind-test command uses no network. Nothing else changed. The guide still has the old clause.
+- **Changed against the brief:** session links are removed from the commit messages; the authors' e-mail addresses are
+  replaced in every commit; Windows user name and recording names stay; the header of `line_level.py` stays; the file
+  for other people's material is not called NOTICE; no messages to the organisers.
+- **Next concrete action:** freeze; changes in private `main` and in `publish/make_public_copy.py` (lists in the note);
+  dry run; first go; push while the public repository is private; tests on PC Nick from a fresh clone on `F:`; second
+  go; switch to public, Pages; tag `submission`; the users hand in the two forms (deadline in the notes: Friday 05:59
+  German time, not verified).
+- **Open:** the "About" box; the three small guide changes; the jury's 3.10 path from a freshly built environment.
+
+## State at 22:30 (superseded by the block above) on Thursday 2026-12-17: HTML guide rebuilt from the change list and reviewed once, publishing round next
 Written by the session `GrillMe_New` (PC Nick) before it was cleared, from its own round and the commit history; the
 supervisor's own state may be newer.
 - **Guide:** `tour/index.html` at `b0b0249`: the [agreed change list](sessions/2026-12-17-210500-pc-nick-guide-grill-change-list.md)

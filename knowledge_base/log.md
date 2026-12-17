@@ -331,3 +331,6 @@ Snapshot: [session](sessions/2026-12-17-210500-pc-nick-guide-grill-change-list.m
 
 ## [2026-12-17T22:30:00+01:00] checkpoint | GrillMe_New before clearing: guide round done, guide rebuilt by other sessions, publishing round next (PC Nick)
 Snapshot: [session](sessions/2026-12-17-223000-pc-nick-grillme-handoff-after-guide-round.md). Changed: [current task](current-task.md).
+
+## [2026-12-17T23:15:00+01:00] checkpoint | Publishing grilling round finished: 51 questions answered, order of the final run confirmed, report version 011 (PC Nick)
+Snapshot: [session](sessions/2026-12-17-231500-pc-nick-publishing-grill-result.md). Changed: [current task](current-task.md), `results/supervisor/report/report.tex` and the two report PDFs (one clause, commit `a658cfc`).
