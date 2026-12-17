@@ -93,7 +93,7 @@ at least 6 of 10 test scans. Weights come as a new file; `t13_free_shape.pt` sta
    (ends with "SWAP: yes" or "SWAP: no"; the t13 weights against themselves give "no", checked).
 2. If yes: `python results/track_b/replay_tip_maps.py F:/MicroHack_3_ext/mcp_agent_runs/n24 F:/MicroHack_3_ext/mcp_agent_runs/n24b --checkpoint <t13b.pt>` (about 2 min on the CPU; writes REPLAY.txt).
    Checked: with the t13 weights the replay gives the recorded maps to 0.003 nm, all 1559 other log lines byte for byte, tip error 0.90 nm and the same times.
-3. Rank (`rank_lopsided.py`), times (`video_times.py`), render as before (`--seconds 35 --times ...`); push over `video/scenes/h24_net.mp4` only after the users' yes, else under a new name.
+3. Rank (`rank_lopsided.py`), times (`video_times.py`), render with `--style video --seconds 35 --times setup_s=0 paused_s=1 evidence_s=2 decided_s=3.5 report_s=0 truth_s=4` (video style of the users' review, 09:46: badge, agent box, grey delivered tip, new-quality line, line numbers, no footer); push over `video/scenes/h24_net.mp4` only after the users' yes, else under a new name.
 Wording: "tip pictures recomputed from the recorded scan with the improved network".
 
 ### Morning of 2026-12-17: state at 06:58 (start here)
