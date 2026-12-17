@@ -61,7 +61,9 @@ const CONFIG = {
       h22: { alarm: 10.0, hold: 15.8, decision: [18.8, 22.3], shape: 15.4, truth: 31.0, error: [7.5, 3.0] },
       g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] },
       // network versions (free-shape network, new runs of the agent, 2026-12-17); tip: source named on the free line
-      h24_net: { alarm: 11.0, hold: 14.2, decision: [15.2, 18.7], shape: 6.9, truth: 31.0, error: [7.5, 0.9], tip: "network" },
+      // h24_net: times of track B's file plus 1 s, because the scene file `h24_net_hold.mp4` stands still for its first second
+      // (and its truth page is 1 s shorter); quality = first quality number on screen
+      h24_net: { quality: 4.7, alarm: 12.0, hold: 15.2, decision: [16.2, 19.7], shape: 7.9, truth: 32.0, error: [7.5, 0.9], tip: "network" },
       // h21_net: shape is NOT confirmed for the new scene style (tip grey until the first estimate)
       h21_net: { alarm: 11.4, hold: 17.8, decision: [18.8, 22.3], shape: 12.4, truth: 31.0, error: [7.6, 0.8], tip: "network" }
     },
@@ -71,7 +73,10 @@ const CONFIG = {
     tipSourceText: { classical: "Tip picture: reconstructed from the scan lines",
                      network: "Tip picture: estimated by our neural network" },
     lineTruth: "The true tip is used only on this page, as a check",
-    lineDecision: "The agent decides and says why",
+    lineDecision: "The agent decides if the goal demands a tip change",
+    lineTuned: "Settings for this scan: chosen with the tuning tool",
+    lineQuality: "Quality is estimated while the scan runs",
+    lineNewQuality: "New quality determined",
     bubble: { lines: ["I decide", "what to do."], size: 25, before: 0.2, after: 0.5 }
   },
   final: {
@@ -386,11 +391,13 @@ function sceneLine(t) {
   const shape = u >= r.shape, alarm = u >= r.alarm, decided = u >= r.decision[1] + S.bubble.after;
   if (u >= r.truth) return [3, S.lineTruth];
   if (u >= r.decision[0] && !decided) return [4, S.lineDecision];
+  if (r.quality !== undefined && u >= r.hold && u < r.decision[0]) return [0, S.lineNewQuality];   // the quality after the tip change
   if (decided) return shape ? [3, src] : [2, S.lineAlarm];
   if (alarm && shape) return r.alarm >= r.shape ? [2, S.lineAlarm] : [3, src];      // the later of the two
   if (alarm) return [2, S.lineAlarm];
   if (shape) return [3, src];
-  return [null, S.lineBefore];
+  if (r.quality === undefined) return [null, S.lineBefore];
+  return u >= r.quality ? [0, S.lineQuality] : [1, S.lineTuned];      // tuning tool first, then the first quality number
 }
 
 function freeLine(t) {                        // the line below the content: active tool and one short sentence
