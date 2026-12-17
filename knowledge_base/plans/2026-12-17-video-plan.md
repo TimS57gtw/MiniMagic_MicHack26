@@ -128,6 +128,23 @@ A re-recorded network version will have other times.
 - Still valid: a swap of the scene after 15:00 by track B's replay (same times and decisions, new tip pictures and
   numbers), so the voice names no number that would change.
 
+## Candidate for the cut, 2026-12-17 about 10:00
+- **`F:\MicroHack_video\final_h24_net_v3.mp4` on PC Tim** (`Tim-SimuScan`): 120.00 s, 1920 x 1080, 30 fps; animation at
+  commit `d570708` (users' review pass), scene `video/scenes/h24_net.mp4` at commit `6387659` (track B's nine changes).
+  15 frames looked at there, all as specified; the same frames at 60.7, 61.2, 66, 69, 73, 78, 93 and 96.3 s looked at on a
+  15 fps join on PC Nick. Not watched whole by a session; no sound, empty webcam box.
+- Order of events in the scene: tip grey (assumed) until 6.9 s, then blue (first network estimate), Tip shape wrench;
+  alarm 11.0 s, Tip alarm wrench; decision 15.2 to 18.7 s, Report wrench and bubble; truth page 31.0 s. Order of tools on
+  rail and last slide: Quality check, Tuning, Tip shape, Tip alarm, Report.
+- In the keywords below the scene part is replaced: 61 to 68 scene start (Tim); 68 to 72 tip turns blue: grey is the
+  delivered assumption, blue is estimated live by our neural network (Tim); 72 to 76 alarm (Nick); 76 to 80 decision, "in
+  this run it keeps the tip, and says why" (Nick); 80 to 92 the estimate shows the lopsided side, the tip is removed from
+  the image (Nick); 92 to 96 truth page (Tim).
+- Built weaker than asked: the transitions are zooms, not shape morphs; the quality slide is track Q's picture uncovered in
+  three steps. Open remarks: the tuning slide still carries the note about the recorded scene's constant speed; the tip
+  size on screen changes from 28 x 16 nm (73 s) to 27 x 19 nm (78 s), taken to be the estimate refining, not confirmed
+  with track B; the truth page keeps track B's own small line about the true tip.
+
 ## Voice keywords, version 2 (sent to the supervisor for the users, 09:55; replaces draft 1 below for `h24_net`)
 | Seconds | Part | Who | Keywords |
 | --- | --- | --- | --- |
