@@ -176,6 +176,18 @@ A re-recorded network version will have other times.
   "Tip at the end" (estimated, blue, beside true, grey), all present; rail and free line match the scene at each time.
 - Nobody has watched a candidate whole except the users; no sound and an empty webcam box until their recording is joined.
 
+## Users' decisions of 2026-12-17 about 10:40 (through the supervisor)
+- The note on the quality slide is "tip error unknown", final.
+- GitHub Pages for the tour: yes, this afternoon; the Pages address is not printed before the supervisor confirms it.
+- Machine-learning versions of tuning and variable speed are training today (final 15:00). If one passes, only the numbers
+  and a short text hint on the tuning slide change; the voice stays. So the tuning slide's text lines and numbers stay
+  config values (`CONFIG.tuning.a`, `CONFIG.tuning.b`, and the tuning line in `CONFIG.final.lines`); the owning track gives
+  the new lines and numbers with their conditions. Track B's replay swap of the scene after 15:00 is accepted.
+- Keyword correction sent at 10:50 so that the voice fits both versions: tuning part "tool two, tuning / goal: same
+  quality in less scan time / our tool sets gains, setpoint and speed, guided by the quality score / the agent only calls
+  it / simulation: same error, 1.4 to 2.8 times less scan time" (or no number spoken, if the numbers may change); do not
+  speak "loop", "planner", "trained", "model" or "live".
+
 ## Voice keywords, version 2 (sent to the supervisor for the users, 09:55; replaces draft 1 below for `h24_net`)
 | Seconds | Part | Who | Keywords |
 | --- | --- | --- | --- |
