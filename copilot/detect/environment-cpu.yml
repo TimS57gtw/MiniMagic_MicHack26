@@ -10,4 +10,5 @@ dependencies:
   - numba          # the alarm
   - cryptography   # the organisers' .afmr reader
   - scipy          # the rest: reconstruction after the scan, not used by the blind test
+  - matplotlib     # predictions.png beside the CSV; the CSV does not need it
   - pytorch=*=cpu*
