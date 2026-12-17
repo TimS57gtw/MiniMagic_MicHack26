@@ -43,7 +43,8 @@ an unconstrained height map, so that asymmetric tips are reproduced as such.
 
 ### For the jury: run it on the blind scans
 
-1. Create the small environment from the root of this repository (works with and without a graphics card):
+1. Create the small environment from the root of this repository (works with and without a graphics card). Creating it
+   takes about 10 minutes and prints little for most of that time:
 
    ```
    conda env create -f copilot/detect/environment-cpu.yml
