@@ -110,6 +110,45 @@ A re-recorded network version will have other times.
 4. Fallback if a recording fails: `g1_lopsided` (classical version) is the fallback scene; animation version 1 with simple
    moves is the fallback cut.
 
+## Users' review of 2026-12-17 about 09:40 (through the supervisor): pick and change list
+**Pick: the network version `h24_net`.** Changes asked for, and who does them:
+- Animation (this session): "Say no more." bubble must point at the agent; first three parts shorter (new timeline: hook
+  0 to 10, agent 10 to 15.5, MCP 15.5 to 24, quality 24 to 45, tuning 45 to 58, overview 58 to 61, scene 61 to 96, final
+  96 to 120); quality slide builds up in three steps (scan image, height-profile sketch, 15 nm with inset), without the
+  sentence "Judged from this ... to scale", with a box "Challenge 1.12"; tuning slide says what is tuned (feedback gains
+  Ki and Kp, setpoint, scan speed) and "same error, 1.4 to 2.8 times less scan time"; transitions quality to tuning, back
+  to the quality slide as overview, then from the tip into the scene (built as zooms, not shape morphs); the Report wrench
+  appears at the agent's decision, not in the final part; last slide: "1.12" / "3.10" beside each tool (Quality check and
+  Tuning 1.12; Tip alarm, Tip shape, Report 3.10: default of the session, users may change), Hector and the agent wave in
+  the last 2 s.
+- Scene picture (track B): box "Challenge 3.10"; "The agent gets notified" in place of "the agent would not exchange it
+  yet"; tip grey while assumed, blue once estimated (the Tip shape wrench appears then); thin grey lines between the
+  sub-windows; no footer "Scan simulated ..."; a second green line "New quality determined", also in the quality plot; no
+  "Pause shown for x seconds"; dim line numbers in steps of 128; "AGENT" and a box around the agent's decisions.
+- Still valid: a swap of the scene after 15:00 by track B's replay (same times and decisions, new tip pictures and
+  numbers), so the voice names no number that would change.
+
+## Voice keywords, version 2 (sent to the supervisor for the users, 09:55; replaces draft 1 below for `h24_net`)
+| Seconds | Part | Who | Keywords |
+| --- | --- | --- | --- |
+| 0 to 10 | Hook | Nick | AFM image looks off / tip? noise? settings? / the image alone does not tell |
+| 10 to 15.5 | Agent | Nick | Hector asks an AI agent / we give it the tools |
+| 15.5 to 24 | MCP | Tim | our part: one MCP server / five tools for the microscope / any agent that speaks MCP |
+| 24 to 45 | Quality, 1.12 | Tim | tool one, quality check / one real Nanosurf scan, no reference / separates noise from feedback lag / smallest detail you can trust: 15 nm / noise estimate checked on 33 pairs of real repeat scans |
+| 45 to 58 | Tuning | Nick | tool two, tuning / quality is a number, so the agent tunes gains, setpoint and speed against it / simulation: same error, 1.4 to 2.8 times less scan time |
+| 58 to 61 | Back to the scan | Nick | one question left: the tip |
+| 61 to 72 | Scene start, 3.10 | Tim | live scan, simulated microscope / Claude Code runs it through our MCP server / tunes, watches, decides, reports |
+| 72 to 76 | Alarm | Nick | tip changes / alarm within a few lines / the agent gets notified |
+| 76 to 80 | Decision | Nick | goal was only to count / features still separate / in this run it keeps the tip |
+| 80 to 92 | Tip view | Nick | tip shape estimated live by our neural network / shows the lopsided side / tip removed from the image |
+| 92 to 96 | Truth page | Tim | checked against the truth, simulation only / error much smaller with the estimate / measuring and alarms are our software / Nanosurf adapter: complete, untested on hardware |
+| 96 to 108 | Stage | Tim | five tools, one server / every tool also runs without the agent |
+| 108 to 120 | Last slide | both | tip alarm 30 of 40, baseline 2 / agent right in at least 30 of 36 test runs, fixed threshold 24 / code and guided tour: address on screen |
+
+Notes: no number of the tip estimate is spoken; "asks for evidence" of the approved sentence is left out because the agent
+did not ask for the rescan in `h24_net`; "in this run it keeps the tip" (9 of 17 recordings); the agent does not see the
+network's tip picture; variable speed is on the slide, not spoken.
+
 ## Voice track, draft 1 (written by the session in the night, NOT yet read by the users)
 About 250 words, about 100 s of speech in 120 s. Times are those of animation version 1.
 
