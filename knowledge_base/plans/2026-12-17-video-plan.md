@@ -169,8 +169,8 @@ A re-recorded network version will have other times.
   120.00 s, 1920 x 1080, 30 fps; seven frames looked at there, all as specified. Usable as the picture for the voice
   recording.
 - Track B's scene with the second-review points is pushed: `video/scenes/h24_net.mp4`, commit `6625730` (10:36), same
-  event times. `Tim-SimuScan` joins it into `F:\MicroHack_video\final_h24_net_v5.mp4` without a new render (not yet
-  reported). The same join was made on PC Nick with the 15 fps animation and looked at in frames at 66, 73, 78 and 93.5 s:
+  event times. **`F:\MicroHack_video\final_h24_net_v5.mp4` exists since about 10:45** (`Tim-SimuScan`: animation `250db4e`,
+  scene `6625730`; 120.00 s, 1920 x 1080, 30 fps; frames at 66, 78 and 93 s as specified): the current picture for the cut. The same join was made on PC Nick with the 15 fps animation and looked at in frames at 66, 73, 78 and 93.5 s:
   badge "CHALLENGE 3.10", title "Application on a digital-twin scan", grey tip before the first estimate, blue box with
   "AGENT" around goal, noticed and decision, counters small at the bottom, truth page with "Tip estimation accuracy" and
   "Tip at the end" (estimated, blue, beside true, grey), all present; rail and free line match the scene at each time.
