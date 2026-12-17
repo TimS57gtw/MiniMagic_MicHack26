@@ -46,7 +46,7 @@ const CONFIG = {
     b: { title: "Variable speed", sub: "equal error, structured samples", rows: ["constant speed", "variable speed"], factor: 2,
          tunes: "Our speed planner decides line by line where to scan slow and where fast",
          value: "about half the scan time", axis: "scan time, constant speed = 1", grow: [8.6, 10.4] },
-    note: "The recorded scene uses a constant, tuned speed.", noteAt: 10.6,
+    note: "", noteAt: 10.6,                    // users, 2026-12-17: the note "The recorded scene uses a constant, tuned speed." is dropped (version 9); the report states it
     bubbles: [{ lines: ["Same quality,", "faster."], size: 24, from: 6.9, to: 11.4 }]
   },
   scene: {

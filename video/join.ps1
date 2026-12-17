@@ -1,13 +1,14 @@
 # Lay the scene video, and optionally the webcam video and the voice track, over the rendered animation.
 #
 #   .\join.ps1 -Anim F:\MicroHack_video\anim.mp4 -Scene <run>\video_scan35.mp4 -Out F:\MicroHack_video\final.mp4
-#              [-Webcam webcam.mp4] [-Audio voice.wav] [-RecStart 0] [-Loudnorm] [-SceneStart 61] [-SceneLength 35]
+#              [-Webcam webcam.mp4] [-Audio voice.wav] [-RecStart 0] [-Loudnorm] [-HideBox] [-SceneStart 61] [-SceneLength 35]
 #              [-FadeIn 0.3] [-FadeOut 0.5] [-Ffmpeg ffmpeg]
 #
 # The scene is scaled to 1690 x 950 and put at the top left from SceneStart for SceneLength seconds; the webcam is scaled
 # to 212 x 119 and put at 1702,956 for the whole video. The scene fades in and out (FadeIn, FadeOut seconds; anim.js expects
 # 0.3 and 0.5). Only scale, format, fade, setpts and overlay are used (works with ffmpeg 4.0).
 # RecStart: the second of the webcam and voice files at which the video's second 0 lies (both may be the same recording).
+# HideBox: paint the empty webcam box white (for a version without webcam picture).
 # Loudnorm: level the voice to -16 LUFS (ffmpeg loudnorm, one pass); nothing else is done to the sound.
 param(
     [Parameter(Mandatory = $true)][string]$Anim,
@@ -17,6 +18,7 @@ param(
     [string]$Audio = "",
     [double]$RecStart = 0.0,
     [switch]$Loudnorm,
+    [switch]$HideBox,
     [double]$SceneStart = 61.0,
     [double]$SceneLength = 35.0,
     [double]$FadeIn = 0.3,
@@ -43,6 +45,10 @@ if ($Webcam -ne "") {
     $filter += ";[$($next):v]scale=212:119,setpts=PTS-STARTPTS[wc];[v1][wc]overlay=1702:956:eof_action=pass[v2]"
     $video = "[v2]"
     $next += 1
+}
+if ($HideBox) {
+    $filter += ";$($video)drawbox=x=1696:y=950:w=224:h=130:color=white:t=fill[vb]"
+    $video = "[vb]"
 }
 $maps = @("-map", $video)
 $codec = @("-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18")
