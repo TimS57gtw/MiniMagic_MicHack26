@@ -188,6 +188,38 @@ A re-recorded network version will have other times.
   it / simulation: same error, 1.4 to 2.8 times less scan time" (or no number spoken, if the numbers may change); do not
   speak "loop", "planner", "trained", "model" or "live".
 
+## Third review by the users, 2026-12-17 about 10:55, and voice keywords version 3 (FINAL TIMES)
+Built and pushed at 10:50 (origin `9ff7b14`); `Tim-SimuScan` asked for `F:\MicroHack_video\final_h24_net_v6.mp4`.
+- The scene stands still for its first second; the second comes from the truth page (3 s now). Done by this session:
+  `video/scenes/h24_net_hold.mp4` = track B's `h24_net.mp4` (`6625730`) with the first picture held for 1 s, cut at 35.0 s.
+  Scene events are 1 s later: first quality number 4.7 s, tip blue 7.9, alarm 12.0, new quality 15.2, decision 16.2 to
+  19.7, truth page 32.0 (seconds from the scene's start at 61.0). The afternoon replay must get the same hold.
+- Decision line: "The agent decides if the goal demands a tip change".
+- At the scene's start the Tuning tile is lit ("Settings for this scan: chosen with the tuning tool"; the run's session
+  holds `tuning.json` and the agent's set_speed and set_gains); the Quality check tile is lit at the first quality number
+  and again at "New quality determined".
+
+| Seconds | Part | Who | Keywords |
+| --- | --- | --- | --- |
+| 0 to 10 | Hook | Nick | AFM image looks off / tip? noise? settings? / the image alone does not tell |
+| 10 to 15.5 | Agent | Nick | Hector asks an AI agent / we give it the tools |
+| 15.5 to 24 | MCP | Tim | our part: one MCP server / five tools for the microscope / any agent that speaks MCP |
+| 24 to 45 | Quality, 1.12 | Tim | tool one, quality check / one real Nanosurf scan, no reference / [28 s] separates noise from feedback lag / [33 s] image quality score: smallest detail you can trust, 15 nm / noise estimate checked on 33 pairs of real repeat scans |
+| 45 to 58 | Tuning | Nick | tool two, tuning / goal: same quality in less scan time / our tool sets gains, setpoint and speed, built on our quality score / the agent only calls it / clearly less scan time, numbers on the slide (simulation) |
+| 58 to 61 | Back to the scan | Nick | one question left: the tip |
+| 61 to 66 | Scene start, 3.10 | Tim | now scan with the goal "count the features only, sizes and exact shapes not needed" / simulated microscope / Claude Code runs it through our MCP server / settings come from the tuning tool |
+| 66 to 69 | Quality number | Tim | quality is estimated while the scan runs |
+| 69 to 73 | Tip turns blue | Tim | grey: the tip as delivered, an assumption / blue: estimated by our neural network |
+| 73 to 77 | Alarm | Nick | tip changes / alarm within a few lines / the agent gets notified |
+| 77 to 81 | Decision | Nick | new quality determined / the agent decides if the goal demands a tip change / counting: features still separate, so in this run it keeps the tip |
+| 81 to 93 | Tip view | Nick | the estimate shows the lopsided side / the tip is removed from the image |
+| 93 to 96 | Truth page | Tim | checked against the truth, simulation only / error much smaller with the estimate |
+| 96 to 108 | Stage | Tim | five tools, one server / measuring and alarms are our software, every tool also runs without the agent / Nanosurf adapter: complete, untested on hardware |
+| 108 to 120 | Last slide | both | tip alarm 30 of 40, baseline 2 / agent right in at least 30 of 36 test runs, fixed threshold 24 / code and guided tour: address on screen |
+
+Rules for the take: no number of the tip estimate and no tuning number spoken (both may change after 15:00); do not speak
+loop, planner, trained, model, live, converges, always. Version 2 below is superseded.
+
 ## Voice keywords, version 2 (sent to the supervisor for the users, 09:55; replaces draft 1 below for `h24_net`)
 | Seconds | Part | Who | Keywords |
 | --- | --- | --- | --- |
