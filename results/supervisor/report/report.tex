@@ -1,5 +1,5 @@
 % Two-page report, Microscopy Hackathon 3, challenges 3.10 and 1.12.
-% Version 002, 2026-12-17: after the first read by N. T. Przibylla (his section 1 kept, style revised, figure 1 redrawn).
+% Version 010, 2026-12-17: comments of T. Seifert (%TS) worked in; figure 2 without the small grey text (make_report_figures.py).
 % For Overleaf: upload this file and all PNG files of this folder (results/supervisor/report/) into one project folder.
 % OPEN points are marked with "% OPEN".
 \documentclass[9pt]{extarticle}
@@ -50,14 +50,14 @@ Niclas Tim Przibylla and Tim Seifert\\
   \node[lab, below=1mm of ip] (lp) {\textbf{Parameter tuning,\\variable speed}\\{\scriptsize search, rule $|$ \textcolor{blue!70!black}{neural networks}}};
   \node[lab, below=1mm of ia] (la) {\textbf{Tip alarm}\\{\scriptsize\textcolor{blue!70!black}{tree ensemble}}};
   \node[lab, below=1mm of is] (ls) {\textbf{Tip shape}\\{\scriptsize\textcolor{blue!70!black}{transformer}}};
-  \node[lab, below=1mm of ir] (lr) {\textbf{Report}\\{\scriptsize usable lines, reasons}};
+  \node[lab, below=1mm of ir] (lr) {\textbf{Report}\\{\scriptsize decision, usable lines}};
   \foreach \n/\c in {iq/1.12,ip/1.12,ia/3.10,is/3.10,ir/{1.12, 3.10}}
     \node[anchor=south west, inner sep=0pt, font=\scriptsize\bfseries, text=black!60] at ([xshift=1mm,yshift=-2.6mm]\n.north east) {\c};
   % MCP server
   \path (iq.north west) -- (ir.north east) coordinate[midway] (mid);
   \node[draw, rounded corners=2pt, minimum height=6.5mm, minimum width=168mm, above=4mm of mid, fill=black!6] (mcp) {};
-  \node[inner sep=0pt] (mlogo) at ([xshift=-52mm]mcp.center) {\includegraphics[height=4.6mm]{mcp.png}};
-  \node[right=1.5mm of mlogo, inner sep=0pt] {\textbf{MCP server} (seven tools); every tool can also be called without an agent};
+  \node[inner sep=0pt] (mlogo) at ([xshift=-71mm]mcp.center) {\includegraphics[height=4.6mm]{mcp.png}};
+  \node[right=1.5mm of mlogo, inner sep=0pt] {\textbf{MCP server}: seven functions give the agent access to the six tools below; each tool also runs without an agent};
   % agent and operator
   \node[inner sep=0pt, above=4mm of mcp, xshift=10mm] (agp) {\includegraphics[height=13mm]{agent.png}};
   \node[right=1.5mm of agp, align=left, inner sep=1pt] (agl) {\textbf{AI agent} (here: Claude Code)\\{\scriptsize acts autonomously on the operator's}\\{\scriptsize goal while the scan runs}};
@@ -70,29 +70,31 @@ Niclas Tim Przibylla and Tim Seifert\\
 \end{tikzpicture}
 \captionof{figure}{System overview, with the symbols of the \href{https://youtu.be/oBjXDITYfa0}{\underline{demo}}. \textcolor{blue!70!black}{Blue}: trained model; black: classical
 method. For tuning and speed the classical method is in use and a trained variant was evaluated. Grey numbers: the
-challenge a tool addresses. Operator and agent call the same tools.}
+challenge a tool addresses. Five symbols stand for six tools (tuning and variable speed share one).}
 \label{fig:overview}
 \end{center}
 \vspace{2pt}
 
 \section{Overview: the agent and its tools}
 An atomic force microscope (like any scanning probe microscope) acquires its image line by line. A damaged tip or
-poorly chosen instrument settings are usually noticed only after the scan, and only by the operator. We present a set
-of tools that can be used during the scan, either by the operator or by any AI agent that supports the Model Context
-Protocol (MCP) (Figure~\ref{fig:overview}). The tools are independent of each other: a reference-free image-quality
-score, a tuning of the instrument settings, a variable scan speed, a tip alarm, a tip-shape estimate and a report.
+poorly chosen instrument settings are usually noticed only after the scan, and only by the operator, which costs
+valuable measurement time. We present a set of tools that can be used during the scan, either by the operator or by any AI agent that supports the Model Context
+Protocol (MCP) (Figure~\ref{fig:overview}). The six tools are independent of each other: (1)~a reference-free
+image-quality score, (2)~a tuning of the instrument settings, (3)~a variable scan speed, (4)~a tip alarm, (5)~a tip-shape
+estimate and (6)~a report.
 The three main results are:\\[1pt]
 \hspace*{1em}\textbullet\ Given the tools, the agent takes the correct action in at least 30 of 36 test runs; a fixed
 threshold on the score does so in 24.\\
 \hspace*{1em}\textbullet\ In all 40 real scans provided by Nanosurf, feedback lag reduces the image quality more than noise does.\\
-\hspace*{1em}\textbullet\ The alarm detects 30 of 40 tip changes on the organisers' validation scans; the organisers' baseline detects 2.
+\hspace*{1em}\textbullet\ The alarm detects 30 of 40 tip changes on the organisers' validation scans, with a median delay of 51 scan lines; the
+\hspace*{1.7em}organisers' baseline detects 2, with a median delay of 358 lines.
 
 \section{Challenge 1.12: image quality without a reference}
 \tagl{Image-quality score.} Nanosurf provided 40 unlabelled scans of rough silicon; each location was scanned two or
 three times. We use this repetition as ground truth: structure of the sample reappears in the next scan, random
 noise does not. From the trace and retrace of a single scan we predict, without any fitted parameter, how well a
-repeated scan would agree with it at each lateral length scale. Predicted and measured agreement typically differ by
-0.01 (33 scan pairs). On these samples, detail is repeatable down to about 5 to 6\,nm.
+repeated scan would agree with it at each lateral length scale. Agreement is the correlation
+between two scans (0 to 1); prediction and measurement typically differ by 0.01 (33 scan pairs). On these samples, detail is repeatable down to about 5 to 6\,nm.
 
 \tagl{Detail against noise and artifacts.} Repeatability does not imply correctness: a slow feedback loop reproduces
 the same tracking error in every scan. The score therefore consists of two grades between 0 and 1, one for noise and
@@ -100,8 +102,8 @@ one for feedback lag, the latter derived from the error channels. On the 40 scan
 the lag grade 0.60 to 0.70. Because a slow loop follows wide features and flattens narrow ones, its error grows
 towards small length scales. We define the smallest reliable detail as the feature width at which noise and lag
 together reach 0.7 times the height of the structure; it is 11 to 25\,nm on these scans (Figure~\ref{fig:results},
-right). The tip contribution cannot be separated on real data and is reported as ``tip error unknown'', with an upper
-bound on the tip radius.
+right). The tip contribution is reported as ``tip error unknown'', with an upper bound on the tip radius: a surface
+without sufficiently sharp features does not reveal the tip shape.
 
 \tagl{Reward for optimisation (simulation).} The score serves as the reward of a parameter search over scan rate,
 feedback gains and setpoint. Relative to our conservative default settings, the search finds settings that are 1.4
@@ -113,7 +115,8 @@ As an extension, we present a tool that varies the scan speed within each line: 
 from the previous line with a first-order model of the feedback loop. At the error of a constant 4\,Hz scan, this live
 speed planner saves 56 to
 73\,\% of the scan time on microstructures, and 51 to 65\,\% at 8\,Hz; our implementation of the rule of Nguyen et
-al.~[1] saves 30 to 55\,\% and 27 to 51\,\% (simulated). A neural network trained to predict the next scan line
+al.~[1] saves 30 to 55\,\% and 27 to 51\,\% (simulated). In each of the six microstructure classes the planner saves more than the rule, by 13 to 26
+percentage points. A neural network trained to predict the next scan line
 matches the rule-based planner but does not exceed it, since the rule is already within a few percent of the limit
 given by exact knowledge of the next line. A learned predictor is expected to help where consecutive lines differ
 strongly, for example on sparse or irregular samples.
@@ -121,17 +124,19 @@ strongly, for example on sparse or irregular samples.
 \tagl{Criterion for tip degradation (simulation).} The score also quantifies what a given tip costs in image quality.
 A set of reference surfaces is imaged numerically, once with the estimated tip and once with an intact tip; the loss
 of agreement with the true surface is expressed as a tip grade between 0 and 1. The tip is considered degraded when
-this grade falls below the value required by the operator's goal. With the known tip geometry, the median grade drops
-from 1.00 for the intact tip to between 0.51 and 0.78 for four kinds of damage. With a tip estimated from the scan
-itself, the criterion has so far been demonstrated on selected samples only.
+this grade falls below the value required by the operator's goal. The grade is the resulting image error relative to the height of the structure, so it is not a free scale. On a sample
+that shows the tip well, a fracture from 2 to 15\,nm tip radius was flagged in 48 of 48 simulated scans, with the tip
+estimated from the scan itself, and no scan of 48 with an intact tip was flagged. On samples that show the tip less
+clearly, the criterion is limited by the tip estimate.
 
 \begin{figure}[t]
 \centering
-\includegraphics[height=4.4cm]{official_figure_slide.png}\hfill
-\includegraphics[height=4.4cm]{report_page_example.png}
-\caption{Left: our alarm and the organisers' baseline on the organisers' 50 validation scans (simulated), alarm
-threshold set by the organisers' procedure. Right: quality page of one real Nanosurf scan (challenge 1.12), computed
-from this scan alone; its smallest reliable detail is 15\,nm.}
+\includegraphics[height=3.5cm]{official_figure_slide.png}\hfill
+\includegraphics[height=3.5cm]{report_page_example.png}
+\caption{Left: our alarm and the organisers' baseline on the organisers' 50 validation scans (simulated; threshold set on the 10
+undamaged scans, no false alarm): tip changes found (of 40), median delay (scan lines), macro-F1 of the damage type; black lines:
+95\,\% resampling range. Right: quality page of one real Nanosurf scan (challenge 1.12), computed from this scan alone, without
+a reference (sketch not to scale).}
 \label{fig:results}
 \end{figure}
 
@@ -139,8 +144,8 @@ from this scan alone; its smallest reliable detail is 15\,nm.}
 \tagl{Detection, onset and type.} For every new line the alarm computes features that compare its sharpness with
 earlier lines; a tree-ensemble classifier trained on simulated scans converts them into a damage probability. On the
 organisers' 50 validation scans, with the threshold set by the organisers' procedure (no false alarm on the 10
-undamaged scans), the alarm detects 30 of 40 tip changes; the baseline detects 2 (Figure~\ref{fig:results}, left).
-The median delay after the onset is 51 lines (baseline: 358). The type of damage is classified with a macro-F1 of
+undamaged scans), the alarm detects \textbf{30 of 40} tip changes; the baseline detects 2 (Figure~\ref{fig:results}, left).
+The median delay after the onset is \textbf{51 lines} (baseline: 358), i.e.\ a change is typically reported after 5\,\% of a 1024-line scan. The type of damage is classified with a macro-F1 of
 0.70 (baseline: 0.10). With the single threshold of our blind-test command, fixed in advance, 31 of 40 changes are
 detected in time, with 2 alarms on the 10 undamaged scans.
 
@@ -164,7 +169,7 @@ observable double tips in the validation scans the alarm detects 5, the baseline
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_tip_combined.png}
+\includegraphics[width=0.86\textwidth]{fig_tip_combined.png}
 \caption{Left: error of the tip estimate over a recorded simulated scan, and the tip at its end, estimated (blue) beside true (grey).
 Right: a second asymmetric tip not seen in training, the median case of the held-out set. The two errors use different measures
 (left: rms over the tip, median after the change; right: mean absolute deviation). The true tip is known in simulation only.}
@@ -187,7 +192,7 @@ The 36 test runs of Section~1 combine three goals, two kinds of damage and six s
 The next step is hardware: the adapter for Nanosurf instruments is complete but untested on an instrument. There, a
 model trained on parameter searches could propose settings from a single scan and save the trial scans. Scans of one
 sample at varied speed and gain would test the score and the tuning on real data, since the 40 files share nearly
-the same settings. The tip network performs best on the kinds of scene it was trained on; a single network for all
+the same settings. The tip network performs best on the sample types it was trained on; a single network for all
 sample types is the next step. A change of the tip shape is observable only where the tip meets structure; on nearly
 empty samples about half of the changes remain undetected.
 
