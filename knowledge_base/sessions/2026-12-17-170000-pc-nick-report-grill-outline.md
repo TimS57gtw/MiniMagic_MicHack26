@@ -180,3 +180,16 @@ No process running.
 
 `Hack_Supervisor` drafts the report as a LaTeX file from this note. Open points for the users: the full title; the
 spelling of the names; sources for "0.29 s" and "4.2 s"; whether README and tour take the new name (publishing round).
+
+## Addendum, 2026-12-17 about 17:20: the user's answers to the open points
+
+- Title: "AI-Lab Copilot: an AFM scan that watches its own tip and image quality" is accepted as the draft title; changes
+  later, in the publishing round.
+- Authors' names: spelling confirmed ("Tim Seifert and Niclas Tim Przibylla").
+- "0.29 s per call" and "4.2 s": the user's words: "They were measured somewhere. We leave them without going into them
+  further." Read by this session as: the numbers stay as the brief gives them, no further search for the source file.
+- New wish for the 3.10 jury command (for the session that owns `copilot/detect/blind.py` and the guide): besides the CSV
+  it should, if suitable, also write a plot or another useful picture. Note of this session: the blind scans carry no
+  truth, so a picture there can only show the predictions (for example the alarm score over the lines with the alarm
+  line and the named kind per scan); with `--split val` the truth is known and can be drawn beside them. Not built by
+  this session.
