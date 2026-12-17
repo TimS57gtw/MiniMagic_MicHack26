@@ -1,4 +1,4 @@
-# Scan co-pilot as an MCP server
+# AI-Lab Copilot as an MCP server
 
 A lab agent (for example Claude Code) supervises a running AFM scan through seven tools: `set_goal`,
 `tune_settings`, `wait_for_event`, `get_status`, `act`, `get_report_facts`, `save_report`. The scan is a separate process that never depends on the agent.
@@ -110,7 +110,7 @@ session folder outside the repository. Windows, PowerShell, from `<REPO>`.
    conda run --no-capture-output -n microhack python -m copilot.mcp.demo --serve-only --brain real --speedup 4 --session "<SESSION>"
    ```
 
-   The scene of the video, with everything the agent can do (6 to 8 min):
+   A full scene with an agent, with everything the agent can do (6 to 8 min):
 
    ```
    conda run --no-capture-output -n microhack python -m copilot.mcp.demo --serve-only --brain real --wait-start 180 --decide-after 64 --tip-after double --seed 6 --session "<SESSION>"

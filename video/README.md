@@ -11,6 +11,9 @@ Plan and wording: `knowledge_base/plans/2026-12-17-video-plan.md`. Style A, 1920
 - Other way for the scene: cut it into frames, `ffmpeg -i video_scan35.mp4 -vf "fps=30,scale=1690:950" -q:v 2 <dir>\scene_%05d.jpg`, and render with `--scenedir <dir>`.
 - Places on screen: content 1690 x 950 at the top left; rail at the right (agent's head, MCP logo, one wrench per tool); webcam box 212 x 119 at 1702,956; one free line below the content.
 - MCP logo: Model Context Protocol project (github.com/modelcontextprotocol/docs, `favicon.svg`, MIT licence), from Wikimedia Commons, `File:Model_Context_Protocol_logo.svg`; a trademark of its owner.
+- Nanosurf scan pictures (`anim/report_page_example.png`, `anim/hector_screen_clara_b_3.png`, `sketches/hector_screen_clara_b_3.png`):
+  made from the scans "Roughness silicon" of challenge 1.12, by Héctor Corte-León and Hans Gunstheimer, Nanosurf. Not covered by
+  the licence of this repository; see `EXTERNAL_SOURCES.md`.
 - `sketches/`: the style and layout drafts shown to the users on 2026-12-16.
 - Version 8, timed to the voice: `transcribe.py <recording> <work folder>` (faster-whisper on the CPU, words with times) gives when each
   sentence begins; the part starts and moments in `CONFIG` of `anim/anim.js` are set from those times (table in the video plan). The scene

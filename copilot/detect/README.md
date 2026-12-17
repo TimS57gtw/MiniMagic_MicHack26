@@ -68,8 +68,8 @@ For this second form, the root of this repository must be on `PYTHONPATH`.
 | `p_class_0` ... `p_class_4` | class probabilities on the last line, not rescaled, so `p_class_0` is not 1 - `p_deg_max` |
 
 Beside it, `predictions.png`: one small panel per scan with the damage probability over the lines, the alarm line and the named kind of
-damage (with `--split val` also the true onset). It needs matplotlib, which the small environment does not have; there the picture is skipped
-with a message and the CSV is the same.
+damage (with `--split val` also the true onset). The picture needs matplotlib, which both environments contain; the CSV does not depend
+on it.
 
 ## 4. Check on the public val scans
 

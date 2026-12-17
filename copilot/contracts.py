@@ -22,6 +22,10 @@ raw bytes, C order, base64). Writers append whole lines and flush; readers ignor
 Record types: header, action, line, tracker, tip_map, event, quality, command, message, end (`RECORD_TYPES`).
 Added within version 1: tip_map (2026-12-16, agreed with tracks A and T); older readers get it as a plain dict.
 Writer and follower: `copilot.log`.
+
+Credit: `_depth`, `_reach`, `render_tip`, `tip_reach_nm` and `tip_half_width_px` come from `simulator/tips.py` of the
+starter package of challenge 3.10, SPM tip degradation detection, Microscopy Hackathon 3 (Mohtadin Hashemi, Auburn
+University). They are not covered by the licence of this repository.
 """
 from __future__ import annotations
 
