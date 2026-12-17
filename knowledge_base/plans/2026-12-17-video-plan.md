@@ -190,6 +190,14 @@ A re-recorded network version will have other times.
 
 ## Third review by the users, 2026-12-17 about 10:55, and voice keywords version 3 (FINAL TIMES)
 Built and pushed at 10:50 (origin `9ff7b14`); `Tim-SimuScan` asked for `F:\MicroHack_video\final_h24_net_v6.mp4`.
+**`final_h24_net_v6.mp4` exists since 10:57, rendered on PC Nick** (external data folder `video_render` on D:; 9 MB; 1920 x
+1080, 30 fps, 3600 frames, 120.000 s by ffprobe), because the render on PC Tim was stopped at about 10:50 (low memory
+there; `Tim-SimuScan` waits for the users before restarting). Eight frames of the 30 fps file looked at (61.6, 66.5, 69.5,
+73.5, 76.7, 79, 94, 96.3 s), all as specified. Sent to the user's devices. Track B confirmed for run `n24`: the new
+sentences are true (the agent called tune_settings with 25 trial scans on a test patch, then set_speed and set_gains); the
+quality score is computed by our software every 16 lines and the agent reads it through get_status, so nothing may say
+that the agent calls the quality check during the scan; first quality number at 3.67 s of track B's file. Track B delivers
+the afternoon replay as now (35.0 s, same times); this session applies the same 1 s hold.
 - The scene stands still for its first second; the second comes from the truth page (3 s now). Done by this session:
   `video/scenes/h24_net_hold.mp4` = track B's `h24_net.mp4` (`6625730`) with the first picture held for 1 s, cut at 35.0 s.
   Scene events are 1 s later: first quality number 4.7 s, tip blue 7.9, alarm 12.0, new quality 15.2, decision 16.2 to
