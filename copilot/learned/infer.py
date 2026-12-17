@@ -50,7 +50,7 @@ class TipEstimator:
     def __init__(self, checkpoint, *, threads: int = THREADS):
         torch.set_num_threads(threads)
         torch.use_deterministic_algorithms(True)
-        ck = torch.load(Path(checkpoint), map_location="cpu", weights_only=False)
+        ck = torch.load(Path(checkpoint), map_location="cpu", weights_only=True)   # plain tensors only: a crafted file cannot run code
         self.net = build_model(ck.get("config", {}).get("model", "lobes"))
         self.net.load_state_dict(ck["model"])
         self.net.eval()
