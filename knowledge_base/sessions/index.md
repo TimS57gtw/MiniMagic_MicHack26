@@ -38,3 +38,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-17-152500 PC 3, track T and q1: t13c compared (t13 stays), learned settings predictor not passed (lost contact)](2026-12-17-152500-pc3-t13c-and-q1.md)
 - [2026-12-17-170000 PC Nick, report grilling round: agreed outline, numbers with sources, figures, fixed sentences](2026-12-17-170000-pc-nick-report-grill-outline.md)
 - [2026-12-17-195000 PC Nick, GrillMe_New: handoff before clearing, wishes for the landing page and the HTML guide](2026-12-17-195000-pc-nick-grillme-handoff-before-clear.md)
+- [2026-12-17-210500 PC Nick, guide grilling round: agreed change list for the HTML guide, stop by stop](2026-12-17-210500-pc-nick-guide-grill-change-list.md)

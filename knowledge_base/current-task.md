@@ -1,8 +1,22 @@
 # Current task
 
-Updated: 2026-12-17T19:50:00+01:00
+Updated: 2026-12-17T21:05:00+01:00
 
-## State at 19:50 on Thursday 2026-12-17: report nearly finished, next the landing page and the HTML guide
+## State at 21:05 on Thursday 2026-12-17: change list for the HTML guide agreed, next its implementation
+Written by the session `GrillMe_New` (PC Nick); the supervisor's own state may be newer.
+- **Done:** grilling round on `tour/index.html` with the user on PC Nick. Result:
+  [agreed change list, stop by stop](sessions/2026-12-17-210500-pc-nick-guide-grill-change-list.md). The guide becomes the
+  project page ("the report told visually, plus a few extras"), named "AI-Lab Copilot", routes in the order agent, 1.12,
+  3.10, run it; 23 stops become 21. `tour/index.html` itself is unchanged.
+- **Report:** `results/supervisor/report/`, version 008 plus the tuning correction of commit `880c76f` ("at equal true
+  image error").
+- **Next concrete action:** `Hack_Supervisor` hands the change list to an implementing session; the user reviews the page
+  locally; then iteration.
+- **Open:** the user has not seen the three new charts and the rebuilt overview figure; two fixes to the violin plot
+  (`results/report_grill/fig_tip_error_violin.png`); the publishing round (README still says "Scan co-pilot" and links a
+  video file that is not in the repository).
+
+## State at 19:50 (superseded by the block above) on Thursday 2026-12-17: report nearly finished, next the landing page and the HTML guide
 Written by the session `GrillMe_New` (PC Nick) before it was cleared; the supervisor's own state may be newer.
 - **Report:** `results/supervisor/report/` (version 008, commit `67fc085`), drafted by `Hack_Supervisor` from the
   [agreed outline](sessions/2026-12-17-170000-pc-nick-report-grill-outline.md); the user calls it more or less finished.
