@@ -97,6 +97,7 @@ at least 6 of 10 test scans; **accepted by the users** (relayed by Hack_Supervis
    Checked: with the t13 weights the replay gives the recorded maps to 0.003 nm, all 1559 other log lines byte for byte, tip error 0.90 nm and the same times.
 3. Rank (`rank_lopsided.py`), times (`video_times.py`), render with `--style video --seconds 35 --times setup_s=0 paused_s=1 evidence_s=2 decided_s=3.5 report_s=0 truth_s=4` (video style of the users' review, 09:46: badge, agent box, grey delivered tip, new-quality line, line numbers, no footer); push over `video/scenes/h24_net.mp4` only after the users' yes, else under a new name.
 Wording: "tip pictures recomputed from the recorded scan with the improved network".
+Deliver the replay with the same timing as `h24_net.mp4` (35.0 s); GrillMe_New adds the 1 s still start itself (`h24_net_hold.mp4`, users' third review, 10:55).
 
 ### Morning of 2026-12-17: state at 06:58 (start here)
 - **Free-shape network t13 passed the gate** (`results/track_b/tip_gate_t13.txt`): video scene 1.16 nm against 2.10 for the reconstruction, shoulder 1 degree off, better in 10 of 10 test scans. GPU and CPU agree
