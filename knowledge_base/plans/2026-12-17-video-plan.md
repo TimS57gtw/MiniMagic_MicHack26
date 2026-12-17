@@ -188,7 +188,34 @@ A re-recorded network version will have other times.
   it / simulation: same error, 1.4 to 2.8 times less scan time" (or no number spoken, if the numbers may change); do not
   speak "loop", "planner", "trained", "model" or "live".
 
-## CURRENT: version 7 (users' fourth change, 2026-12-17 about 11:10) and its keyword times
+## CURRENT: version 8, the complete video with the users' voice and webcam (2026-12-17, 12:53)
+- **`final_h24_net_v8.mp4`** on PC Nick (external data folder `video_render` on F:; 12.3 MB), sent to the users' devices;
+  sources at commit `63a3181`. By ffprobe: h264 1920 x 1080, 30 fps, 3504 frames, 116.800 s; sound aac 48 kHz mono.
+  Version 7 is untouched as the fallback without sound.
+- Made from the users' recording `Recording_Candidate0.mov` (PC Nick, external folder `Recording` on F:; 122.0 s; not in
+  the repository, and neither is the transcript). Cut: recording 3.40 s (after a spoken "3, 2, 1") to 120.20 s. Sound
+  levelled with ffmpeg loudnorm only (mean -40.8 dB to -17.3 dB).
+- Method (`video/README.md`): `video/transcribe.py` (faster-whisper, CPU, word times; temporary env `envs/v8` and work
+  folder `v8_work` on F:, kept); part starts and moments in `CONFIG` of `video/anim/anim.js` set from the word times; the
+  scene keeps its speed, `video/scenes/h24_net_v8.mp4` = track B's `h24_net.mp4` (`6625730`) with 4.0 s still before the
+  scan starts and the pause before the decision held 7.7 s longer (46.7 s); `video/join.ps1 ... -SceneStart 55.5
+  -SceneLength 46.7 -Webcam <recording> -Audio <recording> -RecStart 3.4 -Loudnorm`.
+- Part starts in the video: hook 0, agent 7.8, MCP 10.8, quality slide 20.7 (sketch 25.6, score box 33.3), tuning 40.6,
+  back to the quality slide 52.4, scene 55.5 (scan starts 59.5, alarm 70.5, pause from 73.7, the scene's decision page
+  82.4 to 85.9, truth page 98.2), final stage 102.2, list from 109.3, end 116.8.
+- Check on the final file (its sound transcribed again; picture time minus word time): 24 of 26 moments within 0.5 s, 20
+  within 0.3 s; alarm +0.02 s; outside on purpose: truth page 1.9 s before "and our numbers"; largest others: variable
+  speed bar +0.50, MCP logo +0.45. 24 frames looked at; not watched whole by a session.
+- Known mismatch: the scene's own page "Continue with this tip" shows about 8 s before the voice says "the agent then
+  decides"; removing it would need a cut or a speed change in the scan. The bubble "I decide what to do." and the Report
+  tile follow the voice.
+- Said in the voice and not in the earlier keyword rules (no re-take possible): "transformer-based model", "based on the
+  live quality estimate the agent decides", "vary the speed within one line", "general MCP server".
+- If the scene is swapped after 15:00 (track B's replay, same recording times): build the scene file with the same two
+  holds (first frame 4.0 s; frame 441 held 7.7 s) and run the same join; no new render unless numbers on the last slide
+  change (`error` pair of the run in `CONFIG.scene.runs`).
+
+## Earlier: version 7 (users' fourth change, 2026-12-17 about 11:10) and its keyword times
 - **`final_h24_net_v7.mp4`**, rendered and joined on PC Nick at 11:43 (external data folder `video_render` on D:; 8.7 MB;
   1920 x 1080, 30 fps, 3600 frames, 120.000 s by ffprobe), sent to the users' devices; sources at commit `58215db`. Eight
   frames looked at (55.5, 57.4, 58.2, 58.7, 63.5, 75, 91, 95.7 s), all as intended; not watched whole by a session.
