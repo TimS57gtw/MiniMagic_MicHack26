@@ -33,13 +33,13 @@ ROWS = {                                                   # held-out row: (stre
     "lopsided tips, sparse surfaces": (203, 10, "free", "sparse"),
     "organisers' damaged tips, their surfaces": (207, 10, "organisers", "organisers"),
 }
-SHORT = {"lopsided tips, spikes and pillars": "lopsided tips\nspikes and pillars",
+SHORT = {DEMO: "demonstration scene\nnew tips, 128 lines\nafter the alarm",         # order of the guide's held-out table
+         "lopsided tips, spikes and pillars": "asymmetric tips\nspikes and pillars",
          "pyramid tips (kind never trained), spikes and pillars": "pyramid tips\n(never trained)",
          "round tips, spikes and pillars": "round tips\nspikes and pillars",
-         "lopsided tips, organisers' surfaces": "lopsided tips\norganisers' surfaces",
-         "lopsided tips, sparse surfaces": "lopsided tips\nsparse surfaces",
-         "organisers' damaged tips, their surfaces": "organisers'\ndamaged tips",
-         DEMO: "demo scene, new tips\n128 lines after alarm"}
+         "lopsided tips, organisers' surfaces": "asymmetric tips\norganisers' surfaces",
+         "lopsided tips, sparse surfaces": "asymmetric tips\nsparse surfaces",
+         "organisers' damaged tips, their surfaces": "organisers'\ndamaged tips"}
 
 
 def build(workers):
