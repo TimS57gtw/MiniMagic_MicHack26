@@ -99,7 +99,10 @@ A re-recorded network version will have other times.
   repository under `video/scenes/` (about 24 MB).
 
 ## Open
-1. GitHub account and name of the public repository for the closing frame: from the users by Thursday 08:00.
+1. ~~GitHub account and name of the public repository~~ Given by the users through the supervisor, 2026-12-17 about 07:20:
+   `github.com/TimS57gtw/MiniMagic_MicHack26` (in `CONFIG.final.repo`). The tour's Pages address is not printed until the
+   supervisor confirms it. The free-shape network trains on during the day: if its numbers improve, the final-screen tip
+   line changes (it is the `error` pair of the run in `CONFIG.scene.runs`).
 2. Final wording of the voice track per part (keypoints accepted; draft 1 below waits for the users).
 3. Which of the six scenes, and classical or network version: users, Thursday morning.
 5. Whether `video/` (sources, scene videos, pictures of the real scan) goes into the public repository.

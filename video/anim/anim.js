@@ -78,7 +78,7 @@ const CONFIG = {
     ],
     tipRow: "Worn tip, shape error {without} nm without estimate, {with} nm with it (chosen simulated scan)",
     tour: "Details: guided tour in the repository",
-    repo: "[repository address]",
+    repo: "github.com/TimS57gtw/MiniMagic_MicHack26",
     names: "Tim Seifert, Niclas Tim Przibylla",
     credit: "Microscopy Hackathon, challenges 3.10 (Mohtadin Hashemi, Auburn University) and 1.12 (Hector Corte-Leon, Hans Gunstheimer, Nanosurf).",
     credit2: "Real scans: data of challenge 1.12, Nanosurf. MCP logo: Model Context Protocol project, MIT licence."
