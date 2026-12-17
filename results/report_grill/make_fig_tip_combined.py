@@ -106,7 +106,7 @@ def main(folder):
         ax.plot(line, curve["nominal"], color=_GREY, lw=1.1, ls=(0, (4, 2.5)))
         ax.plot(line, curve["estimate"], color=_BLUE, lw=1.3)
         for ev in view.events:
-            ax.axvline(ev.line, color=_ALERT, lw=1.0)
+            ax.vlines(ev.line, 0, nominal - 0.35, color=_ALERT, lw=1.0)       # ends below the dashed line: its label stays clear
         top = 1.12 * max(np.nanmax(curve["nominal"]), np.nanmax(np.nan_to_num(curve["estimate"])), 1.0)
         ax.set(xlim=(0, view.header.n_lines), ylim=(0, top))
         ax.set_xticks([0, view.header.n_lines // 2, view.header.n_lines])
@@ -119,11 +119,11 @@ def main(folder):
             ax.spines[s].set_visible(False)
         ax.set_xlabel("scan line", fontsize=7.5, color=_INK2, labelpad=1)
         ax.set_ylabel("tip error (nm)", fontsize=7.5, color=_INK2, labelpad=2)
-        ax.text(view.header.n_lines - 4, nominal + 0.25, f"fresh tip assumed: {nominal:.1f} nm", ha="right", va="bottom", fontsize=7.5, color=_INK2)
-        ax.text(view.header.n_lines - 4, 4.15, f"estimated tip: {tip:.1f} nm", ha="right", va="bottom", fontsize=8.5, color=_BLUE, weight="semibold")
-        ax.text(view.header.n_lines - 4, 4.1, "median after the change", ha="right", va="top", fontsize=7, color=_BLUE)
+        ax.text(view.header.n_lines + 14, nominal + 0.25, f"fresh tip assumed: {nominal:.1f} nm", ha="right", va="bottom", fontsize=7.5, color=_INK2, clip_on=False)
+        ax.text(view.header.n_lines + 14, 4.2, f"estimated tip: {tip:.1f} nm", ha="right", va="bottom", fontsize=8.5, color=_BLUE, weight="semibold", clip_on=False)
+        ax.text(view.header.n_lines + 14, 4.15, "median after the change", ha="right", va="top", fontsize=7, color=_BLUE)
         if view.events:
-            ax.text(view.events[0].line + 8, 6.1, "tip change\ndetected", ha="left", va="center", fontsize=7, color=_ALERT, linespacing=1.0)
+            ax.text(view.events[0].line + 8, 6.3, "tip change\ndetected", ha="left", va="center", fontsize=7, color=_ALERT, linespacing=1.0)
 
         title_y = fy(H - 0.25)
         fig.text(fx(0.15), title_y, "Tip error over the scan", fontsize=9, weight="semibold", va="center")
