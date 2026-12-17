@@ -199,6 +199,14 @@ the agent exchanged it. (3) The variable-speed result is on the tuning slide but
   recordings (7 of 11 classical, 2 of 6 network).
 - Preview of `h24_net` joined on PC Nick (15 frames per second, frames at 74, 78 and 93 s looked at): the lopsided shape is
   clearly visible at the decision; the truth page shows 0.9 nm against 7.5 nm.
+- **Both network candidates exist as complete videos on PC Tim** (`Tim-SimuScan`, about 07:10): `F:\MicroHack_video\
+  final_h24_net.mp4` and `final_h21_net.mp4`, each 120.00 s, 1920 x 1080, 30 fps; frames at the decision and at 112 s as
+  expected (two or three frames per video looked at, not whole videos). Difference: at the decision `h24_net` shows quality
+  0.39 "goal met", `h21_net` shows "No number: tip changed, its damage is not yet measured" and tip "not known". The session
+  and `Tim-SimuScan` recommend **`h24_net`** as the first choice; fallback classical `final_h24.mp4`.
+- Tip alarm number: 30 of 40 (level set the organisers' way, no false alarm on the 10 undamaged scans, baseline 2) is the
+  right number beside the baseline; 31 of 40 belongs to our own single level (2 alarms on the 10 undamaged scans). Both
+  are in the README and tour; the video keeps 30.
 - Public copy: `video/scenes/` and the pictures of the real scan under `video/` are not cleared for publishing; question for
   the users: is `video/` part of the public repository at all (sent to the supervisor).
 
