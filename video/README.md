@@ -12,3 +12,9 @@ Plan and wording: `knowledge_base/plans/2026-12-17-video-plan.md`. Style A, 1920
 - Places on screen: content 1690 x 950 at the top left; rail at the right (agent's head, MCP logo, one wrench per tool); webcam box 212 x 119 at 1702,956; one free line below the content.
 - MCP logo: Model Context Protocol project (github.com/modelcontextprotocol/docs, `favicon.svg`, MIT licence), from Wikimedia Commons, `File:Model_Context_Protocol_logo.svg`; a trademark of its owner.
 - `sketches/`: the style and layout drafts shown to the users on 2026-12-16.
+- Version 8, timed to the voice: `transcribe.py <recording> <work folder>` (faster-whisper on the CPU, words with times) gives when each
+  sentence begins; the part starts and moments in `CONFIG` of `anim/anim.js` are set from those times (table in the video plan). The scene
+  keeps its speed; `scenes/h24_net_v8.mp4` is track B's scene with still pictures added (4 s before the scan starts, 7.7 s more of the pause).
+  Final join with the recording as webcam picture and voice:
+  `powershell -File video\join.ps1 -Anim <out>\anim.mp4 -Scene video\scenes\h24_net_v8.mp4 -SceneStart 55.5 -SceneLength 46.7 -Webcam <recording> -Audio <recording> -RecStart 3.4 -Loudnorm -Out <final.mp4>`
+  (`RecStart`: the recording's second that becomes second 0 of the video; `Loudnorm`: level the voice to -16 LUFS).

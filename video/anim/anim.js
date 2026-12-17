@@ -7,33 +7,34 @@
 
 const CONFIG = {
   fps: 30,
-  duration: 120,
+  duration: 116.8,                            // version 8: the recording from 3.40 s to 120.20 s (after the spoken count, before the stop)
   // start of each part, seconds; the scene is laid over by join.ps1 from part.scene for scene.length seconds
-  part: { hook: 0, agent: 10, mcp: 15.5, quality: 24, tuning: 45, overview: 56.5, scene: 58, final: 96 },   // users, 2026-12-17 11:10: scene 3 s earlier, truth page 3 s longer
+  // version 8 (2026-12-17): every time below follows the users' voice recording (Recording_Candidate0, cut from 3.40 s);
+  // word times from video/transcribe.py; the table is in knowledge_base/plans/2026-12-17-video-plan.md
+  part: { hook: 0, agent: 7.8, mcp: 10.8, quality: 20.7, tuning: 40.6, overview: 52.4, scene: 55.5, final: 102.2 },
   tools: ["Quality check", "Tuning", "Tip alarm", "Tip shape", "Report"],
   hectorName: "Hector",                       // label below Hector's feet; "" hides it
   webcamBox: true,                            // empty box where the webcam inset is laid over later
 
   // all times below are seconds after the start of their part
-  hook: { marks: [{ word: "Tip", at: 2.3 }, { word: "Noise", at: 4.2 }, { word: "Settings", at: 6.2 }] },
+  hook: { marks: [{ word: "Tip", at: 4.45 }, { word: "Noise", at: 5.0 }, { word: "Settings", at: 5.65 }] },
   agent: {
-    enter: [0.15, 1.4],
-    hector: { lines: ["Help me!"], from: 1.35, to: 2.9 },
-    reply: { lines: ["Say no more."], from: 3.05, to: 5.7 }
+    enter: [0.0, 1.0],
+    hector: { lines: ["Help me!"], from: 0.8, to: 1.85 },
+    reply: { lines: ["Say no more."], from: 1.95, to: 3.5 }
   },
-  mcp: { logoAt: 0.75, word: "MCP", boxAt: 2.15, wrenchAt: 3.6, shrink: [5.1, 7.7] },
+  mcp: { logoAt: 0.75, word: "MCP", boxAt: 4.7, wrenchAt: 6.0, shrink: [7.2, 9.7] },
   quality: {
     badge: "REAL SCAN, Nanosurf",
     challenge: "Challenge 1.12", label: "Scan quality\u2003Clara_B_3",       // drawn over the picture's own small label
     line: "Scan from the data of challenge 1.12, Nanosurf",
-    steps: [4.0, 9.0],                        // the sketch appears, then the 15 nm box with the headline
-    bubbles: [{ lines: ["Trust this", "down to 15 nm."], size: 24, from: 9.3, to: 17.5 },
-              { lines: ["Let's do", "better."], size: 24, from: 18.2, to: 20.6 }],
+    steps: [4.9, 12.6],                       // the sketch appears, then the 15 nm box with the headline
+    bubbles: [{ lines: ["Trust this", "down to 15 nm."], size: 24, from: 15.3, to: 19.6 }],
     score: { title: "Image quality score", value: "15 nm", words: ["smallest", "reliable detail"], note: "tip error unknown" },   // our box, third step
     zoomOut: { centre: [1510, 290], to: 3, time: 0.8 }                 // into the feedback-lag label, as the tuning slide comes
   },
   overview: {                                 // the quality slide once more, then into the tip of its sketch
-    zoomAt: 0.5, centre: [1290, 250], to: 6
+    zoomAt: 1.5, centre: [1290, 250], to: 6
   },
   tuning: {
     wrenchAt: 0.5,
@@ -41,15 +42,15 @@ const CONFIG = {
     line: "Two separate results, each against a constant speed",
     a: { title: "Tuning", sub: "goal: same quality in less scan time", rows: ["default settings", "tuned"],
          tunes: "Our tuning loop sets gains (Ki, Kp), setpoint and scan speed, guided by the quality score",
-         range: [1.4, 2.8], inner: ["2.8 times less", "1.4 times less"], value: ["same error,", "1.4 to 2.8 times less scan time"], axis: "scan time, default settings = 1", grow: [1.2, 3.2] },
+         range: [1.4, 2.8], inner: ["2.8 times less", "1.4 times less"], value: ["same error,", "1.4 to 2.8 times less scan time"], axis: "scan time, default settings = 1", grow: [3.9, 6.4] },
     b: { title: "Variable speed", sub: "equal error, structured samples", rows: ["constant speed", "variable speed"], factor: 2,
          tunes: "Our speed planner decides line by line where to scan slow and where fast",
-         value: "about half the scan time", axis: "scan time, constant speed = 1", grow: [5.0, 7.0] },
-    note: "The recorded scene uses a constant, tuned speed.", noteAt: 7.5,
-    bubbles: [{ lines: ["Same quality,", "faster."], size: 24, from: 8.0, to: 11.2 }]
+         value: "about half the scan time", axis: "scan time, constant speed = 1", grow: [8.6, 10.4] },
+    note: "The recorded scene uses a constant, tuned speed.", noteAt: 10.6,
+    bubbles: [{ lines: ["Same quality,", "faster."], size: 24, from: 6.9, to: 11.4 }]
   },
   scene: {
-    length: 38.0,                             // h24_net_v7.mp4: 1 s still start, track B's 35 s, truth page held 2 s more
+    length: 46.7,                             // h24_net_v8.mp4: 4 s still start, track B's 35 s, the pause before the decision held 7.7 s more
     run: "h24_net",
     // seconds from the start of the scene video (track B); shape = lopsided shape visible; error = tip shape error in nm
     // without and with the estimate, for the final screen. Only h24's pair is track B's wording; h29's delivered tip is 6.7.
@@ -61,9 +62,12 @@ const CONFIG = {
       h22: { alarm: 10.0, hold: 15.8, decision: [18.8, 22.3], shape: 15.4, truth: 31.0, error: [7.5, 3.0] },
       g1_lopsided: { alarm: 9.9, hold: 12.8, decision: [15.8, 19.3], shape: 21.9, truth: 31.0, error: [7.65, 2.1] },
       // network versions (free-shape network, new runs of the agent, 2026-12-17); tip: source named on the free line
-      // h24_net: times of track B's file plus 1 s, because the scene file `h24_net_v7.mp4` stands still for its first second
-      // (and its truth page lasts 6 s); quality = first quality number on screen
-      h24_net: { quality: 4.7, alarm: 12.0, hold: 15.2, decision: [16.2, 19.7], shape: 7.9, truth: 32.0, error: [7.5, 0.9], tip: "network" },
+      // h24_net for `h24_net_v8.mp4`: track B's times plus the 4 s still start (quality number, tip blue = shape, alarm,
+      // hold); the decision PAGE of the scene shows from 26.9 to 30.4 s, the truth page from 42.7 s. `decision` here is
+      // when the VOICE speaks of the decision (Report tile and bubble); `lines` = [from, tool, text key] by the voice.
+      h24_net: { quality: 7.67, alarm: 15.0, hold: 18.2, decision: [34.6, 39.3], shape: 10.9, truth: 42.7, error: [7.5, 0.9], tip: "network",
+                 lines: [[0, 1, "lineTuned"], [7.67, 0, "lineQuality"], [10.9, 3, "src"], [15.0, 2, "lineAlarm"], [18.2, 3, "src"],
+                         [23.6, 0, "lineNewQuality"], [33.2, 4, "lineDecision"], [40.2, 3, "src"], [42.7, 3, "lineTruth"]] },
       // h21_net: shape is NOT confirmed for the new scene style (tip grey until the first estimate)
       h21_net: { alarm: 11.4, hold: 17.8, decision: [18.8, 22.3], shape: 12.4, truth: 31.0, error: [7.6, 0.8], tip: "network" }
     },
@@ -80,9 +84,9 @@ const CONFIG = {
     bubble: { lines: ["I decide", "what to do."], size: 25, before: 0.2, after: 0.5 }
   },
   final: {
-    grow: [0.0, 2.0],
-    bubble: { lines: ["I decide, with your tools."], from: 3.0, to: 7.0 },
-    fly: [7.0, 9.4], happyAt: 9.0, listAt: 11.8, rowStep: 0.45,
+    grow: [0.0, 1.5],
+    bubble: { lines: ["I decide, with your tools."], from: 1.7, to: 4.4 },
+    fly: [4.0, 5.6], happyAt: 5.3, listAt: 7.1, rowStep: 1.15, belowAt: 0.4,     // belowAt: tour, address, names and credits, seconds after the list starts
     rows: [
       "Noise estimate checked on 33 pairs of real repeat scans",
       "Same image error, 1.4 to 2.8 times less scan time (simulation)",
@@ -93,7 +97,7 @@ const CONFIG = {
     tipRow: "Worn tip, shape error {without} nm without estimate, {with} nm with it (chosen simulated scan)",
     order: [0, 1, 3, 2, 4],                   // rows of the last slide, as indices into tools: tip shape before tip alarm
     challenge: ["1.12", "1.12", "3.10", "3.10", "3.10"],     // small box right of each tool name, in the order of tools
-    wave: 6.0,                                // seconds at the very end in which Hector and the agent wave, one swing a second
+    wave: 3.6,                                // seconds at the very end in which Hector and the agent wave, one swing a second
     tour: "Details: guided tour in the repository",
     repo: "github.com/TimS57gtw/MiniMagic_MicHack26",
     names: "Tim Seifert, Niclas Tim Przibylla",
@@ -388,6 +392,11 @@ function content(t) {
 // Which tool the scene is about at time t, and the sentence beside it; the same tool is lit on the rail.
 function sceneLine(t) {
   const r = run(), u = t - P.scene, S = CONFIG.scene, src = S.tipSourceText[S.tipSource] || "";
+  if (r.lines) {                                // a schedule set by the voice: the last entry that has begun
+    let now = r.lines[0];
+    for (const e of r.lines) if (u >= e[0]) now = e;
+    return [now[1], now[2] === "src" ? src : S[now[2]]];
+  }
   const shape = u >= r.shape, alarm = u >= r.alarm, decided = u >= r.decision[1] + S.bubble.after;
   if (u >= r.truth) return [3, S.lineTruth];
   if (u >= r.decision[0] && !decided) return [4, S.lineDecision];
@@ -525,7 +534,7 @@ function finalList(t) {
     const box = ch ? `<rect x="${f(bx)}" y="${y - 37}" width="78" height="38" rx="8" ${st("#ffffff", INK, 3)}/>` + text(bx + 39, y - 10, ch, 23, 600, INK, "middle") : "";
     s += G(G(toolTile(tool, false), { x: 132, y, s: 84 / 124 }) + text(206, y - 6, CONFIG.tools[tool], 38, 700) + box + text(206, y + 34, finalRow(tool), 29, 400), { x: lerp(40, 0, a), a });
   });
-  const below = ramp(t, T0 + 5 * Fn.rowStep, T0 + 5 * Fn.rowStep + 0.6);
+  const b0 = T0 + (Fn.belowAt === undefined ? 5 * Fn.rowStep : Fn.belowAt), below = ramp(t, b0, b0 + 0.6);
   let b = text(90, 782, Fn.tour, 34, 700) + text(90, 832, Fn.repo, 30, 600, BLUE) + text(90, 880, Fn.names, 30, 400);
   b += text(90, 1012, Fn.credit, 22, 400, SOFT) + text(90, 1044, Fn.credit2 || "", 22, 400, SOFT);
   const w0 = CONFIG.duration - (Fn.wave || 0), up = lin(t, w0, w0 + 0.3), swing = t >= w0 ? 15 * Math.sin(2 * Math.PI * (t - w0)) : 0;   // one swing a second
