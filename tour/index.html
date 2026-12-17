@@ -404,12 +404,12 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <h1>AI-Lab Copilot: real-time tip-degradation detection and reference-free image quality for AFM</h1>
     <p class="byline">Niclas Tim Przibylla and Tim Seifert. Institute of Applied Physics, AG Schlickum, TU Braunschweig, Germany. <a href="https://kaliningroup.github.io/mic_hackathon_3/">Microscopy Hackathon 3</a>, December 2026.</p>
     <div class="what">
-      <p>An atomic force microscope (like any scanning probe microscope) acquires its image line by line. A damaged tip or poorly chosen instrument settings are usually noticed only after the scan, and only by the operator. We present a set of tools that can be used during the scan, either by the operator or by any AI agent that supports the Model Context Protocol (MCP). The tools are independent of each other: a reference-free image-quality score, a tuning of the instrument settings, a variable scan speed, a tip alarm, a tip-shape estimate and a report.</p>
+      <p>An atomic force microscope (like any scanning probe microscope) acquires its image line by line. A damaged tip or poorly chosen instrument settings are usually noticed only after the scan, and only by the operator, which costs valuable measurement time. We present a set of tools that can be used during the scan, either by the operator or by any AI agent that supports the Model Context Protocol (MCP). The six tools are independent of each other: (1) a reference-free image-quality score, (2) a tuning of the instrument settings, (3) a variable scan speed, (4) a tip alarm, (5) a tip-shape estimate and (6) a report.</p>
     </div>
     <div class="big3">
       <div><span class="bignum">30 of 36</span><p>Given the tools, the agent takes the correct action in at least 30 of 36 test runs; a fixed threshold on the score does so in 24.</p></div>
       <div><span class="bignum">40 of 40</span><p>In all 40 real scans provided by Nanosurf, feedback lag reduces the image quality more than noise does.</p></div>
-      <div><span class="bignum">30 of 40</span><p>The alarm detects 30 of 40 tip changes on the organisers' validation scans; the organisers' baseline detects 2.</p></div>
+      <div><span class="bignum">30 of 40</span><p>The alarm detects 30 of 40 tip changes on the organisers' validation scans, with a median delay of 51 scan lines; the organisers' baseline detects 2, with a median delay of 358 lines.</p></div>
     </div>
     <p class="scope">Scope: the 40 Nanosurf files are real scans and belong to challenge 1.12 only; all other results are from simulated scans.</p>
     <div class="onward">
@@ -419,22 +419,22 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
   </div>
 
   <figure class="ov-fig">
-    <div class="ov" role="img" aria-label="System overview. The operator states the goal in plain words to an AI agent, here Claude Code. Operator and agent both call the MCP server with seven tools. Below it five tools: quality score (spectral analysis, challenge 1.12), parameter tuning and variable speed (search and rule, neural networks evaluated, 1.12), tip alarm (tree ensemble, 3.10), tip shape (transformer, 3.10), report (usable lines and reasons, 1.12 and 3.10).">
+    <div class="ov" role="img" aria-label="System overview. The operator states the goal in plain words to an AI agent, here Claude Code. Operator and agent both call the MCP server, whose seven functions give the agent access to the six tools. Five symbols stand for them: quality score (spectral analysis, challenge 1.12), parameter tuning and variable speed (search and rule, neural networks evaluated, 1.12), tip alarm (tree ensemble, 3.10), tip shape (transformer, 3.10), report (usable lines and reasons, 1.12 and 3.10).">
       <div class="ov-top">
         <div class="ov-who"><span class="ov-l r"><b>Operator</b><small>states the goal<br>in plain words</small></span><img data-asset="ov_operator" alt=""></div>
         <span class="ov-goal">goal</span>
         <div class="ov-who"><img data-asset="ov_agent" alt=""><span class="ov-l"><b>AI agent</b> (here: Claude Code)<small>acts autonomously on the operator's<br>goal while the scan runs</small></span></div>
       </div>
-      <div class="ov-mcp"><img data-asset="ov_mcp" alt=""><span><b>MCP server</b> (seven tools); every tool can also be called without an agent</span></div>
+      <div class="ov-mcp"><img data-asset="ov_mcp" alt=""><span><b>MCP server</b>: seven functions give the agent access to the six tools below; each tool also runs without an agent</span></div>
       <div class="ov-tools">
         <div><span class="ov-c">1.12</span><img data-asset="ov_q" alt=""><b>Quality score</b><small>spectral analysis</small></div>
         <div><span class="ov-c">1.12</span><img data-asset="ov_p" alt=""><b>Parameter tuning, variable speed</b><small>search, rule | <span class="ml">neural networks</span></small></div>
         <div><span class="ov-c">3.10</span><img data-asset="ov_a" alt=""><b>Tip alarm</b><small class="ml">tree ensemble</small></div>
         <div><span class="ov-c">3.10</span><img data-asset="ov_s" alt=""><b>Tip shape</b><small class="ml">transformer</small></div>
-        <div><span class="ov-c">1.12, 3.10</span><img data-asset="ov_r" alt=""><b>Report</b><small>usable lines, reasons</small></div>
+        <div><span class="ov-c">1.12, 3.10</span><img data-asset="ov_r" alt=""><b>Report</b><small>decision, usable lines</small></div>
       </div>
     </div>
-    <figcaption>System overview, with the symbols of the demo. <span class="ml">Blue</span>: trained model; black: classical method. For tuning and speed the classical method is in use and a trained variant was evaluated. Grey numbers: the challenge a tool addresses. Operator and agent call the same tools.</figcaption>
+    <figcaption>System overview, with the symbols of the demo. <span class="ml">Blue</span>: trained model; black: classical method. For tuning and speed the classical method is in use and a trained variant was evaluated. Grey numbers: the challenge a tool addresses. Five symbols stand for six tools (tuning and variable speed share one).</figcaption>
   </figure>
 
   <div class="entries">
@@ -472,12 +472,12 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
 </section>
 
 <!-- ===================================================== AGENT -->
-<article class="view stop even" data-route="agent" data-short="Seven tools" hidden>
+<article class="view stop even" data-route="agent" data-short="Seven functions" hidden>
   <div class="stop-text">
     <p class="tag"><b>Agent-driven instrument</b> shared by both challenges</p>
-    <h1 tabindex="-1">The operator states the goal in plain words. Claude Code does the rest through seven tools</h1>
+    <h1 tabindex="-1">The operator states the goal in plain words. Claude Code does the rest through seven functions</h1>
     <ul class="lines">
-      <li>The tools belong to our general MCP server. Every tool can also be called without an agent, by the operator or by a script.</li>
+      <li>Our general MCP server gives the agent access to the six tools through seven functions. Every tool also runs without an agent, called by the operator or by a script.</li>
       <li>The alarm is scored on the organisers' official validation scans. The live scene runs on our own digital twin, because the agent must act while the scan is running; the same tools are used in both.</li>
       <li>The agent receives the recorded lines and the tools' estimates. The true surface and the true tip, which only the simulation knows, are never shown to it.</li>
       <li>At the tip alarm the scan holds. The agent can have early lines scanned again with the present tip: if the same features come back doubled or wider, the tip is the cause.</li>
@@ -485,7 +485,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     </ul>
   </div>
   <div class="plate">
-    <h2>What the agent does, and with which tool</h2>
+    <h2>What the agent does, and with which function</h2>
     <p class="hint">Simulated scan, Claude Code as the agent.</p>
     <ol class="phases">
       <li><span class="when">Before the scan</span><div><code>set_goal</code> <code>tune_settings</code><p>It takes the operator's goal and tunes speed and gains on a test patch, never on the area of the scan.</p></div></li>
@@ -589,7 +589,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <ul class="lines">
       <li>Nanosurf provided 40 unlabelled scans of rough silicon; each location was scanned two or three times. We use this repetition as ground truth.</li>
       <li>From the trace and retrace of a single scan we predict, without any fitted parameter, how well a repeated scan would agree with it at each lateral length scale.</li>
-      <li>Predicted and measured agreement typically differ by 0.01 (33 scan pairs).</li>
+      <li>Agreement is the correlation between two scans (0 to 1); prediction and measurement typically differ by 0.01 (33 scan pairs).</li>
       <li>On these samples, detail is repeatable down to about 5 to 6 nm.</li>
     </ul>
     <p class="cond">Real scans. The score needs one scan; the repeated scans are only the test.</p>
@@ -637,7 +637,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
       <li>The page is computed from this scan alone. The sketch shows the real surface (brown), the recorded line (blue) with its noise band, and the tip, which arrives late (feedback lag, orange).</li>
       <li>Because a slow loop follows wide features and flattens narrow ones, its error grows towards small length scales.</li>
       <li>We define the smallest reliable detail as the feature width at which noise and lag together reach 0.7 times the height of the structure: 15 nm on this scan, 11 to 25 nm on the 40 scans.</li>
-      <li>The tip contribution cannot be separated on real data and is reported as "tip error unknown", with an upper bound on the tip radius.</li>
+      <li>The tip contribution is reported as "tip error unknown", with an upper bound on the tip radius: a surface without sufficiently sharp features does not reveal the tip shape.</li>
     </ul>
   </div>
   <figure class="img">
@@ -676,6 +676,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
       <li>The speed profile of a line is planned from the previous line with a first-order model of the feedback loop.</li>
       <li>At the error of a constant 4 Hz scan, this live speed planner saves 56 to 73 % of the scan time on microstructures, and 51 to 65 % at 8 Hz; our implementation of the rule of Nguyen et al. [1] saves 30 to 55 % and 27 to 51 % (simulated).</li>
       <li>At 16 Hz the planner saves 38 to 43 %, the rule 18 to 35 %.</li>
+      <li>In each of the six microstructure classes the planner saves more than the rule, by 13 to 26 percentage points.</li>
       <li>On rough silicon the planner saves nothing; its gain is on microstructures.</li>
     </ul>
     <p class="cond">[1] Nguyen, Juma, Otieno, Nguyen, Lee, "A Preemptive Scan Speed Control Strategy Based on Topographic Data for Optimized Atomic Force Microscopy Imaging", Actuators 14(6):262 (2025).</p>
@@ -743,9 +744,9 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <h1 tabindex="-1">A damaged tip lowers the tip grade from 1.00 to between 0.51 and 0.78 (simulation, known tip)</h1>
     <ul class="lines">
       <li>The score also quantifies what a given tip costs in image quality. A set of reference surfaces is imaged numerically, once with the estimated tip and once with an intact tip; the loss of agreement with the true surface is expressed as a tip grade between 0 and 1.</li>
-      <li>The tip is considered degraded when this grade falls below the value required by the operator's goal.</li>
+      <li>The tip is considered degraded when this grade falls below the value required by the operator's goal. The grade is the resulting image error relative to the height of the structure, so it is not a free scale.</li>
       <li>With the known tip geometry, the median grade drops from 1.00 for the intact tip to between 0.51 and 0.78 for four types of damage (20 simulated scans per type).</li>
-      <li>With a tip estimated from the scan itself, the criterion has so far been demonstrated on selected samples only: on the demonstration sample a broken tip raises the alarm in 48 of 48 simulated scans, and none comes in 48 scans with an intact tip.</li>
+      <li>On a sample that shows the tip well, a fracture from 2 to 15 nm tip radius was flagged in 48 of 48 simulated scans, with the tip estimated from the scan itself, and no scan of 48 with an intact tip was flagged. On samples that show the tip less clearly, the criterion is limited by the tip estimate.</li>
     </ul>
   </div>
   <div class="plate">
@@ -791,7 +792,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <ul class="lines">
       <li>The scans are simulated by the organisers. 40 have a tip change, 10 are undamaged.</li>
       <li>Threshold set by the organisers' procedure: no false alarm on the 10 undamaged scans.</li>
-      <li>The median delay after the onset is 51 lines (baseline: 358).</li>
+      <li>The median delay after the onset is 51 lines (baseline: 358), i.e. a change is typically reported after 5 % of a 1024-line scan.</li>
       <li>The type of damage is classified with a macro-F1 of 0.70 (baseline: 0.10).</li>
       <li>With the single threshold of our blind-test command, fixed in advance, 31 of 40 changes are detected in time, with 2 alarms on the 10 undamaged scans.</li>
     </ul>
@@ -838,7 +839,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <h1 tabindex="-1">The tip network is closer than the best round tip where tips are asymmetric, spiky or faceted; on round tips and some surfaces a round tip is closer</h1>
     <ul class="lines">
       <li>The held-out set was defined in code before scoring and scored once, with tips the network has not seen. The network is the one the recorded scene ran with.</li>
-      <li>The tip network performs best on the kinds of scene it was trained on; on round tips and on the organisers' surfaces the best round tip is closer.</li>
+      <li>The tip network performs best on the sample types it was trained on; on round tips and on the organisers' surfaces the best round tip is closer.</li>
       <li>Without the network, a blind reconstruction from the image [2] needs many lines: in the demonstration scene 4.39 nm at 128 lines after the alarm and 2.10 nm at 308 lines.</li>
       <li>The model also returns an estimate of its own error, which ranks the true errors well within each kind of scene (rank correlation 0.87 to 0.89) and is high on flat scenes that carry no information on the tip.</li>
       <li>A further day of training gave a small, consistent gain (0.05 to 0.1 nm), within the noise of the test.</li>
@@ -927,7 +928,7 @@ dialog::backdrop { background: rgba(8, 13, 20, .78); }
     <ol class="lines">
       <li><b>Repository.</b> <a href="https://github.com/TimS57gtw/MiniMagic_MicHack26">https://github.com/TimS57gtw/MiniMagic_MicHack26</a>: clone it, or download it as a zip and extract it. Run every command from its root folder.</li>
       <li><b>Environment</b> from the file inside it: <code>environment.yml</code> creates the conda environment <code>microhack</code>. It installs on a machine with an NVIDIA graphics card. For the 3.10 command alone, the small <code>copilot/detect/environment-cpu.yml</code> (environment <code>tip-alarm</code>) works with and without a graphics card.</li>
-      <li><b>One command per demonstration,</b> shown on the right.</li>
+      <li><b>One command per demonstration,</b> shown below.</li>
     </ol>
     <p class="cond">The 1.12 command needs the full environment; a small environment for it does not exist yet. The agent scene with Claude Code as the agent: the steps are in <code>copilot/mcp/README.md</code>.</p>
   </div>
@@ -954,12 +955,12 @@ python -m copilot.detect.blind</code></pre>
     <ul class="lines">
       <li>Its live scene is the recorded run of the stop "The recorded scene", on a simulated scan.</li>
       <li>The alarm is scored on the organisers' official validation scans. The live scene runs on our own digital twin, because the agent must act while the scan is running; the same tools are used in both.</li>
-      <li>The video shows each tool as a symbol, as in the overview figure. Below each symbol are the MCP tools the agent calls for it. <code>get_status</code> returns both the live quality estimate and the tip estimate, so it stands under two symbols; together the five symbols cover the seven tools of the server.</li>
+      <li>The video shows each tool as a symbol, as in the overview figure. Five symbols stand for six tools (tuning and variable speed share one). Below each symbol are the MCP functions the agent calls for it. <code>get_status</code> returns both the live quality estimate and the tip estimate, so it stands under two symbols; together the five symbols cover the seven functions of the server.</li>
     </ul>
     <div class="onward"><a class="btn primary" href="https://youtu.be/oBjXDITYfa0">Watch the demo</a></div>
   </div>
   <div class="plate">
-    <h2>The symbols of the video and the MCP tools behind them</h2>
+    <h2>The symbols of the video and the MCP functions behind them</h2>
     <div class="ov ov-map">
       <div class="ov-tools">
         <div><img data-asset="ov_q" alt=""><b>Quality score</b><small><code>set_goal</code> (goal, lowest quality)<br><code>get_status</code> (live quality estimate)</small></div>
@@ -969,15 +970,15 @@ python -m copilot.detect.blind</code></pre>
         <div><img data-asset="ov_r" alt=""><b>Report</b><small><code>get_report_facts</code><br><code>save_report</code></small></div>
       </div>
     </div>
-    <p class="note">Tool names as in <code>copilot/mcp/README.md</code>.</p>
+    <p class="note">Function names as in <code>copilot/mcp/README.md</code>.</p>
   </div>
 </article>
 
 <article class="view stop even" data-route="guide" data-short="Outlook" hidden>
   <div class="stop-text">
     <p class="tag"><b>Outlook</b> what comes next</p>
-    <h1 tabindex="-1">The next step is hardware</h1>
-    <p class="outlook-text">The next step is hardware: the adapter for Nanosurf instruments is complete but untested on an instrument. There, a model trained on parameter searches could propose settings from a single scan and save the trial scans. Scans of one sample at varied speed and gain would test the score and the tuning on real data, since the 40 files share nearly the same settings. The tip network performs best on the kinds of scene it was trained on; a single network for all sample types is the next step. A change of the tip shape is observable only where the tip meets structure; on nearly empty samples about half of the changes remain undetected.</p>
+    <h1 tabindex="-1">Outlook</h1>
+    <p class="outlook-text">The next step is hardware: the adapter for Nanosurf instruments is complete but untested on an instrument. There, a model trained on parameter searches could propose settings from a single scan and save the trial scans. Scans of one sample at varied speed and gain would test the score and the tuning on real data, since the 40 files share nearly the same settings. The tip network performs best on the sample types it was trained on; a single network for all sample types is the next step. A change of the tip shape is observable only where the tip meets structure; on nearly empty samples about half of the changes remain undetected.</p>
   </div>
 </article>
 
