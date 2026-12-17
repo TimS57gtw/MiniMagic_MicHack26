@@ -6,8 +6,8 @@
 %   report_page_example.png          (results/track_q/)
 %   fig_tip_estimated_vs_true.png    (results/report_grill/)
 % OPEN, marked with "% OPEN" below: full title; spelling of names; source of "0.29 s"; repository address.
-\documentclass[10pt,twocolumn]{extarticle}
-\usepackage[a4paper,margin=1.35cm,top=1.2cm,bottom=1.3cm,columnsep=0.55cm]{geometry}
+\documentclass[10pt]{extarticle}
+\usepackage[a4paper,margin=1.7cm,top=1.3cm,bottom=1.4cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{helvet}
@@ -32,7 +32,7 @@
 
 \begin{document}
 
-\twocolumn[{%
+{%
 \begin{center}
 % OPEN: the title begins "AI-Lab Copilot" (user); the rest is a proposal.
 {\Large\bfseries AI-Lab Copilot: an AFM scan that watches its own tip and image quality}\\[3pt]
@@ -63,7 +63,7 @@ Tim Seifert and Niclas Tim Przibylla\\
   \node[tag, below=0.4mm of g] {3.10};
   \node[tag, below=0.4mm of r] {both};
   \path (q.north west) -- (r.north east) coordinate[midway] (mid);
-  \node[draw, rounded corners=2pt, minimum height=5mm, minimum width=171mm, above=3.5mm of mid, fill=black!6] (mcp)
+  \node[draw, rounded corners=2pt, minimum height=5mm, minimum width=168mm, above=3.5mm of mid, fill=black!6] (mcp)
     {General MCP server (seven tools); every tool also runs without the agent};
   \node[draw, rounded corners=2pt, minimum height=5mm, minimum width=60mm, above=3mm of mcp, fill=orange!18] (ag)
     {Agent (Claude Code): acts on the operator's goal while the scan runs};
@@ -76,7 +76,7 @@ Tim Seifert and Niclas Tim Przibylla\\
 \label{fig:overview}
 \end{center}
 \vspace{4pt}
-}]
+}
 
 \section{What it is: the agent and its tools}
 An atomic force microscope draws its image line by line; a damaged tip or poor settings are often noticed only after
@@ -117,7 +117,7 @@ fresh one; the tip counts as degraded when the resulting grade falls below the o
 median grade drops from 1.00 to between 0.51 and 0.78 for four kinds of damage; with an estimated tip it is a
 demonstration.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
 \includegraphics[height=4.7cm]{official_figure_slide.png}\hfill
 \includegraphics[height=4.7cm]{report_page_example.png}
@@ -125,7 +125,7 @@ demonstration.
 level set the organisers' way. Right: quality page of one real Nanosurf scan (challenge 1.12), made from this scan
 alone; 15\,nm is its smallest reliable detail.}
 \label{fig:results}
-\end{figure*}
+\end{figure}
 
 \section{Regarding challenge 3.10}
 \tagl{Detect degradation, onset, type.} The alarm compares the sharpness of each new line with earlier lines; a model
@@ -155,7 +155,7 @@ ones on the validation scans the alarm finds 5, the baseline none.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_tip_estimated_vs_true.png}
+\includegraphics[width=0.62\textwidth]{fig_tip_estimated_vs_true.png}
 \caption{Recorded run: error of the tip estimate over the scan (network 0.9\,nm, delivered tip 7.5\,nm), and the tip
 at the end, estimated beside true. One simulated scan; true tip known in simulation only.}
 \label{fig:tip}
