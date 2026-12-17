@@ -36,3 +36,4 @@ Dated checkpoint snapshots, newest last.
 - [2026-12-16-215000 PC Nick, track B: takeover, short page changes, gate for the new tip shape](2026-12-16-215000-pc-nick-track-b-takeover-tip-gate.md)
 - [2026-12-17-065800 PC Nick, track B: gate passed, network scene videos](2026-12-17-065800-pc-nick-track-b-network-scenes.md)
 - [2026-12-17-152500 PC 3, track T and q1: t13c compared (t13 stays), learned settings predictor not passed (lost contact)](2026-12-17-152500-pc3-t13c-and-q1.md)
+- [2026-12-17-170000 PC Nick, report grilling round: agreed outline, numbers with sources, figures, fixed sentences](2026-12-17-170000-pc-nick-report-grill-outline.md)

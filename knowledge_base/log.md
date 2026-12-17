@@ -319,3 +319,6 @@ Changed: [track B](plans/track-b-sim-control.md), section "Night of 2026-12-16 t
 
 ## [2026-12-17T06:58:00+01:00] checkpoint | Track B: free-shape network passed the gate, two network scene videos qualify (PC Nick)
 Snapshot: [session](sessions/2026-12-17-065800-pc-nick-track-b-network-scenes.md). Changed: [track B](plans/track-b-sim-control.md), [current task](current-task.md).
+
+## [2026-12-17T17:00:00+01:00] checkpoint | Report grilling round finished: outline and numbers for the 2-page report (PC Nick)
+Snapshot: [session](sessions/2026-12-17-170000-pc-nick-report-grill-outline.md). New: `results/report_grill/` (two pictures cut from the scene video). Changed by the user: no sentence on step 5,000 in the report.
